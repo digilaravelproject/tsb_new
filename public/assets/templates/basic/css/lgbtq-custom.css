@@ -1,0 +1,99 @@
+/* Desktop styles (default) */
+.category-card-wrapper {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr); /* 5 columns on desktop */
+    gap: 15px; /* Adjust gap as needed */
+    padding: 10px 0;
+}
+
+.category-card-wrapper .small-card-item {
+    width: 100%; /* Full width of the grid cell */
+    box-shadow: none !important;
+    border: 0;
+    padding-block: 20px;
+}
+
+/* Mobile styles */
+@media (max-width: 767px) {
+    .category-card-wrapper {
+        display: flex !important;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden; /* Prevent vertical scrolling */
+        gap: 12px;
+        padding: 10px 0;
+        scroll-snap-type: x mandatory;
+        justify-content: flex-start;
+        grid-template-columns: none; /* Reset grid layout */
+    }
+
+    .category-card-wrapper::-webkit-scrollbar {
+        display: none;
+    }
+
+    .category-card-wrapper .small-card-item {
+        flex: 0 0 calc(33.333% - 8px); /* Show 3 items at a time on mobile */
+        scroll-snap-align: start;
+    }
+
+    .category-card-wrapper .small-card-item img {
+        max-width: 100%;
+        margin-bottom: 8px;
+        border-radius: 15px;
+    }
+}
+
+.line-limitation-1 {
+    margin-top: 15px;
+    font-weight: 600;
+    font-size: 20px;
+}
+@property --angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.lgbtq-border {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  z-index: 0;
+  border: 3px solid transparent; /* base border thickness */
+}
+
+/* Pseudo-element for animated border */
+.lgbtq-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 3px;
+    background: conic-gradient(from var(--angle) at 20% 20%, #ff0033, #ff9900, #ffee00, #00ff00, #0066ff, #7f00ff, #ff00bf, #ff0033);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+  animation: rainbow-rotate 4s linear infinite;
+}
+
+
+/* Rotate gradient */
+@keyframes rainbow-rotate {
+  from { --angle: 0deg; }
+  to { --angle: 360deg; }
+}
+
+/* Shift colors along the gradient for “growing” effect */
+@keyframes rainbow-flow {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
+.lgbtq-border .product-card:hover{
+    border: 1px solid #00000000!important;
+}

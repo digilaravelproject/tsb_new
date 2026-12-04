@@ -1,0 +1,168 @@
+@extends('layouts.admin')
+
+@section('header-actions')
+    @if (Route::has('admin.products.create'))
+        <a href="{{ route('admin.products.create') }}"
+           class="inline-flex items-center gap-1.5 rounded-lg bg-plum hover:bg-plum-dark text-white text-xs font-medium px-3.5 py-2 transition-colors">
+            <span>+ New Product</span>
+        </a>
+    @endif
+@endsection
+
+@section('content')
+    @php
+        $stats = $stats ?? [
+            'revenue' => $totalRevenue ?? 0,
+            'orders' => $totalOrders ?? 0,
+            'pending_orders' => $pendingOrders ?? 0,
+            'products' => $totalProducts ?? 0,
+            'customers' => $totalCustomers ?? 0,
+        ];
+    @endphp
+
+    {{-- KPI Summary Grid --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+        <div class="bg-surface border border-border-subtle rounded-2xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-ink-muted">Total Revenue</p>
+            <p class="text-2xl font-semibold tracking-tight text-ink mt-2 tabular-nums">
+                &#8377;{{ number_format((float) ($stats['revenue'] ?? 0), 2) }}
+            </p>
+            <p class="text-xs text-ink-muted mt-1">All completed &amp; COD orders</p>
+        </div>
+
+        <div class="bg-surface border border-border-subtle rounded-2xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-ink-muted">Orders</p>
+            <p class="text-2xl font-semibold tracking-tight text-ink mt-2 tabular-nums">
+                {{ number_format((int) ($stats['orders'] ?? 0)) }}
+            </p>
+            <p class="text-xs text-amber-700 mt-1 tabular-nums">
+                {{ (int) ($stats['pending_orders'] ?? 0) }} awaiting dispatch
+            </p>
+        </div>
+
+        <div class="bg-surface border border-border-subtle rounded-2xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-ink-muted">Catalog</p>
+            <p class="text-2xl font-semibold tracking-tight text-ink mt-2 tabular-nums">
+                {{ number_format((int) ($stats['products'] ?? 0)) }}
+            </p>
+            <p class="text-xs text-ink-muted mt-1">Active boutique pieces</p>
+        </div>
+
+        <div class="bg-surface border border-border-subtle rounded-2xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-ink-muted">Customers</p>
+            <p class="text-2xl font-semibold tracking-tight text-ink mt-2 tabular-nums">
+                {{ number_format((int) ($stats['customers'] ?? 0)) }}
+            </p>
+            <p class="text-xs text-ink-muted mt-1">Registered profiles</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {{-- Recent Orders --}}
+        <div class="xl:col-span-2 bg-surface border border-border-subtle rounded-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-border-subtle flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-semibold text-ink">Recent Orders</h2>
+                    <p class="text-xs text-ink-muted">Latest storefront &amp; GoKwik checkouts</p>
+                </div>
+                @if (Route::has('admin.orders.index'))
+                    <a href="{{ route('admin.orders.index') }}" class="text-xs font-medium text-plum hover:underline">
+                        View all &rarr;
+                    </a>
+                @endif
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-canvas/70 text-[11px] uppercase tracking-wider text-ink-muted border-b border-border-subtle">
+                        <tr>
+                            <th class="px-5 py-3 font-semibold">Order</th>
+                            <th class="px-5 py-3 font-semibold">Customer</th>
+                            <th class="px-5 py-3 font-semibold">Status</th>
+                            <th class="px-5 py-3 font-semibold text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border-subtle">
+                        @forelse ($recentOrders ?? [] as $order)
+                            <tr class="hover:bg-canvas/50 transition-colors">
+                                <td class="px-5 py-3.5 font-medium text-ink">
+                                    @if (Route::has('admin.orders.show'))
+                                        <a href="{{ route('admin.orders.show', $order->id) }}" class="hover:text-plum">
+                                            #{{ $order->order_number ?? $order->id }}
+                                        </a>
+                                    @else
+                                        #{{ $order->order_number ?? $order->id }}
+                                    @endif
+                                </td>
+                                <td class="px-5 py-3.5 text-ink-muted">
+                                    {{ $order->user->name ?? $order->customer_name ?? 'Guest' }}
+                                </td>
+                                <td class="px-5 py-3.5">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-plum-soft text-plum">
+                                        {{ ucfirst((string) ($order->status_label ?? $order->status ?? 'pending')) }}
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3.5 text-right font-medium tabular-nums">
+                                    &#8377;{{ number_format((float) ($order->total_amount ?? 0), 2) }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="px-5 py-10 text-center text-xs text-ink-muted">
+                                    No orders placed yet. New orders will appear here automatically.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {{-- Integrations & Quick Operations --}}
+        <div class="space-y-6">
+            <div class="bg-surface border border-border-subtle rounded-2xl p-5">
+                <h2 class="text-sm font-semibold text-ink mb-4">Connected Services</h2>
+                <ul class="space-y-3 text-xs">
+                    <li class="flex items-center justify-between py-1.5 border-b border-border-subtle/70">
+                        <span class="font-medium text-ink">Razorpay Checkout</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">Configured</span>
+                    </li>
+                    <li class="flex items-center justify-between py-1.5 border-b border-border-subtle/70">
+                        <span class="font-medium text-ink">Shiprocket Logistics</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">Ready</span>
+                    </li>
+                    <li class="flex items-center justify-between py-1.5 border-b border-border-subtle/70">
+                        <span class="font-medium text-ink">GoKwik Smart Cart</span>
+                        <span class="px-2 py-0.5 rounded-full bg-gold-soft text-amber-800 font-medium">Active</span>
+                    </li>
+                    <li class="flex items-center justify-between py-1.5">
+                        <span class="font-medium text-ink">SMS Gateway</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">Connected</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="bg-surface border border-border-subtle rounded-2xl p-5">
+                <h2 class="text-sm font-semibold text-ink mb-3">Quick Actions</h2>
+                <div class="grid grid-cols-2 gap-2.5 text-xs font-medium">
+                    <a href="{{ Route::has('admin.products.create') ? route('admin.products.create') : '#' }}"
+                       class="p-3 rounded-xl border border-border-subtle hover:border-plum hover:bg-plum-soft/40 transition-colors text-center">
+                        Add Product
+                    </a>
+                    <a href="{{ Route::has('admin.categories.index') ? route('admin.categories.index') : '#' }}"
+                       class="p-3 rounded-xl border border-border-subtle hover:border-plum hover:bg-plum-soft/40 transition-colors text-center">
+                        Categories
+                    </a>
+                    <a href="{{ Route::has('admin.lgbtq.index') ? route('admin.lgbtq.index') : '#' }}"
+                       class="p-3 rounded-xl border border-border-subtle hover:border-plum hover:bg-plum-soft/40 transition-colors text-center">
+                        LGBTQ+ Page
+                    </a>
+                    <a href="{{ Route::has('admin.settings.index') ? route('admin.settings.index') : '#' }}"
+                       class="p-3 rounded-xl border border-border-subtle hover:border-plum hover:bg-plum-soft/40 transition-colors text-center">
+                        Settings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection

@@ -1,0 +1,1924 @@
+/* ==========================================================================
+   THE SECRET BOUTIQUE - LUXURY SINDERELLA PRODUCT DETAILS THEME
+   Modernized High-Converting UI for Luxury Apparel, Swimwear & Lingerie
+   ========================================================================== */
+
+:root {
+  --tsb-bg-page: #FFF5F3;
+  --tsb-primary-plum: #78051F;
+  --tsb-primary-dark: #590018;
+  --tsb-blush-accent: #E84A74;
+  --tsb-blush-light: #FFFAF8;
+  --tsb-gold: #D4A13E;
+  --tsb-gold-star: #F2BD50;
+  --tsb-border-subtle: #EBE5E1;
+  --tsb-border-clean: #E2D9D4;
+  --tsb-text-heading: #1A1A1A;
+  --tsb-text-body: #333333;
+  --tsb-text-muted: #737373;
+  --tsb-in-stock: #008060;
+  --tsb-in-stock-bg: #EDF7F4;
+}
+
+/* Ensure sticky positioning works reliably by avoiding overflow-x: hidden */
+html, body {
+  overflow-x: clip !important;
+}
+
+@media (min-width: 992px) {
+  html, body {
+    overflow-x: visible !important;
+  }
+}
+
+/* Base Page Wrapper */
+.shopify-product-details-page,
+.sinderella-product-page {
+  background-color: var(--tsb-bg-page) !important;
+  color: var(--tsb-text-body) !important;
+  font-family: var(--font-m-body-font), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  min-height: 100vh;
+}
+
+.shopify-product-details-page .container {
+  max-width: 1320px !important;
+  padding-left: 18px !important;
+  padding-right: 18px !important;
+}
+
+/* Strict Desktop Hiding of Mobile Dock */
+@media (min-width: 992px) {
+  .sind-mobile-dock,
+  .mobile-bottom-nav,
+  .mobile-sticky-cta,
+  [aria-label="Mobile Bottom Navigation"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   BREADCRUMBS
+   -------------------------------------------------------------------------- */
+.sinderella-breadcrumb-nav {
+  margin-bottom: 20px;
+}
+
+.sinderella-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 13px;
+  color: var(--tsb-text-muted);
+}
+
+.sinderella-breadcrumb a {
+  color: var(--tsb-text-muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.sinderella-breadcrumb a:hover {
+  color: var(--tsb-primary-plum);
+}
+
+.sinderella-breadcrumb .separator {
+  color: #D1CAC3;
+  font-size: 11px;
+}
+
+.sinderella-breadcrumb .current {
+  color: var(--tsb-text-heading);
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   MEDIA GALLERY (100% Edge-to-Edge Full Cover Frame)
+   -------------------------------------------------------------------------- */
+.sticky-image-gallery {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 105px !important;
+  align-self: flex-start !important;
+  height: auto !important;
+  z-index: 15;
+  max-width: 530px;
+}
+
+@media (min-width: 992px) {
+  .product-details-container {
+    display: flex !important;
+    align-items: flex-start !important;
+    position: relative !important;
+  }
+  .sticky-image-gallery {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 105px !important;
+    align-self: flex-start !important;
+    height: auto !important;
+    max-width: 530px !important;
+    z-index: 15 !important;
+  }
+}
+
+.vertical-gallery-layout {
+  display: flex !important;
+  flex-direction: row-reverse !important;
+  justify-content: flex-end !important;
+  align-items: flex-start !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+.main-zoom-image-wrapper {
+  flex: 1 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  aspect-ratio: 3 / 4 !important;
+  height: auto !important;
+  min-height: unset !important;
+  max-height: unset !important;
+  position: relative !important;
+  background-color: #FFF5F3 !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--tsb-border-subtle) !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05) !important;
+  padding: 0 !important;
+  display: block !important;
+}
+
+.main-zoom-image {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: 3 / 4 !important;
+  min-height: unset !important;
+  max-height: unset !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  display: block !important;
+  border-radius: 12px !important;
+  transition: opacity 0.25s ease !important;
+  cursor: crosshair !important;
+}
+
+/* Styled clean Square Zoom preview & lens */
+.xzoom-preview {
+  width: 460px !important;
+  height: 460px !important;
+  max-width: 460px !important;
+  max-height: 460px !important;
+  aspect-ratio: 1 / 1 !important;
+  border: 1px solid var(--tsb-border-clean) !important;
+  background-color: #FFF5F3 !important;
+  background: #FFF5F3 !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.16) !important;
+  border-radius: 12px !important;
+  z-index: 9999 !important;
+  overflow: hidden !important;
+}
+
+.xzoom-preview img {
+  background: transparent !important;
+  min-width: 100% !important;
+  min-height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+.xzoom-lens {
+  border: 1.5px solid var(--tsb-primary-plum) !important;
+  background: rgba(120, 5, 31, 0.12) !important;
+  border-radius: 6px !important;
+  cursor: crosshair !important;
+  box-shadow: 0 0 10px rgba(120, 5, 31, 0.2) !important;
+}
+
+.xzoom-source {
+  background: transparent !important;
+}
+
+.gallery-badge-wrapper {
+  z-index: 5;
+  pointer-events: none;
+}
+
+.vertical-thumbnails {
+  width: 68px !important;
+  flex-shrink: 0 !important;
+  max-height: 100% !important;
+  overflow-y: auto !important;
+  scrollbar-width: none !important;
+}
+
+.vertical-thumbnails::-webkit-scrollbar {
+  display: none !important;
+}
+
+.vertical-thumbnails .media-item-nav {
+  display: block !important;
+  width: 68px !important;
+  height: 68px !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  border: 1.5px solid var(--tsb-border-subtle) !important;
+  background: #FFF5F3 !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+  margin-bottom: 8px !important;
+  padding: 2px !important;
+}
+
+.vertical-thumbnails .media-item-nav img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 6px !important;
+  opacity: 0.75 !important;
+  transition: opacity 0.2s ease !important;
+  display: block !important;
+}
+
+.vertical-thumbnails .media-item-nav:hover img,
+.vertical-thumbnails .media-item-nav.active img,
+.vertical-thumbnails .media-item-nav img.xactive {
+  opacity: 1 !important;
+}
+
+.vertical-thumbnails .media-item-nav:hover,
+.vertical-thumbnails .media-item-nav.active,
+.vertical-thumbnails .media-item-nav.xactive {
+  border-color: var(--tsb-primary-plum) !important;
+  box-shadow: 0 0 0 1.5px var(--tsb-primary-plum), 0 2px 6px rgba(120, 5, 31, 0.15) !important;
+}
+
+
+
+/* --------------------------------------------------------------------------
+   RIGHT COLUMN: LUXURY PRODUCT DETAILS & PURCHASE FORM
+   -------------------------------------------------------------------------- */
+.product-details-content {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* 1. Category Tag */
+.product-category-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--tsb-primary-plum);
+  background: #F8EDED;
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+
+.product-category-badge:hover {
+  color: var(--tsb-primary-dark);
+}
+
+.product-sku-tag {
+  font-size: 12px;
+}
+
+/* 2. Product Title */
+.product-title {
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif !important;
+  font-size: clamp(24px, 2.4vw, 32px) !important;
+  font-weight: 500 !important;
+  color: var(--tsb-text-heading) !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* 3. Rating & Reviews */
+.product-rating-row {
+  font-size: 13.5px;
+}
+
+.star-rating {
+  color: var(--tsb-gold-star) !important;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.rating-count-link {
+  color: var(--tsb-text-body);
+  transition: color 0.2s ease;
+}
+
+.rating-count-link:hover {
+  color: var(--tsb-primary-plum);
+}
+
+.badge-social-verified {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #008060;
+  background: #EDF7F4;
+  border: 1px solid #C4E7DB;
+  padding: 2px 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 4. Price & Badges (Refined Luxury Standards: Elegant, Balanced & Non-Bulky) */
+.product-price-section {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-bottom: 6px !important;
+}
+
+.product-details .product-price,
+.product-price-section .product-price,
+.product-price {
+  font-family: var(--font-m-body-font), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  color: var(--tsb-primary-plum, #78051F) !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.2 !important;
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+}
+
+.product-details .product-price .sale-price,
+.product-price .sale-price {
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  color: var(--tsb-primary-plum, #78051F) !important;
+  line-height: 1.2 !important;
+  display: inline-block !important;
+}
+
+.product-details .product-price del,
+.product-price-section .product-price del,
+.product-price del,
+del.regular-price {
+  font-size: 16px !important;
+  color: #777777 !important;
+  font-weight: 400 !important;
+  text-decoration: line-through !important;
+  margin-left: 6px !important;
+  line-height: 1.2 !important;
+}
+
+.tax-shipping-note {
+  font-size: 12.5px;
+  color: var(--tsb-text-muted);
+}
+
+.product-divider {
+  border-color: var(--tsb-border-subtle);
+  opacity: 0.8;
+}
+
+/* 5. Summary */
+.product-summary {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #4A4A4A;
+}
+
+/* 6. Variant Attribute Selection */
+.attribute-label-text {
+  font-size: 13px;
+  color: var(--tsb-text-heading);
+  font-weight: 500;
+}
+
+.selected-attr-label {
+  font-weight: 700;
+  color: var(--tsb-primary-plum);
+}
+
+.sinderella-size-guide-btn {
+  background: transparent;
+  border: none;
+  font-size: 12.5px;
+  color: var(--tsb-primary-plum);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  transition: color 0.2s ease;
+}
+
+.sinderella-size-guide-btn:hover {
+  color: var(--tsb-primary-dark);
+}
+
+.sinderella-variant-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  outline: none !important;
+}
+
+.sinderella-variant-btn .color-attribute {
+  width: 34px;
+  height: 34px;
+  display: block;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  position: relative;
+}
+
+.sinderella-variant-btn:hover .color-attribute {
+  transform: scale(1.12);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.sinderella-variant-btn.active .color-attribute,
+.attributeBtn.active .color-attribute {
+  box-shadow: 0 0 0 2.5px #FFF5F3, 0 0 0 5px var(--tsb-primary-plum) !important;
+  border-color: #FFFFFF !important;
+  transform: scale(1.08);
+}
+
+.sinderella-variant-btn.disabled,
+.attributeBtn.disabled {
+  opacity: 0.35 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  position: relative;
+}
+
+.sinderella-variant-btn.disabled .text-attribute::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: #A0A0A0;
+  transform: rotate(-25deg);
+}
+
+.sinderella-variant-btn .text-attribute {
+  min-width: 56px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1.5px solid var(--tsb-border-clean);
+  background: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--tsb-text-heading);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.sinderella-variant-btn:hover .text-attribute {
+  border-color: var(--tsb-primary-plum);
+  color: var(--tsb-primary-plum);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(120, 5, 31, 0.12);
+}
+
+.sinderella-variant-btn.active .text-attribute,
+.attributeBtn.active .text-attribute {
+  background: linear-gradient(135deg, #78051F 0%, #590018 100%) !important;
+  color: #FFFFFF !important;
+  border-color: var(--tsb-primary-plum) !important;
+  box-shadow: 0 4px 14px rgba(120, 5, 31, 0.32) !important;
+  transform: translateY(-1px);
+  animation: tsb-attr-pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.sinderella-variant-btn.active .color-attribute,
+.attributeBtn.active .color-attribute {
+  animation: tsb-attr-pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+@keyframes tsb-attr-pop {
+  0% { transform: scale(0.92); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* 7. High-Converting Purchase Action Box */
+.product-purchase-box {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.sinderella-qty-wrapper {
+  flex-shrink: 0;
+}
+
+.sinderella-qty-wrapper .product-quantity-input,
+.sinderella-qty-wrapper .quantity,
+.sinderella-qty-wrapper .quantity-input {
+  display: flex !important;
+  align-items: center !important;
+  height: 50px !important;
+  border: 1.5px solid var(--tsb-border-clean) !important;
+  border-radius: 999px !important;
+  background: #FFFFFF !important;
+  padding: 0 6px !important;
+  box-sizing: border-box !important;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+
+.sinderella-qty-wrapper .product-quantity-input:focus-within {
+  border-color: var(--tsb-primary-plum) !important;
+  box-shadow: 0 0 0 3px rgba(120, 5, 31, 0.12) !important;
+}
+
+.sinderella-qty-wrapper button.qtyButton,
+.sinderella-qty-wrapper .quantity-input button {
+  width: 36px !important;
+  height: 36px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #333333 !important;
+  font-size: 16px !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
+
+.sinderella-qty-wrapper button.qtyButton:hover {
+  background: rgba(120, 5, 31, 0.1) !important;
+  color: var(--tsb-primary-plum) !important;
+}
+
+.sinderella-qty-wrapper button.qtyButton:active {
+  transform: scale(0.9) !important;
+}
+
+.sinderella-qty-wrapper input.quantity-field,
+.sinderella-qty-wrapper .quantity-input input {
+  width: 40px !important;
+  height: 100% !important;
+  border: none !important;
+  background: transparent !important;
+  text-align: center !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  color: #1A1A1A !important;
+  padding: 0 !important;
+  outline: none !important;
+}
+
+.sinderella-btn-cart {
+  height: 50px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #78051F 0%, #590018 100%) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+  border: none !important;
+  box-shadow: 0 6px 18px rgba(120, 5, 31, 0.28) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.sinderella-btn-cart:hover {
+  background: linear-gradient(135deg, #8E0624 0%, #68001C 100%) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 24px rgba(120, 5, 31, 0.42) !important;
+}
+
+.sinderella-btn-cart:active {
+  transform: scale(0.98) !important;
+}
+
+.sinderella-btn-buynow {
+  height: 48px !important;
+  border-radius: 999px !important;
+  background: #181818 !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  letter-spacing: 0.5px !important;
+  border: 1.5px solid #181818 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+}
+
+.sinderella-btn-buynow i {
+  color: #F2BD50 !important;
+  font-size: 17px !important;
+}
+
+.sinderella-btn-buynow:hover {
+  background: #000000 !important;
+  border-color: #D4A13E !important;
+  color: #FFFFFF !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 22px rgba(212, 161, 62, 0.25) !important;
+}
+
+.sinderella-btn-buynow:active {
+  transform: scale(0.98) !important;
+}
+
+.sinderella-btn-wishlist {
+  width: 50px !important;
+  height: 50px !important;
+  flex-shrink: 0 !important;
+  border-radius: 999px !important;
+  border: 1.5px solid var(--tsb-border-clean) !important;
+  background: #FFFFFF !important;
+  color: var(--tsb-primary-plum) !important;
+  font-size: 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+
+.sinderella-btn-wishlist:hover {
+  border-color: var(--tsb-primary-plum) !important;
+  background: #FFF5F3 !important;
+  color: var(--tsb-primary-plum) !important;
+  transform: translateY(-2px) !important;
+}
+
+.sinderella-btn-wishlist:active {
+  transform: scale(0.92) !important;
+}
+
+/* 7b. Luxury Review Cards & Empty State */
+.sinderella-review-card {
+  background: #FFFFFF !important;
+  border: 1px solid var(--tsb-border-clean) !important;
+  border-radius: 12px !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sinderella-review-card:hover {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06) !important;
+}
+
+.review-avatar-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #78051F 0%, #E84A74 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.sinderella-empty-reviews {
+  background: #FFFFFF !important;
+  border: 1.5px dashed var(--tsb-border-clean) !important;
+  border-radius: 14px !important;
+  padding: 30px 20px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02) !important;
+}
+
+.empty-review-stars i {
+  color: #F2BD50 !important;
+  margin: 0 1px;
+}
+
+/* ==========================================================================
+   8. ULTRA-PREMIUM REDESIGNED ELEMENTS (SHOPIFY PLUS / DTC LUXURY STANDARDS)
+   ========================================================================== */
+
+/* Savings Pill Badge (Refined Luxury Standards: Clean, Crisp & Perfectly Proportioned) */
+.badge-savings-pill {
+  background: #E53935 !important;
+  color: #FFFFFF !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.4px !important;
+  padding: 2.5px 8px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-transform: uppercase !important;
+  box-shadow: 0 1px 3px rgba(229, 57, 53, 0.2) !important;
+  line-height: 1 !important;
+  margin-left: 6px !important;
+  align-self: center !important;
+}
+
+/* Urgency Indicator (Image 3 style) */
+.sinderella-urgency-strip {
+  background: #FFF2F4 !important;
+  border: 1px solid rgba(120, 5, 31, 0.12) !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  font-size: 12.5px !important;
+  color: #68001C !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+/* --------------------------------------------------------------------------
+   LUXURY TRUST ROW (Spacious, Minimal & High-Converting - Orion Reference)
+   -------------------------------------------------------------------------- */
+.luxury-trust-row {
+  margin: 22px 0 18px !important;
+  padding: 0 !important;
+}
+
+.trust-badge-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 12px 6px !important;
+  border-radius: 10px !important;
+  background: #FFFBF9 !important;
+  border: 1px solid #F0EAE6 !important;
+  transition: all 0.25s ease !important;
+}
+
+.trust-badge-item:hover {
+  background: #FFF5F2 !important;
+  border-color: #E6D8D2 !important;
+  transform: translateY(-1px) !important;
+}
+
+.trust-badge-item .trust-icon {
+  font-size: 22px !important;
+  color: var(--tsb-primary-plum, #78051F) !important;
+  line-height: 1 !important;
+}
+
+.trust-badge-item .trust-label {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: #3A3A3A !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+}
+
+/* --------------------------------------------------------------------------
+   LUXURY DELIVERY & COD CHECKER CARD (Single Seamless Card, Not Box-in-Box)
+   -------------------------------------------------------------------------- */
+.luxury-delivery-card {
+  background: #FFFFFF !important;
+  border: 1.5px solid #EAE5E1 !important;
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  margin: 18px 0 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02) !important;
+}
+
+.delivery-card-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 10px !important;
+}
+
+.delivery-card-header .delivery-title {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #2D2D2D !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.delivery-card-header .dispatch-badge {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #008060 !important;
+  background: #EDF7F4 !important;
+  border: 1px solid #C4E7DB !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.delivery-input-wrap {
+  display: flex !important;
+  align-items: center !important;
+  border: 1.5px solid #DFD9D4 !important;
+  border-radius: 8px !important;
+  background: #FFFFFF !important;
+  overflow: hidden !important;
+  height: 42px !important;
+  transition: all 0.2s ease !important;
+}
+
+.delivery-input-wrap:focus-within {
+  border-color: var(--tsb-primary-plum, #78051F) !important;
+  box-shadow: 0 0 0 3px rgba(120, 5, 31, 0.08) !important;
+}
+
+.delivery-input {
+  flex: 1 !important;
+  border: none !important;
+  outline: none !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+  color: #222222 !important;
+  background: transparent !important;
+  height: 100% !important;
+  font-family: inherit !important;
+}
+
+.delivery-input::placeholder {
+  color: #8C8C8C !important;
+  font-size: 12.5px !important;
+}
+
+.delivery-btn {
+  background: var(--tsb-primary-plum, #78051F) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  padding: 0 20px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px !important;
+  height: 100% !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.delivery-btn:hover {
+  background: #5A0014 !important;
+  color: #FFFFFF !important;
+}
+
+.delivery-status-msg {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  margin-top: 8px !important;
+}
+
+/* --------------------------------------------------------------------------
+   LUXURY SOCIAL SHARE BAR (Clean, Single Row, No Duplicate Text)
+   -------------------------------------------------------------------------- */
+.product-share-bar {
+  margin-top: 22px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid #ECE7E3 !important;
+}
+
+.share-pill-btn {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #F5F1EE !important;
+  color: #555555 !important;
+  font-size: 13px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+  border: 1px solid transparent !important;
+}
+
+.share-pill-btn:hover {
+  background: var(--tsb-primary-plum, #78051F) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 3px 8px rgba(120, 5, 31, 0.25) !important;
+}
+
+/* --------------------------------------------------------------------------
+   LUXURY EDITORIAL UNDERLINE TABS (Beauty Shop & Luxury DTC Standards)
+   -------------------------------------------------------------------------- */
+.luxury-editorial-tabs {
+  border-bottom: 1.5px solid #EAE4DF !important;
+  gap: 0 !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  padding: 0 !important;
+  margin-bottom: 24px !important;
+}
+
+.luxury-editorial-tabs::-webkit-scrollbar {
+  display: none !important;
+}
+
+.luxury-editorial-tabs .nav-link {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2.5px solid transparent !important;
+  border-radius: 0 !important;
+  color: #6E6E6E !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  padding: 12px 24px !important;
+  position: relative !important;
+  white-space: nowrap !important;
+  transition: all 0.2s ease !important;
+  box-shadow: none !important;
+}
+
+.luxury-editorial-tabs .nav-link:hover {
+  color: #1A1A1A !important;
+}
+
+.luxury-editorial-tabs .nav-link.active {
+  color: var(--tsb-primary-plum, #78051F) !important;
+  font-weight: 700 !important;
+  border-bottom: 2.5px solid var(--tsb-primary-plum, #78051F) !important;
+  margin-bottom: -1.5px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.luxury-tab-content-card {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 10px 0 20px !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 767px) {
+  .luxury-tab-content-card {
+    padding: 10px 0 !important;
+  }
+}
+
+/* Atelier Craftsmanship Highlights Card */
+.atelier-summary-card {
+  background: rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(120, 5, 31, 0.12) !important;
+  border-radius: 12px !important;
+  padding: 24px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02) !important;
+}
+
+.atelier-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--tsb-primary-plum, #78051F);
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.atelier-feature-item {
+  font-size: 12.5px;
+  color: #444444;
+  line-height: 1.45;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.atelier-feature-item i {
+  color: var(--tsb-primary-plum, #78051F);
+  font-size: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   LUXURY REVIEWS CONTAINER & TESTIMONIAL CARDS (Orion Reference)
+   -------------------------------------------------------------------------- */
+.luxury-reviews-container {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 10px 0 20px !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 767px) {
+  .luxury-reviews-container {
+    padding: 10px 0 !important;
+  }
+}
+
+.luxury-testimonial-card {
+  background: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(120, 5, 31, 0.08) !important;
+  border-radius: 12px !important;
+  padding: 20px !important;
+  transition: all 0.25s ease !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02) !important;
+}
+
+.luxury-testimonial-card:hover {
+  background: #FFFFFF !important;
+  border-color: rgba(120, 5, 31, 0.2) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 18px rgba(120, 5, 31, 0.08) !important;
+}
+
+.testimonial-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--tsb-primary-plum, #78051F);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Big Review Score Hero (Image 1 & 2 style) */
+.review-big-score {
+  font-size: 56px !important;
+  font-weight: 800 !important;
+  color: #1A1A1A !important;
+  line-height: 1 !important;
+}
+
+.border-end-md {
+  border-right: 1px solid var(--tsb-border-clean);
+}
+
+@media (max-width: 767px) {
+  .border-end-md {
+    border-right: none;
+    border-bottom: 1px solid var(--tsb-border-clean);
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+  }
+}
+
+.shipping-card {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border: 1px solid rgba(120, 5, 31, 0.1) !important;
+  border-radius: 12px !important;
+  transition: all 0.25s ease !important;
+}
+
+.shipping-card:hover {
+  background: #FFFFFF !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 14px rgba(120, 5, 31, 0.08) !important;
+}
+
+.sinderella-faq-accordion .accordion-item {
+  background: rgba(255, 255, 255, 0.75) !important;
+  border: 1px solid rgba(120, 5, 31, 0.1) !important;
+  border-radius: 10px !important;
+  margin-bottom: 12px !important;
+  overflow: hidden !important;
+}
+
+.sinderella-faq-accordion .accordion-button {
+  background: transparent !important;
+  color: #1A1A1A !important;
+  border: none !important;
+  padding: 16px 20px !important;
+}
+
+.sinderella-faq-accordion .accordion-button:not(.collapsed) {
+  background: rgba(120, 5, 31, 0.06) !important;
+  color: var(--tsb-primary-plum, #78051F) !important;
+}
+  background: #FFF5F3 !important;
+  color: var(--tsb-primary-plum) !important;
+  transform: translateY(-1px) !important;
+}
+
+.sinderella-btn-wishlist.active {
+  background: var(--tsb-primary-plum) !important;
+  border-color: var(--tsb-primary-plum) !important;
+  color: #FFFFFF !important;
+}
+  border-radius: 6px;
+  border: 1.5px solid var(--tsb-border-clean);
+  background: #FFFFFF;
+  color: var(--tsb-primary-plum);
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.sinderella-btn-wishlist:hover,
+.sinderella-btn-wishlist.active {
+  background: #FFF5F3;
+  border-color: var(--tsb-primary-plum);
+  color: var(--tsb-primary-plum);
+}
+
+/* 8. Pincode Card */
+.sinderella-pincode-card {
+  background: #FFFFFF;
+  border: 1px solid var(--tsb-border-subtle);
+  border-radius: 6px;
+  padding: 12px 14px;
+}
+
+.pincode-input-group {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid var(--tsb-border-clean);
+  border-radius: 6px;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+.pincode-field {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  background: transparent;
+}
+
+.pincode-btn {
+  background: var(--tsb-primary-plum);
+  color: #FFFFFF;
+  border: none;
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.pincode-btn:hover {
+  background: var(--tsb-primary-dark);
+}
+
+/* 9. Signature 4-Pillar Luxury Trust Grid */
+.sinderella-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .sinderella-trust-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.trust-badge-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--tsb-border-subtle);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.trust-badge-item i {
+  font-size: 24px;
+  color: var(--tsb-primary-plum);
+  flex-shrink: 0;
+}
+
+.trust-badge-item div {
+  display: flex;
+  flex-direction: column;
+}
+
+.trust-badge-item strong {
+  font-size: 12px;
+  color: var(--tsb-text-heading);
+  line-height: 1.2;
+}
+
+.trust-badge-item span {
+  font-size: 11px;
+  color: var(--tsb-text-muted);
+}
+
+/* 10. Boutique Special Promotional Banner */
+.sinderella-offer-box {
+  background: #FFF7F8;
+  border: 1px solid #F5D3DB;
+  border-radius: 6px;
+  padding: 12px 14px;
+}
+
+.offer-sparkle {
+  font-size: 18px;
+}
+
+.offer-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tsb-primary-plum);
+  line-height: 1.2;
+}
+
+.offer-desc {
+  font-size: 12px;
+  color: #555555;
+  margin-top: 2px;
+}
+
+/* 11. Sinderella Accordions */
+.sinderella-accordion-item {
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid var(--tsb-border-subtle) !important;
+  border-radius: 0 !important;
+}
+
+.sinderella-accordion-item:last-child {
+  border-bottom: 1px solid var(--tsb-border-subtle) !important;
+}
+
+.sinderella-acc-heading {
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--tsb-text-heading);
+  letter-spacing: -0.01em;
+}
+
+.sinderella-accordion-item .accordion-button {
+  padding: 14px 0 !important;
+}
+
+.sinderella-accordion-item .accordion-button:not(.collapsed) .sinderella-acc-heading {
+  color: var(--tsb-primary-plum);
+}
+
+/* 12. Cross Sell Section */
+.sinderella-cross-sell {
+  padding: 30px 0 10px 0;
+}
+
+.cross-sell-pretitle {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: var(--tsb-primary-plum);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.cross-sell-title {
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 500;
+  color: var(--tsb-text-heading);
+  margin-bottom: 6px;
+}
+
+.cross-sell-subtitle {
+  font-size: 13.5px;
+  color: var(--tsb-text-muted);
+}
+
+/* 13. Size Guide Modal */
+.sinderella-modal-content {
+  border-radius: 8px;
+  border: 1px solid var(--tsb-border-subtle);
+  background: #FFFFFF;
+}
+
+.size-guide-pills .nav-link {
+  color: var(--tsb-text-body);
+  border: 1px solid var(--tsb-border-clean);
+  border-radius: 4px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-right: 8px;
+}
+
+.size-guide-pills .nav-link.active {
+  background-color: var(--tsb-primary-plum) !important;
+  color: #FFFFFF !important;
+  border-color: var(--tsb-primary-plum) !important;
+}
+
+.sinderella-size-table th {
+  background: #FAF6F5 !important;
+  color: var(--tsb-text-heading) !important;
+  font-weight: 600;
+  font-size: 12.5px;
+  padding: 8px 10px;
+}
+
+.sinderella-size-table td {
+  font-size: 12.5px;
+  color: #444444;
+  padding: 8px 10px;
+}
+
+/* 14. Mobile Sticky Bottom CTA Bar */
+.mobile-sticky-cta {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #FFFFFF;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
+  z-index: 1040;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border-top: 1px solid var(--tsb-border-subtle);
+}
+
+.mobile-sticky-cta.show {
+  transform: translateY(0);
+}
+
+.sticky-cta-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid var(--tsb-border-subtle);
+  flex-shrink: 0;
+}
+
+.sticky-cta-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tsb-text-heading);
+  line-height: 1.2;
+  max-width: 170px;
+}
+
+.sticky-cta-price {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tsb-primary-plum);
+}
+
+/* ==========================================================================
+   15. COMPREHENSIVE RESPONSIVE STYLES (Mobile, Tablet & Small Devices)
+   ========================================================================== */
+
+/* Tablets & Small Laptops (<= 991px) */
+@media (max-width: 991px) {
+  .shopify-product-details-page {
+    padding-top: 14px !important;
+  }
+
+  .product-details-content {
+    margin-top: 8px !important;
+    padding-left: 0 !important;
+  }
+
+  .sticky-image-gallery {
+    position: static !important;
+    top: 0 !important;
+    margin-bottom: 20px !important;
+    max-width: 100% !important;
+  }
+
+  .vertical-gallery-layout {
+    flex-direction: column !important;
+    gap: 12px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    align-items: stretch !important;
+  }
+
+  .main-zoom-image-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    aspect-ratio: 3 / 4 !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    background-color: #FFF5F3 !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05) !important;
+    display: block !important;
+  }
+
+  .main-zoom-image {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    aspect-ratio: 3 / 4 !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    border-radius: 14px !important;
+    cursor: default !important;
+    display: block !important;
+  }
+
+  .vertical-thumbnails {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    max-height: none !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: 6px !important;
+  }
+
+  .thumbnail-slider-track {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    gap: 10px !important;
+  }
+
+  .vertical-thumbnails .media-item-nav {
+    width: 56px !important;
+    height: 74px !important;
+    aspect-ratio: 3 / 4 !important;
+    flex-shrink: 0 !important;
+    margin-bottom: 0 !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+  }
+
+  .vertical-thumbnails .media-item-nav img {
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: 3 / 4 !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    border-radius: 6px !important;
+  }
+
+  /* Hide dock when mobile CTA is active */
+  body:has(#mobileStickyCta.show) .sind-mobile-dock {
+    transform: translateY(100%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .mobile-sticky-cta.show {
+    z-index: 1060 !important;
+  }
+
+  /* Completely disable xzoom lens & preview box on mobile & tablets */
+  .xzoom-preview,
+  .xzoom-lens,
+  .xzoom-source,
+  .xzoom-loading {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    max-width: 0 !important;
+    max-height: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* Mobile Phones (<= 767px) */
+@media (max-width: 767px) {
+  .shopify-product-details-page {
+    padding-top: 10px !important;
+    padding-bottom: 75px !important;
+  }
+
+  .shopify-product-details-page .container {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  /* Breadcrumbs */
+  .sinderella-breadcrumb-nav {
+    margin-bottom: 14px !important;
+  }
+
+  .sinderella-breadcrumb {
+    font-size: 11.5px !important;
+    gap: 4px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: 2px !important;
+  }
+
+  .sinderella-breadcrumb li {
+    white-space: nowrap !important;
+  }
+
+  /* Product Title */
+  .product-title {
+    font-size: 22px !important;
+    line-height: 1.3 !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Price Row */
+  .product-price-section {
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .product-details .product-price,
+  .product-price-section .product-price,
+  .product-price,
+  .product-details .product-price .sale-price,
+  .product-price .sale-price {
+    font-size: 22px !important;
+  }
+
+  .product-details .product-price del,
+  .product-price-section .product-price del,
+  .product-price del,
+  del.regular-price {
+    font-size: 14.5px !important;
+    margin-left: 4px !important;
+  }
+
+  .badge-savings-pill {
+    font-size: 10px !important;
+    padding: 2px 7px !important;
+    margin-left: 4px !important;
+  }
+
+  .tax-shipping-note {
+    font-size: 11.5px !important;
+    margin-bottom: 12px !important;
+  }
+
+  /* Variant Selection */
+  .attribute-label-text {
+    font-size: 12.5px !important;
+  }
+
+  .sinderella-variant-btn .color-attribute {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .attributeBtn {
+    min-width: 44px !important;
+    height: 36px !important;
+    font-size: 13px !important;
+    padding: 0 10px !important;
+  }
+
+  /* Purchase Action Block */
+  .product-purchase-box {
+    margin-bottom: 14px !important;
+  }
+
+  .sinderella-qty-wrapper {
+    width: 95px !important;
+  }
+
+  .sinderella-qty-wrapper .product-quantity-input,
+  .sinderella-qty-wrapper .quantity,
+  .sinderella-qty-wrapper .quantity-input {
+    height: 46px !important;
+    padding: 0 4px !important;
+  }
+
+  .sinderella-qty-wrapper button.qtyButton,
+  .sinderella-qty-wrapper .quantity-input button {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 14px !important;
+  }
+
+  .sinderella-qty-wrapper input.quantity-field,
+  .sinderella-qty-wrapper .quantity-input input {
+    width: 32px !important;
+    font-size: 14px !important;
+  }
+
+  .sinderella-btn-cart {
+    height: 46px !important;
+    font-size: 13px !important;
+    padding: 0 10px !important;
+    letter-spacing: 0.3px !important;
+  }
+
+  .sinderella-btn-wishlist {
+    width: 46px !important;
+    height: 46px !important;
+    font-size: 18px !important;
+  }
+
+  .sinderella-btn-buynow {
+    height: 46px !important;
+    font-size: 13px !important;
+  }
+
+  /* Luxury Trust Row */
+  .luxury-trust-row {
+    margin: 16px 0 14px !important;
+  }
+
+  .trust-badge-item {
+    padding: 8px 3px !important;
+    gap: 3px !important;
+    border-radius: 8px !important;
+  }
+
+  .trust-badge-item .trust-icon {
+    font-size: 18px !important;
+  }
+
+  .trust-badge-item .trust-label {
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    word-break: break-word !important;
+  }
+
+  /* Delivery Checker Card */
+  .luxury-delivery-card {
+    padding: 12px 14px !important;
+    margin: 14px 0 !important;
+    border-radius: 10px !important;
+  }
+
+  .delivery-card-header {
+    margin-bottom: 8px !important;
+  }
+
+  .delivery-card-header .delivery-title {
+    font-size: 12px !important;
+  }
+
+  .delivery-card-header .dispatch-badge {
+    font-size: 10px !important;
+    padding: 1.5px 6px !important;
+  }
+
+  .delivery-input-wrap {
+    height: 40px !important;
+  }
+
+  .delivery-input {
+    font-size: 12.5px !important;
+    padding: 0 10px !important;
+  }
+
+  .delivery-btn {
+    padding: 0 16px !important;
+    font-size: 12px !important;
+  }
+
+  /* Social Share Bar */
+  .product-share-bar {
+    margin-top: 16px !important;
+    padding-top: 12px !important;
+  }
+
+  .share-pill-btn {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 12px !important;
+  }
+
+  /* Luxury Underline Tabs */
+  .luxury-editorial-tabs {
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 0 2px !important;
+    margin-bottom: 16px !important;
+    gap: 0 !important;
+  }
+
+  .luxury-editorial-tabs .nav-link {
+    padding: 10px 14px !important;
+    font-size: 13.5px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Tab Content */
+  .luxury-tab-content-card {
+    padding: 6px 0 14px !important;
+  }
+
+  .product-description-content {
+    font-size: 13.5px !important;
+    line-height: 1.65 !important;
+  }
+
+  .atelier-summary-card {
+    padding: 16px !important;
+    margin-top: 16px !important;
+    border-radius: 10px !important;
+  }
+
+  .atelier-feature-item {
+    font-size: 12px !important;
+    margin-bottom: 8px !important;
+    gap: 8px !important;
+  }
+
+  .shipping-card {
+    padding: 14px !important;
+    margin-bottom: 8px !important;
+    border-radius: 10px !important;
+  }
+
+  .sinderella-faq-accordion .accordion-button {
+    padding: 12px 14px !important;
+    font-size: 13px !important;
+  }
+
+  .sinderella-faq-accordion .accordion-body {
+    padding: 12px 14px !important;
+    font-size: 12.5px !important;
+  }
+
+  /* Customer Reviews Mobile Swipe Carousel & Spacing */
+  #reviewsSectionCol {
+    margin-top: 18px !important;
+    padding-top: 0 !important;
+  }
+
+  #crossSellSectionCol {
+    margin-top: 20px !important;
+    padding-top: 0 !important;
+  }
+
+  .luxury-reviews-container {
+    padding: 0 0 4px !important;
+  }
+
+  .luxury-reviews-container h3 {
+    font-size: 19px !important;
+  }
+
+  .reviews-slider-wrap {
+    width: 100% !important;
+    overflow: hidden !important;
+    margin: 0 -4px !important;
+    padding: 2px 4px 6px 4px !important;
+  }
+
+  .luxury-reviews-slider-track {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    -webkit-overflow-scrolling: touch !important;
+    gap: 12px !important;
+    padding: 4px 2px 10px 2px !important;
+    margin: 0 !important;
+    scrollbar-width: none !important;
+  }
+
+  .luxury-reviews-slider-track::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .review-slide-col {
+    flex: 0 0 84% !important;
+    max-width: 84% !important;
+    width: 84% !important;
+    scroll-snap-align: start !important;
+    padding: 0 !important;
+  }
+
+  .luxury-testimonial-card {
+    padding: 15px !important;
+    margin-bottom: 0 !important;
+    height: 100% !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid rgba(120, 5, 31, 0.12) !important;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04) !important;
+  }
+
+  .luxury-testimonial-card p {
+    font-size: 12.5px !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Mobile Sticky Bottom CTA */
+  .mobile-sticky-cta {
+    padding-bottom: env(safe-area-inset-bottom, 8px) !important;
+  }
+
+  .sticky-cta-thumb {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .sticky-cta-title {
+    font-size: 11.5px !important;
+    max-width: 120px !important;
+  }
+
+  .sticky-cta-price {
+    font-size: 12px !important;
+  }
+
+  .sticky-buy-trigger {
+    font-size: 12px !important;
+    padding: 6px 12px !important;
+    height: 36px !important;
+  }
+}
+
+/* Small Screens / iPhone SE (<= 400px) */
+@media (max-width: 400px) {
+  .vertical-thumbnails .media-item-nav {
+    width: 48px !important;
+    height: 64px !important;
+  }
+
+  .product-title {
+    font-size: 20px !important;
+  }
+
+  .sinderella-qty-wrapper {
+    width: 86px !important;
+  }
+
+  .sinderella-qty-wrapper button.qtyButton,
+  .sinderella-qty-wrapper .quantity-input button {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 12px !important;
+  }
+
+  .sinderella-qty-wrapper input.quantity-field,
+  .sinderella-qty-wrapper .quantity-input input {
+    width: 28px !important;
+    font-size: 13px !important;
+  }
+
+  .sinderella-btn-cart {
+    font-size: 12px !important;
+    padding: 0 6px !important;
+  }
+
+  .sinderella-btn-wishlist {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  .sinderella-btn-buynow {
+    height: 44px !important;
+    font-size: 12.5px !important;
+  }
+
+  .luxury-editorial-tabs .nav-link {
+    padding: 8px 12px !important;
+    font-size: 12.5px !important;
+  }
+
+  .trust-badge-item .trust-label {
+    font-size: 9px !important;
+  }
+}

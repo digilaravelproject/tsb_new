@@ -1,0 +1,2917 @@
+/* ==========================================================================
+   THE SECRET BOUTIQUE - LUXURY PRODUCTS CATALOG STYLING
+   Harmonized with Home Page (.ola-card) + Full-Width Catalog + Side Filter Drawer
+   ========================================================================== */
+
+:root {
+  /* Official Brand Colour Palette */
+  --color-primary: #78051F;    /* Deep Burgundy – Primary (Logo background & main text) */
+  --color-secondary: #590018;  /* Wine Maroon – Secondary (Dark accents & headings) */
+  --color-accent: #D4A13E;     /* Metallic Gold – Accent (Icons, borders) */
+  --color-highlight: #F2BD50;  /* Bright Gold – Highlight */
+  --color-bg-main: #FFF5F3;    /* Soft Blush – Background (Main website background) */
+  --color-bg-light: #FFFAF5;   /* Ivory White – Background (Light sections & cards) */
+
+  /* Typography – Raw tokens from sinderella.in (Peek Engine) */
+  --font-cormorant: Cormorant, serif;
+  --font-m-body-font: M-Body-Font, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-32: 32px;
+  --text-42: 42px;
+
+  --heading-font: var(--font-cormorant);
+  --body-font: var(--font-m-body-font);
+
+  --tsb-bg-dominant: #FFF5F3;          /* Soft Blush */
+  --tsb-bg-card: #FFFAF5;              /* Ivory White */
+  --tsb-bg-thumb: #FFFFFF;             /* Crisp photo canvas */
+  
+  --tsb-primary-plum: #78051F;         /* Deep Burgundy */
+  --tsb-primary-dark: #590018;         /* Wine Maroon */
+  
+  --tsb-blush-accent: #E84A74;         /* Silk Rose */
+  --tsb-blush-light: #FFFAF5;          /* Petal Pink tint */
+  --tsb-blush-border: #F3E5E0;         /* Soft warm ivory divider */
+  
+  --tsb-gold-accent: #D4A13E;          /* Metallic Gold */
+  
+  --tsb-text-main: #1B1214;            /* High fashion espresso */
+  --tsb-text-muted: #827076;           /* Editorial soft grey */
+  --tsb-text-light: #A38C94;
+  
+  --tsb-card-radius: 4px;
+  --tsb-transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  --tsb-shadow-sm: none;
+  --tsb-shadow-hover: none;
+}
+
+/* Typography – Semantic type styles (Layer 1 - sinderella.in) */
+.type-h1 {
+  font-family: var(--font-cormorant) !important;
+  font-size: var(--text-42) !important;
+  font-weight: 400 !important;
+  line-height: 1.24 !important;
+}
+
+.type-h3,
+.type-h3-32 {
+  font-family: var(--font-cormorant) !important;
+  font-size: var(--text-32) !important;
+  font-weight: 400 !important;
+  line-height: 1.28 !important;
+}
+
+.type-h3-16 {
+  font-family: var(--font-cormorant) !important;
+  font-size: var(--text-16) !important;
+  font-weight: 500 !important;
+  line-height: 1.50 !important;
+}
+
+.type-link,
+.type-link-16 {
+  font-family: var(--font-m-body-font) !important;
+  font-size: var(--text-16) !important;
+  font-weight: 700 !important;
+  line-height: 1.50 !important;
+}
+
+.type-button {
+  font-family: var(--font-m-body-font) !important;
+  font-size: var(--text-16) !important;
+  font-weight: 600 !important;
+  line-height: 1.44 !important;
+}
+
+.type-body,
+.type-body-16 {
+  font-family: var(--font-m-body-font) !important;
+  font-size: var(--text-16) !important;
+  font-weight: 500 !important;
+  line-height: 1.50 !important;
+}
+
+.type-button-16 {
+  font-family: var(--font-m-body-font) !important;
+  font-size: var(--text-16) !important;
+  font-weight: 500 !important;
+  line-height: 1.50 !important;
+}
+
+.type-body-16-400,
+.type-button-16-400 {
+  font-family: var(--font-m-body-font) !important;
+  font-size: var(--text-16) !important;
+  font-weight: 400 !important;
+  line-height: 1.50 !important;
+}
+
+.type-link-15,
+.type-small-body {
+  font-family: var(--font-m-body-font) !important;
+  font-size: var(--text-15) !important;
+  font-weight: 400 !important;
+  line-height: 1.50 !important;
+}
+
+.type-small-body-14 {
+  font-family: var(--font-m-body-font) !important;
+  font-size: var(--text-14) !important;
+  font-weight: 500 !important;
+  line-height: 1.43 !important;
+}
+
+/* --------------------------------------------------------------------------
+   1. Page Canvas & Collection Hero
+   -------------------------------------------------------------------------- */
+.shopify-collection-page {
+  background-color: var(--tsb-bg-dominant) !important;
+  min-height: 85vh;
+  color: var(--tsb-text-main) !important;
+}
+
+.shopify-collection-page .container {
+  max-width: 1600px !important;
+  width: 96% !important;
+  padding-left: 15px !important;
+  padding-right: 15px !important;
+}
+
+/* ==========================================================================
+   1. LUXURY EDITORIAL BREADCRUMB BANNER (COMPACT, INTEGRATED, ZERO DISTORTION)
+   ========================================================================== */
+.breadcrumb-banner-section {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  min-height: 220px;
+  max-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 24px;
+  background-color: #2b0e17;
+}
+
+.breadcrumb-banner-media {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.breadcrumb-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.breadcrumb-banner-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(30, 10, 18, 0.48) 0%, rgba(20, 6, 12, 0.72) 100%);
+  z-index: 2;
+}
+
+.breadcrumb-banner-content {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: 20px 15px;
+  color: #FFFFFF;
+}
+
+.breadcrumb-nav {
+  margin: 0;
+  padding: 0;
+}
+
+.breadcrumb-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 6px 0;
+}
+
+.breadcrumb-list .breadcrumb-item {
+  font-family: var(--font-m-body-font);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.breadcrumb-list .breadcrumb-item a {
+  color: rgba(255, 255, 255, 0.85) !important;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.breadcrumb-list .breadcrumb-item a:hover {
+  color: #FFFFFF !important;
+  text-decoration: underline;
+}
+
+.breadcrumb-list .sep {
+  color: rgba(255, 255, 255, 0.45);
+  margin-left: 6px;
+  font-size: 11px;
+}
+
+.breadcrumb-list .breadcrumb-item.active {
+  color: #FFFFFF !important;
+  font-weight: 600;
+}
+
+.breadcrumb-title {
+  font-family: var(--font-cormorant) !important;
+  font-size: clamp(28px, 3.2vw, 42px) !important;
+  font-weight: 400 !important;
+  line-height: 1.15 !important;
+  color: #FFFFFF !important;
+  margin: 0 0 6px 0 !important;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.breadcrumb-meta {
+  font-family: var(--font-m-body-font);
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 767px) {
+  .breadcrumb-banner-section {
+    height: 180px;
+    min-height: 160px;
+    max-height: 200px;
+    margin-bottom: 16px;
+  }
+
+  .breadcrumb-banner-content {
+    padding: 16px 12px;
+  }
+
+  .breadcrumb-list .breadcrumb-item {
+    font-size: 11px;
+  }
+
+  .breadcrumb-title {
+    font-size: 24px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .breadcrumb-meta {
+    font-size: 11px;
+  }
+}
+
+.shopify-collection-hero {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.shopify-breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: #706669;
+}
+
+.shopify-breadcrumb a {
+  color: #706669;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.shopify-breadcrumb a:hover {
+  color: #78051F;
+}
+
+.shopify-breadcrumb .separator {
+  color: #9E9195;
+  font-size: 11px;
+}
+
+.shopify-breadcrumb .current {
+  color: #78051F;
+  font-weight: 500;
+}
+
+.shopify-collection-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  border-bottom: none !important;
+  padding-bottom: 6px;
+  margin-bottom: 16px;
+}
+
+.shopify-collection-title {
+  font-family: var(--font-cormorant) !important;
+  font-size: var(--text-42) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em;
+  color: #38141F !important;
+  margin: 0;
+  line-height: 1.24 !important;
+}
+
+.shopify-collection-meta {
+  font-family: var(--font-m-body-font) !important;
+  font-size: var(--text-14) !important;
+  font-weight: 500 !important;
+  color: #827076;
+  letter-spacing: 0.02em;
+}
+
+/* --------------------------------------------------------------------------
+   2. Subcategory Story Bubbles / Carousel (NO SCROLLBAR)
+   -------------------------------------------------------------------------- */
+.shopify-subcat-section {
+  margin-bottom: 22px;
+}
+
+.shopify-subcat-scroll {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 4px 2px 8px 2px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.shopify-subcat-scroll::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.shopify-subcat-item {
+  flex: 0 0 auto;
+  text-align: center;
+  text-decoration: none !important;
+  color: var(--tsb-text-main);
+  width: 78px;
+  transition: var(--tsb-transition);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.shopify-subcat-item:hover {
+  transform: translateY(-2px);
+}
+
+.shopify-subcat-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid var(--tsb-blush-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 5px;
+  box-shadow: 0 2px 8px rgba(122, 28, 60, 0.06);
+  transition: var(--tsb-transition);
+}
+
+.shopify-subcat-item:hover .shopify-subcat-avatar,
+.shopify-subcat-item.active .shopify-subcat-avatar {
+  border-color: var(--tsb-primary-plum);
+  box-shadow: 0 0 0 2px var(--tsb-primary-plum);
+}
+
+.shopify-subcat-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shopify-subcat-avatar i {
+  font-size: 24px;
+  color: var(--tsb-text-muted);
+}
+
+.shopify-subcat-name {
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--tsb-text-main);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   3. Action Toolbar (With Filters Button & View Switchers)
+   -------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------
+   3. SINDERELLA MINIMALIST ACTION TOOLBAR (NO background, NO border)
+   -------------------------------------------------------------------------- */
+.shopify-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 10px 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  margin-bottom: 22px !important;
+  flex-wrap: wrap !important;
+  box-shadow: none !important;
+  gap: 14px !important;
+}
+
+.shopify-toolbar-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 20px !important;
+}
+
+/* Sinderella Clean Text Filter Trigger */
+.shopify-filter-toggle-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: #201216 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  cursor: pointer !important;
+  transition: color 0.2s ease !important;
+  box-shadow: none !important;
+}
+
+.shopify-filter-toggle-btn:hover {
+  background: transparent !important;
+  color: #78051F !important;
+  transform: none !important;
+}
+
+.shopify-filter-toggle-btn svg {
+  margin-left: 2px;
+  stroke: #201216;
+}
+
+.shopify-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #78051F;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  margin-left: 2px;
+}
+
+.shopify-results-count {
+  display: none !important;
+}
+
+.shopify-toolbar-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+}
+
+/* Custom Luxury Sort Dropdown (Shopify / Sinderella Haute Couture) */
+.shopify-custom-dropdown {
+  position: relative !important;
+  display: inline-block !important;
+}
+
+.shopify-dropdown-trigger {
+  background: transparent !important;
+  border: none !important;
+  padding: 6px 4px !important;
+  font-family: inherit !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: #201216 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  cursor: pointer !important;
+  transition: color 0.15s ease !important;
+  outline: none !important;
+}
+
+.shopify-dropdown-trigger:hover,
+.shopify-custom-dropdown.is-open .shopify-dropdown-trigger {
+  color: #78051F !important;
+}
+
+.shopify-dropdown-caret {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.shopify-custom-dropdown.is-open .shopify-dropdown-caret {
+  transform: rotate(180deg) !important;
+}
+
+.shopify-dropdown-menu {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
+  min-width: 200px !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  padding: 6px 0 !important;
+  z-index: 1050 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translateY(-6px) !important;
+  transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.18s !important;
+  pointer-events: none !important;
+}
+
+.shopify-custom-dropdown.is-open .shopify-dropdown-menu {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateY(0) !important;
+  pointer-events: auto !important;
+}
+
+.shopify-dropdown-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 9px 16px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #3f2f33 !important;
+  cursor: pointer !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+  user-select: none !important;
+}
+
+.shopify-dropdown-item:hover {
+  background-color: #f8f4f5 !important;
+  color: #78051F !important;
+}
+
+.shopify-dropdown-item.is-selected {
+  font-weight: 600 !important;
+  color: #78051F !important;
+  background-color: #faf5f6 !important;
+}
+
+.shopify-item-check {
+  display: none !important;
+  color: #78051F !important;
+  margin-left: 8px !important;
+}
+
+.shopify-dropdown-item.is-selected .shopify-item-check {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+/* Sinderella Square Grid Switcher */
+.shopify-view-switcher {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  border: none !important;
+  padding-left: 0 !important;
+}
+
+@media (max-width: 767.98px) {
+  .shopify-view-switcher,
+  .shopify-toolbar-right {
+    display: none !important;
+  }
+}
+
+.shopify-view-btn {
+  width: 26px !important;
+  height: 26px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  border-radius: 2px !important;
+  background: #ECE7E2 !important;
+  color: #52474A !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  transition: all 0.2s ease !important;
+}
+
+.shopify-view-btn:hover {
+  background: #DFD8D2 !important;
+  color: #201216 !important;
+}
+
+.shopify-view-btn.active {
+  background: #78051F !important;
+  color: #FFFFFF !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Active Facets Filter Chips
+   -------------------------------------------------------------------------- */
+.shopify-active-facets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid var(--tsb-blush-border);
+  border-radius: var(--tsb-card-radius);
+  box-shadow: var(--tsb-shadow-sm);
+}
+
+.shopify-facet-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--tsb-blush-light);
+  border: 1px solid var(--tsb-blush-border);
+  border-radius: 20px;
+  font-size: 0.78rem;
+  color: var(--tsb-primary-plum);
+  cursor: pointer;
+  transition: var(--tsb-transition);
+}
+
+.shopify-facet-pill:hover {
+  background: #fcd9e2;
+  border-color: var(--tsb-blush-accent);
+}
+
+.shopify-facet-pill i {
+  font-size: 11px;
+  color: var(--tsb-primary-plum);
+}
+
+.shopify-facet-clear-all {
+  font-size: 0.78rem;
+  color: var(--tsb-blush-accent);
+  text-decoration: underline;
+  cursor: pointer;
+  margin-left: 6px;
+  font-weight: 600;
+  background: none;
+  border: none;
+  padding: 2px 6px;
+}
+
+.shopify-facet-clear-all:hover {
+  color: var(--tsb-primary-plum);
+}
+
+/* --------------------------------------------------------------------------
+   5. FULL-WIDTH GRID LAYOUT (DRAWER MODE ON ALL SCREENS)
+   -------------------------------------------------------------------------- */
+.shopify-layout {
+  display: block !important;
+  width: 100% !important;
+}
+
+.shopify-products-container {
+  width: 100% !important;
+}
+
+/* Product Catalog Grid Gutter Spacing - Tight, compact luxury spacing */
+#grid-view {
+  --bs-gutter-x: 6px !important;
+  --bs-gutter-y: 12px !important;
+  margin-right: -3px !important;
+  margin-left: -3px !important;
+}
+
+#grid-view > .grid-control,
+#grid-view > [class*="col-"] {
+  padding-right: 3px !important;
+  padding-left: 3px !important;
+  margin-bottom: 0 !important;
+}
+
+@media (min-width: 576px) {
+  #grid-view {
+    --bs-gutter-x: 8px !important;
+    --bs-gutter-y: 14px !important;
+    margin-right: -4px !important;
+    margin-left: -4px !important;
+  }
+  #grid-view > .grid-control,
+  #grid-view > [class*="col-"] {
+    padding-right: 4px !important;
+    padding-left: 4px !important;
+  }
+}
+
+@media (min-width: 768px) {
+  #grid-view {
+    --bs-gutter-x: 10px !important;
+    --bs-gutter-y: 18px !important;
+    margin-right: -5px !important;
+    margin-left: -5px !important;
+  }
+  #grid-view > .grid-control,
+  #grid-view > [class*="col-"] {
+    padding-right: 5px !important;
+    padding-left: 5px !important;
+  }
+}
+
+@media (min-width: 992px) {
+  #grid-view {
+    --bs-gutter-x: 12px !important;
+    --bs-gutter-y: 22px !important;
+    margin-right: -6px !important;
+    margin-left: -6px !important;
+  }
+  #grid-view > .grid-control,
+  #grid-view > [class*="col-"] {
+    padding-right: 6px !important;
+    padding-left: 6px !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  #grid-view {
+    --bs-gutter-x: 14px !important;
+    --bs-gutter-y: 24px !important;
+    margin-right: -7px !important;
+    margin-left: -7px !important;
+  }
+  #grid-view > .grid-control,
+  #grid-view > [class*="col-"] {
+    padding-right: 7px !important;
+    padding-left: 7px !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. OFFCANVAS FILTER DRAWER (OPENS WHEN USER CLICKS FILTERS BUTTON)
+   -------------------------------------------------------------------------- */
+.shopify-drawer-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(35, 24, 28, 0.5) !important;
+  backdrop-filter: blur(3px) !important;
+  -webkit-backdrop-filter: blur(3px) !important;
+  z-index: 9990 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity 0.3s ease, visibility 0.3s ease !important;
+}
+
+.shopify-drawer-overlay.active {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.shopify-sidebar.category-sidebar,
+.category-sidebar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: 360px !important;
+  max-width: 88vw !important;
+  height: 100vh !important;
+  z-index: 9999 !important;
+  background: #ffffff !important;
+  box-shadow: 4px 0 28px rgba(122, 28, 60, 0.16) !important;
+  transform: translateX(-100%) !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  flex: none !important;
+}
+
+.shopify-sidebar.category-sidebar.active {
+  transform: translateX(0) !important;
+}
+
+.shopify-drawer-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 16px 20px !important;
+  border-bottom: 1px solid var(--tsb-blush-border) !important;
+  background: #ffffff !important;
+  flex-shrink: 0 !important;
+}
+
+.shopify-drawer-title {
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  color: var(--tsb-primary-plum) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.shopify-drawer-close {
+  background: none !important;
+  border: none !important;
+  font-size: 20px !important;
+  color: var(--tsb-primary-plum) !important;
+  cursor: pointer !important;
+  padding: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.2s ease !important;
+}
+
+.shopify-drawer-close:hover {
+  transform: scale(1.15) !important;
+}
+
+.shopify-drawer-content {
+  flex-grow: 1 !important;
+  overflow-y: auto !important;
+  padding: 16px 20px !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.shopify-drawer-footer {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  padding: 14px 20px !important;
+  border-top: 1px solid var(--tsb-blush-border) !important;
+  background: #ffffff !important;
+  flex-shrink: 0 !important;
+}
+
+.shopify-drawer-clear-btn {
+  padding: 10px !important;
+  border: 1px solid var(--tsb-blush-border) !important;
+  background: #ffffff !important;
+  border-radius: 4px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  color: var(--tsb-primary-plum) !important;
+  cursor: pointer !important;
+  transition: var(--tsb-transition) !important;
+}
+
+.shopify-drawer-clear-btn:hover {
+  background: var(--tsb-blush-light) !important;
+}
+
+.shopify-drawer-apply-btn {
+  padding: 10px !important;
+  background: var(--tsb-primary-plum) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 4px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: var(--tsb-transition) !important;
+}
+
+.shopify-drawer-apply-btn:hover {
+  background: var(--tsb-primary-dark) !important;
+}
+
+/* Accordion Filters Inside Drawer */
+.shopify-acc-item {
+  border-bottom: 1px solid var(--tsb-blush-border);
+  padding: 14px 0;
+}
+
+.shopify-acc-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.shopify-acc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.shopify-acc-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tsb-primary-plum);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shopify-acc-active-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tsb-primary-plum);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.shopify-acc-icon {
+  font-size: 13px;
+  color: var(--tsb-text-muted);
+  transition: transform 0.25s ease;
+}
+
+.shopify-acc-item.collapsed .shopify-acc-icon {
+  transform: rotate(-90deg);
+}
+
+.shopify-acc-body {
+  padding-top: 12px;
+}
+
+.shopify-acc-item.collapsed .shopify-acc-body {
+  display: none;
+}
+
+/* Categories List inside Drawer */
+.shopify-acc-body .shopify-filter-list {
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+}
+
+/* Checkbox item */
+.shopify-checkbox-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  color: var(--tsb-text-main);
+  transition: var(--tsb-transition);
+  user-select: none;
+  margin: 0;
+}
+
+.shopify-checkbox-label:hover {
+  color: var(--tsb-blush-accent);
+}
+
+.shopify-checkbox-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shopify-checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--tsb-primary-plum);
+  border-radius: 3px;
+  cursor: pointer;
+  margin: 0;
+}
+
+/* Long Lists (Brand): Thin subtle scrollbar */
+.shopify-filter-list {
+  max-height: 220px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--tsb-blush-border) transparent !important;
+}
+
+.shopify-filter-list::-webkit-scrollbar {
+  width: 3px !important;
+}
+
+.shopify-filter-list::-webkit-scrollbar-thumb {
+  background: var(--tsb-blush-border) !important;
+  border-radius: 3px !important;
+}
+
+/* Price Slider */
+.shopify-price-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.shopify-price-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.shopify-price-field span {
+  position: absolute;
+  left: 8px;
+  font-size: 0.78rem;
+  color: var(--tsb-text-muted);
+  pointer-events: none;
+  font-weight: 500;
+}
+
+.shopify-price-field input {
+  width: 100%;
+  border: 1px solid var(--tsb-blush-border);
+  border-radius: 4px;
+  padding: 5px 6px 5px 22px;
+  font-size: 0.8125rem;
+  color: var(--tsb-text-main);
+  outline: none;
+  transition: var(--tsb-transition);
+}
+
+.shopify-price-field input:focus {
+  border-color: var(--tsb-primary-plum);
+}
+
+#slider-range,
+.shopify-acc-body .ui-widget.ui-widget-content {
+  background: #f0e6e8 !important;
+  border: none !important;
+  height: 4px !important;
+  border-radius: 2px !important;
+  margin: 14px 6px 8px 6px !important;
+  position: relative !important;
+}
+
+#slider-range .ui-slider-range,
+.shopify-acc-body .ui-widget-header {
+  position: absolute !important;
+  z-index: 1 !important;
+  display: block !important;
+  border: 0 !important;
+  background: var(--tsb-primary-plum) !important;
+  border-radius: 2px !important;
+  height: 100% !important;
+  top: 0 !important;
+}
+
+#slider-range .ui-slider-handle,
+.shopify-acc-body .ui-state-default,
+.shopify-acc-body .ui-widget-content .ui-state-default {
+  position: absolute !important;
+  z-index: 2 !important;
+  background: #ffffff !important;
+  border: 2px solid var(--tsb-primary-plum) !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  top: -6px !important;
+  cursor: pointer !important;
+  box-shadow: 0 1px 4px rgba(122, 28, 60, 0.2) !important;
+  outline: none !important;
+  transition: transform 0.15s ease !important;
+  margin-left: -8px !important;
+}
+
+#slider-range .ui-slider-handle:hover,
+#slider-range .ui-slider-handle.ui-state-active {
+  transform: scale(1.15) !important;
+  background: var(--tsb-primary-plum) !important;
+}
+
+/* Size Pills */
+.shopify-size-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shopify-size-pill {
+  position: relative;
+  cursor: pointer;
+  margin: 0;
+}
+
+.shopify-size-pill input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.shopify-size-pill span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--tsb-blush-border);
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--tsb-text-main);
+  background: #ffffff;
+  transition: var(--tsb-transition);
+}
+
+.shopify-size-pill:hover span {
+  border-color: var(--tsb-primary-plum);
+}
+
+.shopify-size-pill input:checked + span {
+  background: var(--tsb-primary-plum);
+  color: #ffffff;
+  border-color: var(--tsb-primary-plum);
+}
+
+/* Color Swatches */
+.shopify-color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shopify-color-swatch {
+  position: relative;
+  cursor: pointer;
+  margin: 0;
+}
+
+.shopify-color-swatch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.shopify-color-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--tsb-blush-border);
+  transition: var(--tsb-transition);
+}
+
+.shopify-color-circle i {
+  display: none;
+  color: #ffffff;
+  font-size: 12px;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8));
+}
+
+.shopify-color-swatch:hover .shopify-color-circle {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 1px var(--tsb-primary-plum);
+}
+
+.shopify-color-swatch input:checked + .shopify-color-circle {
+  box-shadow: 0 0 0 2px var(--tsb-primary-plum);
+}
+
+.shopify-color-swatch input:checked + .shopify-color-circle i {
+  display: block;
+}
+
+/* Ratings Filter */
+.shopify-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  cursor: pointer;
+  font-size: 0.78rem;
+  color: var(--tsb-text-muted);
+  margin: 0;
+}
+
+.shopify-rating-row input[type="radio"] {
+  accent-color: var(--tsb-primary-plum);
+  cursor: pointer;
+  margin: 0;
+}
+
+.shopify-rating-stars {
+  color: #f59e0b;
+  font-size: 12px;
+  display: flex;
+  gap: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   7. PRODUCT CARD: 100% BORDERLESS SINDERELLA EDITORIAL LUXURY
+   -------------------------------------------------------------------------- */
+.shopify-card-wrapper,
+.product-card-wrapper {
+  height: 100% !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.shopify-card-wrapper .product-card,
+.shopify-product-card,
+.ola-card,
+.product-card,
+.product-card:hover,
+.product-card.active {
+  position: relative !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  transition: all 0.25s ease !important;
+}
+
+.shopify-card-wrapper:hover .product-card,
+.shopify-product-card:hover,
+.ola-card:hover,
+.product-card:hover {
+  transform: none !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Hide legacy elements from main.css */
+.shopify-product-card .product-card-buttons,
+.shopify-product-card .product-before-content {
+  display: none !important;
+}
+
+/* Media / Thumbnail Box: Exact 3:4 fashion proportion, studio warm gray cutout like Sinderella */
+.shopify-card-thumb,
+.product-card .shopify-card-thumb,
+.product-card .product-thumb.shopify-card-thumb,
+.shopify-product-card .shopify-card-thumb,
+.ola-card-thumb {
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 3 / 4 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  background: #ECEAE7 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 3px !important;
+  display: block !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transition: transform 0.3s ease !important;
+}
+
+.shopify-card-thumb a.card-img-link,
+.shopify-product-card .shopify-card-thumb a.card-img-link,
+.ola-card-thumb a.ola-thumb-link {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  position: absolute !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.shopify-card-thumb img,
+.product-card .product-thumb.shopify-card-thumb img,
+.shopify-product-card .shopify-card-thumb img,
+.ola-card-thumb img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.shopify-product-card:hover .shopify-card-thumb img,
+.ola-card:hover .ola-card-thumb img {
+  transform: scale(1.04) !important;
+}
+
+/* Secondary Hover Flip (Shopify Impulse Style) */
+.shopify-card-thumb .front-img {
+  opacity: 1 !important;
+  transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.shopify-card-thumb .back-img {
+  opacity: 0 !important;
+  transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.shopify-product-card:hover .shopify-card-thumb .front-img {
+  opacity: 0 !important;
+}
+
+.shopify-product-card:hover .shopify-card-thumb .back-img {
+  opacity: 1 !important;
+  transform: scale(1.04) !important;
+}
+
+/* Badges: Top-Left Sinderella Velvet Plum tag */
+.shopify-badge-container {
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  z-index: 5 !important;
+  pointer-events: none !important;
+}
+
+.shopify-badge,
+.ola-badge-new,
+.ola-badge-sale,
+.ola-badge-hot {
+  display: inline-block !important;
+  padding: 3px 6px !important;
+  border-radius: 2px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-size: 8.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  line-height: 1.2 !important;
+  background: #78051F !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.shopify-badge-sale,
+.ola-badge-sale,
+.shopify-badge-plum,
+.shopify-badge-discreet {
+  background: #78051F !important;
+  color: #ffffff !important;
+}
+
+/* Floating Actions: Wishlist (Top-Right Corner) */
+.shopify-floating-actions {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  z-index: 6 !important;
+}
+
+.shopify-action-btn {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #201216 !important;
+  font-size: 13.5px !important;
+  cursor: pointer !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+  outline: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.shopify-action-btn:hover {
+  background: #78051F !important;
+  color: #ffffff !important;
+}
+
+.shopify-action-btn.active {
+  color: #E84A74 !important;
+  background: #ffffff !important;
+}
+
+.shopify-action-btn.active i {
+  font-weight: 900 !important;
+}
+
+/* HIDE Quick Add and Dual Action Buttons (Pure click to product page) */
+.shopify-quick-add-wrap,
+.shopify-dual-action-wrap,
+.shopify-quick-btn,
+.shopify-btn-cart,
+.shopify-btn-view {
+  display: none !important;
+}
+
+/* Product Info / Details: Flush below thumbnail, 100% borderless */
+.shopify-card-details,
+.product-card .shopify-card-details,
+.product-card .product-content.shopify-card-details,
+.shopify-product-card .shopify-card-details,
+.ola-card-body {
+  padding: 8px 0 0 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  flex-grow: 1 !important;
+}
+
+.shopify-card-brand {
+  display: none !important;
+}
+
+.shopify-card-title,
+.ola-card-name {
+  font-family: var(--font-m-body-font) !important;
+  font-size: var(--text-14) !important;
+  font-weight: 500 !important;
+  line-height: 1.43 !important;
+  color: #201216 !important;
+  margin: 0 0 2px 0 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  text-decoration: none !important;
+}
+
+.shopify-card-title a {
+  font-family: var(--font-m-body-font) !important;
+  color: #201216 !important;
+  text-decoration: none !important;
+  transition: color 0.2s ease !important;
+}
+
+.shopify-card-title a:hover {
+  color: #78051F !important;
+}
+
+/* Sinderella Solid Plum Star Rating */
+.shopify-card-rating,
+.ola-card-rating {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin: 1px 0 2px 0 !important;
+}
+
+.shopify-card-rating .stars,
+.ola-stars {
+  font-size: 11px !important;
+  color: #F2BD50 !important;
+  display: inline-flex !important;
+  gap: 1px !important;
+}
+
+.shopify-card-rating .stars i,
+.shopify-card-rating .stars .las,
+.shopify-card-rating .stars .lar,
+.ola-stars i {
+  color: #F2BD50 !important;
+}
+
+.shopify-card-rating .count,
+.ola-rating-count {
+  font-family: var(--font-m-body-font) !important;
+  font-size: 11.5px !important;
+  color: var(--tsb-text-muted, #827076) !important;
+  font-weight: 500 !important;
+}
+
+/* Price row */
+.shopify-card-price-row,
+.ola-card-price {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  margin-top: 1px !important;
+  margin-bottom: 2px !important;
+  flex-wrap: wrap !important;
+}
+
+.shopify-price-current,
+.ola-price-current,
+.shopify-card-price-row .price {
+  font-family: var(--font-m-body-font) !important;
+  font-size: var(--text-14) !important;
+  font-weight: 600 !important;
+  color: #201216 !important;
+  letter-spacing: 0 !important;
+}
+
+.shopify-card-price-row del,
+.ola-price-old {
+  font-size: 12px !important;
+  color: #9E9195 !important;
+  text-decoration: line-through !important;
+}
+
+.shopify-discount-pill {
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  color: #78051F !important;
+  background: #F4ECEE !important;
+  padding: 1px 4px !important;
+  border-radius: 2px !important;
+}
+
+/* Color Swatches (Round Circles, Sinderella luxury style) */
+.shopify-card-swatches {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 6px !important;
+  margin-bottom: 2px !important;
+}
+
+.shopify-swatch-dot {
+  width: 15px !important;
+  height: 15px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(0, 0, 0, 0.16) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25) !important;
+  display: inline-block !important;
+  cursor: pointer !important;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  text-decoration: none !important;
+  position: relative !important;
+  flex-shrink: 0 !important;
+}
+
+.shopify-swatch-dot:hover {
+  transform: scale(1.25) !important;
+  box-shadow: 0 0 0 1.5px #6c1d45, inset 0 0 0 1px #fff !important;
+  border-color: transparent !important;
+}
+
+.shopify-swatch-more {
+  font-size: 11px !important;
+  color: #706669 !important;
+  font-weight: 600 !important;
+  margin-left: 2px !important;
+}
+
+/* 5 COLUMNS PER ROW ON DESKTOP WITH MINIMAL TIGHT SPACING */
+#grid-view {
+  margin-left: -6px !important;
+  margin-right: -6px !important;
+}
+
+#grid-view > .grid-control {
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+  margin-bottom: 22px !important;
+}
+
+/* 5 COLUMNS PER ROW ON DESKTOP & LAPTOPS (DEFAULT 5-GRID) */
+@media (min-width: 992px) {
+  #grid-view.grid-cols-5 > .grid-control,
+  #grid-view > .grid-control.col-lg-2-4,
+  #grid-view > .grid-control.col-xl-2-4 {
+    flex: 0 0 20% !important;
+    max-width: 20% !important;
+    width: 20% !important;
+  }
+  #grid-view.grid-cols-4 > .grid-control {
+    flex: 0 0 25% !important;
+    max-width: 25% !important;
+    width: 25% !important;
+  }
+  #grid-view.grid-cols-3 > .grid-control {
+    flex: 0 0 33.333333% !important;
+    max-width: 33.333333% !important;
+    width: 33.333333% !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  #grid-view.grid-cols-5 > .grid-control,
+  #grid-view > .grid-control.col-lg-2-4,
+  #grid-view > .grid-control.col-xl-2-4 {
+    flex: 0 0 33.333333% !important;
+    max-width: 33.333333% !important;
+    width: 33.333333% !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  #grid-view.grid-cols-5 > .grid-control,
+  #grid-view > .grid-control.col-lg-2-4,
+  #grid-view > .grid-control.col-xl-2-4 {
+    flex: 0 0 50% !important;
+    max-width: 50% !important;
+    width: 50% !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   10. Haute Sinderella Editorial Shopping Guide & Accordion FAQ Section
+   -------------------------------------------------------------------------- */
+.shopify-collection-guide-section {
+  border-top: 1px solid rgba(220, 206, 199, 0.4);
+  padding-top: 60px !important;
+  margin-top: 70px !important;
+  margin-bottom: 60px !important;
+}
+
+.shopify-guide-header {
+  margin-bottom: 40px !important;
+}
+
+.shopify-guide-eyebrow {
+  display: inline-block !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.22em !important;
+  text-transform: uppercase !important;
+  color: #78051F !important;
+  margin-bottom: 10px !important;
+}
+
+.shopify-guide-title {
+  font-family: var(--heading-font, "Playfair Display", "Didot", Georgia, serif) !important;
+  font-size: 2.25rem !important;
+  color: #2D1A22 !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.3px !important;
+  margin-bottom: 12px !important;
+}
+
+.shopify-guide-subtitle {
+  font-size: 0.95rem !important;
+  color: #6C5D63 !important;
+  max-width: 680px !important;
+  line-height: 1.65 !important;
+}
+
+/* 4 Pillars Clean Luxury Strip */
+.shopify-trust-strip-container {
+  margin-bottom: 48px !important;
+}
+
+.shopify-trust-pillar {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(220, 206, 199, 0.5) !important;
+  border-radius: 12px !important;
+  padding: 26px 20px !important;
+  height: 100% !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.02) !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.shopify-trust-pillar:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 12px 32px rgba(120, 5, 31, 0.08) !important;
+  border-color: rgba(120, 5, 31, 0.22) !important;
+}
+
+.shopify-pillar-icon {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 50% !important;
+  background: #FAF3F0 !important;
+  border: 1px solid rgba(120, 5, 31, 0.1) !important;
+  color: #78051F !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-bottom: 16px !important;
+  transition: transform 0.2s ease !important;
+}
+
+.shopify-trust-pillar:hover .shopify-pillar-icon {
+  transform: scale(1.08) !important;
+  background: #78051F !important;
+  color: #FFFFFF !important;
+}
+
+.shopify-pillar-title {
+  font-family: var(--heading-font, "Playfair Display", Georgia, serif) !important;
+  font-size: 1.05rem !important;
+  font-weight: 600 !important;
+  color: #2D1A22 !important;
+  margin-bottom: 8px !important;
+  letter-spacing: 0.2px !important;
+}
+
+.shopify-pillar-desc {
+  font-size: 0.84rem !important;
+  color: #6C5D63 !important;
+  line-height: 1.6 !important;
+  margin: 0 !important;
+}
+
+/* Sinderella Editorial Narrative Storytelling Box */
+.shopify-editorial-narrative-wrap {
+  background: #FDFAF8 !important;
+  border: 1px solid #EFE5E0 !important;
+  border-radius: 14px !important;
+  padding: 34px 30px !important;
+  margin: 0 auto 52px auto !important;
+  max-width: 1060px !important;
+}
+
+.shopify-narrative-intro {
+  font-family: var(--heading-font, "Playfair Display", Georgia, serif) !important;
+  font-size: 0.98rem !important;
+  font-style: italic !important;
+  color: #4A353E !important;
+  line-height: 1.75 !important;
+  text-align: center !important;
+  max-width: 860px !important;
+  margin: 0 auto 16px auto !important;
+}
+
+.shopify-narrative-heading {
+  font-family: var(--heading-font, "Playfair Display", Georgia, serif) !important;
+  font-size: 1.02rem !important;
+  font-weight: 600 !important;
+  color: #78051F !important;
+  margin-bottom: 8px !important;
+  letter-spacing: 0.2px !important;
+}
+
+.shopify-narrative-text {
+  font-size: 0.84rem !important;
+  line-height: 1.65 !important;
+  color: #6C5D63 !important;
+  margin: 0 !important;
+}
+
+/* Sinderella Luxury FAQ Section */
+.shopify-faq-section {
+  max-width: 860px !important;
+  margin: 0 auto !important;
+}
+
+.shopify-faq-eyebrow {
+  display: inline-block !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  color: #78051F !important;
+  margin-bottom: 6px !important;
+}
+
+.shopify-faq-title {
+  font-family: var(--heading-font, "Playfair Display", "Didot", Georgia, serif) !important;
+  font-size: 2rem !important;
+  color: #2D1A22 !important;
+  font-weight: 400 !important;
+  margin-bottom: 12px !important;
+}
+
+.shopify-faq-divider {
+  width: 40px !important;
+  height: 2px !important;
+  background: #78051F !important;
+  margin: 0 auto 28px auto !important;
+  border-radius: 2px !important;
+}
+
+.shopify-editorial-acc-list {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.shopify-editorial-acc-item {
+  border-bottom: 1px solid #ECE4DF !important;
+  padding: 0 !important;
+  transition: border-color 0.2s ease !important;
+}
+
+.shopify-editorial-acc-item:first-of-type {
+  border-top: 1px solid #ECE4DF !important;
+}
+
+.shopify-editorial-acc-header {
+  width: 100% !important;
+  background: none !important;
+  border: none !important;
+  padding: 18px 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  cursor: pointer !important;
+  text-align: left !important;
+  outline: none !important;
+}
+
+.shopify-acc-q-text {
+  font-family: var(--heading-font, "Playfair Display", "Didot", Georgia, serif) !important;
+  font-size: 1.15rem !important;
+  font-weight: 500 !important;
+  color: #78051F !important;
+  line-height: 1.4 !important;
+  transition: color 0.18s ease !important;
+}
+
+.shopify-editorial-acc-header:hover .shopify-acc-q-text {
+  color: #590018 !important;
+}
+
+.shopify-acc-toggle-circle {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(120, 5, 31, 0.22) !important;
+  background: #FAF3F0 !important;
+  color: #78051F !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.shopify-editorial-acc-item.active .shopify-acc-toggle-circle {
+  transform: rotate(45deg) !important;
+  background: #78051F !important;
+  color: #FFFFFF !important;
+  border-color: #78051F !important;
+}
+
+.shopify-editorial-acc-body {
+  display: none;
+  padding-bottom: 20px !important;
+}
+
+.shopify-editorial-acc-body p {
+  font-size: 0.9rem !important;
+  line-height: 1.75 !important;
+  color: #5F5256 !important;
+  margin: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. LIST VIEW LAYOUT
+   -------------------------------------------------------------------------- */
+.grid-control.list-view-active .shopify-product-card {
+  flex-direction: row !important;
+  align-items: center !important;
+  min-height: 170px !important;
+}
+
+.grid-control.list-view-active .shopify-card-thumb {
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+  height: 100% !important;
+  aspect-ratio: 3 / 4 !important;
+  border-radius: var(--tsb-card-radius) 0 0 var(--tsb-card-radius) !important;
+}
+
+.grid-control.list-view-active .shopify-card-details {
+  padding: 0 20px !important;
+  justify-content: center !important;
+}
+
+.grid-control.list-view-active .shopify-quick-add-wrap {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. Preloader & Spinner Overlay
+   -------------------------------------------------------------------------- */
+#overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 249, 247, 0.75);
+  z-index: 20;
+  display: none;
+  backdrop-filter: blur(1px);
+}
+
+.cv-spinner {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 100px;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px var(--tsb-blush-border) solid;
+  border-top: 3px var(--tsb-primary-plum) solid;
+  border-radius: 50%;
+  animation: sp-spin 0.6s infinite linear;
+}
+
+@keyframes sp-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(359deg); }
+}
+
+/* Empty State */
+.shopify-empty-state {
+  padding: 48px 24px;
+  background: #ffffff;
+  border-radius: var(--tsb-card-radius);
+  border: 1px dashed var(--tsb-blush-border);
+}
+
+.shopify-empty-icon {
+  font-size: 48px;
+  color: var(--tsb-blush-border);
+  margin-bottom: 12px;
+}
+
+.shopify-empty-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--tsb-primary-plum);
+  margin-bottom: 8px;
+}
+
+.shopify-empty-desc {
+  font-size: 0.875rem;
+  color: var(--tsb-text-muted);
+  max-width: 440px;
+  margin: 0 auto 20px auto;
+}
+
+/* --------------------------------------------------------------------------
+   8. CATEGORY & BRAND FILTER: "SEE MORE / SHOW LESS" & ACTIVE STYLES
+   -------------------------------------------------------------------------- */
+.shopify-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.shopify-cat-row {
+  border-radius: 6px;
+  transition: background 0.2s ease;
+}
+
+.shopify-cat-row.active {
+  background: var(--tsb-blush-light);
+}
+
+.shopify-cat-link {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 7px 10px !important;
+  text-decoration: none !important;
+  color: var(--tsb-text-main) !important;
+  font-size: 0.84rem !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+  transition: all 0.2s ease !important;
+}
+
+.shopify-cat-row:hover .shopify-cat-link {
+  color: var(--tsb-primary-plum) !important;
+  background: rgba(253, 238, 242, 0.6) !important;
+}
+
+.shopify-cat-row.active .shopify-cat-link {
+  color: var(--tsb-primary-plum) !important;
+  font-weight: 700 !important;
+}
+
+.shopify-cat-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shopify-cat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tsb-blush-border);
+  transition: all 0.2s ease;
+}
+
+.shopify-cat-row:hover .shopify-cat-dot,
+.shopify-cat-dot.active {
+  background: var(--tsb-blush-accent) !important;
+  transform: scale(1.3);
+}
+
+.shopify-cat-badge {
+  font-size: 0.75rem;
+  color: var(--tsb-text-muted);
+  font-weight: 500;
+}
+
+.shopify-cat-arrow {
+  font-size: 11px;
+  color: var(--tsb-text-light);
+  transition: transform 0.2s ease;
+}
+
+.shopify-cat-row:hover .shopify-cat-arrow {
+  color: var(--tsb-primary-plum);
+  transform: translateX(2px);
+}
+
+/* See More / Show Less Button */
+.shopify-see-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 8px 10px 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--tsb-blush-accent);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.shopify-see-more-toggle:hover {
+  color: var(--tsb-primary-plum);
+  text-decoration: underline;
+}
+
+.shopify-see-more-toggle i {
+  font-size: 10px;
+  font-weight: 900;
+}
+
+/* --------------------------------------------------------------------------
+   9. MOBILE STICKY FLOATING FILTER & SORT PILL (MOBILE ONLY)
+   -------------------------------------------------------------------------- */
+.shopify-mobile-floating-bar {
+  position: fixed !important;
+  bottom: 84px !important; /* Positioned right above the 60px mobile capsule dock */
+  left: 50% !important;
+  transform: translateX(-50%) translateY(120px) !important;
+  z-index: 1045 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, visibility 0.3s ease !important;
+  pointer-events: none !important;
+}
+
+.shopify-mobile-floating-bar.visible {
+  transform: translateX(-50%) translateY(0) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* Strictly hide on desktop / tablet screens 992px and above */
+@media (min-width: 992px) {
+  .shopify-mobile-floating-bar,
+  #mobileFloatingFilterBar {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+.shopify-floating-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--tsb-primary-plum) 0%, #581028 100%);
+  color: #ffffff !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 10px 28px rgba(122, 28, 60, 0.45), 0 3px 8px rgba(0, 0, 0, 0.15);
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 0.80rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+}
+
+.shopify-floating-filter-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 14px 34px rgba(122, 28, 60, 0.55);
+}
+
+.shopify-floating-filter-btn i {
+  font-size: 16px;
+}
+
+.shopify-floating-filter-btn .shopify-filter-badge {
+  background: var(--tsb-blush-accent);
+  color: #ffffff;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+/* --------------------------------------------------------------------------
+   10. SKELETON SHIMMER PLACEHOLDER GRID
+   -------------------------------------------------------------------------- */
+.shopify-skeleton-container {
+  width: 100%;
+}
+
+.shopify-skeleton-card {
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid var(--tsb-blush-border);
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.shopify-skeleton-thumb {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(90deg, #FFF0F4 0%, #FFE4EC 50%, #FFF0F4 100%);
+  background-size: 200% 100%;
+  animation: tsbShimmer 1.5s infinite;
+}
+
+.shopify-skeleton-body {
+  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shopify-skeleton-line {
+  border-radius: 4px;
+  background: linear-gradient(90deg, #FDEEF2 0%, #F7D5DE 50%, #FDEEF2 100%);
+  background-size: 200% 100%;
+  animation: tsbShimmer 1.5s infinite;
+}
+
+.shopify-skeleton-line.short {
+  width: 45%;
+  height: 9px;
+}
+
+.shopify-skeleton-line.title {
+  width: 85%;
+  height: 14px;
+}
+
+.shopify-skeleton-line.price {
+  width: 55%;
+  height: 16px;
+  margin-top: 4px;
+}
+
+@keyframes tsbShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. SECONDARY IMAGE HOVER FLIP (DESKTOP)
+   -------------------------------------------------------------------------- */
+.shopify-card-thumb img.front-img,
+.ola-card-thumb img.front-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  opacity: 1 !important;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease !important;
+}
+
+.shopify-card-thumb img.back-img,
+.ola-card-thumb img.back-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease !important;
+}
+
+.shopify-product-card:hover .shopify-card-thumb img.back-img,
+.ola-card:hover .ola-card-thumb img.back-img {
+  opacity: 1 !important;
+  transform: scale(1.05) !important;
+}
+
+.shopify-product-card:hover .shopify-card-thumb:has(img.back-img) img.front-img,
+.ola-card:hover .ola-card-thumb:has(img.back-img) img.front-img {
+  opacity: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   12. FIX CART DRAWER & WISHLIST DRAWER Z-INDEX OVER BLURRED OVERLAYS
+   -------------------------------------------------------------------------- */
+.body-overlay {
+  z-index: 99990 !important;
+}
+
+.cart-sidebar-area,
+.site-sidebar.cart-sidebar-area,
+#cart-sidebar-area,
+#wish-sidebar-area,
+#authSidebarMenu {
+  z-index: 999999 !important;
+  background: #ffffff !important;
+  box-shadow: -4px 0 32px rgba(122, 28, 60, 0.18) !important;
+}
+
+
+/* ==========================================================================
+   13. ZEST SHOPIFY THEME - 1:1 REPLICA STYLING FOR THE SECRET BOUTIQUE
+   ========================================================================== */
+
+/* Main Page Container & Layout */
+.shopify-collection-page {
+  background-color: var(--color-bg-main, #FFF5F3) !important;
+  min-height: 100vh;
+}
+
+@media (min-width: 992px) {
+  .shopify-layout {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 40px !important;
+  }
+
+  .shopify-sidebar.zest-sidebar {
+    position: sticky !important;
+    top: 90px !important;
+    width: 250px !important;
+    min-width: 250px !important;
+    max-width: 250px !important;
+    flex-shrink: 0 !important;
+    transform: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    height: auto !important;
+    max-height: calc(100vh - 110px) !important;
+    overflow-y: auto !important;
+    border-right: none !important;
+    padding: 0 !important;
+    display: block !important;
+    z-index: 10 !important;
+  }
+
+  .shopify-sidebar.zest-sidebar::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .shopify-sidebar.zest-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(120, 5, 31, 0.15);
+    border-radius: 4px;
+  }
+
+  .shopify-drawer-overlay,
+  .shopify-drawer-header,
+  .shopify-drawer-footer {
+    display: none !important;
+  }
+}
+
+/* Zest Products Toolbar (Count & Sort) */
+.zest-products-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding-bottom: 16px !important;
+  margin-bottom: 24px !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+.zest-products-count {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #333333 !important;
+  font-family: inherit !important;
+}
+
+/* Zest Custom Luxury Dropdown UI (No Native OS Styling) */
+.zest-custom-dropdown {
+  position: relative !important;
+  display: inline-block !important;
+  min-width: 195px !important;
+}
+
+.zest-dropdown-trigger {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  width: 100% !important;
+  background-color: #ffffff !important;
+  border: 1px solid #e2d5d2 !important;
+  border-radius: 2px !important;
+  padding: 8px 14px !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: #111111 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  user-select: none !important;
+}
+
+.zest-dropdown-trigger:hover,
+.zest-custom-dropdown.is-open .zest-dropdown-trigger {
+  border-color: var(--color-primary, #78051F) !important;
+  box-shadow: 0 2px 8px rgba(120, 5, 31, 0.08) !important;
+}
+
+.zest-dropdown-chevron {
+  transition: transform 0.25s ease !important;
+  stroke: #444444 !important;
+  flex-shrink: 0 !important;
+}
+
+.zest-custom-dropdown.is-open .zest-dropdown-chevron {
+  transform: rotate(180deg) !important;
+  stroke: var(--color-primary, #78051F) !important;
+}
+
+.zest-dropdown-menu {
+  position: absolute !important;
+  top: calc(100% + 4px) !important;
+  right: 0 !important;
+  min-width: 215px !important;
+  background-color: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12) !important;
+  padding: 6px 0 !important;
+  z-index: 1050 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translateY(-6px) !important;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s !important;
+}
+
+.zest-custom-dropdown.is-open .zest-dropdown-menu {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateY(0) !important;
+}
+
+.zest-dropdown-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 10px 16px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #333333 !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+.zest-dropdown-item:hover {
+  background-color: var(--color-bg-main, #FFF5F3) !important;
+  color: var(--color-primary, #78051F) !important;
+}
+
+.zest-dropdown-item.is-active {
+  color: var(--color-primary, #78051F) !important;
+  font-weight: 600 !important;
+  background-color: rgba(120, 5, 31, 0.06) !important;
+}
+
+.zest-item-check {
+  font-size: 14px !important;
+  color: var(--color-primary, #78051F) !important;
+  display: none !important;
+}
+
+.zest-dropdown-item.is-active .zest-item-check {
+  display: inline-block !important;
+}
+
+/* Zest Sidebar Accordions */
+.zest-acc-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+  margin-bottom: 0 !important;
+}
+
+.zest-acc-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  background: none !important;
+  border: none !important;
+  padding: 16px 0 !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+
+.zest-acc-header .shopify-acc-title {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #111111 !important;
+}
+
+.zest-acc-toggle {
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  color: #111111 !important;
+  line-height: 1 !important;
+}
+
+.zest-acc-item.collapsed .shopify-acc-body {
+  display: none !important;
+}
+
+.zest-acc-item:not(.collapsed) .shopify-acc-body {
+  padding-bottom: 16px !important;
+}
+
+/* Zest Filter Checkboxes */
+.shopify-filter-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+.shopify-checkbox-label {
+  display: block !important;
+  cursor: pointer !important;
+  margin: 0 !important;
+}
+
+.shopify-checkbox-inner {
+  display: inline-flex !important;
+  align-items: center !important;
+  position: relative !important;
+}
+
+.shopify-checkbox-inner input[type="checkbox"],
+.shopify-checkbox-inner input[type="radio"] {
+  position: absolute !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.zest-checkbox-box {
+  width: 16px !important;
+  height: 16px !important;
+  border: 1px solid #c2b5b2 !important;
+  border-radius: 2px !important;
+  margin-right: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #ffffff !important;
+  transition: all 0.2s ease !important;
+  flex-shrink: 0 !important;
+}
+
+.shopify-checkbox-inner input:checked + .zest-checkbox-box {
+  background: var(--color-primary, #78051F) !important;
+  border-color: var(--color-primary, #78051F) !important;
+}
+
+.shopify-checkbox-inner input:checked + .zest-checkbox-box::after {
+  content: "" !important;
+  display: block !important;
+  width: 4px !important;
+  height: 8px !important;
+  border: solid #ffffff !important;
+  border-width: 0 2px 2px 0 !important;
+  transform: rotate(45deg) translate(-1px, -1px) !important;
+}
+
+.zest-filter-label {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #333333 !important;
+}
+
+.shopify-checkbox-inner input:checked ~ .zest-filter-label {
+  font-weight: 600 !important;
+  color: #111111 !important;
+}
+
+/* Zest Price Slider & Inputs */
+.zest-slider-wrap {
+  padding: 8px 4px 12px 4px !important;
+}
+
+.zest-price-inputs {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.zest-price-field {
+  display: flex !important;
+  align-items: center !important;
+  background: #ffffff !important;
+  border: 1px solid #dcd1cf !important;
+  border-radius: 2px !important;
+  padding: 6px 10px !important;
+  flex: 1 !important;
+}
+
+.zest-currency {
+  font-size: 13px !important;
+  color: #666666 !important;
+  margin-right: 6px !important;
+}
+
+.zest-price-field input {
+  width: 100% !important;
+  border: none !important;
+  outline: none !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #111111 !important;
+  background: transparent !important;
+}
+
+.zest-price-to {
+  font-size: 13px !important;
+  color: #777777 !important;
+  text-transform: capitalize !important;
+}
+
+/* Zest Color Swatches Grid */
+.zest-color-grid {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+}
+
+.zest-color-swatch-item {
+  position: relative !important;
+  cursor: pointer !important;
+  margin: 0 !important;
+}
+
+.zest-color-swatch-item input {
+  position: absolute !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.zest-color-dot {
+  display: block !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.zest-color-swatch-item input:checked + .zest-color-dot {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px var(--color-primary, #78051F) !important;
+  transform: scale(1.1) !important;
+}
+
+.zest-see-more-btn {
+  background: none !important;
+  border: none !important;
+  padding: 8px 0 0 0 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em !important;
+  color: #555555 !important;
+  cursor: pointer !important;
+  text-align: left !important;
+}
+
+.zest-see-more-btn:hover {
+  color: var(--color-primary, #78051F) !important;
+}
+
+/* Zest Product Card Overrides */
+.zest-product-card {
+  position: relative !important;
+  background: transparent !important;
+  border: none !important;
+  transition: transform 0.25s ease !important;
+}
+
+.zest-card-thumb-wrap {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 2px !important;
+  background-color: #f7f2f0 !important;
+  aspect-ratio: 3 / 4 !important;
+}
+
+.zest-card-thumb-wrap img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.zest-product-card:hover .zest-card-thumb-wrap img {
+  transform: scale(1.04) !important;
+}
+
+/* Zest Rectangular Badges */
+.zest-badges-group {
+  position: absolute !important;
+  top: 10px !important;
+  left: 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  z-index: 3 !important;
+}
+
+.zest-badge {
+  display: inline-block !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  padding: 4px 8px !important;
+  border-radius: 1px !important;
+  text-transform: capitalize !important;
+  letter-spacing: 0.02em !important;
+}
+
+.zest-badge-bestseller {
+  background-color: #111111 !important;
+  color: #ffffff !important;
+}
+
+.zest-badge-new {
+  background-color: #24725b !important;
+  color: #ffffff !important;
+}
+
+.zest-badge-sale {
+  background-color: var(--color-primary, #78051F) !important;
+  color: #ffffff !important;
+}
+
+/* Zest Hover Choose Options / Add to Cart Button */
+.zest-card-action-bar,
+.zest-card-hover-action {
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  padding: 10px !important;
+  z-index: 4 !important;
+  transform: translateY(105%) !important;
+  opacity: 0 !important;
+  transition: transform 0.25s ease, opacity 0.25s ease !important;
+}
+
+.zest-product-card:hover .zest-card-action-bar,
+.shopify-product-card:hover .zest-card-action-bar,
+.zest-product-card:hover .zest-card-hover-action,
+.shopify-product-card:hover .zest-card-hover-action {
+  transform: translateY(0) !important;
+  opacity: 1 !important;
+}
+
+.zest-choose-options-btn {
+  display: block !important;
+  width: 100% !important;
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  text-align: center !important;
+  padding: 11px 16px !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+  transition: all 0.2s ease !important;
+  text-decoration: none !important;
+}
+
+.zest-choose-options-btn:hover {
+  background-color: var(--color-primary, #78051F) !important;
+  color: #ffffff !important;
+  border-color: var(--color-primary, #78051F) !important;
+}
+
+/* Zest Card Details (Title, Price, Swatches) */
+.zest-card-info {
+  padding-top: 12px !important;
+}
+
+.zest-card-title {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #111111 !important;
+  line-height: 1.35 !important;
+  margin-bottom: 4px !important;
+  text-decoration: none !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+.zest-card-title:hover {
+  color: var(--color-primary, #78051F) !important;
+}
+
+.zest-card-prices {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #111111 !important;
+  margin-bottom: 8px !important;
+}
+
+.zest-card-price-original {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #888888 !important;
+  text-decoration: line-through !important;
+}
+
+.zest-card-swatches {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 6px !important;
+}
+
+.zest-card-swatch-dot {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  display: inline-block !important;
+}
+
+/* Zest Centered Pagination (Middle Alignment) */
+.zest-pagination-wrapper {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin-top: 48px !important;
+  margin-bottom: 40px !important;
+  text-align: center !important;
+}
+
+.zest-pagination-wrapper nav {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  text-align: center !important;
+}
+
+.zest-pagination-wrapper nav > div,
+.zest-pagination-wrapper nav .justify-content-sm-between,
+.zest-pagination-wrapper nav .d-sm-flex {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  text-align: center !important;
+  gap: 12px !important;
+}
+
+.zest-pagination-wrapper p.small.text-muted,
+.zest-pagination-wrapper p.text-muted,
+.zest-pagination-wrapper .text-muted {
+  margin: 0 auto 8px auto !important;
+  text-align: center !important;
+  display: block !important;
+  font-size: 13px !important;
+  color: #777777 !important;
+}
+
+.zest-pagination-wrapper .pagination {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  flex-wrap: wrap !important;
+}
+
+.zest-pagination-wrapper .page-item .page-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #333333 !important;
+  background: #ffffff !important;
+  border: 1px solid #e0d0cb !important;
+  border-radius: 50% !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.zest-pagination-wrapper .page-item.active .page-link {
+  background-color: var(--color-primary, #78051F) !important;
+  border-color: var(--color-primary, #78051F) !important;
+  color: #ffffff !important;
+}
+
+.zest-pagination-wrapper .page-item .page-link:hover {
+  border-color: var(--color-primary, #78051F) !important;
+  color: var(--color-primary, #78051F) !important;
+}

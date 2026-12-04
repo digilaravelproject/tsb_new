@@ -1,0 +1,263 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Banner;
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\LgbtqCollection;
+use App\Models\LgbtqPromoBanner;
+use App\Models\Offer;
+use App\Models\Order;
+use App\Models\Page;
+use App\Models\Product;
+use App\Models\Subscriber;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Log;
+use Illuminate\View\View;
+
+class SiteController extends Controller
+{
+    public function index(): View
+    {
+        $pageTitle = 'Home';
+        $bannerSliders = Banner::placement('home_hero')->active()->ordered()->get();
+        $offerBanner = Banner::placement('home_offer')->active()->ordered()->first();
+
+        $featuredCategories = Category::active()
+            ->featured()
+            ->whereNull('parent_id')
+            ->ordered()
+            ->take(8)
+            ->get();
+
+        $featuredProducts = Product::visibleInCatalog()
+            ->featured()
+            ->with(['brand', 'categories', 'images', 'activeOffer', 'productVariants'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->latest()
+            ->take(10)
+            ->get();
+
+        $newArrivals = Product::visibleInCatalog()
+            ->with(['brand', 'categories', 'images', 'activeOffer', 'productVariants'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->latest()
+            ->take(10)
+            ->get();
+
+        $bestSellers = Product::visibleInCatalog()
+            ->with(['brand', 'categories', 'images', 'activeOffer', 'productVariants'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->orderByDesc('reviews_count')
+            ->take(10)
+            ->get();
+
+        return view('templates.basic.home', compact(
+            'pageTitle',
+            'bannerSliders',
+            'offerBanner',
+            'featuredCategories',
+            'featuredProducts',
+            'newArrivals',
+            'bestSellers'
+        ));
+    }
+
+    public function lgbtq(): View
+    {
+        $pageTitle = 'LGBTQ+ Pride Collection';
+        $bannerSliders = Banner::placement('lgbtq_hero')->active()->ordered()->get();
+
+        $orderedNames = ['Prothesis', 'Wigs', 'Shoes', 'Nails', 'Makeup Station'];
+        $lgbtqSubcategories = Category::active()
+            ->whereIn('name', $orderedNames)
+            ->get()
+            ->sortBy(fn (Category $cat) => array_search($cat->name, $orderedNames, true))
+            ->values();
+
+        $subcategoryProducts = [];
+        foreach ($lgbtqSubcategories as $subcat) {
+            $subcategoryProducts[$subcat->name] = Product::published()
+                ->whereHas('categories', fn ($q) => $q->where('categories.id', $subcat->id))
+                ->with(['brand', 'categories', 'images', 'activeOffer', 'productVariants'])
+                ->withCount('reviews')
+                ->withAvg('reviews', 'rating')
+                ->take(8)
+                ->get();
+        }
+
+        $allCollections = LgbtqCollection::active()
+            ->ordered()
+            ->get()
+            ->sortBy(fn (LgbtqCollection $c) => empty($c->banner) ? 0 : 1)
+            ->values();
+        $collections = $allCollections->first();
+        $promoBanners = LgbtqPromoBanner::active()->ordered()->get();
+        $sections = (object) ['secs' => null];
+
+        return view('templates.basic.lgbtq', compact(
+            'pageTitle',
+            'bannerSliders',
+            'lgbtqSubcategories',
+            'subcategoryProducts',
+            'allCollections',
+            'collections',
+            'promoBanners',
+            'sections'
+        ));
+    }
+
+    public function categories(): View
+    {
+        $pageTitle = 'All Categories';
+        $categories = Category::active()
+            ->whereNull('parent_id')
+            ->with(['subcategories'])
+            ->ordered()
+            ->get();
+
+        return view('templates.basic.categories', compact('pageTitle', 'categories'));
+    }
+
+    public function brands(): View
+    {
+        $pageTitle = 'All Brands';
+        $brands = Brand::active()->withCount('products')->orderBy('name')->get();
+
+        return view('templates.basic.brands', compact('pageTitle', 'brands'));
+    }
+
+    public function offers(): View
+    {
+        $pageTitle = 'Special Offers';
+        $offers = Offer::active()->with(['products.images', 'products.brand', 'products.activeOffer'])->get();
+        $products = Product::visibleInCatalog()
+            ->where(fn ($q) => $q->whereNotNull('sale_price')->orWhereNotNull('offer_id'))
+            ->with(['brand', 'categories', 'images', 'activeOffer', 'productVariants'])
+            ->paginate(16);
+
+        return view('templates.basic.offers', compact('pageTitle', 'offers', 'products'));
+    }
+
+    public function orderTrack(Request $request): View
+    {
+        $pageTitle = 'Track Order';
+        $order = null;
+        $orderNumber = trim((string) $request->query('order_number', ''));
+
+        if ($orderNumber !== '') {
+            $order = Order::with(['items', 'shippingMethod'])
+                ->where('order_number', $orderNumber)
+                ->first();
+        }
+
+        return view('templates.basic.order_track', compact('pageTitle', 'order', 'orderNumber'));
+    }
+
+    public function about(): View
+    {
+        $page = Page::active()->where('slug', 'about-us')->first();
+        $pageTitle = $page?->title ?? 'About Us';
+        $sections = null;
+
+        return view('templates.basic.pages', compact('pageTitle', 'page', 'sections'));
+    }
+
+    public function faq(): View
+    {
+        $page = Page::active()->where('slug', 'faq')->first();
+        $pageTitle = $page?->title ?? 'FAQ';
+
+        return view('templates.basic.faq', compact('pageTitle', 'page'));
+    }
+
+    public function contact(): View
+    {
+        $pageTitle = 'Contact Us';
+        $user = auth()->user();
+
+        return view('templates.basic.contact', compact('pageTitle', 'user'));
+    }
+
+    public function contactSubmit(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150'],
+            'subject' => ['required', 'string', 'max:200'],
+            'message' => ['required', 'string', 'max:2000'],
+        ]);
+
+        Log::info('Contact inquiry received', $validated);
+
+        return back()->with('success', 'Thank you for reaching out. Our discreet care team will respond shortly.');
+    }
+
+    public function policyPages(string $slug): View
+    {
+        $page = Page::active()->where('slug', $slug)->firstOrFail();
+        $pageTitle = $page->title;
+
+        return view('templates.basic.policy', compact('pageTitle', 'page'));
+    }
+
+    public function subscribe(Request $request): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:150'],
+            'name' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        Subscriber::updateOrCreate(
+            ['email' => strtolower($validated['email'])],
+            ['name' => $validated['name'] ?? null, 'source' => 'footer']
+        );
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => true, 'message' => 'Subscribed successfully!']);
+        }
+
+        return back()->with('success', 'Thank you for subscribing to The Secret Boutique.');
+    }
+
+    public function popupSubmit(Request $request): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:150'],
+            'name' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        Subscriber::updateOrCreate(
+            ['email' => strtolower($validated['email'])],
+            ['name' => $validated['name'] ?? null, 'source' => 'lgbtq_popup']
+        );
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => true, 'message' => 'Welcome to Pride Studio!']);
+        }
+
+        return back()->with('success', 'Welcome to Pride Studio!');
+    }
+
+    public function cookieAccept(): JsonResponse
+    {
+        Cookie::queue('gdpr_cookie', 'accepted', 60 * 24 * 365);
+
+        return response()->json(['success' => true]);
+    }
+
+    public function cookiePolicy(): View
+    {
+        $page = Page::active()->where('slug', 'privacy-policy')->first();
+        $pageTitle = $page?->title ?? 'Cookie & Privacy Policy';
+
+        return view('templates.basic.policy', compact('pageTitle', 'page'));
+    }
+}

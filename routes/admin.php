@@ -1,0 +1,72 @@
+<?php
+
+use App\Http\Controllers\Admin\AttributeController;
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\LgbtqController;
+use App\Http\Controllers\Admin\LogController;
+use App\Http\Controllers\Admin\OfferController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\ShippingMethodController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('login', [AuthController::class, 'login'])->name('login.submit');
+    Route::post('login/send-otp', [AuthController::class, 'sendOtp'])->name('login.send_otp');
+    Route::post('login/verify-otp', [AuthController::class, 'verifyOtp'])->name('login.verify_otp');
+
+    Route::middleware('auth:admin')->group(function () {
+        Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('products', ProductController::class)->except(['show']);
+        Route::post('products/{product}/duplicate', [ProductController::class, 'duplicate'])->name('products.duplicate');
+        Route::post('products/{product}/toggle-publish', [ProductController::class, 'togglePublish'])->name('products.toggle_publish');
+        Route::post('products/{product}/generate-variants', [ProductController::class, 'generateVariants'])->name('products.generate_variants');
+        Route::delete('products/images/{image}', [ProductController::class, 'destroyImage'])->name('products.images.destroy');
+
+        Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('brands', BrandController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('attributes', AttributeController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::get('attributes/{attribute}/values', [AttributeController::class, 'values'])->name('attributes.values');
+        Route::post('attributes/{attribute}/values', [AttributeController::class, 'addValue'])->name('attributes.values.store');
+        Route::put('attributes/values/{value}', [AttributeController::class, 'updateValue'])->name('attributes.values.update');
+        Route::delete('attributes/values/{value}', [AttributeController::class, 'destroyValue'])->name('attributes.values.destroy');
+
+        Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::post('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
+        Route::post('orders/{order}/shiprocket', [OrderController::class, 'createShiprocket'])->name('orders.shiprocket.create');
+        Route::post('orders/{order}/shiprocket/cancel', [OrderController::class, 'cancelShiprocket'])->name('orders.shiprocket.cancel');
+
+        Route::resource('coupons', CouponController::class)->only(['index', 'store', 'destroy']);
+        Route::resource('offers', OfferController::class)->only(['index', 'store', 'destroy']);
+        Route::resource('shipping', ShippingMethodController::class)->only(['index', 'store', 'destroy'])
+            ->parameters(['shipping' => 'shippingMethod']);
+        Route::resource('banners', BannerController::class)->only(['index', 'store', 'destroy']);
+
+        Route::get('lgbtq', [LgbtqController::class, 'index'])->name('lgbtq.index');
+        Route::post('lgbtq/collections', [LgbtqController::class, 'storeCollection'])->name('lgbtq.collections.store');
+        Route::put('lgbtq/collections/{collection}', [LgbtqController::class, 'updateCollection'])->name('lgbtq.collections.update');
+        Route::delete('lgbtq/collections/{collection}', [LgbtqController::class, 'destroyCollection'])->name('lgbtq.collections.destroy');
+        Route::post('lgbtq/banners', [LgbtqController::class, 'storePromoBanner'])->name('lgbtq.banners.store');
+        Route::put('lgbtq/banners/{banner}', [LgbtqController::class, 'updatePromoBanner'])->name('lgbtq.banners.update');
+        Route::delete('lgbtq/banners/{banner}', [LgbtqController::class, 'destroyPromoBanner'])->name('lgbtq.banners.destroy');
+
+        Route::resource('pages', PageController::class)->only(['index', 'store', 'destroy']);
+
+        Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
+
+        Route::get('logs/sms', [LogController::class, 'smsLogs'])->name('logs.sms');
+        Route::get('logs/payments', [LogController::class, 'paymentLogs'])->name('logs.payments');
+    });
+});

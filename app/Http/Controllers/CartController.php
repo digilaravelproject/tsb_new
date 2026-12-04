@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\CartService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class CartController extends Controller
+{
+    public function __construct(protected CartService $cartService) {}
+
+    public function index(): View
+    {
+        $pageTitle = 'Shopping Cart';
+        $summary = $this->cartService->getSummary();
+
+        return view('templates.basic.cart', [
+            'pageTitle' => $pageTitle,
+            'cartData' => $summary['items'],
+            'cartItems' => $summary['items'],
+            'subtotal' => $summary['subtotal'],
+            'discount' => $summary['discount'],
+            'couponCode' => $summary['coupon_code'],
+            'total' => $summary['total'],
+        ]);
+    }
+
+    public function add(Request $request, int $productId): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'product_variant_id' => ['nullable', 'integer'],
+            'variant_id' => ['nullable', 'integer'],
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        $variantId = $validated['product_variant_id'] ?? $validated['variant_id'] ?? null;
+        $qty = (int) ($validated['quantity'] ?? 1);
+
+        $cart = $this->cartService->add($productId, $variantId, $qty);
+        $summary = $this->cartService->getSummary();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => true,
+                'message' => 'Added to cart',
+                'cart_item_id' => $cart->id,
+                'count' => $summary['count'],
+                'subtotal' => $summary['subtotal'],
+            ]);
+        }
+
+        return back()->with('success', 'Product added to cart.');
+    }
+
+    public function update(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        $this->cartService->updateQuantity($id, (int) $validated['quantity']);
+        $summary = $this->cartService->getSummary();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => true,
+                'message' => 'Cart updated',
+                'count' => $summary['count'],
+                'subtotal' => $summary['subtotal'],
+                'discount' => $summary['discount'],
+                'total' => $summary['total'],
+            ]);
+        }
+
+        return back()->with('success', 'Cart updated.');
+    }
+
+    public function remove(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $this->cartService->remove($id);
+        $summary = $this->cartService->getSummary();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => true,
+                'message' => 'Item removed from cart',
+                'count' => $summary['count'],
+                'subtotal' => $summary['subtotal'],
+                'total' => $summary['total'],
+            ]);
+        }
+
+        return back()->with('success', 'Item removed from cart.');
+    }
+
+    public function shortlist(): JsonResponse
+    {
+        $summary = $this->cartService->getSummary();
+
+        return response()->json([
+            'status' => true,
+            'count' => $summary['count'],
+            'subtotal' => $summary['subtotal'],
+            'formatted_subtotal' => showAmount($summary['subtotal']),
+            'items' => $summary['items']->map(fn ($item) => [
+                'id' => $item->id,
+                'product_id' => $item->product_id,
+                'name' => $item->product->name,
+                'slug' => $item->product->slug,
+                'image' => getImage($item->product->main_image),
+                'quantity' => $item->quantity,
+                'unit_price' => $item->unitPrice(),
+                'formatted_price' => showAmount($item->unitPrice()),
+            ])->values(),
+        ]);
+    }
+
+    public function itemsCount(): JsonResponse
+    {
+        $summary = $this->cartService->getSummary();
+
+        return response()->json(['count' => $summary['count']]);
+    }
+
+    public function subtotal(): JsonResponse
+    {
+        $summary = $this->cartService->getSummary();
+
+        return response()->json([
+            'subtotal' => $summary['subtotal'],
+            'formatted' => showAmount($summary['subtotal']),
+        ]);
+    }
+
+    public function applyCoupon(Request $request): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'coupon_code' => ['required', 'string', 'max:50'],
+        ]);
+
+        $coupon = $this->cartService->applyCoupon($validated['coupon_code']);
+        $summary = $this->cartService->getSummary();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => true,
+                'message' => "Coupon {$coupon->code} applied!",
+                'discount' => $summary['discount'],
+                'total' => $summary['total'],
+            ]);
+        }
+
+        return back()->with('success', "Coupon {$coupon->code} applied!");
+    }
+
+    public function removeCoupon(Request $request): JsonResponse|RedirectResponse
+    {
+        $this->cartService->removeCoupon();
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => true, 'message' => 'Coupon removed.']);
+        }
+
+        return back()->with('success', 'Coupon removed.');
+    }
+}

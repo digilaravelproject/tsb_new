@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Services\ShiprocketService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class OrderController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $query = Order::with('items')->latest();
+
+        if ($status = $request->query('status')) {
+            $query->where('order_status', $status);
+        }
+
+        $orders = $query->paginate(20)->withQueryString();
+
+        return view('admin.orders.index', [
+            'pageTitle' => 'Orders',
+            'orders' => $orders,
+        ]);
+    }
+
+    public function show(Order $order): View
+    {
+        $order->load(['items.product', 'shippingMethod', 'paymentLogs']);
+
+        return view('admin.orders.show', [
+            'pageTitle' => 'Order #' . $order->order_number,
+            'order' => $order,
+        ]);
+    }
+
+    public function updateStatus(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate([
+            'order_status' => ['required', 'in:pending,processing,dispatched,delivered,cancelled,returned'],
+            'payment_status' => ['nullable', 'in:pending,paid,failed,refunded'],
+        ]);
+
+        $order->update(array_filter($validated));
+
+        return back()->with('success', 'Order status updated.');
+    }
+
+    public function createShiprocket(Request $request, Order $order, ShiprocketService $shiprocket): RedirectResponse
+    {
+        try {
+            $shiprocket->createOrder(
+                $order,
+                (float) $request->input('length', 20),
+                (float) $request->input('width', 15),
+                (float) $request->input('height', 10),
+                (float) $request->input('weight', 0.5)
+            );
+
+            return back()->with('success', 'Shiprocket shipment created!');
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Shiprocket error: ' . $e->getMessage());
+        }
+    }
+
+    public function cancelShiprocket(Order $order, ShiprocketService $shiprocket): RedirectResponse
+    {
+        if (! $order->courier_order_id) {
+            return back()->with('error', 'No Shiprocket order ID attached.');
+        }
+
+        try {
+            $shiprocket->cancelShipment($order->courier_order_id);
+            $order->update(['order_status' => 'cancelled']);
+
+            return back()->with('success', 'Shiprocket shipment cancelled.');
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Shiprocket error: ' . $e->getMessage());
+        }
+    }
+}

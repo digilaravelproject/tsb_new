@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="{{ config('app.locale') }}" itemscope itemtype="http://schema.org/WebPage">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title> {{ gs()->siteName(__($pageTitle ?? 'Home')) }}</title>
+    @include('partials.seo')
+    <link type="image/x-icon" href="{{ siteFavicon() }}" rel="shortcut icon">
+    <link rel="stylesheet" href="{{ asset('assets/global/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/global/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/global/css/line-awesome.min.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Jost:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    @stack('style-lib')
+    <link rel="stylesheet" href="{{ asset($activeTemplateTrue . 'css/main.css') }}">
+    <link rel="stylesheet" href="{{ asset($activeTemplateTrue . 'css/color.php?color=' . gs('base_color')) }}">
+    @stack('style')
+    <link href="{{ asset($activeTemplateTrue . 'css/zest-theme.css') }}?v={{ time() }}" rel="stylesheet">
+    <link href="{{ asset($activeTemplateTrue . 'css/custom.css') }}?v={{ time() }}" rel="stylesheet">
+</head>
+
+@php echo loadExtension('google-analytics') @endphp
+
+<body>
+    <div class="body-overlay" id="body-overlay"></div>
+    @include('Template::partials.preloader')
+
+    @yield('app')
+
+    @stack('modal')
+
+    <script src="{{ asset('assets/global/js/jquery-3.7.1.min.js') }}"></script>
+    <script src="{{ asset('assets/global/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset($activeTemplateTrue . 'js/jquery.validate.js') }}"></script>
+    @stack('script-lib')
+    <script src="{{ asset($activeTemplateTrue . 'js/main.js') }}"></script>
+    <script src="{{ asset($activeTemplateTrue . 'js/custom.js') }}"></script>
+    {{-- Tawk chat disabled per user request: @php echo loadExtension('tawk-chat') @endphp --}}
+    @include('partials.notify')
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    @if (gs('pn'))
+        @include('partials.push_script')
+    @endif
+    @stack('script')
+</body>
+
+</html>
