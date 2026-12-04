@@ -56,7 +56,8 @@ class ImportLegacySql extends Command
         $tables = $this->parseAllInserts($sql);
         $this->info('Parsed tables: ' . implode(', ', array_keys($tables)));
 
-        DB::statement('PRAGMA foreign_keys = OFF;');
+        $isSqlite = DB::getDriverName() === 'sqlite';
+        DB::statement($isSqlite ? 'PRAGMA foreign_keys = OFF;' : 'SET FOREIGN_KEY_CHECKS=0;');
 
         try {
             $this->truncateTargetTables();
@@ -87,7 +88,7 @@ class ImportLegacySql extends Command
                 $tables['order_details'] ?? []
             );
         } finally {
-            DB::statement('PRAGMA foreign_keys = ON;');
+            DB::statement($isSqlite ? 'PRAGMA foreign_keys = ON;' : 'SET FOREIGN_KEY_CHECKS=1;');
         }
 
         $this->syncMissingImages((string) $this->option('base-url'));
