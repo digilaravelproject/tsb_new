@@ -155,7 +155,7 @@
                 $colorValues = collect();
                 if ($product->relationLoaded('attributeValues') || $product->attributeValues) {
                     $colorValues = $product->attributeValues->filter(function($val) {
-                        return $val->attribute && in_array($val->attribute->type, [2, 3]);
+                        return $val->attribute && in_array($val->attribute->type, [2, 3, 'color', 'image']);
                     })->unique('value');
                 }
             @endphp
@@ -163,7 +163,7 @@
                 <div class="shopify-card-swatches" title="@lang('Available Colors')">
                     @foreach ($colorValues->take(5) as $colorVal)
                         @php
-                            $isImage = ($colorVal->attribute && $colorVal->attribute->type == 3);
+                            $isImage = ($colorVal->attribute && in_array($colorVal->attribute->type, [3, 'image']));
                             $bgStyle = '';
                             if ($isImage) {
                                 $imgUrl = getImage(getFilePath('attribute') . '/' . $colorVal->value);

@@ -27,7 +27,7 @@
         <div class="d-flex flex-row flex-lg-column gap-2 thumbnail-slider-track">
             @foreach ($images as $image)
                 <a href="{{ $image->full_url }}" class="media-item-nav @if($loop->first) active @endif" data-media_id="{{ $image->id }}">
-                    <img class="@if ($product->is_downloadable) downloadable_gallery @else xzoom-gallery5 @endif" src="{{ getImage($image->path . '/thumb_' . $image->file_name) }}" xpreview="{{ $image->full_url }}" alt="thumbnail">
+                    <img class="@if ($product->is_downloadable) downloadable_gallery @else xzoom-gallery5 @endif" src="{{ $image->full_url }}" xpreview="{{ $image->full_url }}" alt="thumbnail">
                 </a>
             @endforeach
         </div>

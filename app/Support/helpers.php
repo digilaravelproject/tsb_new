@@ -298,6 +298,26 @@ if (! function_exists('paginateLinks')) {
     }
 }
 
+if (! function_exists('displayRating')) {
+    function displayRating(mixed $rating = 0): string
+    {
+        $rating = (float) ($rating ?? 0);
+        $html = '';
+
+        for ($i = 1; $i <= 5; $i++) {
+            if ($rating >= $i) {
+                $html .= '<i class="las la-star"></i>';
+            } elseif ($rating >= ($i - 0.5)) {
+                $html .= '<i class="las la-star-half-alt"></i>';
+            } else {
+                $html .= '<i class="lar la-star"></i>';
+            }
+        }
+
+        return $html;
+    }
+}
+
 if (! function_exists('__')) {
     // Laravel's built-in __() is already loaded by framework.
 }

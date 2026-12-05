@@ -10,7 +10,7 @@
 <!-- ==========================================================================
      CLEAN MINIMAL TRUST FEATURES BAR (ABOVE FOOTER - LIGHT & MODERN UI)
      ========================================================================== -->
-<section class="tsb-clean-features-strip">
+<section class="tsb-clean-features-strip" style="border-top: none !important; border-bottom: none !important; margin-top: 1.5rem;">
     <div class="container">
         <div class="row g-4 align-items-center">
 

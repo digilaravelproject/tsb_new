@@ -40,16 +40,7 @@
                                     </button>
                                 </li>
                             @endif
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="tab-shipping-btn" data-bs-toggle="tab" data-bs-target="#tab-shipping" type="button" role="tab">
-                                    <i class="las la-shield-alt me-1.5 fs-15"></i>@lang('Discreet Shipping & Returns')
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="tab-faq-btn" data-bs-toggle="tab" data-bs-target="#tab-faq" type="button" role="tab">
-                                    <i class="las la-question-circle me-1.5 fs-15"></i>@lang('FAQs')
-                                </button>
-                            </li>
+
                         </ul>
 
                         <div class="tab-content luxury-tab-content-card" id="productInfoTabsContent">
@@ -137,87 +128,7 @@
                                 </div>
                             @endif
 
-                            {{-- Tab 3: Discreet Shipping & Returns --}}
-                            <div class="tab-pane fade" id="tab-shipping" role="tabpanel">
-                                <div class="row g-3">
-                                    <div class="col-md-4">
-                                        <div class="shipping-card p-3.5 rounded-3 h-100 bg-light border text-center">
-                                            <div class="shipping-icon-wrap mb-2 text-plum fs-2"><i class="las la-box-open"></i></div>
-                                            <h5 class="fw-bold fs-15 mb-1.5 text-dark">@lang('100% Discreet Packaging')</h5>
-                                            <p class="text-muted fs-12 mb-0 lh-base">@lang('Shipped in plain brown or white boxes with zero external logos or hints. Your privacy is 100% protected.')</p>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="shipping-card p-3.5 rounded-3 h-100 bg-light border text-center">
-                                            <div class="shipping-icon-wrap mb-2 text-plum fs-2"><i class="las la-shipping-fast"></i></div>
-                                            <h5 class="fw-bold fs-15 mb-1.5 text-dark">@lang('Fast Express Delivery')</h5>
-                                            <p class="text-muted fs-12 mb-0 lh-base">@lang('Dispatched within 24 hours via premium express couriers with live end-to-end SMS & WhatsApp updates.')</p>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="shipping-card p-3.5 rounded-3 h-100 bg-light border text-center">
-                                            <div class="shipping-icon-wrap mb-2 text-plum fs-2"><i class="las la-sync-alt"></i></div>
-                                            <h5 class="fw-bold fs-15 mb-1.5 text-dark">@lang('7-Day Doorstep Pickup')</h5>
-                                            <p class="text-muted fs-12 mb-0 lh-base">@lang('Hassle-free size exchanges arranged directly at your doorstep with zero awkward questions asked on eligible items.')</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
 
-                            {{-- Tab 4: FAQs --}}
-                            <div class="tab-pane fade" id="tab-faq" role="tabpanel">
-                                <h4 class="fw-bold mb-3 font-serif text-dark fs-22">@lang('Frequently Asked Questions')</h4>
-                                <div class="accordion sinderella-faq-accordion" id="productFaqAccordion">
-                                    <div class="accordion-item border rounded-3 mb-2.5 overflow-hidden">
-                                        <h2 class="accordion-header" id="faq-h1">
-                                            <button class="accordion-button collapsed fw-bold fs-14 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#faq-c1">
-                                                <i class="las la-box text-plum me-2 fs-5"></i>@lang('How is my package delivered? Will anyone know what is inside?')
-                                            </button>
-                                        </h2>
-                                        <div id="faq-c1" class="accordion-collapse collapse" data-bs-parent="#productFaqAccordion">
-                                            <div class="accordion-body text-muted fs-13 lh-base">
-                                                @lang('Your privacy is our utmost priority. All orders are packed inside completely opaque, plain brown or white boxes with no brand logos or product mentions. The shipping label only lists generic courier details and your shipping address.')
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="accordion-item border rounded-3 mb-2.5 overflow-hidden">
-                                        <h2 class="accordion-header" id="faq-h2">
-                                            <button class="accordion-button collapsed fw-bold fs-14 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#faq-c2">
-                                                <i class="las la-ruler-horizontal text-plum me-2 fs-5"></i>@lang('How do I find my accurate size?')
-                                            </button>
-                                        </h2>
-                                        <div id="faq-c2" class="accordion-collapse collapse" data-bs-parent="#productFaqAccordion">
-                                            <div class="accordion-body text-muted fs-13 lh-base">
-                                                @lang('Please consult our Size Guide located above the size selector. Measure your underbust and bust in inches or centimeters and refer to our standard chart. If you are between two sizes, we recommend sizing up for comfort.')
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="accordion-item border rounded-3 mb-2.5 overflow-hidden">
-                                        <h2 class="accordion-header" id="faq-h3">
-                                            <button class="accordion-button collapsed fw-bold fs-14 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#faq-c3">
-                                                <i class="las la-soap text-plum me-2 fs-5"></i>@lang('What are the recommended washing and care instructions?')
-                                            </button>
-                                        </h2>
-                                        <div id="faq-c3" class="accordion-collapse collapse" data-bs-parent="#productFaqAccordion">
-                                            <div class="accordion-body text-muted fs-13 lh-base">
-                                                @lang('To preserve delicate lace, sheer mesh, and elasticity, hand wash in cool water with mild detergent. Gently squeeze out excess water without wringing, and lay flat to dry in shade away from direct heat.')
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="accordion-item border rounded-3 overflow-hidden">
-                                        <h2 class="accordion-header" id="faq-h4">
-                                            <button class="accordion-button collapsed fw-bold fs-14 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#faq-c4">
-                                                <i class="las la-truck text-plum me-2 fs-5"></i>@lang('Can I exchange if the size does not fit?')
-                                            </button>
-                                        </h2>
-                                        <div id="faq-c4" class="accordion-collapse collapse" data-bs-parent="#productFaqAccordion">
-                                            <div class="accordion-body text-muted fs-13 lh-base">
-                                                @lang('Yes! We offer a 7-day doorstep size exchange on eligible unworn items with original boutique tags intact. Simply initiate a request from your order dashboard.')
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -480,7 +391,7 @@
             });
         }
 
-        @if (gs('product_review'))
+        @if (gs('product_review') && Route::has('product.reviews'))
             loadReviews(`{{ route('product.reviews', $product->id) }}`);
         @endif
 
