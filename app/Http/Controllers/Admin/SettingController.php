@@ -22,6 +22,12 @@ class SettingController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
+        $request->validate([
+            'user_login_mode' => ['nullable', 'in:otp_only,password_only,both'],
+            'sms_driver' => ['nullable', 'in:log,custom,twilio'],
+            'sms_custom_method' => ['nullable', 'in:GET,POST'],
+        ]);
+
         $groupMap = [
             'site_name' => 'general',
             'site_tagline' => 'general',
@@ -31,6 +37,7 @@ class SettingController extends Controller
             'contact_phone' => 'general',
             'store_address' => 'general',
             'cod_enabled' => 'general',
+            'user_login_mode' => 'general',
             'razorpay_enabled' => 'razorpay',
             'razorpay_key_id' => 'razorpay',
             'razorpay_key_secret' => 'razorpay',
@@ -40,6 +47,10 @@ class SettingController extends Controller
             'shiprocket_password' => 'shiprocket',
             'shiprocket_pickup_location' => 'shiprocket',
             'sms_driver' => 'sms',
+            'sms_sender_id' => 'sms',
+            'sms_dlt_template_id' => 'sms',
+            'sms_custom_method' => 'sms',
+            'sms_custom_url' => 'sms',
             'gokwik_enabled' => 'gokwik',
             'gokwik_merchant_id' => 'gokwik',
             'gokwik_app_id' => 'gokwik',

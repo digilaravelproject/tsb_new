@@ -1,47 +1,49 @@
-@extends('Template::layouts.auth')
-@section('content')
-    @php
-        $loginContent = getContent('login_page.content', true);
-    @endphp
-    <div class="container">
-        <div class="row g-4 gy-lg-0 @if ($loginContent->data_values->image) justify-content-between @else justify-content-center @endif flex-wrap-reverse align-items-center">
-            @if ($loginContent->data_values->image)
-                <div class="col-lg-6 col-xxl-7 d-none d-lg-block">
-                    <div class="text-center pe-xl-5">
-                        <img src="{{ frontendImage('login_page', @$loginContent->data_values->image, '600x840') }}" alt="image" class="img-fluid">
-                    </div>
-                </div>
-            @endif
-
-            <div class="@if ($loginContent->data_values->image) col-lg-6 col-xxl-5 @else col-xl-5 col-lg-7 col-md-9 @endif">
-                <div class="auth-form">
-                    <div class="auth-form__head text-center">
-                        <div class="logo">
-                            <a href="{{ route('home') }}"><img src="{{ siteLogo('dark') }}" alt="@lang('logo')"></a>
-                        </div>
-
-                    </div>
-                    <div class="auth-form__body">
-                        <form action="{{ route('user.verifyOtp') }}" method="POST" class="cmn-form">
-                                @csrf
-                            
-                                <div class="form-group">
-                                    <label>Enter OTP</label>
-                                    <input type="text"
-                                           name="otp"
-                                           class="form-control"
-                                           maxlength="6"
-                                           required autofocus>
-                                </div>
-                            
-                                <button type="submit" class="btn btn--md btn--base sm-text h-45 w-100">
-                                    Verify & Login
-                                </button>
-                            </form>
-                        @include('Template::partials.social_login')
-                    </div>
-                </div>
-            </div>
+@extends('Template::layouts.app')
+@section('app')
+    <x-frontend.auth-split defaultBanner="assets/images/TSB-Banner1.jpg">
+        <div class="text-center mb-4">
+            <a href="{{ route('home') }}" class="d-flex justify-content-center w-100">
+                <img src="{{ siteLogo('dark') }}" alt="{{ gs('site_name', 'The Secret Boutique') }}" class="tsb-split-logo">
+            </a>
+            <h1 class="tsb-split-title mt-3 mb-1">@lang('Verify OTP')</h1>
+            <p class="tsb-split-subtitle mb-0">@lang('Enter the 6-digit code sent to your mobile number.')</p>
         </div>
-    </div>
+
+        @if ($errors->any())
+            <div class="alert alert-danger py-2 px-3 small mb-3 rounded-1">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="alert alert-danger py-2 px-3 small mb-3 rounded-1">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if (session('success'))
+            <div class="alert alert-success py-2 px-3 small mb-3 rounded-1">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        <form action="{{ route('user.verifyOtp') }}" method="POST">
+            @csrf
+            <div class="mb-4">
+                <label class="tsb-split-label" for="otp-code">@lang('6-Digit OTP')</label>
+                <input type="text" id="otp-code" name="otp" inputmode="numeric" maxlength="6"
+                       class="form-control tsb-split-input text-center fw-bold fs-4"
+                       style="letter-spacing: 0.45em;" placeholder="123456" required autofocus>
+            </div>
+
+            <button type="submit" class="btn tsb-split-btn w-100">
+                @lang('Verify OTP')
+            </button>
+        </form>
+
+        <p class="text-center mt-4 mb-0 small text-muted">
+            @lang('Need to change your number?')
+            <a href="{{ route('user.login') }}" class="tsb-split-link fw-semibold ms-1">@lang('Back to Sign In')</a>
+        </p>
+    </x-frontend.auth-split>
 @endsection

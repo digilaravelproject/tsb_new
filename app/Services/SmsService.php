@@ -15,7 +15,7 @@ class SmsService
 
         try {
             if ($driver === 'custom') {
-                $urlTemplate = config('services.sms.custom_url');
+                $urlTemplate = Setting::getValue('sms_custom_url') ?: config('services.sms.custom_url');
                 if (! $urlTemplate) {
                     throw new \RuntimeException('SMS custom_url is not configured.');
                 }
@@ -26,7 +26,7 @@ class SmsService
                     $urlTemplate
                 );
 
-                $method = strtoupper((string) config('services.sms.custom_method', 'GET'));
+                $method = strtoupper((string) (Setting::getValue('sms_custom_method') ?: config('services.sms.custom_method', 'GET')));
                 $response = $method === 'POST' ? Http::timeout(10)->post($url) : Http::timeout(10)->get($url);
 
                 SmsLog::create([

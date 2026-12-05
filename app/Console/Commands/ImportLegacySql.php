@@ -502,6 +502,18 @@ class ImportLegacySql extends Command
                     'created_at' => $row['created_at'] ?? now(),
                     'updated_at' => $row['updated_at'] ?? now(),
                 ]);
+            } elseif ($key === 'policy_pages.element') {
+                $slug = (string) ($row['slug'] ?? Str::slug($values['title'] ?? 'policy'));
+                DB::table('pages')->updateOrInsert(
+                    ['slug' => $slug],
+                    [
+                        'title' => (string) ($values['title'] ?? Str::title(str_replace('-', ' ', $slug))),
+                        'content' => (string) ($values['details'] ?? ''),
+                        'is_active' => true,
+                        'created_at' => $row['created_at'] ?? now(),
+                        'updated_at' => $row['updated_at'] ?? now(),
+                    ]
+                );
             }
         }
     }

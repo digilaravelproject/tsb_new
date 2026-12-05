@@ -22,16 +22,19 @@ class Category extends Model
         'icon',
         'header_banner',
         'is_featured',
+        'feature_in_banner',
         'is_active',
         'sort_order',
         'meta_title',
         'meta_description',
+        'meta_keywords',
     ];
 
     protected function casts(): array
     {
         return [
             'is_featured' => 'boolean',
+            'feature_in_banner' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

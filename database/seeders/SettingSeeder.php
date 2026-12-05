@@ -22,6 +22,7 @@ class SettingSeeder extends Seeder
             ['key' => 'gokwik_enabled', 'value' => '1', 'group' => 'gokwik'],
             ['key' => 'shiprocket_enabled', 'value' => '1', 'group' => 'shiprocket'],
             ['key' => 'sms_driver', 'value' => 'log', 'group' => 'sms'],
+            ['key' => 'user_login_mode', 'value' => 'otp_only', 'group' => 'general'],
         ];
 
         foreach ($settings as $setting) {

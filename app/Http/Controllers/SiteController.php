@@ -202,7 +202,15 @@ class SiteController extends Controller
 
     public function policyPages(string $slug): View
     {
-        $page = Page::active()->where('slug', $slug)->firstOrFail();
+        $aliases = [
+            'terms-and-conditions' => 'terms-of-service',
+            'return-policy' => 'refund-policy',
+        ];
+        $resolvedSlug = $aliases[$slug] ?? $slug;
+
+        $page = Page::active()
+            ->whereIn('slug', array_unique([$slug, $resolvedSlug]))
+            ->firstOrFail();
         $pageTitle = $page->title;
 
         return view('templates.basic.policy', compact('pageTitle', 'page'));

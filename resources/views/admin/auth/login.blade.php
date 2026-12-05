@@ -8,157 +8,169 @@
     <link rel="shortcut icon" href="{{ asset('assets/images/logo_icon/favicon.png') }}" type="image/x-icon">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="admin-body min-h-screen bg-canvas text-ink flex items-center justify-center p-4">
+<body class="admin-body min-h-screen bg-surface text-ink">
     @php
         $otpSent = session('otp_sent', false);
         $otpMobile = session('otp_mobile', old('mobile', ''));
         $activeTab = old('auth_mode') === 'password' ? 'password' : 'otp';
+        $authBanner = \App\Models\Banner::placement('auth_page')->active()->ordered()->first();
+        $bannerImg = $authBanner && $authBanner->desktop_image
+            ? getImage($authBanner->desktop_image)
+            : asset('assets/images/TSB-Banner1.jpg');
     @endphp
 
-    <div class="w-full max-w-md">
-        <div class="text-center mb-8">
-            <span class="inline-flex w-11 h-11 rounded-xl bg-plum text-white items-center justify-center text-sm font-semibold tracking-wider mb-3">
-                TSB
-            </span>
-            <h1 class="text-2xl font-semibold tracking-tight text-ink">The Secret Boutique</h1>
-            <p class="text-sm text-ink-muted mt-1">Sign in to Atelier Operations</p>
+    <div class="min-h-screen flex flex-col lg:flex-row relative">
+        {{-- Left 60% Editorial Photo (Mobile: Full Background) --}}
+        <div class="fixed inset-0 lg:static lg:w-[60%] lg:h-screen overflow-hidden z-0">
+            <img src="{{ $bannerImg }}" alt="The Secret Boutique" class="w-full h-full object-cover object-top">
+            <div class="absolute inset-0 bg-black/40 lg:hidden"></div>
         </div>
 
-        <div class="bg-surface border border-border-subtle rounded-2xl p-6 sm:p-8 shadow-xs">
-            <div class="grid grid-cols-2 gap-1 rounded-xl bg-canvas p-1 mb-6 border border-border-subtle">
-                <button type="button" data-auth-tab="otp"
-                        class="auth-tab rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer {{ $activeTab === 'otp' ? 'bg-plum text-white' : 'text-ink-muted hover:text-ink' }}">
-                    Mobile + OTP
-                </button>
-                <button type="button" data-auth-tab="password"
-                        class="auth-tab rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer {{ $activeTab === 'password' ? 'bg-plum text-white' : 'text-ink-muted hover:text-ink' }}">
-                    Email / Password
-                </button>
-            </div>
-
-            @if ($errors->any())
-                <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
-                    {{ $errors->first() }}
+        {{-- Right 40% Admin Auth Panel --}}
+        <div class="relative z-10 flex-1 lg:w-[40%] min-h-screen flex items-center justify-center p-4 sm:p-8 lg:bg-surface">
+            <div class="w-full max-w-md bg-surface lg:bg-transparent rounded-sm p-6 sm:p-8 lg:p-0 shadow-xl lg:shadow-none">
+                <div class="text-center mb-6">
+                    <a href="{{ url('/') }}" class="inline-flex justify-center w-full mb-4">
+                        <img src="{{ siteLogo('dark') }}" alt="The Secret Boutique" class="h-20 w-auto object-contain">
+                    </a>
+                    <h1 class="text-2xl font-bold tracking-tight text-ink">Admin Sign In</h1>
+                    <p class="text-sm text-ink-muted mt-1">Sign in to Atelier Operations</p>
                 </div>
-            @endif
 
-            @if (session('success'))
-                <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900">
-                    {{ session('success') }}
+                {{-- Dual Mode Switcher: Mobile + OTP AND Email / Password --}}
+                <div class="grid grid-cols-2 gap-1 rounded-xs bg-canvas p-1 mb-5 border border-border-subtle">
+                    <button type="button" data-auth-tab="otp"
+                            class="auth-tab rounded-xs py-2 text-xs font-semibold transition-colors cursor-pointer {{ $activeTab === 'otp' ? 'bg-plum text-white' : 'text-ink-muted hover:text-ink' }}">
+                        Mobile + OTP
+                    </button>
+                    <button type="button" data-auth-tab="password"
+                            class="auth-tab rounded-xs py-2 text-xs font-semibold transition-colors cursor-pointer {{ $activeTab === 'password' ? 'bg-plum text-white' : 'text-ink-muted hover:text-ink' }}">
+                        Email / Password
+                    </button>
                 </div>
-            @endif
 
-            @if (session('error'))
-                <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
-                    {{ session('error') }}
-                </div>
-            @endif
+                @if ($errors->any())
+                    <div class="mb-4 rounded-xs border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-900">
+                        {{ $errors->first() }}
+                    </div>
+                @endif
 
-            {{-- Mobile + OTP Flow --}}
-            <div id="auth-panel-otp" class="{{ $activeTab === 'otp' ? '' : 'hidden' }}">
-                @if (! $otpSent)
-                    <form action="{{ route('admin.login.send_otp') }}" method="POST" class="space-y-5">
-                        @csrf
-                        <input type="hidden" name="auth_mode" value="otp">
+                @if (session('success'))
+                    <div class="mb-4 rounded-xs border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
-                        <div>
-                            <label for="mobile" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
-                                Admin Mobile Number
-                            </label>
-                            <div class="flex items-center rounded-xl border border-border-subtle bg-canvas/50 focus-within:border-plum focus-within:bg-surface">
-                                <span class="pl-3.5 pr-2 text-sm font-medium text-ink-muted">+91</span>
-                                <input id="mobile" type="tel" name="mobile" value="{{ $otpMobile }}"
-                                       placeholder="9876543210" maxlength="15" required autofocus
-                                       class="w-full bg-transparent py-2.5 pr-3.5 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none">
-                            </div>
-                        </div>
+                @if (session('error'))
+                    <div class="mb-4 rounded-xs border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-900">
+                        {{ session('error') }}
+                    </div>
+                @endif
 
-                        <button type="submit"
-                                class="w-full rounded-xl bg-plum hover:bg-plum-dark text-white font-medium text-sm py-2.5 px-4 transition-colors cursor-pointer">
-                            Send OTP
-                        </button>
-                    </form>
-                @else
-                    <form action="{{ route('admin.login.verify_otp') }}" method="POST" class="space-y-5">
-                        @csrf
-                        <input type="hidden" name="auth_mode" value="otp">
+                {{-- Tab 1: Mobile + OTP --}}
+                <div id="auth-panel-otp" class="{{ $activeTab === 'otp' ? '' : 'hidden' }}">
+                    @if (! $otpSent)
+                        <form action="{{ route('admin.login.send_otp') }}" method="POST" class="space-y-4">
+                            @csrf
+                            <input type="hidden" name="auth_mode" value="otp">
 
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label for="otp-mobile" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                                    Mobile Number
+                            <div>
+                                <label for="mobile" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+                                    Admin Mobile Number
                                 </label>
-                                <a href="{{ route('admin.login') }}" class="text-xs font-medium text-plum hover:underline">
-                                    Change
-                                </a>
+                                <div class="flex items-center rounded-xs border border-slate-400 bg-surface focus-within:border-plum">
+                                    <span class="pl-3.5 pr-2.5 text-sm font-semibold text-ink-muted border-r border-border-subtle">+91</span>
+                                    <input id="mobile" type="tel" name="mobile" value="{{ $otpMobile }}"
+                                           placeholder="9876543210" maxlength="15" required autofocus
+                                           class="w-full border-0! bg-transparent! py-2.5 px-3 text-sm text-ink focus:outline-none focus:ring-0">
+                                </div>
                             </div>
-                            <input id="otp-mobile" type="tel" name="mobile" value="{{ $otpMobile }}" readonly
-                                   class="w-full rounded-xl border border-border-subtle bg-canvas px-3.5 py-2.5 text-sm text-ink-muted focus:outline-none">
+
+                            <button type="submit"
+                                    class="w-full rounded-xs bg-plum hover:bg-plum-dark text-white font-semibold text-sm py-3 px-4 transition-colors cursor-pointer">
+                                Send OTP
+                            </button>
+                        </form>
+                    @else
+                        <form action="{{ route('admin.login.verify_otp') }}" method="POST" class="space-y-4">
+                            @csrf
+                            <input type="hidden" name="auth_mode" value="otp">
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label for="otp-mobile" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                                        Mobile Number
+                                    </label>
+                                    <a href="{{ route('admin.login') }}" class="text-xs font-semibold text-plum hover:underline">
+                                        Change
+                                    </a>
+                                </div>
+                                <input id="otp-mobile" type="tel" name="mobile" value="{{ $otpMobile }}" readonly
+                                       class="w-full rounded-xs border border-slate-300 bg-canvas! px-3.5 py-2.5 text-sm text-ink-muted focus:outline-none">
+                            </div>
+
+                            <div>
+                                <label for="otp" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+                                    6-Digit OTP
+                                </label>
+                                <input id="otp" type="text" name="otp" inputmode="numeric" maxlength="6"
+                                       placeholder="123456" required autofocus
+                                       class="w-full rounded-xs border border-slate-400 px-3.5 py-2.5 text-center text-lg font-bold tracking-[0.4em] text-ink focus:border-plum focus:outline-none">
+                            </div>
+
+                            <label class="inline-flex items-center gap-2 text-xs text-ink-muted cursor-pointer">
+                                <input type="checkbox" name="remember" class="w-4 h-4 rounded-xs border-slate-400 text-plum focus:ring-plum">
+                                <span>Keep me signed in</span>
+                            </label>
+
+                            <button type="submit"
+                                    class="w-full rounded-xs bg-plum hover:bg-plum-dark text-white font-semibold text-sm py-3 px-4 transition-colors cursor-pointer">
+                                Verify OTP &amp; Sign In
+                            </button>
+                        </form>
+                    @endif
+                </div>
+
+                {{-- Tab 2: Email / Username + Password --}}
+                <div id="auth-panel-password" class="{{ $activeTab === 'password' ? '' : 'hidden' }}">
+                    <form action="{{ route('admin.login.submit') }}" method="POST" class="space-y-4">
+                        @csrf
+                        <input type="hidden" name="auth_mode" value="password">
+
+                        <div>
+                            <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+                                Email or Username
+                            </label>
+                            <input id="username" type="text" name="username" value="{{ old('username') }}"
+                                   placeholder="admin@thesecretboutique.in" required
+                                   class="w-full rounded-xs border border-slate-400 px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                         </div>
 
                         <div>
-                            <label for="otp" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
-                                6-Digit OTP
+                            <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+                                Password
                             </label>
-                            <input id="otp" type="text" name="otp" inputmode="numeric" maxlength="6"
-                                   placeholder="123456" required autofocus
-                                   class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm tracking-widest text-ink placeholder:text-ink-muted/60 focus:border-plum focus:bg-surface focus:outline-none">
-                            <p class="text-[11px] text-ink-muted mt-1.5">Temporary admin OTP: <span class="font-semibold text-ink">123456</span></p>
+                            <input id="password" type="password" name="password" placeholder="Enter password" required
+                                   class="w-full rounded-xs border border-slate-400 px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                         </div>
 
                         <label class="inline-flex items-center gap-2 text-xs text-ink-muted cursor-pointer">
-                            <input type="checkbox" name="remember" class="rounded border-border-subtle text-plum focus:ring-plum">
+                            <input type="checkbox" name="remember" class="w-4 h-4 rounded-xs border-slate-400 text-plum focus:ring-plum">
                             <span>Keep me signed in</span>
                         </label>
 
                         <button type="submit"
-                                class="w-full rounded-xl bg-plum hover:bg-plum-dark text-white font-medium text-sm py-2.5 px-4 transition-colors cursor-pointer">
-                            Verify OTP &amp; Sign In
+                                class="w-full rounded-xs bg-plum hover:bg-plum-dark text-white font-semibold text-sm py-3 px-4 transition-colors cursor-pointer">
+                            Sign In to Dashboard
                         </button>
                     </form>
-                @endif
-            </div>
+                </div>
 
-            {{-- Email / Username + Password Fallback --}}
-            <div id="auth-panel-password" class="{{ $activeTab === 'password' ? '' : 'hidden' }}">
-                <form action="{{ route('admin.login.submit') }}" method="POST" class="space-y-5">
-                    @csrf
-                    <input type="hidden" name="auth_mode" value="password">
-
-                    <div>
-                        <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
-                            Email or Username
-                        </label>
-                        <input id="username" type="text" name="username" value="{{ old('username') }}" required
-                               class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-plum focus:bg-surface focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
-                            Password
-                        </label>
-                        <input id="password" type="password" name="password" required
-                               class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-plum focus:bg-surface focus:outline-none">
-                    </div>
-
-                    <div class="flex items-center justify-between text-xs">
-                        <label class="inline-flex items-center gap-2 text-ink-muted cursor-pointer">
-                            <input type="checkbox" name="remember" class="rounded border-border-subtle text-plum focus:ring-plum">
-                            <span>Keep me signed in</span>
-                        </label>
-                    </div>
-
-                    <button type="submit"
-                            class="w-full rounded-xl bg-plum hover:bg-plum-dark text-white font-medium text-sm py-2.5 px-4 transition-colors cursor-pointer">
-                        Sign In to Dashboard
-                    </button>
-                </form>
+                <p class="text-center text-xs text-ink-muted mt-6">
+                    <a href="{{ url('/') }}" class="hover:text-plum transition-colors">&larr; Return to Storefront</a>
+                </p>
             </div>
         </div>
-
-        <p class="text-center text-xs text-ink-muted mt-6">
-            <a href="{{ url('/') }}" class="hover:text-plum transition-colors">&larr; Return to Storefront</a>
-        </p>
     </div>
 
     <script>

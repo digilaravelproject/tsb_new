@@ -22,9 +22,9 @@
                                 <td class="px-5 py-3.5">
                                     <div class="flex items-center gap-3">
                                         @if ($brand->logo)
-                                            <img src="{{ asset($brand->logo) }}" alt="{{ $brand->name }}" class="w-9 h-9 rounded-lg object-contain bg-canvas border border-border-subtle p-1">
+                                            <img src="{{ asset($brand->logo) }}" alt="{{ $brand->name }}" class="w-12 h-12 rounded-lg object-contain bg-canvas border border-border-subtle p-1">
                                         @else
-                                            <div class="w-9 h-9 rounded-lg bg-plum-soft text-plum flex items-center justify-center text-xs font-semibold">
+                                            <div class="w-12 h-12 rounded-lg bg-plum-soft text-plum flex items-center justify-center text-xs font-semibold">
                                                 {{ strtoupper(substr($brand->name, 0, 2)) }}
                                             </div>
                                         @endif
@@ -45,7 +45,7 @@
                                 </td>
                                 <td class="px-5 py-3.5 text-right space-x-2">
                                     <button type="button"
-                                            onclick="openEditBrand({{ $brand->id }}, @js($brand->name), @js($brand->slug), {{ $brand->is_featured ? 'true' : 'false' }}, {{ $brand->is_active ? 'true' : 'false' }})"
+                                            onclick="openEditBrand({{ $brand->id }}, @js($brand->name), @js($brand->slug), {{ $brand->is_featured ? 'true' : 'false' }}, {{ $brand->is_active ? 'true' : 'false' }}, @js($brand->logo ? asset($brand->logo) : ''))"
                                             class="text-xs font-medium text-plum hover:underline cursor-pointer">
                                         Edit
                                     </button>
@@ -115,8 +115,13 @@
                     <input id="edit-brand-slug" type="text" name="slug" class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm text-ink">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Replace Logo</label>
-                    <input type="file" name="logo_file" accept="image/*" class="w-full text-xs text-ink-muted">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Brand Logo</label>
+                    <div class="flex items-center gap-4">
+                        <img id="edit-brand-preview" src="" alt="Brand Logo" class="hidden w-16 h-16 rounded-xl object-contain bg-canvas border border-border-subtle p-1.5 shrink-0">
+                        <input id="edit-brand-file" type="file" name="logo_file" accept="image/*"
+                               onchange="previewModalImg(this, 'edit-brand-preview')"
+                               class="w-full text-xs text-ink-muted file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum cursor-pointer">
+                    </div>
                 </div>
                 <div class="flex items-center gap-4">
                     <label class="flex items-center gap-2 text-xs text-ink cursor-pointer">
@@ -137,13 +142,29 @@
     </div>
 
     <script>
-        function openEditBrand(id, name, slug, featured, active) {
+        function openEditBrand(id, name, slug, featured, active, logoUrl) {
             document.getElementById('edit-brand-form').action = '/admin/brands/' + id;
             document.getElementById('edit-brand-name').value = name;
             document.getElementById('edit-brand-slug').value = slug;
             document.getElementById('edit-brand-featured').checked = featured;
             document.getElementById('edit-brand-active').checked = active;
+            document.getElementById('edit-brand-file').value = '';
+            const preview = document.getElementById('edit-brand-preview');
+            if (logoUrl) {
+                preview.src = logoUrl;
+                preview.classList.remove('hidden');
+            } else {
+                preview.classList.add('hidden');
+            }
             document.getElementById('edit-brand-modal').classList.remove('hidden');
+        }
+
+        function previewModalImg(input, previewId) {
+            const preview = document.getElementById(previewId);
+            if (input.files && input.files[0]) {
+                preview.src = URL.createObjectURL(input.files[0]);
+                preview.classList.remove('hidden');
+            }
         }
     </script>
 @endsection

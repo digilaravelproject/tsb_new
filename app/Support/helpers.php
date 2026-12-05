@@ -227,6 +227,24 @@ if (! function_exists('getContent')) {
             return $singleQuery ? $items->first() : $items;
         }
 
+        if ($dataKeys === 'policy_pages.element') {
+            $order = ['privacy-policy', 'terms-and-conditions', 'return-policy'];
+            $pages = \App\Models\Page::active()
+                ->whereIn('slug', $order)
+                ->get()
+                ->sortBy(fn (\App\Models\Page $p) => array_search($p->slug, $order, true))
+                ->values()
+                ->map(fn (\App\Models\Page $p) => (object) [
+                    'slug' => $p->slug,
+                    'data_values' => (object) [
+                        'title' => $p->title,
+                        'details' => $p->content,
+                    ],
+                ]);
+
+            return $singleQuery ? $pages->first() : $pages;
+        }
+
         $empty = (object) ['data_values' => new \Illuminate\Support\Fluent()];
 
         return $singleQuery ? $empty : collect();
@@ -315,6 +333,13 @@ if (! function_exists('displayRating')) {
         }
 
         return $html;
+    }
+}
+
+if (! function_exists('svg')) {
+    function svg(string $name): string
+    {
+        return asset('assets/images/svg/' . ltrim($name, '/') . '.svg');
     }
 }
 
