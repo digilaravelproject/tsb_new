@@ -98,26 +98,44 @@ class LgbtqController extends Controller
         return back()->with('success', 'LGBTQ+ collection deleted.');
     }
 
+    public function bannersIndex(): View
+    {
+        return view('admin.lgbtq.banners.index', [
+            'pageTitle' => 'LGBTQ Promotional Banners',
+            'promoBanners' => LgbtqPromoBanner::ordered()->get(),
+        ]);
+    }
+
+    public function bannersCreate(): View
+    {
+        return view('admin.lgbtq.banners.form', [
+            'pageTitle' => 'Add LGBTQ Promotional Banner',
+            'banner' => new LgbtqPromoBanner(['type' => 1, 'sort_order' => 0, 'is_active' => true, 'images' => []]),
+        ]);
+    }
+
+    public function bannersEdit(LgbtqPromoBanner $banner): View
+    {
+        return view('admin.lgbtq.banners.form', [
+            'pageTitle' => 'Edit LGBTQ Promotional Banner',
+            'banner' => $banner,
+        ]);
+    }
+
     public function storePromoBanner(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:150'],
-            'type' => ['required', 'integer', 'in:1,2,3'],
-            'sort_order' => ['nullable', 'integer'],
-            'image_files' => ['nullable', 'array'],
-            'image_files.*' => ['nullable', 'image', 'max:4096'],
-            'links' => ['nullable', 'array'],
-        ]);
+        $validated = $this->validatePromoBanner($request);
 
         $images = [];
         $links = $validated['links'] ?? [];
-        foreach ($request->file('image_files', []) as $idx => $file) {
+        for ($idx = 0; $idx < 3; $idx++) {
+            $file = $request->file("image_files.{$idx}");
             if (! $file) {
                 continue;
             }
             $images[] = [
                 'image' => 'storage/' . $file->store('lgbtq/promos', 'public'),
-                'link' => $links[$idx] ?? '/lgbtq',
+                'link' => trim((string) ($links[$idx] ?? '')) ?: '/lgbtq',
             ];
         }
 
@@ -130,45 +148,60 @@ class LgbtqController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
+        if ($request->input('redirect_to') === 'banners') {
+            return redirect()->route('admin.lgbtq_banners.index')->with('success', 'LGBTQ+ promo banner created.');
+        }
+
         return back()->with('success', 'LGBTQ+ promo banner created.');
     }
 
     public function updatePromoBanner(Request $request, LgbtqPromoBanner $banner): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:150'],
-            'type' => ['required', 'integer', 'in:1,2,3'],
-            'sort_order' => ['nullable', 'integer'],
-            'image_files' => ['nullable', 'array'],
-            'image_files.*' => ['nullable', 'image', 'max:4096'],
-        ]);
+        $validated = $this->validatePromoBanner($request);
 
-        $images = $banner->images ?? [];
-        if ($request->hasFile('image_files')) {
-            $newImages = [];
-            foreach ($request->file('image_files', []) as $file) {
-                if (! $file) {
-                    continue;
-                }
-                $newImages[] = [
-                    'image' => 'storage/' . $file->store('lgbtq/promos', 'public'),
-                    'link' => '/lgbtq',
-                ];
+        $existing = array_values($banner->images ?? []);
+        $links = $validated['links'] ?? [];
+        $updatedImages = [];
+
+        for ($idx = 0; $idx < 3; $idx++) {
+            $file = $request->file("image_files.{$idx}");
+            $keepPath = $existing[$idx]['image'] ?? null;
+            $path = $file ? ('storage/' . $file->store('lgbtq/promos', 'public')) : $keepPath;
+            if (! $path) {
+                continue;
             }
-            if (! empty($newImages)) {
-                $images = $newImages;
-            }
+            $updatedImages[] = [
+                'image' => $path,
+                'link' => trim((string) ($links[$idx] ?? ($existing[$idx]['link'] ?? ''))) ?: '/lgbtq',
+            ];
         }
 
         $banner->update([
             'title' => $validated['title'],
             'type' => (int) $validated['type'],
-            'images' => $images,
+            'images' => $updatedImages,
             'sort_order' => (int) ($validated['sort_order'] ?? 0),
             'is_active' => $request->boolean('is_active', false),
         ]);
 
+        if ($request->input('redirect_to') === 'banners') {
+            return redirect()->route('admin.lgbtq_banners.index')->with('success', 'LGBTQ+ promo banner updated.');
+        }
+
         return back()->with('success', 'LGBTQ+ promo banner updated.');
+    }
+
+    private function validatePromoBanner(Request $request): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:150'],
+            'type' => ['required', 'integer', 'in:1,2,3'],
+            'sort_order' => ['nullable', 'integer'],
+            'image_files' => ['nullable', 'array'],
+            'image_files.*' => ['nullable', 'image', 'max:4096'],
+            'links' => ['nullable', 'array'],
+            'links.*' => ['nullable', 'string', 'max:255'],
+        ]);
     }
 
     public function destroyPromoBanner(LgbtqPromoBanner $banner): RedirectResponse

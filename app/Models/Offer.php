@@ -15,6 +15,10 @@ class Offer extends Model
         'starts_at',
         'ends_at',
         'banner_image',
+        'show_banner',
+        'show_countdown',
+        'payment_mode',
+        'auto_apply',
         'is_active',
     ];
 
@@ -24,6 +28,9 @@ class Offer extends Model
             'amount' => 'decimal:2',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
+            'show_banner' => 'boolean',
+            'show_countdown' => 'boolean',
+            'auto_apply' => 'boolean',
             'is_active' => 'boolean',
         ];
     }

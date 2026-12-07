@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Cart;
 use App\Models\Coupon;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Database\Eloquent\Collection;
@@ -27,7 +28,7 @@ class CartService
     public function getItems(): Collection
     {
         return $this->scopeQuery()
-            ->with(['product.images', 'product.activeOffer', 'productVariant'])
+            ->with(['product.images', 'product.activeOffer', 'product.categories:id', 'productVariant'])
             ->get()
             ->filter(fn (Cart $item) => $item->product !== null);
     }
@@ -42,9 +43,10 @@ class CartService
         $discount = 0.0;
 
         if ($couponCode && $subtotal > 0) {
-            $coupon = Coupon::active()->where('code', strtoupper($couponCode))->first();
-            if ($coupon && $this->isCouponEligible($coupon, $subtotal)) {
-                $discount = $coupon->calculateDiscount($subtotal);
+            $coupon = Coupon::active()->with(['categories:id', 'products:id'])->where('code', strtoupper($couponCode))->first();
+            $eligibleSubtotal = $coupon ? $this->eligibleSubtotal($coupon, $items, $subtotal) : null;
+            if ($coupon && $eligibleSubtotal !== null && $eligibleSubtotal > 0) {
+                $discount = $coupon->calculateDiscount($eligibleSubtotal);
             } else {
                 session()->forget('applied_coupon_code');
                 $couponCode = null;
@@ -133,16 +135,19 @@ class CartService
     public function applyCoupon(string $code): Coupon
     {
         $normalized = strtoupper(trim($code));
-        $coupon = Coupon::active()->where('code', $normalized)->first();
+        $coupon = Coupon::active()->with(['categories:id', 'products:id'])->where('code', $normalized)->first();
 
         if (! $coupon) {
             throw ValidationException::withMessages(['coupon_code' => 'Invalid or expired coupon code.']);
         }
 
-        $subtotal = (float) $this->getItems()->sum(fn (Cart $item) => $item->lineTotal());
-        if (! $this->isCouponEligible($coupon, $subtotal)) {
+        $items = $this->getItems();
+        $subtotal = (float) $items->sum(fn (Cart $item) => $item->lineTotal());
+        $eligibleSubtotal = $this->eligibleSubtotal($coupon, $items, $subtotal);
+
+        if ($eligibleSubtotal === null || $eligibleSubtotal <= 0) {
             throw ValidationException::withMessages([
-                'coupon_code' => 'Your cart does not meet the minimum/maximum spend or usage limit for this coupon.',
+                'coupon_code' => 'Your cart does not meet the spend, product, category, or usage limit for this coupon.',
             ]);
         }
 
@@ -156,18 +161,52 @@ class CartService
         session()->forget('applied_coupon_code');
     }
 
-    protected function isCouponEligible(Coupon $coupon, float $subtotal): bool
+    protected function eligibleSubtotal(Coupon $coupon, Collection $items, float $subtotal): ?float
     {
         if ($coupon->usage_limit !== null && $coupon->used_count >= $coupon->usage_limit) {
-            return false;
+            return null;
+        }
+        if ($coupon->usage_limit_per_customer !== null && auth()->check()) {
+            $userUsed = Order::where('user_id', auth()->id())->where('coupon_code', $coupon->code)->count();
+            if ($userUsed >= $coupon->usage_limit_per_customer) {
+                return null;
+            }
         }
         if ($coupon->minimum_spend !== null && $subtotal < (float) $coupon->minimum_spend) {
-            return false;
+            return null;
         }
         if ($coupon->maximum_spend !== null && $subtotal > (float) $coupon->maximum_spend) {
-            return false;
+            return null;
         }
 
-        return true;
+        $allowedCatIds = $coupon->categories->pluck('id')->all();
+        $allowedProdIds = $coupon->products->pluck('id')->all();
+        $hasTargeting = ! empty($allowedCatIds) || ! empty($allowedProdIds);
+
+        return (float) $items->filter(function (Cart $item) use ($coupon, $allowedCatIds, $allowedProdIds, $hasTargeting) {
+            $product = $item->product;
+            if (! $product) {
+                return false;
+            }
+
+            if ($coupon->exclude_sale_items) {
+                $onSale = $item->productVariant ? $item->productVariant->isOnSale() : $product->isOnSale();
+                if ($onSale || $product->activeOffer) {
+                    return false;
+                }
+            }
+
+            if (! $hasTargeting) {
+                return true;
+            }
+
+            if (in_array($product->id, $allowedProdIds, true)) {
+                return true;
+            }
+
+            $prodCatIds = $product->categories->pluck('id')->all();
+
+            return ! empty(array_intersect($prodCatIds, $allowedCatIds));
+        })->sum(fn (Cart $item) => $item->lineTotal());
     }
 }

@@ -118,11 +118,29 @@
             </div>
 
             <div>
-                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Sales & Fulfillment</p>
+                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Promotion</p>
+                <ul class="space-y-1">
+                    @foreach ([
+                        $navLink('admin.coupons.index', 'Coupons', 'admin.coupons.*'),
+                        $navLink('admin.offers.index', 'Offers', 'admin.offers.*'),
+                        $navLink('admin.lgbtq_banners.index', 'LGBTQ Banners', 'admin.lgbtq_banners.*'),
+                    ] as $item)
+                        <li>
+                            <a href="{{ $item['url'] }}"
+                               class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition-colors {{ $item['active'] ? 'bg-plum-soft text-plum' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $item['active'] ? 'bg-plum' : 'bg-border-subtle' }}"></span>
+                                <span>{{ $item['label'] }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            <div>
+                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Sales &amp; Fulfillment</p>
                 <ul class="space-y-1">
                     @foreach ([
                         $navLink('admin.orders.index', 'Orders', 'admin.orders.*'),
-                        $navLink('admin.coupons.index', 'Coupons & Offers', 'admin.coupons.*'),
                         $navLink('admin.shipping.index', 'Shipping Methods', 'admin.shipping.*'),
                     ] as $item)
                         <li>

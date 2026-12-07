@@ -64,8 +64,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('orders/{order}/shiprocket', [OrderController::class, 'createShiprocket'])->name('orders.shiprocket.create');
         Route::post('orders/{order}/shiprocket/cancel', [OrderController::class, 'cancelShiprocket'])->name('orders.shiprocket.cancel');
 
-        Route::resource('coupons', CouponController::class)->only(['index', 'store', 'destroy']);
-        Route::resource('offers', OfferController::class)->only(['index', 'store', 'destroy']);
+        Route::resource('coupons', CouponController::class)->except(['show']);
+        Route::post('coupons/{coupon}/toggle', [CouponController::class, 'toggleStatus'])->name('coupons.toggle');
+
+        Route::resource('offers', OfferController::class)->except(['show']);
+        Route::post('offers/{offer}/toggle', [OfferController::class, 'toggleStatus'])->name('offers.toggle');
+
+        Route::get('lgbtq-banners', [LgbtqController::class, 'bannersIndex'])->name('lgbtq_banners.index');
+        Route::get('lgbtq-banners/create', [LgbtqController::class, 'bannersCreate'])->name('lgbtq_banners.create');
+        Route::get('lgbtq-banners/{banner}/edit', [LgbtqController::class, 'bannersEdit'])->name('lgbtq_banners.edit');
         Route::resource('shipping', ShippingMethodController::class)->only(['index', 'store', 'destroy'])
             ->parameters(['shipping' => 'shippingMethod']);
         Route::resource('banners', BannerController::class)->only(['index', 'store', 'destroy']);
