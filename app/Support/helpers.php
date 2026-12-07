@@ -312,7 +312,7 @@ if (! function_exists('getSectionData')) {
 if (! function_exists('paginateLinks')) {
     function paginateLinks(mixed $data): mixed
     {
-        return method_exists($data, 'links') ? $data->links() : '';
+        return method_exists($data, 'links') ? $data->links('pagination::bootstrap-5') : '';
     }
 }
 

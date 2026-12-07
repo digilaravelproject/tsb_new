@@ -27,6 +27,23 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
+        Route::get('products/low-stock', [ProductController::class, 'lowStock'])->name('products.low_stock');
+        Route::get('products/out-of-stock', [ProductController::class, 'outOfStock'])->name('products.out_of_stock');
+        Route::get('products/top-selling', [ProductController::class, 'topSelling'])->name('products.top_selling');
+        Route::get('products/trashed', [ProductController::class, 'trashed'])->name('products.trashed');
+        Route::post('products/{id}/restore', [ProductController::class, 'restore'])->name('products.restore');
+        Route::delete('products/{id}/force-delete', [ProductController::class, 'forceDelete'])->name('products.force_delete');
+        Route::get('products/bulk-import', [ProductController::class, 'bulkImportForm'])->name('products.bulk_import');
+        Route::post('products/bulk-import', [ProductController::class, 'bulkImportStore'])->name('products.bulk_import.store');
+        Route::get('products/bulk-import/sample', [ProductController::class, 'downloadSampleCsv'])->name('products.bulk_import.sample');
+        Route::get('products/bulk-import/template', [ProductController::class, 'downloadTemplateCsv'])->name('products.bulk_import.template');
+        Route::get('products/bulk-import/ref/{type}', [ProductController::class, 'downloadReferenceCsv'])->name('products.bulk_import.ref');
+        Route::get('products/bulk-export', [ProductController::class, 'bulkExportForm'])->name('products.bulk_export');
+        Route::post('products/bulk-export', [ProductController::class, 'bulkExportDownload'])->name('products.bulk_export.download');
+        Route::get('products/reviews', [ProductController::class, 'reviews'])->name('products.reviews');
+        Route::post('products/reviews/{review}/status', [ProductController::class, 'updateReviewStatus'])->name('products.reviews.status');
+        Route::delete('products/reviews/{review}', [ProductController::class, 'destroyReview'])->name('products.reviews.destroy');
+
         Route::resource('products', ProductController::class)->except(['show']);
         Route::post('products/{product}/duplicate', [ProductController::class, 'duplicate'])->name('products.duplicate');
         Route::post('products/{product}/toggle-publish', [ProductController::class, 'togglePublish'])->name('products.toggle_publish');

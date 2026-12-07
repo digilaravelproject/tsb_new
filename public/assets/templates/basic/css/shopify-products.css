@@ -2031,14 +2031,21 @@
 .shopify-cat-link {
   display: flex !important;
   align-items: center !important;
-  justify-content: space-between !important;
-  padding: 7px 10px !important;
+  justify-content: flex-start !important;
+  padding: 2px 0 !important;
   text-decoration: none !important;
-  color: var(--tsb-text-main) !important;
-  font-size: 0.84rem !important;
-  font-weight: 500 !important;
-  border-radius: 6px !important;
-  transition: all 0.2s ease !important;
+  color: #333333 !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  border-radius: 4px !important;
+  transition: color 0.2s ease !important;
+  text-align: left !important;
+}
+
+.shopify-cat-link .shopify-cat-name {
+  text-align: left !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
 }
 
 .shopify-cat-row:hover .shopify-cat-link {
@@ -2526,6 +2533,12 @@
   margin: 0 !important;
 }
 
+.shopify-checkbox-label.d-none,
+.shopify-cat-row.d-none,
+.zest-color-swatch-item.d-none {
+  display: none !important;
+}
+
 .shopify-checkbox-inner {
   display: inline-flex !important;
   align-items: center !important;
@@ -2553,12 +2566,14 @@
   flex-shrink: 0 !important;
 }
 
-.shopify-checkbox-inner input:checked + .zest-checkbox-box {
+.shopify-checkbox-inner input:checked + .zest-checkbox-box,
+.zest-checkbox-box.checked {
   background: var(--color-primary, #78051F) !important;
   border-color: var(--color-primary, #78051F) !important;
 }
 
-.shopify-checkbox-inner input:checked + .zest-checkbox-box::after {
+.shopify-checkbox-inner input:checked + .zest-checkbox-box::after,
+.zest-checkbox-box.checked::after {
   content: "" !important;
   display: block !important;
   width: 4px !important;
@@ -2614,6 +2629,17 @@
   font-weight: 500 !important;
   color: #111111 !important;
   background: transparent !important;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield !important;
+  appearance: textfield !important;
 }
 
 .zest-price-to {
@@ -2855,7 +2881,6 @@
   text-align: center !important;
 }
 
-.zest-pagination-wrapper nav > div,
 .zest-pagination-wrapper nav .justify-content-sm-between,
 .zest-pagination-wrapper nav .d-sm-flex {
   display: flex !important;
@@ -2865,6 +2890,20 @@
   width: 100% !important;
   text-align: center !important;
   gap: 12px !important;
+}
+
+@media (min-width: 576px) {
+  .zest-pagination-wrapper nav > div.d-sm-none {
+    display: none !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .zest-pagination-wrapper nav > div.d-sm-none .page-item .page-link {
+    width: auto !important;
+    border-radius: 9999px !important;
+    padding: 0 16px !important;
+  }
 }
 
 .zest-pagination-wrapper p.small.text-muted,

@@ -62,20 +62,55 @@
                 </ul>
             </div>
 
+            @php
+                $lowStockCount = \App\Models\Product::where('in_stock', '>', 0)->whereRaw('in_stock <= COALESCE(alert_quantity, 5)')->count();
+                $outOfStockCount = \App\Models\Product::where('in_stock', '<=', 0)->count();
+                $pendingReviewsCount = \App\Models\ProductReview::where('status', 'pending')->count();
+            @endphp
+
             <div>
-                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Catalog</p>
+                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Product Config</p>
                 <ul class="space-y-1">
                     @foreach ([
-                        $navLink('admin.products.index', 'Products', 'admin.products.*'),
-                        $navLink('admin.categories.index', 'Categories', 'admin.categories.*'),
-                        $navLink('admin.brands.index', 'Brands', 'admin.brands.*'),
                         $navLink('admin.attributes.index', 'Attributes', 'admin.attributes.*'),
+                        $navLink('admin.brands.index', 'Brands', 'admin.brands.*'),
+                        $navLink('admin.categories.index', 'Categories', 'admin.categories.*'),
                     ] as $item)
                         <li>
                             <a href="{{ $item['url'] }}"
                                class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition-colors {{ $item['active'] ? 'bg-plum-soft text-plum' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}">
                                 <span class="w-1.5 h-1.5 rounded-full {{ $item['active'] ? 'bg-plum' : 'bg-border-subtle' }}"></span>
                                 <span>{{ $item['label'] }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            <div>
+                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Products</p>
+                <ul class="space-y-1">
+                    @foreach ([
+                        ['url' => route('admin.products.create'), 'label' => 'Add Product', 'active' => request()->routeIs('admin.products.create'), 'badge' => null, 'badgeClass' => ''],
+                        ['url' => route('admin.products.index'), 'label' => 'All Products', 'active' => request()->routeIs('admin.products.index', 'admin.products.edit'), 'badge' => null, 'badgeClass' => ''],
+                        ['url' => route('admin.products.low_stock'), 'label' => 'Low Stock Products', 'active' => request()->routeIs('admin.products.low_stock'), 'badge' => $lowStockCount ?: null, 'badgeClass' => 'bg-amber-100 text-amber-800'],
+                        ['url' => route('admin.products.out_of_stock'), 'label' => 'Out of Stock Products', 'active' => request()->routeIs('admin.products.out_of_stock'), 'badge' => $outOfStockCount ?: null, 'badgeClass' => 'bg-rose-100 text-rose-800'],
+                        ['url' => route('admin.products.top_selling'), 'label' => 'Top Selling Products', 'active' => request()->routeIs('admin.products.top_selling'), 'badge' => null, 'badgeClass' => ''],
+                        ['url' => route('admin.products.trashed'), 'label' => 'Trashed Products', 'active' => request()->routeIs('admin.products.trashed'), 'badge' => null, 'badgeClass' => ''],
+                        ['url' => route('admin.products.bulk_import'), 'label' => 'Bulk Import', 'active' => request()->routeIs('admin.products.bulk_import*'), 'badge' => null, 'badgeClass' => ''],
+                        ['url' => route('admin.products.bulk_export'), 'label' => 'Bulk Export', 'active' => request()->routeIs('admin.products.bulk_export*'), 'badge' => null, 'badgeClass' => ''],
+                        ['url' => route('admin.products.reviews'), 'label' => 'Reviews', 'active' => request()->routeIs('admin.products.reviews*'), 'badge' => $pendingReviewsCount ?: null, 'badgeClass' => 'bg-plum-soft text-plum'],
+                    ] as $item)
+                        <li>
+                            <a href="{{ $item['url'] }}"
+                               class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg font-medium transition-colors {{ $item['active'] ? 'bg-plum-soft text-plum' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}">
+                                <span class="flex items-center gap-3 min-w-0">
+                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $item['active'] ? 'bg-plum' : 'bg-border-subtle' }}"></span>
+                                    <span class="truncate">{{ $item['label'] }}</span>
+                                </span>
+                                @if ($item['badge'])
+                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums {{ $item['badgeClass'] }}">{{ $item['badge'] }}</span>
+                                @endif
                             </a>
                         </li>
                     @endforeach

@@ -168,7 +168,7 @@
                                                     $isCurrentCategory = (isset($category) && $category->id == $item->id) || (isset($slug) && $slug == $item->slug);
                                                     $prodCount = $item->all_products_count ?? $item->products_count ?? null;
                                                 @endphp
-                                                <div class="shopify-cat-row zest-cat-row {{ $index >= 8 ? 'shopify-cat-extra d-none' : '' }} {{ $isCurrentCategory ? 'active' : '' }}">
+                                                <div class="shopify-cat-row zest-cat-row {{ $loop->index >= 7 ? 'shopify-cat-extra d-none' : '' }} {{ $isCurrentCategory ? 'active' : '' }}">
                                                     <a href="{{ route('product.by.category', $item->slug) }}" class="shopify-cat-link zest-cat-link">
                                                         <span class="zest-checkbox-box {{ $isCurrentCategory ? 'checked' : '' }}"></span>
                                                         <span class="shopify-cat-name {{ $isCurrentCategory ? 'fw-bold' : '' }}">
@@ -181,7 +181,7 @@
                                                 </div>
                                             @endforeach
                                         </div>
-                                        @if (count($categories) > 8)
+                                        @if (count($categories) > 7)
                                             <button type="button" class="shopify-see-more-toggle zest-see-more-btn" data-target=".shopify-cat-extra">
                                                 <span class="see-more-label">+ @lang('SHOW MORE')</span>
                                                 <span class="see-less-label d-none">- @lang('SHOW LESS')</span>
@@ -241,7 +241,7 @@
                                     <div class="shopify-acc-body">
                                         <div class="shopify-filter-list shopify-brand-list">
                                             @foreach ($brands as $index => $item)
-                                                <label class="shopify-checkbox-label shopify-brand-row {{ $index >= 4 ? 'shopify-brand-extra d-none' : '' }}" for="brand-{{ $loop->iteration }}">
+                                                <label class="shopify-checkbox-label shopify-brand-row {{ $loop->index >= 7 ? 'shopify-brand-extra d-none' : '' }}" for="brand-{{ $loop->iteration }}">
                                                     <span class="shopify-checkbox-inner">
                                                         <input type="checkbox" 
                                                                class="brand-item" 
@@ -256,7 +256,7 @@
                                                 </label>
                                             @endforeach
                                         </div>
-                                        @if (count($brands) > 4)
+                                        @if (count($brands) > 7)
                                             <button type="button" class="shopify-see-more-toggle zest-see-more-btn" data-target=".shopify-brand-extra">
                                                 <span class="see-more-label">+ @lang('SHOW MORE')</span>
                                                 <span class="see-less-label d-none">- @lang('SHOW LESS')</span>
@@ -282,7 +282,7 @@
                                             <div class="shopify-acc-body">
                                                 <div class="zest-color-grid">
                                                     @foreach ($attribute->values as $index => $attributeValue)
-                                                        <label class="zest-color-swatch-item {{ $index >= 12 ? 'zest-color-extra d-none' : '' }}" 
+                                                        <label class="zest-color-swatch-item {{ $loop->index >= 7 ? 'zest-color-extra d-none' : '' }}" 
                                                                for="attr-val-{{ $attributeValue->id }}" 
                                                                title="{{ __($attributeValue->name) }}">
                                                             <input class="attributes" 
@@ -299,7 +299,7 @@
                                                         </label>
                                                     @endforeach
                                                 </div>
-                                                @if (count((array)$attribute->values) > 12)
+                                                @if ($attribute->values->count() > 7)
                                                     <button type="button" class="shopify-see-more-toggle zest-see-more-btn mt-2" data-target=".zest-color-extra">
                                                         <span class="see-more-label">+ @lang('SHOW MORE')</span>
                                                         <span class="see-less-label d-none">- @lang('SHOW LESS')</span>
@@ -320,7 +320,7 @@
                                             <div class="shopify-acc-body">
                                                 <div class="shopify-filter-list">
                                                     @foreach ($attribute->values as $index => $attributeValue)
-                                                        <label class="shopify-checkbox-label {{ $index >= 6 ? 'zest-attr-extra d-none' : '' }}" 
+                                                        <label class="shopify-checkbox-label {{ $loop->index >= 7 ? 'zest-attr-extra d-none' : '' }}" 
                                                                for="attr-val-{{ $attributeValue->id }}">
                                                             <span class="shopify-checkbox-inner">
                                                                 <input class="attributes" 
@@ -338,7 +338,7 @@
                                                         </label>
                                                     @endforeach
                                                 </div>
-                                                @if (count((array)$attribute->values) > 6)
+                                                @if ($attribute->values->count() > 7)
                                                     <button type="button" class="shopify-see-more-toggle zest-see-more-btn" data-target=".zest-attr-extra">
                                                         <span class="see-more-label">+ @lang('SHOW MORE')</span>
                                                         <span class="see-less-label d-none">- @lang('SHOW LESS')</span>

@@ -10,12 +10,14 @@ use App\Models\Category;
 use App\Models\Offer;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\ProductReview;
 use App\Models\ProductVariant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProductController extends Controller
 {
@@ -63,9 +65,7 @@ class ProductController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateProduct($request);
-        $validated['slug'] = ! empty($validated['slug'])
-            ? Str::slug($validated['slug'])
-            : Str::slug($validated['name']) . '-' . Str::lower(Str::random(4));
+        $validated['slug'] = $this->resolveUniqueSlug($validated['slug'] ?? null, $validated['name']);
 
         if ($request->hasFile('main_image_file')) {
             $validated['main_image'] = 'storage/' . $request->file('main_image_file')->store('products', 'public');
@@ -117,9 +117,7 @@ class ProductController extends Controller
     public function update(Request $request, Product $product): RedirectResponse
     {
         $validated = $this->validateProduct($request, $product->id);
-        if (! empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['slug']);
-        }
+        $validated['slug'] = $this->resolveUniqueSlug($validated['slug'] ?? null, $validated['name'], $product->id);
 
         if ($request->hasFile('main_image_file')) {
             $validated['main_image'] = 'storage/' . $request->file('main_image_file')->store('products', 'public');
@@ -275,26 +273,420 @@ class ProductController extends Controller
     {
         $product->delete();
 
-        return redirect()->route('admin.products.index')->with('success', 'Product deleted.');
+        return redirect()->route('admin.products.index')->with('success', 'Product moved to trash.');
+    }
+
+    public function lowStock(Request $request): View
+    {
+        return $this->filteredList($request, 'Low Stock Products', 'low_stock');
+    }
+
+    public function outOfStock(Request $request): View
+    {
+        return $this->filteredList($request, 'Out of Stock Products', 'out_of_stock');
+    }
+
+    public function topSelling(Request $request): View
+    {
+        return $this->filteredList($request, 'Top Selling Products', 'top_selling');
+    }
+
+    public function trashed(Request $request): View
+    {
+        return $this->filteredList($request, 'Trashed Products', 'trashed');
+    }
+
+    public function restore(int $id): RedirectResponse
+    {
+        $product = Product::onlyTrashed()->findOrFail($id);
+        $product->restore();
+
+        return back()->with('success', 'Product restored successfully.');
+    }
+
+    public function forceDelete(int $id): RedirectResponse
+    {
+        $product = Product::onlyTrashed()->findOrFail($id);
+        $product->forceDelete();
+
+        return back()->with('success', 'Product permanently deleted.');
+    }
+
+    private function filteredList(Request $request, string $pageTitle, string $mode): View
+    {
+        $query = match ($mode) {
+            'trashed' => Product::onlyTrashed()->with(['brand', 'categories', 'productVariants'])->latest('deleted_at'),
+            'low_stock' => Product::with(['brand', 'categories', 'productVariants'])
+                ->where('in_stock', '>', 0)
+                ->whereRaw('in_stock <= COALESCE(alert_quantity, 5)')
+                ->orderBy('in_stock'),
+            'out_of_stock' => Product::with(['brand', 'categories', 'productVariants'])
+                ->where('in_stock', '<=', 0)
+                ->latest(),
+            'top_selling' => Product::with(['brand', 'categories', 'productVariants'])
+                ->withSum('orderItems as total_sold_qty', 'quantity')
+                ->orderByDesc('total_sold_qty')
+                ->orderByDesc('is_featured')
+                ->latest(),
+            default => Product::with(['brand', 'categories', 'productVariants'])->latest(),
+        };
+
+        if ($search = trim((string) $request->query('search', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('sku', 'like', "%{$search}%");
+            });
+        }
+
+        if ($type = $request->query('type')) {
+            $query->where('product_type', $type);
+        }
+
+        if ($status = $request->query('status')) {
+            $query->where('is_published', $status === 'published');
+        }
+
+        return view('admin.products.index', [
+            'pageTitle' => $pageTitle,
+            'products' => $query->paginate(20)->withQueryString(),
+            'listMode' => $mode,
+        ]);
+    }
+
+    public function bulkImportForm(): View
+    {
+        return view('admin.products.bulk-import', [
+            'pageTitle' => 'Bulk Import Products',
+        ]);
+    }
+
+    public function downloadSampleCsv(): StreamedResponse
+    {
+        $headers = ['name', 'sku', 'product_type', 'regular_price', 'sale_price', 'in_stock', 'alert_quantity', 'brand', 'categories', 'summary', 'is_published'];
+
+        return response()->streamDownload(function () use ($headers) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, $headers);
+            fputcsv($out, [
+                'Luxe Seamless Bra',
+                'TSB-BRA-101',
+                'simple',
+                '1499.00',
+                '1199.00',
+                '25',
+                '5',
+                'The Secret Boutique',
+                'Bras, Everyday Bras',
+                'Ultra-soft seamless comfort bra.',
+                '1',
+            ]);
+            fclose($out);
+        }, 'products-sample-import.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function downloadTemplateCsv(): StreamedResponse
+    {
+        $headers = ['name', 'sku', 'product_type', 'regular_price', 'sale_price', 'in_stock', 'alert_quantity', 'brand', 'categories', 'summary', 'description', 'meta_title', 'meta_description', 'meta_keywords', 'is_published'];
+
+        return response()->streamDownload(function () use ($headers) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, $headers);
+            fclose($out);
+        }, 'products-import-template.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function downloadReferenceCsv(string $type): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($type) {
+            $out = fopen('php://output', 'w');
+            if ($type === 'brands') {
+                fputcsv($out, ['id', 'name', 'slug']);
+                foreach (Brand::orderBy('name')->get() as $b) {
+                    fputcsv($out, [$b->id, $b->name, $b->slug]);
+                }
+            } elseif ($type === 'categories') {
+                fputcsv($out, ['id', 'name', 'slug', 'parent_id']);
+                foreach (Category::orderBy('name')->get() as $c) {
+                    fputcsv($out, [$c->id, $c->name, $c->slug, $c->parent_id]);
+                }
+            } else {
+                fputcsv($out, ['attribute_id', 'attribute_name', 'value_id', 'value_name', 'hex_or_value']);
+                foreach (AttributeValue::with('attribute')->orderBy('attribute_id')->get() as $v) {
+                    fputcsv($out, [$v->attribute_id, $v->attribute?->name, $v->id, $v->name, $v->value]);
+                }
+            }
+            fclose($out);
+        }, "reference-{$type}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function bulkImportStore(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'csv_file' => ['required', 'file', 'mimes:csv,txt', 'max:10240'],
+        ], [
+            'csv_file.required' => 'Please choose a CSV file to import.',
+            'csv_file.mimes' => 'The uploaded file must be a valid .csv file.',
+        ]);
+
+        $handle = fopen($request->file('csv_file')->getRealPath(), 'r');
+        if (! $handle) {
+            return back()->with('error', 'Unable to read the uploaded CSV file.');
+        }
+
+        $rawHeader = fgetcsv($handle);
+        if (! $rawHeader) {
+            fclose($handle);
+            return back()->with('error', 'The CSV file is empty.');
+        }
+
+        $header = array_map(fn ($h) => strtolower(trim((string) preg_replace('/^\xEF\xBB\xBF/', '', $h))), $rawHeader);
+        $imported = 0;
+
+        DB::transaction(function () use ($handle, $header, &$imported) {
+            while (($row = fgetcsv($handle)) !== false) {
+                if (count($row) === 1 && trim((string) $row[0]) === '') {
+                    continue;
+                }
+                $assoc = [];
+                foreach ($header as $i => $col) {
+                    $assoc[$col] = isset($row[$i]) ? trim((string) $row[$i]) : '';
+                }
+
+                $name = $assoc['name'] ?? '';
+                if ($name === '') {
+                    continue;
+                }
+
+                $brandId = null;
+                if (! empty($assoc['brand'])) {
+                    $brand = Brand::firstOrCreate(
+                        ['name' => $assoc['brand']],
+                        ['slug' => Str::slug($assoc['brand']), 'is_active' => true]
+                    );
+                    $brandId = $brand->id;
+                }
+
+                $sku = $assoc['sku'] ?? null;
+                $existing = $sku ? Product::where('sku', $sku)->first() : null;
+
+                $payload = [
+                    'name' => $name,
+                    'slug' => $this->resolveUniqueSlug(null, $name, $existing?->id),
+                    'sku' => $sku ?: null,
+                    'product_type' => in_array($assoc['product_type'] ?? '', ['simple', 'variable'], true) ? $assoc['product_type'] : 'simple',
+                    'regular_price' => is_numeric($assoc['regular_price'] ?? '') ? (float) $assoc['regular_price'] : 0,
+                    'sale_price' => is_numeric($assoc['sale_price'] ?? '') && $assoc['sale_price'] !== '' ? (float) $assoc['sale_price'] : null,
+                    'in_stock' => is_numeric($assoc['in_stock'] ?? '') ? (int) $assoc['in_stock'] : 10,
+                    'alert_quantity' => is_numeric($assoc['alert_quantity'] ?? '') ? (int) $assoc['alert_quantity'] : 5,
+                    'brand_id' => $brandId,
+                    'summary' => $assoc['summary'] ?? null,
+                    'is_published' => ($assoc['is_published'] ?? '1') !== '0',
+                    'show_in_products_page' => true,
+                    'track_inventory' => true,
+                ];
+
+                $product = $existing ? tap($existing)->update($payload) : Product::create($payload);
+
+                if (! empty($assoc['categories'])) {
+                    $catIds = [];
+                    foreach (array_filter(array_map('trim', explode(',', $assoc['categories']))) as $catName) {
+                        $cat = Category::firstOrCreate(
+                            ['name' => $catName],
+                            ['slug' => Str::slug($catName) . '-' . Str::lower(Str::random(3)), 'is_active' => true]
+                        );
+                        $catIds[] = $cat->id;
+                    }
+                    $product->categories()->sync($catIds);
+                }
+
+                $imported++;
+            }
+        });
+
+        fclose($handle);
+
+        return redirect()->route('admin.products.index')->with('success', "Bulk import complete: {$imported} product(s) imported/updated.");
+    }
+
+    public function bulkExportForm(): View
+    {
+        return view('admin.products.bulk-export', [
+            'pageTitle' => 'Export Products',
+            'columns' => $this->exportableColumns(),
+            'totalProducts' => Product::count(),
+        ]);
+    }
+
+    public function bulkExportDownload(Request $request): StreamedResponse|RedirectResponse
+    {
+        $available = $this->exportableColumns();
+        $selected = array_values(array_intersect((array) $request->input('columns', []), array_keys($available)));
+
+        if (empty($selected)) {
+            return back()->with('error', 'Please select at least one column to export.');
+        }
+
+        $query = Product::with(['brand', 'categories'])
+            ->withSum('orderItems as total_sold_qty', 'quantity')
+            ->orderBy('id');
+
+        if ($fromId = $request->integer('from_id')) {
+            $query->where('id', '>=', $fromId);
+        }
+        if ($toId = $request->integer('to_id')) {
+            $query->where('id', '<=', $toId);
+        }
+
+        $products = $query->get();
+        $filename = 'products-export-' . now()->format('Y-m-d-His') . '.csv';
+
+        return response()->streamDownload(function () use ($products, $selected) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, $selected);
+            foreach ($products as $p) {
+                $row = [];
+                foreach ($selected as $col) {
+                    $row[] = match ($col) {
+                        'brand_name' => $p->brand?->name,
+                        'categories' => $p->categories->pluck('name')->implode(', '),
+                        'total_sold' => (int) ($p->total_sold_qty ?? 0),
+                        'meta_keywords' => is_array($p->meta_keywords) ? implode(', ', $p->meta_keywords) : $p->meta_keywords,
+                        'is_published', 'is_featured', 'is_lgbtq', 'show_in_products_page', 'track_inventory' => $p->{$col} ? '1' : '0',
+                        default => $p->{$col},
+                    };
+                }
+                fputcsv($out, $row);
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function exportableColumns(): array
+    {
+        return [
+            'id' => 'Id',
+            'brand_id' => 'Brand id',
+            'brand_name' => 'Brand name',
+            'name' => 'Name',
+            'slug' => 'Slug',
+            'sku' => 'Sku',
+            'regular_price' => 'Regular price',
+            'sale_price' => 'Sale price',
+            'offer_id' => 'Offer id',
+            'summary' => 'Summary',
+            'description' => 'Description',
+            'categories' => 'Categories',
+            'product_type' => 'Product type',
+            'track_inventory' => 'Track inventory',
+            'in_stock' => 'In stock',
+            'alert_quantity' => 'Alert quantity',
+            'total_sold' => 'Total sold',
+            'is_published' => 'Is published',
+            'is_featured' => 'Is featured',
+            'is_lgbtq' => 'Is lgbtq',
+            'show_in_products_page' => 'Show in products page',
+            'meta_title' => 'Meta title',
+            'meta_description' => 'Meta description',
+            'meta_keywords' => 'Meta keywords',
+            'created_at' => 'Created at',
+            'updated_at' => 'Updated at',
+        ];
+    }
+
+    public function reviews(Request $request): View
+    {
+        $query = ProductReview::with(['product', 'user'])->latest();
+
+        if ($status = $request->query('status')) {
+            $query->where('status', $status);
+        }
+
+        return view('admin.products.reviews', [
+            'pageTitle' => 'Product Reviews',
+            'reviews' => $query->paginate(20)->withQueryString(),
+        ]);
+    }
+
+    public function updateReviewStatus(Request $request, ProductReview $review): RedirectResponse
+    {
+        $status = $request->validate([
+            'status' => ['required', 'in:pending,approved,rejected'],
+        ])['status'];
+
+        $review->update(['status' => $status]);
+
+        return back()->with('success', "Review marked as {$status}.");
+    }
+
+    public function destroyReview(ProductReview $review): RedirectResponse
+    {
+        $review->delete();
+
+        return back()->with('success', 'Review deleted.');
+    }
+
+    protected function resolveUniqueSlug(?string $rawSlug, string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug(trim((string) $rawSlug) !== '' ? $rawSlug : $name);
+        if ($base === '') {
+            $base = 'product';
+        }
+
+        $candidate = $base;
+        while (
+            Product::query()
+                ->where('slug', $candidate)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $candidate = $base . '-' . Str::random(4);
+        }
+
+        return $candidate;
     }
 
     protected function validateProduct(Request $request, ?int $ignoreId = null): array
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:products,slug,' . ($ignoreId ?? 'NULL')],
+            'slug' => ['nullable', 'string', 'max:255'],
             'sku' => ['nullable', 'string', 'max:100'],
             'brand_id' => ['nullable', 'exists:brands,id'],
             'offer_id' => ['nullable', 'exists:offers,id'],
             'product_type' => ['required', 'in:simple,variable'],
             'regular_price' => ['required', 'numeric', 'min:0'],
-            'sale_price' => ['nullable', 'numeric', 'min:0'],
+            'sale_price' => ['nullable', 'numeric', 'min:0', 'lte:regular_price'],
             'in_stock' => ['required', 'integer', 'min:0'],
             'alert_quantity' => ['nullable', 'integer', 'min:0'],
             'summary' => ['nullable', 'string', 'max:1000'],
             'description' => ['nullable', 'string'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:2000'],
+            'meta_keywords' => ['nullable'],
             'main_image' => ['nullable', 'string', 'max:255'],
+            'main_image_file' => ['nullable', 'image', 'max:5120'],
+            'gallery_files.*' => ['nullable', 'image', 'max:5120'],
+        ], [
+            'name.required' => 'Please enter a Product Name in the General tab.',
+            'regular_price.required' => 'Please enter a Regular Price in the Inventory tab.',
+            'regular_price.numeric' => 'Regular Price must be a valid number.',
+            'sale_price.lte' => 'Sale Price cannot be higher than Regular Price.',
+            'in_stock.required' => 'Please enter the Stock Quantity in the Inventory tab.',
+            'in_stock.integer' => 'Stock Quantity must be a whole number.',
+            'main_image_file.image' => 'Main Image must be a valid image file (JPG, PNG, or WEBP).',
+            'main_image_file.max' => 'Main Image must not exceed 5 MB.',
+            'gallery_files.*.image' => 'Each gallery file must be a valid image (JPG, PNG, or WEBP).',
+            'gallery_files.*.max' => 'Each gallery image must not exceed 5 MB.',
         ]);
+
+        $rawKeywords = $request->input('meta_keywords');
+        if (is_string($rawKeywords)) {
+            $data['meta_keywords'] = array_values(array_filter(array_map('trim', explode(',', $rawKeywords))));
+        } elseif (is_array($rawKeywords)) {
+            $data['meta_keywords'] = array_values(array_filter(array_map('trim', $rawKeywords)));
+        } else {
+            $data['meta_keywords'] = [];
+        }
 
         $data['is_published'] = $request->boolean('is_published', false);
         $data['show_in_products_page'] = $request->boolean('show_in_products_page', false);
@@ -366,6 +758,18 @@ class ProductController extends Controller
 
             if ($request->hasFile("variants.{$index}.image_file")) {
                 $payload['image'] = 'storage/' . $request->file("variants.{$index}.image_file")->store('products/variants', 'public');
+            }
+
+            $existingGallery = array_values(array_filter((array) ($row['existing_gallery'] ?? [])));
+            if ($request->hasFile("variants.{$index}.gallery_files")) {
+                foreach ($request->file("variants.{$index}.gallery_files") as $gFile) {
+                    if ($gFile) {
+                        $existingGallery[] = 'storage/' . $gFile->store('products/variants/gallery', 'public');
+                    }
+                }
+            }
+            if ($request->has("variants.{$index}.existing_gallery") || $request->hasFile("variants.{$index}.gallery_files")) {
+                $payload['gallery_images'] = $existingGallery;
             }
 
             if (! empty($row['id'])) {

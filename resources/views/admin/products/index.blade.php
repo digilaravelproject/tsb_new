@@ -1,10 +1,20 @@
 @extends('layouts.admin')
 
 @section('header-actions')
-    <a href="{{ route('admin.products.create') }}"
-       class="inline-flex items-center gap-1.5 rounded-lg bg-plum hover:bg-plum-dark text-white text-xs font-medium px-3.5 py-2 transition-colors">
-        + Add Product
-    </a>
+    <div class="flex items-center gap-2">
+        <a href="{{ route('admin.products.bulk_import') }}"
+           class="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-white hover:bg-canvas text-ink text-xs font-medium px-3 py-2 transition-colors">
+            Bulk Import
+        </a>
+        <a href="{{ route('admin.products.bulk_export') }}"
+           class="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-white hover:bg-canvas text-ink text-xs font-medium px-3 py-2 transition-colors">
+            Bulk Export
+        </a>
+        <a href="{{ route('admin.products.create') }}"
+           class="inline-flex items-center gap-1.5 rounded-lg bg-plum hover:bg-plum-dark text-white text-xs font-medium px-3.5 py-2 transition-colors">
+            + Add Product
+        </a>
+    </div>
 @endsection
 
 @section('content')
@@ -101,16 +111,28 @@
                                 </form>
                             </td>
                             <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
-                                <a href="{{ route('admin.products.edit', $product->id) }}" class="text-xs font-medium text-plum hover:underline">Edit</a>
-                                <form action="{{ route('admin.products.duplicate', $product->id) }}" method="POST" class="inline">
-                                    @csrf
-                                    <button type="submit" class="text-xs font-medium text-ink-muted hover:text-ink cursor-pointer">Duplicate</button>
-                                </form>
-                                <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this product?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-xs font-medium text-rose-700 hover:underline cursor-pointer">Delete</button>
-                                </form>
+                                @if (($listMode ?? null) === 'trashed')
+                                    <form action="{{ route('admin.products.restore', $product->id) }}" method="POST" class="inline">
+                                        @csrf
+                                        <button type="submit" class="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer">Restore</button>
+                                    </form>
+                                    <form action="{{ route('admin.products.force_delete', $product->id) }}" method="POST" class="inline" onsubmit="return confirm('Permanently delete this product? This cannot be undone.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs font-medium text-rose-700 hover:underline cursor-pointer">Delete Forever</button>
+                                    </form>
+                                @else
+                                    <a href="{{ route('admin.products.edit', $product->id) }}" class="text-xs font-medium text-plum hover:underline">Edit</a>
+                                    <form action="{{ route('admin.products.duplicate', $product->id) }}" method="POST" class="inline">
+                                        @csrf
+                                        <button type="submit" class="text-xs font-medium text-ink-muted hover:text-ink cursor-pointer">Duplicate</button>
+                                    </form>
+                                    <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" class="inline" onsubmit="return confirm('Move this product to trash?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs font-medium text-rose-700 hover:underline cursor-pointer">Trash</button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                     @empty

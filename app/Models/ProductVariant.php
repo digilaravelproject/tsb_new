@@ -24,6 +24,7 @@ class ProductVariant extends Model
         'in_stock',
         'alert_quantity',
         'image',
+        'gallery_images',
         'is_published',
     ];
 
@@ -31,6 +32,7 @@ class ProductVariant extends Model
     {
         return [
             'attribute_value_ids' => 'array',
+            'gallery_images' => 'array',
             'regular_price' => 'decimal:2',
             'sale_price' => 'decimal:2',
             'sale_starts_from' => 'datetime',

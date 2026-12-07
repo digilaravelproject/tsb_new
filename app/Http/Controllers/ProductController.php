@@ -131,10 +131,25 @@ class ProductController extends Controller
             ->withAvg('reviews', 'rating')
             ->firstOrFail();
 
-        $pageTitle = $product->name;
+        $pageTitle = $product->meta_title ?: $product->name;
         $images = $product->images;
         $quickView = $request->boolean('quick_view', false);
         $otherProductsTitle = 'You May Also Like';
+
+        $fallbackDesc = trim(strip_tags((string) ($product->summary ?: $product->description)));
+        $seoDescription = $product->meta_description ?: ($fallbackDesc !== '' ? mb_substr($fallbackDesc, 0, 160) : $product->name);
+        $seoKeywords = is_array($product->meta_keywords)
+            ? array_values(array_filter($product->meta_keywords))
+            : array_values(array_filter(array_map('trim', explode(',', (string) $product->meta_keywords))));
+
+        $seoContents = (object) [
+            'description' => $seoDescription,
+            'keywords' => $seoKeywords,
+            'social_title' => $product->meta_title ?: $product->name,
+            'social_description' => $seoDescription,
+            'image' => $product->mainImage(),
+            'image_size' => '1000x1500',
+        ];
 
         $categoryIds = $product->categories->pluck('id')->all();
         $otherProducts = Product::visibleInCatalog()
@@ -154,7 +169,8 @@ class ProductController extends Controller
             'images',
             'quickView',
             'otherProductsTitle',
-            'otherProducts'
+            'otherProducts',
+            'seoContents'
         ));
     }
 
