@@ -13,17 +13,43 @@ class OrderController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Order::with('items')->latest();
+        $query = Order::with(['items', 'user'])->latest();
 
-        if ($status = $request->query('status')) {
+        $status = $request->query('status');
+        if ($status) {
             $query->where('order_status', $status);
         }
 
-        $orders = $query->paginate(20)->withQueryString();
+        if ($request->boolean('cod')) {
+            $query->where('is_cod', true);
+        }
+
+        if ($search = trim((string) $request->query('search', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('order_number', 'like', "%{$search}%")
+                    ->orWhere('customer_name', 'like', "%{$search}%")
+                    ->orWhere('customer_email', 'like', "%{$search}%")
+                    ->orWhere('customer_phone', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        $titleMap = [
+            'pending' => 'Pending Orders',
+            'processing' => 'Processing Orders',
+            'dispatched' => 'Dispatched Orders',
+            'delivered' => 'Delivered Orders',
+            'cancelled' => 'Canceled Orders',
+            'returned' => 'Returned Orders',
+        ];
+
+        $pageTitle = $request->boolean('cod')
+            ? 'COD Orders'
+            : ($titleMap[$status] ?? 'All Orders');
 
         return view('admin.orders.index', [
-            'pageTitle' => 'Orders',
-            'orders' => $orders,
+            'pageTitle' => $pageTitle,
+            'orders' => $query->paginate(20)->withQueryString(),
         ]);
     }
 
@@ -47,6 +73,18 @@ class OrderController extends Controller
         $order->update(array_filter($validated));
 
         return back()->with('success', 'Order status updated.');
+    }
+
+    public function updateTracking(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate([
+            'courier_name' => ['nullable', 'string', 'max:100'],
+            'tracking_number' => ['nullable', 'string', 'max:150'],
+        ]);
+
+        $order->update($validated);
+
+        return back()->with('success', 'Order tracking updated.');
     }
 
     public function createShiprocket(Request $request, Order $order, ShiprocketService $shiprocket): RedirectResponse

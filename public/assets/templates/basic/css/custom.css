@@ -4326,6 +4326,8 @@ body.tsb-drawer-open {
   display: block !important;
   width: 100% !important;
   height: auto !important;
+  max-height: 280px !important;
+  object-fit: cover !important;
   border-radius: 24px !important;
 }
 

@@ -97,7 +97,7 @@
                             </div>
                             <input id="new-cat-banner-file" type="file" name="header_banner_file" accept="image/*" class="hidden"
                                    onchange="previewCatMedia(this, 'new-cat-banner-preview', 'new-cat-banner-placeholder')">
-                            <p class="text-[11px] text-ink-muted mt-1">Image will be resized into <strong>1920x1080 px</strong></p>
+                            <p class="text-[11px] text-ink-muted mt-1">Recommended: <strong>1600&times;250 px</strong> (Slim Wide Header)</p>
                         </div>
                     </div>
                 </div>
@@ -118,30 +118,48 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Parent Category</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Primary Category</label>
                         <div id="new-parent-picker" class="relative">
                             <input type="hidden" id="new-cat-parent" name="parent_id" value="{{ old('parent_id', '') }}">
-                            <button type="button" class="pp-trigger w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-left text-ink flex items-center justify-between gap-2 hover:border-plum focus:border-plum focus:outline-none cursor-pointer">
-                                <span class="pp-label truncate">None (Top Level)</span>
+                            <button type="button" class="pp-primary-trigger w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-left text-ink flex items-center justify-between gap-2 hover:border-plum focus:border-plum focus:outline-none cursor-pointer">
+                                <span class="pp-primary-label truncate">None (Main Category)</span>
                                 <span class="flex items-center gap-1.5 shrink-0">
-                                    <span class="pp-clear hidden text-xs text-ink-muted hover:text-red-600 px-1 font-bold" title="Clear">&times;</span>
+                                    <span class="pp-primary-clear hidden text-xs text-ink-muted hover:text-red-600 px-1 font-bold" title="Clear">&times;</span>
                                     <svg class="w-4 h-4 text-ink-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                 </span>
                             </button>
-                            <div class="pp-menu hidden absolute left-0 right-0 z-40 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-xl overflow-hidden">
+                            <div class="pp-primary-menu hidden absolute left-0 right-0 z-40 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-xl overflow-hidden">
                                 <div class="p-2 border-b border-border-subtle bg-canvas/50">
-                                    <input type="text" class="pp-search w-full rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-xs text-ink focus:border-plum focus:outline-none" placeholder="Search parent category...">
+                                    <input type="text" class="pp-primary-search w-full rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-xs text-ink focus:border-plum focus:outline-none" placeholder="Search primary category...">
                                 </div>
-                                <div class="pp-list max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                                <div class="pp-primary-list max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
                             </div>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Sort Order</label>
-                        <input type="number" name="sort_order" value="0" class="w-full rounded-xl border border-border-subtle px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Child Category <span class="normal-case font-normal">(Optional)</span></label>
+                        <div id="new-child-picker" class="relative">
+                            <button type="button" class="pp-child-trigger w-full rounded-xl border border-border-subtle bg-canvas/60 px-3.5 py-2 text-sm text-left text-ink-muted flex items-center justify-between gap-2 focus:border-plum focus:outline-none cursor-not-allowed" disabled>
+                                <span class="pp-child-label truncate">Select primary first</span>
+                                <span class="flex items-center gap-1.5 shrink-0">
+                                    <span class="pp-child-clear hidden text-xs text-ink-muted hover:text-red-600 px-1 font-bold" title="Clear">&times;</span>
+                                    <svg class="w-4 h-4 text-ink-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                </span>
+                            </button>
+                            <div class="pp-child-menu hidden absolute left-0 right-0 z-40 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-xl overflow-hidden">
+                                <div class="p-2 border-b border-border-subtle bg-canvas/50">
+                                    <input type="text" class="pp-child-search w-full rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-xs text-ink focus:border-plum focus:outline-none" placeholder="Search child category...">
+                                </div>
+                                <div class="pp-child-list max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                            </div>
+                        </div>
                     </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Sort Order</label>
+                    <input type="number" name="sort_order" value="0" class="w-full sm:w-40 rounded-xl border border-border-subtle px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
                 </div>
 
                 <div class="pt-2 border-t border-border-subtle space-y-3">
@@ -228,7 +246,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Header Banner (1920x1080)</label>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Header Banner (1600x250 px)</label>
                             <div onclick="document.getElementById('edit-cat-banner-file').click()"
                                  class="relative group w-full h-24 rounded-xl border border-dashed border-border-subtle bg-canvas/60 hover:border-plum transition-colors flex items-center justify-center overflow-hidden cursor-pointer">
                                 <img id="edit-cat-banner-preview" src="" alt="" class="hidden w-full h-full object-cover">
@@ -262,30 +280,48 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Parent Category</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Primary Category</label>
                         <div id="edit-parent-picker" class="relative">
                             <input type="hidden" id="edit-cat-parent" name="parent_id" value="">
-                            <button type="button" class="pp-trigger w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-left text-ink flex items-center justify-between gap-2 hover:border-plum focus:border-plum focus:outline-none cursor-pointer">
-                                <span class="pp-label truncate">None (Top Level)</span>
+                            <button type="button" class="pp-primary-trigger w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-left text-ink flex items-center justify-between gap-2 hover:border-plum focus:border-plum focus:outline-none cursor-pointer">
+                                <span class="pp-primary-label truncate">None (Main Category)</span>
                                 <span class="flex items-center gap-1.5 shrink-0">
-                                    <span class="pp-clear hidden text-xs text-ink-muted hover:text-red-600 px-1 font-bold" title="Clear">&times;</span>
+                                    <span class="pp-primary-clear hidden text-xs text-ink-muted hover:text-red-600 px-1 font-bold" title="Clear">&times;</span>
                                     <svg class="w-4 h-4 text-ink-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                 </span>
                             </button>
-                            <div class="pp-menu hidden absolute left-0 right-0 z-50 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-xl overflow-hidden">
+                            <div class="pp-primary-menu hidden absolute left-0 right-0 z-50 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-xl overflow-hidden">
                                 <div class="p-2 border-b border-border-subtle bg-canvas/50">
-                                    <input type="text" class="pp-search w-full rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-xs text-ink focus:border-plum focus:outline-none" placeholder="Search parent category...">
+                                    <input type="text" class="pp-primary-search w-full rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-xs text-ink focus:border-plum focus:outline-none" placeholder="Search primary category...">
                                 </div>
-                                <div class="pp-list max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                                <div class="pp-primary-list max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
                             </div>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Sort Order</label>
-                        <input id="edit-cat-sort" type="number" name="sort_order" class="w-full rounded-xl border border-border-subtle px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Child Category <span class="normal-case font-normal">(Optional)</span></label>
+                        <div id="edit-child-picker" class="relative">
+                            <button type="button" class="pp-child-trigger w-full rounded-xl border border-border-subtle bg-canvas/60 px-3.5 py-2 text-sm text-left text-ink-muted flex items-center justify-between gap-2 focus:border-plum focus:outline-none cursor-not-allowed" disabled>
+                                <span class="pp-child-label truncate">Select primary first</span>
+                                <span class="flex items-center gap-1.5 shrink-0">
+                                    <span class="pp-child-clear hidden text-xs text-ink-muted hover:text-red-600 px-1 font-bold" title="Clear">&times;</span>
+                                    <svg class="w-4 h-4 text-ink-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                </span>
+                            </button>
+                            <div class="pp-child-menu hidden absolute left-0 right-0 z-50 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-xl overflow-hidden">
+                                <div class="p-2 border-b border-border-subtle bg-canvas/50">
+                                    <input type="text" class="pp-child-search w-full rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-xs text-ink focus:border-plum focus:outline-none" placeholder="Search child category...">
+                                </div>
+                                <div class="pp-child-list max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                            </div>
+                        </div>
                     </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Sort Order</label>
+                    <input id="edit-cat-sort" type="number" name="sort_order" class="w-full sm:w-40 rounded-xl border border-border-subtle px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -362,110 +398,225 @@
 
     @php
         $parentPickerOptions = $categories
-            ->sortBy(fn ($c) => ($c->parent ? $c->parent->name . ' › ' : '') . $c->name)
+            ->sortBy('name')
             ->values()
             ->map(fn ($c) => [
                 'id' => (string) $c->id,
-                'label' => ($c->parent ? $c->parent->name . ' › ' : '') . $c->name,
+                'name' => $c->name,
+                'parent_id' => $c->parent_id ? (string) $c->parent_id : '',
             ]);
     @endphp
 
     <script>
         const ALL_PARENT_CATEGORIES = @json($parentPickerOptions);
 
-        function initParentPicker(rootId, initialValue = '') {
-            const root = document.getElementById(rootId);
-            const hidden = root.querySelector('input[type="hidden"]');
-            const trigger = root.querySelector('.pp-trigger');
-            const labelEl = root.querySelector('.pp-label');
-            const clearBtn = root.querySelector('.pp-clear');
-            const menu = root.querySelector('.pp-menu');
-            const search = root.querySelector('.pp-search');
-            const list = root.querySelector('.pp-list');
+        function initParentPicker(primaryRootId, childRootId, initialValue = '') {
+            const pRoot = document.getElementById(primaryRootId);
+            const cRoot = document.getElementById(childRootId);
+            const hidden = pRoot.querySelector('input[type="hidden"]');
+
+            const pTrigger = pRoot.querySelector('.pp-primary-trigger');
+            const pLabel = pRoot.querySelector('.pp-primary-label');
+            const pClear = pRoot.querySelector('.pp-primary-clear');
+            const pMenu = pRoot.querySelector('.pp-primary-menu');
+            const pSearch = pRoot.querySelector('.pp-primary-search');
+            const pList = pRoot.querySelector('.pp-primary-list');
+
+            const cTrigger = cRoot.querySelector('.pp-child-trigger');
+            const cLabel = cRoot.querySelector('.pp-child-label');
+            const cClear = cRoot.querySelector('.pp-child-clear');
+            const cMenu = cRoot.querySelector('.pp-child-menu');
+            const cSearch = cRoot.querySelector('.pp-child-search');
+            const cList = cRoot.querySelector('.pp-child-list');
+
             let excludeId = null;
+            let selectedPrimaryId = '';
+            let selectedChildId = '';
 
-            const renderList = (query = '') => {
-                const q = query.trim().toLowerCase();
-                list.innerHTML = '';
+            const findCat = (id) => ALL_PARENT_CATEGORIES.find(c => c.id === String(id));
+            const getPrimaryList = () => ALL_PARENT_CATEGORIES.filter(c => c.parent_id === '' && (!excludeId || c.id !== String(excludeId)));
+            const getChildList = (primaryId) => primaryId
+                ? ALL_PARENT_CATEGORIES.filter(c => c.parent_id === String(primaryId) && (!excludeId || c.id !== String(excludeId)))
+                : [];
 
-                const addOption = (id, label) => {
-                    const isSelected = String(hidden.value) === String(id);
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = `w-full px-3 py-2 text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                        isSelected ? 'bg-plum-soft text-plum font-semibold' : 'text-ink hover:bg-canvas'
-                    }`;
-                    const textSpan = document.createElement('span');
-                    textSpan.className = 'truncate';
-                    textSpan.textContent = label;
-                    btn.appendChild(textSpan);
-                    if (isSelected) {
-                        const check = document.createElement('span');
-                        check.className = 'text-plum font-bold ml-2 shrink-0';
-                        check.textContent = '✓';
-                        btn.appendChild(check);
+            const syncHiddenAndLabels = () => {
+                const primaryCat = selectedPrimaryId ? findCat(selectedPrimaryId) : null;
+                const childCat = selectedChildId ? findCat(selectedChildId) : null;
+                hidden.value = selectedChildId || selectedPrimaryId || '';
+
+                pLabel.textContent = primaryCat ? primaryCat.name : 'None (Main Category)';
+                pClear.classList.toggle('hidden', !primaryCat);
+
+                if (!primaryCat) {
+                    cTrigger.disabled = true;
+                    cTrigger.classList.add('bg-canvas/60', 'text-ink-muted', 'cursor-not-allowed');
+                    cTrigger.classList.remove('bg-white', 'text-ink', 'hover:border-plum', 'cursor-pointer');
+                    cLabel.textContent = 'Select primary first';
+                    cClear.classList.add('hidden');
+                } else {
+                    const kids = getChildList(selectedPrimaryId);
+                    cTrigger.disabled = kids.length === 0;
+                    if (kids.length === 0) {
+                        cTrigger.classList.add('bg-canvas/60', 'text-ink-muted', 'cursor-not-allowed');
+                        cTrigger.classList.remove('bg-white', 'text-ink', 'hover:border-plum', 'cursor-pointer');
+                        cLabel.textContent = `No child under ${primaryCat.name}`;
+                        cClear.classList.add('hidden');
+                    } else {
+                        cTrigger.classList.remove('bg-canvas/60', 'text-ink-muted', 'cursor-not-allowed');
+                        cTrigger.classList.add('bg-white', 'text-ink', 'hover:border-plum', 'cursor-pointer');
+                        cLabel.textContent = childCat ? childCat.name : `None (Under ${primaryCat.name})`;
+                        cClear.classList.toggle('hidden', !childCat);
                     }
-                    btn.addEventListener('click', () => {
-                        setValue(id);
-                        closeMenu();
-                    });
-                    list.appendChild(btn);
-                };
-
-                if (!q || 'none (top level)'.includes(q)) {
-                    addOption('', 'None (Top Level)');
                 }
+            };
 
-                const filtered = ALL_PARENT_CATEGORIES.filter(item => {
-                    if (excludeId && item.id === String(excludeId)) return false;
-                    return !q || item.label.toLowerCase().includes(q);
-                });
+            const buildOptionBtn = (id, label, isSelected, onPick) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full px-3 py-2 text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                    isSelected ? 'bg-plum-soft text-plum font-semibold' : 'text-ink hover:bg-canvas'
+                }`;
+                const textSpan = document.createElement('span');
+                textSpan.className = 'truncate';
+                textSpan.textContent = label;
+                btn.appendChild(textSpan);
+                if (isSelected) {
+                    const check = document.createElement('span');
+                    check.className = 'text-plum font-bold ml-2 shrink-0';
+                    check.textContent = '✓';
+                    btn.appendChild(check);
+                }
+                btn.addEventListener('click', onPick);
+                return btn;
+            };
 
-                filtered.forEach(item => addOption(item.id, item.label));
+            const renderPrimaryList = (query = '') => {
+                const q = query.trim().toLowerCase();
+                pList.innerHTML = '';
+                if (!q || 'none (main category)'.includes(q)) {
+                    pList.appendChild(buildOptionBtn('', 'None (Main Category)', selectedPrimaryId === '', () => {
+                        selectedPrimaryId = '';
+                        selectedChildId = '';
+                        syncHiddenAndLabels();
+                        pMenu.classList.add('hidden');
+                    }));
+                }
+                getPrimaryList()
+                    .filter(item => !q || item.name.toLowerCase().includes(q))
+                    .forEach(item => {
+                        pList.appendChild(buildOptionBtn(item.id, item.name, selectedPrimaryId === item.id, () => {
+                            if (selectedPrimaryId !== item.id) {
+                                selectedPrimaryId = item.id;
+                                selectedChildId = '';
+                            }
+                            syncHiddenAndLabels();
+                            pMenu.classList.add('hidden');
+                        }));
+                    });
+                if (!pList.children.length) {
+                    pList.innerHTML = '<div class="px-3 py-4 text-center text-xs text-ink-muted">No matching primary category</div>';
+                }
+            };
 
-                if (!list.children.length) {
-                    const empty = document.createElement('div');
-                    empty.className = 'px-3 py-4 text-center text-xs text-ink-muted';
-                    empty.textContent = 'No matching category';
-                    list.appendChild(empty);
+            const renderChildList = (query = '') => {
+                const q = query.trim().toLowerCase();
+                const primaryCat = findCat(selectedPrimaryId);
+                cList.innerHTML = '';
+                const noneLabel = primaryCat ? `None (Directly under ${primaryCat.name})` : 'None';
+                if (!q || noneLabel.toLowerCase().includes(q)) {
+                    cList.appendChild(buildOptionBtn('', noneLabel, selectedChildId === '', () => {
+                        selectedChildId = '';
+                        syncHiddenAndLabels();
+                        cMenu.classList.add('hidden');
+                    }));
+                }
+                getChildList(selectedPrimaryId)
+                    .filter(item => !q || item.name.toLowerCase().includes(q))
+                    .forEach(item => {
+                        cList.appendChild(buildOptionBtn(item.id, item.name, selectedChildId === item.id, () => {
+                            selectedChildId = item.id;
+                            syncHiddenAndLabels();
+                            cMenu.classList.add('hidden');
+                        }));
+                    });
+                if (!cList.children.length) {
+                    cList.innerHTML = '<div class="px-3 py-4 text-center text-xs text-ink-muted">No matching child category</div>';
                 }
             };
 
             const setValue = (val) => {
                 const strVal = val ? String(val) : '';
-                hidden.value = strVal;
-                const match = ALL_PARENT_CATEGORIES.find(item => item.id === strVal);
-                labelEl.textContent = match ? match.label : 'None (Top Level)';
-                clearBtn.classList.toggle('hidden', !match);
+                selectedPrimaryId = '';
+                selectedChildId = '';
+                if (strVal) {
+                    const cat = findCat(strVal);
+                    if (cat) {
+                        if (!cat.parent_id) {
+                            selectedPrimaryId = cat.id;
+                        } else {
+                            let ancestor = findCat(cat.parent_id);
+                            while (ancestor && ancestor.parent_id) {
+                                ancestor = findCat(ancestor.parent_id);
+                            }
+                            selectedPrimaryId = ancestor ? ancestor.id : cat.parent_id;
+                            selectedChildId = cat.id;
+                        }
+                    }
+                }
+                syncHiddenAndLabels();
             };
 
-            const openMenu = () => {
-                document.querySelectorAll('.pp-menu').forEach(m => { if (m !== menu) m.classList.add('hidden'); });
-                search.value = '';
-                renderList('');
-                menu.classList.remove('hidden');
-                setTimeout(() => search.focus(), 10);
+            const closeAllMenus = () => {
+                document.querySelectorAll('.pp-primary-menu, .pp-child-menu').forEach(m => m.classList.add('hidden'));
             };
 
-            const closeMenu = () => {
-                menu.classList.add('hidden');
-            };
-
-            trigger.addEventListener('click', (e) => {
-                if (e.target === clearBtn || clearBtn.contains(e.target)) return;
-                menu.classList.contains('hidden') ? openMenu() : closeMenu();
+            pTrigger.addEventListener('click', (e) => {
+                if (e.target === pClear || pClear.contains(e.target)) return;
+                const willOpen = pMenu.classList.contains('hidden');
+                closeAllMenus();
+                if (willOpen) {
+                    pSearch.value = '';
+                    renderPrimaryList('');
+                    pMenu.classList.remove('hidden');
+                    setTimeout(() => pSearch.focus(), 10);
+                }
             });
 
-            clearBtn.addEventListener('click', (e) => {
+            cTrigger.addEventListener('click', (e) => {
+                if (cTrigger.disabled || e.target === cClear || cClear.contains(e.target)) return;
+                const willOpen = cMenu.classList.contains('hidden');
+                closeAllMenus();
+                if (willOpen) {
+                    cSearch.value = '';
+                    renderChildList('');
+                    cMenu.classList.remove('hidden');
+                    setTimeout(() => cSearch.focus(), 10);
+                }
+            });
+
+            pClear.addEventListener('click', (e) => {
                 e.stopPropagation();
-                setValue('');
-                closeMenu();
+                selectedPrimaryId = '';
+                selectedChildId = '';
+                syncHiddenAndLabels();
+                pMenu.classList.add('hidden');
             });
 
-            search.addEventListener('input', () => renderList(search.value));
+            cClear.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectedChildId = '';
+                syncHiddenAndLabels();
+                cMenu.classList.add('hidden');
+            });
+
+            pSearch.addEventListener('input', () => renderPrimaryList(pSearch.value));
+            cSearch.addEventListener('input', () => renderChildList(cSearch.value));
 
             document.addEventListener('click', (e) => {
-                if (!root.contains(e.target)) closeMenu();
+                if (!pRoot.contains(e.target) && !cRoot.contains(e.target)) {
+                    pMenu.classList.add('hidden');
+                    cMenu.classList.add('hidden');
+                }
             });
 
             setValue(initialValue);
@@ -478,8 +629,8 @@
             };
         }
 
-        const newParentPicker = initParentPicker('new-parent-picker', @json((string) old('parent_id', '')));
-        const editParentPicker = initParentPicker('edit-parent-picker', '');
+        const newParentPicker = initParentPicker('new-parent-picker', 'new-child-picker', @json((string) old('parent_id', '')));
+        const editParentPicker = initParentPicker('edit-parent-picker', 'edit-child-picker', '');
 
         function toggleCatNode(btn) {
             const item = btn.closest('.cat-tree-item');

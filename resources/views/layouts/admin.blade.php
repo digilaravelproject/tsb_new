@@ -136,11 +136,47 @@
                 </ul>
             </div>
 
+            @php
+                $orderCounts = [
+                    'pending' => \App\Models\Order::where('order_status', 'pending')->count(),
+                    'processing' => \App\Models\Order::where('order_status', 'processing')->count(),
+                    'dispatched' => \App\Models\Order::where('order_status', 'dispatched')->count(),
+                ];
+            @endphp
+
             <div>
-                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Sales &amp; Fulfillment</p>
+                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Orders</p>
                 <ul class="space-y-1">
                     @foreach ([
-                        $navLink('admin.orders.index', 'Orders', 'admin.orders.*'),
+                        ['url' => route('admin.orders.index'), 'label' => 'All Orders', 'active' => request()->routeIs('admin.orders.index') && !request('status') && !request('cod'), 'badge' => null, 'badgeClass' => ''],
+                        ['url' => route('admin.orders.index', ['status' => 'pending']), 'label' => 'Pending Orders', 'active' => request('status') === 'pending', 'badge' => $orderCounts['pending'] ?: null, 'badgeClass' => 'bg-amber-100 text-amber-800'],
+                        ['url' => route('admin.orders.index', ['status' => 'processing']), 'label' => 'Processing Orders', 'active' => request('status') === 'processing', 'badge' => $orderCounts['processing'] ?: null, 'badgeClass' => 'bg-sky-100 text-sky-800'],
+                        ['url' => route('admin.orders.index', ['status' => 'dispatched']), 'label' => 'Dispatched Orders', 'active' => request('status') === 'dispatched', 'badge' => $orderCounts['dispatched'] ?: null, 'badgeClass' => 'bg-indigo-100 text-indigo-800'],
+                        ['url' => route('admin.orders.index', ['status' => 'delivered']), 'label' => 'Delivered Orders', 'active' => request('status') === 'delivered', 'badge' => null, 'badgeClass' => ''],
+                        ['url' => route('admin.orders.index', ['status' => 'cancelled']), 'label' => 'Canceled Orders', 'active' => request('status') === 'cancelled', 'badge' => null, 'badgeClass' => ''],
+                        ['url' => route('admin.orders.index', ['status' => 'returned']), 'label' => 'Returned Orders', 'active' => request('status') === 'returned', 'badge' => null, 'badgeClass' => ''],
+                        ['url' => route('admin.orders.index', ['cod' => 1]), 'label' => 'COD Orders', 'active' => request()->boolean('cod'), 'badge' => null, 'badgeClass' => ''],
+                    ] as $item)
+                        <li>
+                            <a href="{{ $item['url'] }}"
+                               class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg font-medium transition-colors {{ $item['active'] ? 'bg-plum-soft text-plum' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}">
+                                <span class="flex items-center gap-3 min-w-0">
+                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $item['active'] ? 'bg-plum' : 'bg-border-subtle' }}"></span>
+                                    <span class="truncate">{{ $item['label'] }}</span>
+                                </span>
+                                @if ($item['badge'])
+                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums {{ $item['badgeClass'] }}">{{ $item['badge'] }}</span>
+                                @endif
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            <div>
+                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Fulfillment</p>
+                <ul class="space-y-1">
+                    @foreach ([
                         $navLink('admin.shipping.index', 'Shipping Methods', 'admin.shipping.*'),
                     ] as $item)
                         <li>
@@ -262,6 +298,135 @@
             @yield('content')
         </main>
     </div>
+
+    <script>
+        (function () {
+            function buildCustomSelect(select) {
+                if (select.dataset.tsbSelectDone || select.multiple || select.hasAttribute('data-native-select')) return;
+                select.dataset.tsbSelectDone = '1';
+
+                const isInline = select.classList.contains('border-0') || select.classList.contains('bg-transparent');
+                const isCompact = select.classList.contains('text-xs');
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'tsb-custom-select relative ' + (isInline ? 'inline-block min-w-[140px]' : (select.classList.contains('w-full') ? 'w-full' : 'inline-block min-w-[140px]'));
+
+                const trigger = document.createElement('button');
+                trigger.type = 'button';
+                trigger.className = isInline
+                    ? 'w-full flex items-center justify-between gap-2 px-2 py-0.5 text-xs font-medium text-plum bg-transparent cursor-pointer focus:outline-none'
+                    : `w-full rounded-xl border border-border-subtle bg-white ${isCompact ? 'px-3 py-2 text-xs' : 'px-3.5 py-2 text-sm'} text-left text-ink flex items-center justify-between gap-2 hover:border-plum focus:border-plum focus:outline-none cursor-pointer`;
+
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'truncate';
+                const chevron = document.createElement('span');
+                chevron.innerHTML = '<svg class="w-4 h-4 text-ink-muted shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>';
+                trigger.append(labelSpan, chevron);
+
+                const menu = document.createElement('div');
+                menu.className = 'tsb-dd-menu hidden absolute left-0 z-50 mt-1.5 min-w-full w-max max-w-xs rounded-xl border border-border-subtle bg-white shadow-xl overflow-hidden';
+
+                let searchInput = null;
+                if (select.options.length > 8) {
+                    const searchWrap = document.createElement('div');
+                    searchWrap.className = 'p-2 border-b border-border-subtle bg-canvas/50';
+                    searchInput = document.createElement('input');
+                    searchInput.type = 'text';
+                    searchInput.placeholder = 'Search...';
+                    searchInput.className = 'w-full rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-xs text-ink focus:border-plum focus:outline-none';
+                    searchWrap.appendChild(searchInput);
+                    menu.appendChild(searchWrap);
+                }
+
+                const list = document.createElement('div');
+                list.className = 'max-h-60 overflow-y-auto divide-y divide-slate-100';
+                menu.appendChild(list);
+
+                const syncTriggerLabel = () => {
+                    const selOpt = select.options[select.selectedIndex] || select.options[0];
+                    labelSpan.textContent = selOpt ? selOpt.textContent.trim() : '';
+                };
+
+                const renderOptions = (query = '') => {
+                    const q = query.trim().toLowerCase();
+                    list.innerHTML = '';
+                    Array.from(select.options).forEach((opt) => {
+                        if (opt.hidden) return;
+                        const txt = opt.textContent.trim();
+                        if (q && !txt.toLowerCase().includes(q)) return;
+
+                        const isSelected = opt.value === select.value;
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.disabled = opt.disabled;
+                        btn.className = `w-full px-3.5 py-2 text-left text-xs flex items-center justify-between gap-3 transition-colors ${
+                            opt.disabled
+                                ? 'opacity-40 cursor-not-allowed text-ink-muted'
+                                : (isSelected ? 'bg-plum-soft text-plum font-semibold cursor-pointer' : 'text-ink hover:bg-canvas cursor-pointer')
+                        }`;
+                        const t = document.createElement('span');
+                        t.className = 'truncate';
+                        t.textContent = txt;
+                        btn.appendChild(t);
+
+                        if (isSelected && !opt.disabled) {
+                            const ck = document.createElement('span');
+                            ck.className = 'text-plum font-bold shrink-0';
+                            ck.textContent = '✓';
+                            btn.appendChild(ck);
+                        }
+
+                        btn.addEventListener('click', () => {
+                            if (opt.disabled) return;
+                            select.value = opt.value;
+                            select.dispatchEvent(new Event('change', { bubbles: true }));
+                            syncTriggerLabel();
+                            menu.classList.add('hidden');
+                        });
+                        list.appendChild(btn);
+                    });
+                };
+
+                trigger.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const wasHidden = menu.classList.contains('hidden');
+                    document.querySelectorAll('.tsb-dd-menu').forEach(m => m.classList.add('hidden'));
+                    if (wasHidden) {
+                        if (searchInput) searchInput.value = '';
+                        renderOptions('');
+                        menu.classList.remove('hidden');
+                        if (searchInput) setTimeout(() => searchInput.focus(), 10);
+                    }
+                });
+
+                if (searchInput) {
+                    searchInput.addEventListener('input', () => renderOptions(searchInput.value));
+                    searchInput.addEventListener('click', (e) => e.stopPropagation());
+                }
+
+                select.addEventListener('change', syncTriggerLabel);
+                new MutationObserver(() => {
+                    syncTriggerLabel();
+                    if (!menu.classList.contains('hidden')) renderOptions(searchInput ? searchInput.value : '');
+                }).observe(select, { attributes: true, childList: true, subtree: true });
+
+                select.classList.add('hidden');
+                select.parentNode.insertBefore(wrapper, select);
+                wrapper.append(trigger, menu, select);
+                syncTriggerLabel();
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('select').forEach(buildCustomSelect);
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.tsb-custom-select')) {
+                    document.querySelectorAll('.tsb-dd-menu').forEach(m => m.classList.add('hidden'));
+                }
+            });
+        })();
+    </script>
 
     @stack('scripts')
 </body>

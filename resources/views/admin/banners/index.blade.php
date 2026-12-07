@@ -58,8 +58,8 @@
                 </div>
 
                 <div id="banner-size-hint" class="rounded-xl bg-plum-soft border border-plum/20 px-3.5 py-2.5 text-xs text-ink">
-                    <strong>Recommended Size:</strong><br>
-                    <span id="banner-size-text">Desktop: 1584 &times; 800 px &nbsp;|&nbsp; Mobile: 800 &times; 1129 px</span>
+                    <strong>Recommended Size (Exact Card Fit):</strong><br>
+                    <span id="banner-size-text">Desktop: 1600 &times; 750 px &nbsp;|&nbsp; Mobile: 800 &times; 1040 px</span>
                 </div>
 
                 <div>
@@ -95,9 +95,9 @@
             const select = document.getElementById('banner-placement');
             const hint = document.getElementById('banner-size-text');
             const sizes = {
-                home_hero: 'Desktop: 1584 × 800 px  |  Mobile: 800 × 1129 px',
-                home_offer: 'Desktop: 1200 × 500 px  |  Mobile: 800 × 600 px',
-                lgbtq_hero: 'Desktop: 1584 × 1000 px  |  Mobile: 425 × 643 px',
+                home_hero: 'Desktop: 1600 × 750 px (Full-width Hero)  |  Mobile: 800 × 1040 px (Portrait)',
+                home_offer: 'Desktop: 1400 × 280 px (Slim 5:1 Strip)  |  Mobile: 800 × 320 px',
+                lgbtq_hero: 'Desktop: 1600 × 900 px  |  Mobile: 800 × 1040 px',
                 auth_page: 'Desktop (60% Left Split): 1200 × 1400 px (Portrait)  |  Mobile (Full BG): 800 × 1200 px'
             };
             if (select && hint) {

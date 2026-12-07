@@ -644,104 +644,38 @@
      Inspired by Life Shine, Swiss Beauty & Luvlette Luxe Lingerie Banners
      ========================================================================== -->
 @php
-    $offerBannerContent = getContent('product_offer_banner.content', true);
-    $offerBanner = @$offerBannerContent->data_values;
-    
-    $offerDesktopImg = (!empty($offerBanner->banner_image)) 
-        ? frontendImage('product_offer_banner', $offerBanner->banner_image, '1400x420') 
+    $homeOfferBanner = $offerBanner ?? \App\Models\Banner::placement('home_offer')->active()->ordered()->first();
+    $fallbackOfferImg = file_exists(public_path('assets/images/offer_banner/6a5215e8262da1783764456.png'))
+        ? asset('assets/images/offer_banner/6a5215e8262da1783764456.png')
         : null;
-    $offerMobileImg = (!empty($offerBanner->mobile_banner)) 
-        ? frontendImage('product_offer_banner', $offerBanner->mobile_banner, '700x550') 
+
+    $offerDesktopImg = !empty($homeOfferBanner?->desktop_image)
+        ? asset($homeOfferBanner->desktop_image)
+        : $fallbackOfferImg;
+    $offerMobileImg = !empty($homeOfferBanner?->mobile_image)
+        ? asset($homeOfferBanner->mobile_image)
         : $offerDesktopImg;
-        
-    $offerBadge = @$offerBanner->badge ?: 'SPECIAL EDITORIAL OFFER';
-    $offerHeading = @$offerBanner->heading ?: 'Buy 2 Luxury Bras, Get 1 Free';
-    $offerSubheading = @$offerBanner->subheading ?: 'Comfort, confidence & sensual elegance • Complimentary discreet delivery on all orders';
-    $offerCoupon = @$offerBanner->coupon_code ?: 'SECRET25';
-    $offerBtnText = @$offerBanner->button_text ?: 'CLAIM YOUR OFFER';
-    $offerBtnLink = @$offerBanner->button_link ?: route('product.all');
+
+    $offerHeading = $homeOfferBanner?->title ?: 'Special Offer';
+    $offerBtnLink = $homeOfferBanner?->link ?: route('product.all');
 @endphp
 
+@if ($offerDesktopImg)
 <section class="tsb-promo-offer-section">
     <div class="z-container">
-        @if ($offerDesktopImg)
-            {{-- Mode A: Full Custom Admin-Uploaded Artwork --}}
-            <div class="tsb-offer-full-graphic-banner">
-                <a href="{{ $offerBtnLink }}" class="d-block w-100 position-relative tsb-offer-artwork-link">
-                    <picture>
-                        @if ($offerMobileImg)
-                            <source media="(max-width: 767px)" srcset="{{ $offerMobileImg }}">
-                        @endif
-                        <img src="{{ $offerDesktopImg }}" alt="{{ $offerHeading }}" class="w-100 tsb-offer-graphic-img">
-                    </picture>
-                </a>
-            </div>
-        @else
-            {{-- Mode B: Editorial Haute Couture Canvas (Dual-Visuals + Center Offer Hook) --}}
-            <div class="tsb-offer-editorial-card">
-                <div class="tsb-offer-ambient-glow"></div>
-                
-                {{-- Left Visual: Model Photoshoot Portrait --}}
-                <div class="tsb-offer-side-visual tsb-offer-visual-left d-none d-lg-block">
-                    <div class="tsb-offer-img-frame">
-                        <img src="{{ asset('assets/templates/basic/images/products/ThymeRacerbackBra_01-min.jpg') }}" 
-                             alt="Luxury Couture Bra" 
-                             class="tsb-offer-model-img">
-                        <span class="tsb-offer-img-tag">✦ Signature Fit</span>
-                    </div>
-                </div>
-
-                {{-- Center Offer Content --}}
-                <div class="tsb-offer-center-content text-center">
-                    <div class="tsb-offer-pill-badge">
-                        <span class="tsb-pill-sparkle">✦</span> {{ $offerBadge }}
-                    </div>
-
-                    <h2 class="tsb-offer-main-title">
-                        {!! $offerHeading !!}
-                    </h2>
-
-                    <div class="tsb-offer-divider-ornament">
-                        <span class="tsb-ornament-line"></span>
-                        <span class="tsb-ornament-icon">✧</span>
-                        <span class="tsb-ornament-line"></span>
-                    </div>
-
-                    <p class="tsb-offer-sub-desc">
-                        {{ $offerSubheading }}
-                    </p>
-
-                    @if ($offerCoupon)
-                        <div class="tsb-offer-coupon-strip">
-                            <span class="tsb-coupon-label">USE CODE:</span>
-                            <span class="tsb-coupon-code">{{ $offerCoupon }}</span>
-                            <span class="tsb-coupon-hint">*Applied at checkout</span>
-                        </div>
+        <div class="tsb-offer-full-graphic-banner">
+            <a href="{{ $offerBtnLink }}" class="d-block w-100 position-relative tsb-offer-artwork-link">
+                <picture>
+                    @if ($offerMobileImg)
+                        <source media="(max-width: 767px)" srcset="{{ $offerMobileImg }}">
                     @endif
-
-                    <div class="tsb-offer-action-wrap">
-                        <a href="{{ $offerBtnLink }}" class="tsb-offer-cta-btn">
-                            <span>{{ $offerBtnText }}</span>
-                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M5 12h14M12 5l7 7-7 7"/>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-
-                {{-- Right Visual: Model Photoshoot Portrait --}}
-                <div class="tsb-offer-side-visual tsb-offer-visual-right d-none d-lg-block">
-                    <div class="tsb-offer-img-frame">
-                        <img src="{{ asset('assets/templates/basic/images/products/HarmonyRuchedTop_01-min.jpg') }}" 
-                             alt="Luxury Panty & Silk" 
-                             class="tsb-offer-model-img">
-                        <span class="tsb-offer-img-tag">✦ Silk Comfort</span>
-                    </div>
-                </div>
-            </div>
-        @endif
+                    <img src="{{ $offerDesktopImg }}" alt="{{ $offerHeading }}" class="w-100 tsb-offer-graphic-img">
+                </picture>
+            </a>
+        </div>
     </div>
 </section>
+@endif
 
 
 <!-- ==========================================================================

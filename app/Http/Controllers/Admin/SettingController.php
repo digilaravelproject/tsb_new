@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class SettingController extends Controller
@@ -61,6 +62,10 @@ class SettingController extends Controller
             if (array_key_exists($key, $groupMap)) {
                 Setting::setValue($key, $value, $groupMap[$key]);
             }
+        }
+
+        if ($request->hasAny(['shiprocket_email', 'shiprocket_password', 'shiprocket_pickup_location'])) {
+            Cache::forget('shiprocket_auth_token');
         }
 
         return back()->with('success', 'Settings updated successfully.');
