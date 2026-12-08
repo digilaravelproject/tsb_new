@@ -78,6 +78,13 @@ class SettingController extends Controller
             'gokwik_cod_enabled' => 'gokwik',
             'gokwik_auto_shiprocket' => 'gokwik',
             'gokwik_send_sms' => 'gokwik',
+            'smart_cart_enabled' => 'gokwik',
+            'smart_cart_bogo_enabled' => 'gokwik',
+            'smart_cart_bogo_buy_qty' => 'gokwik',
+            'smart_cart_bogo_free_qty' => 'gokwik',
+            'smart_cart_offer_badge' => 'gokwik',
+            'smart_cart_upsell_enabled' => 'gokwik',
+            'smart_cart_upsell_title' => 'gokwik',
         ];
 
         foreach ($request->except(['_token', '_method']) as $key => $value) {

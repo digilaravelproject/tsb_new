@@ -53,13 +53,38 @@ class CartService
             }
         }
 
+        $bogoEnabled = filter_var(\App\Models\Setting::getValue('smart_cart_bogo_enabled', true), FILTER_VALIDATE_BOOLEAN);
+        $bogoBuyQty = max(2, (int) \App\Models\Setting::getValue('smart_cart_bogo_buy_qty', 3));
+        $bogoFreeQty = max(1, (int) \App\Models\Setting::getValue('smart_cart_bogo_free_qty', 1));
+        $bogoDiscount = 0.0;
+
+        if ($bogoEnabled && $count >= $bogoBuyQty) {
+            $unitPrices = [];
+            foreach ($items as $item) {
+                $unit = (float) ($item->lineTotal() / max(1, (int) $item->quantity));
+                for ($i = 0; $i < (int) $item->quantity; $i++) {
+                    $unitPrices[] = $unit;
+                }
+            }
+            sort($unitPrices, SORT_NUMERIC);
+            $freeCount = intdiv($count, $bogoBuyQty) * $bogoFreeQty;
+            $bogoDiscount = (float) array_sum(array_slice($unitPrices, 0, $freeCount));
+        }
+
+        $totalDiscount = $discount + $bogoDiscount;
+
         return [
             'items' => $items,
             'count' => $count,
             'subtotal' => round($subtotal, 2),
-            'discount' => round($discount, 2),
+            'discount' => round($totalDiscount, 2),
+            'bogo_discount' => round($bogoDiscount, 2),
+            'bogo_enabled' => $bogoEnabled,
+            'bogo_buy_qty' => $bogoBuyQty,
+            'bogo_free_qty' => $bogoFreeQty,
+            'bogo_remaining' => max(0, $bogoBuyQty - ($count % $bogoBuyQty === 0 && $count > 0 ? $bogoBuyQty : ($count % $bogoBuyQty))),
             'coupon_code' => $couponCode,
-            'total' => round(max(0, $subtotal - $discount), 2),
+            'total' => round(max(0, $subtotal - $totalDiscount), 2),
         ];
     }
 

@@ -28,6 +28,34 @@ class CartController extends Controller
         ]);
     }
 
+    public function partial(): JsonResponse
+    {
+        $summary = $this->cartService->getSummary();
+
+        return response()->json([
+            'status' => true,
+            'cartItemCount' => $summary['count'],
+            'cartSubtotal' => $summary['subtotal'],
+            'partialCartData' => $this->renderPartialCart($summary),
+        ]);
+    }
+
+    protected function renderPartialCart(array $summary): string
+    {
+        $inCartIds = ($summary['items'] ?? collect())->pluck('product_id')->filter()->all();
+        $upsells = \App\Models\Product::published()
+            ->when($inCartIds, fn ($q) => $q->whereNotIn('id', $inCartIds))
+            ->where('product_type', 'simple')
+            ->latest('id')
+            ->limit(6)
+            ->get();
+
+        return view('templates.basic.partials.smart_cart_drawer', [
+            'summary' => $summary,
+            'upsells' => $upsells,
+        ])->render();
+    }
+
     public function add(Request $request, int $productId): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
@@ -57,7 +85,10 @@ class CartController extends Controller
                 'message' => 'Added to cart',
                 'cart_item_id' => $cart->id,
                 'count' => $summary['count'],
+                'cartItemCount' => $summary['count'],
                 'subtotal' => $summary['subtotal'],
+                'cartSubtotal' => $summary['subtotal'],
+                'partialCartData' => $this->renderPartialCart($summary),
             ]);
         }
 

@@ -46,6 +46,7 @@ Route::controller(ProductController::class)->group(function () {
 Route::controller(CartController::class)->group(function () {
     Route::get('/cart', 'index')->name('cart.page');
     Route::post('/add-to-cart/{productId?}', 'add')->name('cart.add');
+    Route::get('/cart/partial', 'partial')->name('cart.partial');
     Route::post('/cart-update/{id?}', 'update')->name('cart.update');
     Route::post('/remove-from-cart/{id?}', 'remove')->name('cart.remove');
     Route::get('/cart-shortlist', 'shortlist')->name('cart.shortlist');

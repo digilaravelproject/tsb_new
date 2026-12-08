@@ -330,6 +330,54 @@
                             </div>
                         </div>
 
+                        {{-- Smart Cart & Offers (Buy X Get Y Free) --}}
+                        <div class="rounded-xl border border-border-subtle bg-canvas/40 p-4 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-sm font-semibold text-ink">Smart Cart &amp; Offers (GoKwik KwikCart Style)</h3>
+                                    <p class="text-xs text-ink-muted">Configure Buy X Get Y Free progress bar, upsell carousel, and instant GoKwik checkout in the cart drawer.</p>
+                                </div>
+                                <label class="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
+                                    <input type="hidden" name="smart_cart_enabled" value="0">
+                                    <input type="checkbox" name="smart_cart_enabled" value="1" @checked(filter_var($settings['smart_cart_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                                    Enable Smart Cart Drawer
+                                </label>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <label class="flex items-center gap-2 text-xs font-medium text-ink md:col-span-3 cursor-pointer">
+                                    <input type="hidden" name="smart_cart_bogo_enabled" value="0">
+                                    <input type="checkbox" name="smart_cart_bogo_enabled" value="1" @checked(filter_var($settings['smart_cart_bogo_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                                    Enable "Pick Any X, Get Y Free" Offer (Cheapest item(s) free automatically)
+                                </label>
+
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Total Items to Pick (X)</label>
+                                    <input type="number" min="2" max="20" name="smart_cart_bogo_buy_qty" value="{{ old('smart_cart_bogo_buy_qty', $settings['smart_cart_bogo_buy_qty'] ?? 3) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Free Items Count (Y)</label>
+                                    <input type="number" min="1" max="10" name="smart_cart_bogo_free_qty" value="{{ old('smart_cart_bogo_free_qty', $settings['smart_cart_bogo_free_qty'] ?? 1) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Offer Badge Text</label>
+                                    <input type="text" name="smart_cart_offer_badge" value="{{ old('smart_cart_offer_badge', $settings['smart_cart_offer_badge'] ?? 'PICK ANY 3 · 1 FREE') }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                                <label class="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
+                                    <input type="hidden" name="smart_cart_upsell_enabled" value="0">
+                                    <input type="checkbox" name="smart_cart_upsell_enabled" value="1" @checked(filter_var($settings['smart_cart_upsell_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                                    Show Upsell Product Carousel in Smart Cart
+                                </label>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Upsell Section Title</label>
+                                    <input type="text" name="smart_cart_upsell_title" value="{{ old('smart_cart_upsell_title', $settings['smart_cart_upsell_title'] ?? 'Pick any 3 — the 3rd one is FREE') }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
+                                </div>
+                            </div>
+                        </div>
+
                         {{-- Copyable Endpoints for GoKwik Dashboard --}}
                         <div class="pt-2 border-t border-border-subtle space-y-2">
                             <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Your Store Callback &amp; Webhook URLs (Paste in GoKwik Dashboard)</p>

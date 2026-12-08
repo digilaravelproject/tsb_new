@@ -38,12 +38,62 @@
 
     const setPartialCart = (cartData) => {
         if (!cartData) {
-            getCartData().then((response) => setPartialCart(response));
+            refreshSmartCart();
+            return;
         }
 
         $('.cart--products').html(cartData);
         lazyload();
     }
+
+    const refreshSmartCart = () => {
+        $.get("{{ route('cart.partial') }}").done((res) => {
+            if (res && res.partialCartData !== undefined) {
+                $('.cart--products').html(res.partialCartData);
+                if (typeof setCartCount === 'function') setCartCount(res.cartItemCount);
+                if (typeof setCartSubtotal === 'function') setCartSubtotal(res.cartSubtotal);
+                lazyload();
+            }
+        });
+    };
+
+    $(document).ready(() => {
+        refreshSmartCart();
+    });
+
+    $(document).on('click', '.tsb-qty-btn', function() {
+        const id = $(this).data('id');
+        const qty = $(this).data('qty');
+        $.ajax({
+            url: "{{ url('/cart') }}/" + id,
+            type: 'PATCH',
+            data: { _token: "{{ csrf_token() }}", quantity: qty }
+        }).done(() => refreshSmartCart());
+    });
+
+    $(document).on('click', '.tsb-remove-btn', function() {
+        const id = $(this).data('id');
+        $.ajax({
+            url: "{{ url('/cart') }}/" + id,
+            type: 'DELETE',
+            data: { _token: "{{ csrf_token() }}" }
+        }).done(() => refreshSmartCart());
+    });
+
+    $(document).on('click', '.tsb-upsell-add', function() {
+        const productId = $(this).data('product-id');
+        const url = "{{ route('cart.add', ':id') }}".replace(':id', productId);
+        $.post(url, { _token: "{{ csrf_token() }}", quantity: 1 }).done((res) => {
+            if (res.partialCartData) {
+                setPartialCart(res.partialCartData);
+                if (typeof setCartCount === 'function') setCartCount(res.cartItemCount);
+                if (typeof setCartSubtotal === 'function') setCartSubtotal(res.cartSubtotal);
+            } else {
+                refreshSmartCart();
+            }
+            notify('success', res.message || 'Added to cart');
+        });
+    });
 
     const getCompareData = () => {
         $.get("{{ route('compare.count') }}").done((response) => {
