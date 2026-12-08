@@ -148,8 +148,10 @@ test('gokwik checkout session, cart details endpoint, and V3 payment webhook wit
         ], 200),
     ]);
 
-    // Storefront cart page displays dynamic GoKwik button
+    // Storefront cart page displays dynamic GoKwik button (and guest checkout modal renders cleanly)
+    Setting::setValue('guest_checkout', '1', 'general');
     $cookies = addTestProductToCart($this);
+    $this->withUnencryptedCookies($cookies)->get('/')->assertOk();
     $this->withUnencryptedCookies($cookies)->get('/cart')->assertOk()->assertSee('Express Checkout via GoKwik');
 
     // Create GoKwik session & fetch cart details for KwikChat

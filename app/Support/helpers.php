@@ -348,8 +348,8 @@ if (! function_exists('getIpInfo')) {
     {
         return [
             'ip' => request()->ip() ?? '127.0.0.1',
-            'country' => 'India',
-            'code' => 'IN',
+            'country' => ['India'],
+            'code' => ['IN'],
         ];
     }
 }
