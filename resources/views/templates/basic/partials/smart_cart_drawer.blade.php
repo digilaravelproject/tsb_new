@@ -120,7 +120,7 @@
                     Checkout securely · {{ showAmount($total) }}
                 </button>
             @else
-                <a href="{{ route('checkout') }}" class="btn w-100 text-white fw-bold py-2 rounded-3" style="background: #5d0e28;">
+                <a href="{{ url('/checkout') }}" class="btn w-100 text-white fw-bold py-2 rounded-3" style="background: #5d0e28;">
                     Checkout securely · {{ showAmount($total) }}
                 </a>
             @endif
