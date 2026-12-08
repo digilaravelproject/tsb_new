@@ -451,7 +451,10 @@
                 notify('error', response.message);
             }
         }).fail((xhr) => {
-            notify('error', 'Failed to add item to cart');
+            const msg = (xhr.responseJSON && xhr.responseJSON.message)
+                ? xhr.responseJSON.message
+                : (xhr.status ? `Failed to add item to cart (${xhr.status})` : 'Failed to add item to cart');
+            notify('error', msg);
         }).always(() => {
             $btn.prop('disabled', false).html(origHtml);
         });
