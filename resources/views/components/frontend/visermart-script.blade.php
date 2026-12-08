@@ -442,11 +442,11 @@
         let addToCartUrl = "{{ route('cart.add', ':id') }}".replace(':id', productId);
 
         $.post(addToCartUrl, data).done((response) => {
-            if (response.status == 'success') {
+            if (response.status === 'success' || response.status === true) {
                 setPartialCart(response.partialCartData);
                 setCartCount(response.cartItemCount);
                 setCartSubtotal(response.cartSubtotal);
-                notify(response.status, response.message);
+                notify('success', response.message);
             } else {
                 notify('error', response.message);
             }
