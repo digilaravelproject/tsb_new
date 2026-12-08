@@ -343,6 +343,17 @@ if (! function_exists('svg')) {
     }
 }
 
+if (! function_exists('getIpInfo')) {
+    function getIpInfo(): array
+    {
+        return [
+            'ip' => request()->ip() ?? '127.0.0.1',
+            'country' => 'India',
+            'code' => 'IN',
+        ];
+    }
+}
+
 if (! function_exists('__')) {
     // Laravel's built-in __() is already loaded by framework.
 }
