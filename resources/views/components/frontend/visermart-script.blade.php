@@ -64,20 +64,14 @@
     $(document).on('click', '.tsb-qty-btn', function() {
         const id = $(this).data('id');
         const qty = $(this).data('qty');
-        $.ajax({
-            url: "{{ url('/cart') }}/" + id,
-            type: 'PATCH',
-            data: { _token: "{{ csrf_token() }}", quantity: qty }
-        }).done(() => refreshSmartCart());
+        const url = "{{ route('cart.update', ':id') }}".replace(':id', id);
+        $.post(url, { _token: "{{ csrf_token() }}", quantity: qty }).done(() => refreshSmartCart());
     });
 
     $(document).on('click', '.tsb-remove-btn', function() {
         const id = $(this).data('id');
-        $.ajax({
-            url: "{{ url('/cart') }}/" + id,
-            type: 'DELETE',
-            data: { _token: "{{ csrf_token() }}" }
-        }).done(() => refreshSmartCart());
+        const url = "{{ route('cart.remove', ':id') }}".replace(':id', id);
+        $.post(url, { _token: "{{ csrf_token() }}" }).done(() => refreshSmartCart());
     });
 
     $(document).on('click', '.tsb-upsell-add', function() {

@@ -116,7 +116,7 @@
                 Plain packaging · 7-day returns · Fast delivery
             </div>
             @if ($gokwikEnabled)
-                <button type="button" onclick="window.tsbOpenGoKwikCheckout()" class="btn w-100 text-white fw-bold py-2 rounded-3" style="background: #5d0e28;">
+                <button type="button" onclick="window.tsbLaunchGoKwikCheckout(this)" class="btn w-100 text-white fw-bold py-2 rounded-3" style="background: #5d0e28;">
                     Checkout securely · {{ showAmount($total) }}
                 </button>
             @else
