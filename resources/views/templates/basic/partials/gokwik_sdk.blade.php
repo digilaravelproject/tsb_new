@@ -86,9 +86,22 @@
                 }
 
                 const payload = json.data || {};
+                const hasGokwikSdk = window.gokwikSdk && typeof window.gokwikSdk.initCheckout === 'function';
                 const openModal = window.GoKwikCheckout && typeof window.GoKwikCheckout.open === 'function';
 
-                if (openModal) {
+                if (hasGokwikSdk) {
+                    window.gokwikSdk.initCheckout({
+                        mid: payload.merchant_id,
+                        environment: payload.environment,
+                        type: 'merchantInfo',
+                        requestId: payload.checkout_token,
+                        cart_id: payload.checkout_token,
+                        order_details: payload.order_payload,
+                        merchantParams: {
+                            merchantCheckoutId: payload.checkout_token,
+                        },
+                    });
+                } else if (openModal) {
                     window.GoKwikCheckout.open({
                         merchant_id: payload.merchant_id,
                         env: payload.environment,
