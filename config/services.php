@@ -60,12 +60,19 @@ return [
     ],
 
     'gokwik' => [
+        'enabled' => env('GOKWIK_ENABLED', false),
+        'environment' => env('GOKWIK_ENVIRONMENT', 'sandbox'),
         'merchant_id' => env('GOKWIK_MERCHANT_ID', ''),
         'app_id' => env('GOKWIK_APP_ID', ''),
         'app_secret' => env('GOKWIK_APP_SECRET', ''),
         'webhook_secret' => env('GOKWIK_WEBHOOK_SECRET', ''),
         'sandbox' => env('GOKWIK_SANDBOX', true),
-        'api_url' => env('GOKWIK_API_URL', 'https://sandbox.gokwik.co/v1'),
+        'api_url' => env('GOKWIK_API_URL', ''),
+        'checkout_js_url' => env('GOKWIK_CHECKOUT_JS_URL', ''),
+        'kwikpass_enabled' => env('KWIKPASS_ENABLED', false),
+        'kwikpass_pdp_base_url' => env('KWIKPASS_PDP_BASE_URL', ''),
+        'kwikpass_jwt_secret' => env('KWIKPASS_JWT_SECRET', ''),
+        'kwikpass_jwe_secret' => env('KWIKPASS_JWE_SECRET', ''),
     ],
 
 ];

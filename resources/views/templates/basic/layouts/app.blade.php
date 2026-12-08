@@ -5,6 +5,7 @@
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title> {{ gs()->siteName(__($pageTitle ?? 'Home')) }}</title>
     @include('partials.seo')
     <link type="image/x-icon" href="{{ siteFavicon() }}" rel="shortcut icon">
@@ -45,6 +46,7 @@
     @if (gs('pn'))
         @include('partials.push_script')
     @endif
+    @includeIf('templates.basic.partials.gokwik_sdk')
     @stack('script')
 </body>
 

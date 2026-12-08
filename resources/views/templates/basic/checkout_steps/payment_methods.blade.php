@@ -1,12 +1,35 @@
 @extends($activeTemplate . 'layouts.checkout')
 
 @section('blade')
+    @php
+        $hasPhysicalProduct = $hasPhysicalProduct ?? true;
+        $gatewayCurrencies = $gatewayCurrencies ?? collect();
+        $shippingMethod = $shippingMethod ?? \App\Models\ShippingMethod::find(session('checkout_shipping_method_id'));
+        $shippingCharge = $shippingCharge ?? ($shippingMethod ? $shippingMethod->calculateCharge($subtotal ?? 0) : 0.0);
+        $gkCheckoutService = app(\App\Services\GoKwikService::class);
+    @endphp
     <div class="address-wrapper border-0 p-0">
         <div class="row gy-4">
             <div class="col-lg-8">
                 <div class="payment-option">
                     <h6 class="payment-option__title mb-4">@lang('Select a Payment Option')</h6>
                     <div class="payment-option__wrapper">
+                        @if ($gkCheckoutService->showInCheckout())
+                            <label class="payment-option-item" style="border-color: rgba(74, 21, 37, 0.25); background: #fdf8f9;">
+                                <div class="form--check">
+                                    <input value="gokwik" class="online_payment form-check-input mt-0" type="radio" name="gateway" data-gateway="gokwik" form="paymentMethodForm" data-currency="{{ gs('cur_text') }}" required checked>
+                                </div>
+                                <span class="payment-option-item-content">
+                                    <span class="thumb d-flex align-items-center justify-content-center fw-bold text-white rounded" style="background:#4A1525; font-size:11px;">
+                                        GK
+                                    </span>
+                                    <span class="payment-name">
+                                        @lang('GoKwik Smart Checkout (UPI / Cards / Wallets / COD)')
+                                    </span>
+                                </span>
+                            </label>
+                        @endif
+
                         @if (gs('cod') && $hasPhysicalProduct)
                             <label class="payment-option-item">
                                 <div class="form--check">
@@ -76,14 +99,13 @@
                             </li>
                         @endisset
 
-                        @if ($shippingMethod)
+                        @if (($shippingCharge ?? 0) > 0 || $shippingMethod)
                             <li>
                                 <span class="subtitle">@lang('Shipping Charge')</span>
-                                <span id="shippingCharge">{{ showAmount($shippingMethod->charge) }}</span>
+                                <span id="shippingCharge">{{ showAmount($shippingCharge) }}</span>
                             </li>
                         @endif
                         @php
-                            $shippingCharge = $shippingMethod->charge ?? 0;
                             $totalAmount = $subtotal + $shippingCharge - $couponAmount;
                         @endphp
 
@@ -153,10 +175,10 @@
             "use strict";
             $('[name=gateway]').on('change', function() {
                 let gateway = $(this).data('gateway');
-                $('[name=currency]').val(gateway == 'cod' ? "{{ gs('cur_text') }}" : gateway.currency);
+                $('[name=currency]').val((gateway == 'cod' || gateway == 'gokwik') ? "{{ gs('cur_text') }}" : gateway.currency);
 
                 let processingFeeInfo = '';
-                if (gateway == 'cod') {
+                if (gateway == 'cod' || gateway == 'gokwik') {
                     processingFeeInfo = `@lang('Gateway Processing Charge')`
                 } else {
                     processingFeeInfo =
@@ -170,6 +192,22 @@
 
             });
 
+            $('#paymentMethodForm').on('submit', function(e) {
+                const selectedVal = $('[name=gateway]:checked').val();
+                if (selectedVal === 'gokwik' && typeof window.tsbLaunchGoKwikCheckout === 'function') {
+                    e.preventDefault();
+                    window.tsbLaunchGoKwikCheckout(
+                        $(this).find('button[type="submit"]')[0],
+                        @json(session('checkout_shipping_method_id'))
+                    );
+                } else if (selectedVal === '0') {
+                    // Add hidden payment_method=cod for CheckoutController::placeOrder
+                    if (!$(this).find('input[name="payment_method"]').length) {
+                        $(this).append('<input type="hidden" name="payment_method" value="cod">');
+                    }
+                }
+            });
+
             function calculation(gateway) {
 
                 let percentCharge = 0;
@@ -177,7 +215,7 @@
                 let totalPercentCharge = 0;
                 let amount = @json($totalAmount);
 
-                if (gateway == 'cod') {
+                if (gateway == 'cod' || gateway == 'gokwik') {
                     gateway = {
                         percent_charge: 0,
                         fixed_charge: 0,

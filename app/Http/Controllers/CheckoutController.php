@@ -348,14 +348,22 @@ class CheckoutController extends Controller
         return view('templates.basic.checkout_steps.confirmation', compact('pageTitle', 'order'));
     }
 
-    public function gokwikSession(): JsonResponse
+    public function gokwikSession(Request $request): JsonResponse
     {
+        if (! $this->goKwikService->isEnabled()) {
+            return response()->json(['status' => false, 'message' => 'GoKwik checkout is disabled.'], 403);
+        }
+
         $summary = $this->cartService->getSummary();
         if ($summary['items']->isEmpty()) {
             return response()->json(['status' => false, 'message' => 'Cart is empty.'], 422);
         }
 
-        $session = $this->goKwikService->createCheckoutSession($summary, auth()->user());
+        $shippingMethodId = $request->input('shipping_method_id') ?? session('checkout_shipping_method_id');
+        $shippingMethod = $shippingMethodId ? ShippingMethod::active()->find($shippingMethodId) : null;
+        $shippingCharge = $shippingMethod ? $shippingMethod->calculateCharge($summary['subtotal']) : 0.0;
+
+        $session = $this->goKwikService->createCheckoutSession($summary, auth()->user(), $shippingCharge);
 
         return response()->json([
             'status' => true,

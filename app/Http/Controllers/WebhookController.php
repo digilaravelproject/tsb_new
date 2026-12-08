@@ -43,12 +43,13 @@ class WebhookController extends Controller
     {
         $signature = (string) $request->header('X-GoKwik-Signature', '');
         $rawBody = $request->getContent();
+        $payload = $request->all();
 
-        if (! $goKwikService->verifyWebhook($rawBody, $signature)) {
+        if (! $goKwikService->verifyWebhook($rawBody, $signature, $payload)) {
             return response()->json(['status' => 'unauthorized'], 401);
         }
 
-        $order = $goKwikService->handleOrderWebhook($request->all());
+        $order = $goKwikService->handleOrderWebhook($payload);
 
         return response()->json([
             'status' => 'ok',

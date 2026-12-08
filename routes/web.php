@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\GoKwikController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\WebhookController;
@@ -81,6 +82,14 @@ Route::controller(CheckoutController::class)->group(function () {
     Route::post('/checkout/razorpay/verify', 'razorpayVerify')->name('checkout.razorpay.verify');
     Route::get('/order-confirmation/{orderNumber}', 'confirmation')->name('checkout.confirmation');
     Route::post('/gokwik/session', 'gokwikSession')->name('gokwik.session');
+});
+
+Route::controller(GoKwikController::class)->group(function () {
+    Route::post('/api/gokwik/user/login', 'userLogin')->name('api.gokwik.user.login');
+    Route::post('/api/gokwik/user/create', 'userCreate')->name('api.gokwik.user.create');
+    Route::get('/api/gokwik/cart/{cartToken}', 'cartDetails')->name('api.gokwik.cart');
+    Route::post('/gokwik/session-login', 'sessionLogin')->name('gokwik.session_login');
+    Route::post('/gokwik/verify-payment', 'verifyPayment')->name('gokwik.verify_payment');
 });
 
 // Webhooks (CSRF-exempt in bootstrap/app.php)

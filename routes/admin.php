@@ -90,6 +90,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::post('settings/gokwik/test', [SettingController::class, 'testGoKwik'])->name('settings.gokwik.test');
 
         Route::get('logs/sms', [LogController::class, 'smsLogs'])->name('logs.sms');
         Route::get('logs/payments', [LogController::class, 'paymentLogs'])->name('logs.payments');

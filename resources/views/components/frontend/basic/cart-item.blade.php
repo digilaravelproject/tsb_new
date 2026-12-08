@@ -6,8 +6,10 @@
 
 @if ($cartItem)
     @php
-        $price = $cartItem->product->prices($cartItem->productVariant)->sale_price;
-        $mainImage = $cartItem->productVariant && @$cartItem->productVariant->main_image_id ? $cartItem->productVariant->mainImage(true) : @$cartItem->product->mainImage(true);
+        $price = $cartItem->unitPrice();
+        $mainImage = ($cartItem->productVariant && !empty($cartItem->productVariant->image))
+            ? asset($cartItem->productVariant->image)
+            : ($cartItem->product?->mainImage(true) ?? getImage(null));
     @endphp
 
     <div class="single-product-item cartItem" data-id="{{ @$cartItem->id ?? 0 }}" data-price="{{ $price }}">

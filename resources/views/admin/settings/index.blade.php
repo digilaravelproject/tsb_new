@@ -44,6 +44,15 @@
                         <p class="text-xs text-ink-muted mt-0.5">Driver, sender ID &amp; API URL</p>
                     </div>
                 </button>
+
+                <button type="button" data-settings-tab="gokwik" onclick="switchSettingsTab('gokwik')"
+                        class="settings-tab-btn w-full text-left px-3.5 py-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3">
+                    <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
+                    <div>
+                        <p class="text-sm font-semibold leading-tight">GoKwik &amp; KwikPass</p>
+                        <p class="text-xs text-ink-muted mt-0.5">Keys, webhooks &amp; live test</p>
+                    </div>
+                </button>
             </div>
 
             {{-- Right Column: Active Setting Panel --}}
@@ -88,20 +97,22 @@
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40">
-                            <input type="checkbox" name="cod" value="1" @checked($settings['cod'] ?? true) class="rounded border-border-subtle text-plum">
+                            <input type="hidden" name="cod" value="0">
+                            <input type="checkbox" name="cod" value="1" @checked(filter_var($settings['cod'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
                             <span class="font-medium text-ink">Enable Cash on Delivery (COD)</span>
                         </label>
                         <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40">
-                            <input type="checkbox" name="guest_checkout" value="1" @checked($settings['guest_checkout'] ?? true) class="rounded border-border-subtle text-plum">
+                            <input type="hidden" name="guest_checkout" value="0">
+                            <input type="checkbox" name="guest_checkout" value="1" @checked(filter_var($settings['guest_checkout'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
                             <span class="font-medium text-ink">Enable Guest Checkout</span>
                         </label>
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40">
-                            <input type="checkbox" name="gokwik_enabled" value="1" @checked($settings['gokwik_enabled'] ?? true) class="rounded border-border-subtle text-plum">
-                            <span class="font-medium text-ink">Enable GoKwik Smart Cart</span>
-                        </label>
+                        <button type="button" onclick="switchSettingsTab('gokwik')" class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-plum/25 bg-plum-soft/40 cursor-pointer hover:bg-plum-soft text-left">
+                            <span class="font-medium text-plum">GoKwik &amp; KwikPass Settings</span>
+                            <span class="text-xs font-semibold text-plum">Open Tab &rarr;</span>
+                        </button>
                         <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40">
                             <input type="hidden" name="shiprocket_enabled" value="0">
-                            <input type="checkbox" name="shiprocket_enabled" value="1" @checked((bool) ($settings['shiprocket_enabled'] ?? true)) class="rounded border-border-subtle text-plum">
+                            <input type="checkbox" name="shiprocket_enabled" value="1" @checked(filter_var($settings['shiprocket_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
                             <span class="font-medium text-ink">Enable Shiprocket Dispatch</span>
                         </label>
                     </div>
@@ -182,6 +193,168 @@
                     </div>
                 </div>
 
+                {{-- 5. GoKwik & KwikPass Integration --}}
+                <div id="tab-panel-gokwik" class="settings-tab-panel hidden space-y-5">
+                    <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
+                        <div class="border-b border-border-subtle pb-4 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-base font-bold text-ink">GoKwik Checkout &amp; KwikPass Configuration</h2>
+                                <p class="text-sm text-ink-muted mt-0.5">Everything from your GoKwik Setup Hub / Merchant Dashboard is managed dynamically here.</p>
+                            </div>
+                            <button type="button" id="test-gokwik-btn" onclick="runGoKwikDiagnostics()"
+                                    class="inline-flex items-center gap-2 rounded-xl border border-plum/30 bg-plum-soft hover:bg-plum hover:text-white text-plum text-xs font-semibold px-4 py-2 transition-colors cursor-pointer">
+                                <span>Test Connection</span>
+                            </button>
+                        </div>
+
+                        <div id="gokwik-test-results" class="hidden rounded-xl border border-border-subtle bg-canvas/60 p-4 space-y-2 text-xs"></div>
+
+                        {{-- Master Toggles + Environment --}}
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40 text-sm">
+                                <input type="hidden" name="gokwik_enabled" value="0">
+                                <input type="checkbox" name="gokwik_enabled" value="1" @checked(filter_var($settings['gokwik_enabled'] ?? false, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                                <span class="font-semibold text-ink">Enable GoKwik Checkout</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40 text-sm">
+                                <input type="hidden" name="kwikpass_enabled" value="0">
+                                <input type="checkbox" name="kwikpass_enabled" value="1" @checked(filter_var($settings['kwikpass_enabled'] ?? false, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                                <span class="font-semibold text-ink">Enable KwikPass Login / SSO</span>
+                            </label>
+                            <div>
+                                <label for="gokwik_environment" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Environment</label>
+                                @php $gkEnv = old('gokwik_environment', $settings['gokwik_environment'] ?? 'sandbox'); @endphp
+                                <select id="gokwik_environment" name="gokwik_environment" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
+                                    <option value="sandbox" @selected($gkEnv === 'sandbox')>Sandbox (Testing)</option>
+                                    <option value="production" @selected($gkEnv === 'production')>Production (Live)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        {{-- Credentials --}}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border-subtle">
+                            <div>
+                                <label for="gokwik_merchant_id" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Merchant ID (mid)</label>
+                                <input id="gokwik_merchant_id" type="text" name="gokwik_merchant_id" value="{{ old('gokwik_merchant_id', $settings['gokwik_merchant_id'] ?? '') }}"
+                                       placeholder="e.g. 19g6ilix86if5"
+                                       class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="gokwik_app_id" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">App ID</label>
+                                <input id="gokwik_app_id" type="text" name="gokwik_app_id" value="{{ old('gokwik_app_id', $settings['gokwik_app_id'] ?? '') }}"
+                                       placeholder="GoKwik App ID"
+                                       class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="gokwik_app_secret" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">App Secret</label>
+                                <input id="gokwik_app_secret" type="password" name="gokwik_app_secret" value="{{ old('gokwik_app_secret', $settings['gokwik_app_secret'] ?? '') }}"
+                                       placeholder="GoKwik App Secret"
+                                       class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="gokwik_webhook_secret" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Webhook / HMAC Secret (V3)</label>
+                                <input id="gokwik_webhook_secret" type="password" name="gokwik_webhook_secret" value="{{ old('gokwik_webhook_secret', $settings['gokwik_webhook_secret'] ?? '') }}"
+                                       placeholder="Webhook SHA-512 Secret"
+                                       class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="kwikpass_jwt_secret" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">KwikPass JWT Secret (/user/login auth)</label>
+                                <input id="kwikpass_jwt_secret" type="password" name="kwikpass_jwt_secret" value="{{ old('kwikpass_jwt_secret', $settings['kwikpass_jwt_secret'] ?? '') }}"
+                                       placeholder="Shared JWT secret from KwikPass"
+                                       class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="kwikpass_jwe_secret" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">KwikPass JWE Secret (SSO kpToken, optional)</label>
+                                <input id="kwikpass_jwe_secret" type="password" name="kwikpass_jwe_secret" value="{{ old('kwikpass_jwe_secret', $settings['kwikpass_jwe_secret'] ?? '') }}"
+                                       placeholder="Base64URL JWE key"
+                                       class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                            </div>
+                        </div>
+
+                        {{-- Optional Endpoint Overrides --}}
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-border-subtle">
+                            <div>
+                                <label for="gokwik_api_url" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">API Base URL (Optional Override)</label>
+                                <input id="gokwik_api_url" type="text" name="gokwik_api_url" value="{{ old('gokwik_api_url', $settings['gokwik_api_url'] ?? '') }}"
+                                       placeholder="Auto: sandbox.gokwik.co/v1"
+                                       class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2 text-xs font-mono text-ink">
+                            </div>
+                            <div>
+                                <label for="gokwik_checkout_js_url" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Checkout JS SDK URL (Optional)</label>
+                                <input id="gokwik_checkout_js_url" type="text" name="gokwik_checkout_js_url" value="{{ old('gokwik_checkout_js_url', $settings['gokwik_checkout_js_url'] ?? '') }}"
+                                       placeholder="Auto: .../v1/checkout.js"
+                                       class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2 text-xs font-mono text-ink">
+                            </div>
+                            <div>
+                                <label for="kwikpass_pdp_base_url" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">KwikPass PDP Host (Optional)</label>
+                                <input id="kwikpass_pdp_base_url" type="text" name="kwikpass_pdp_base_url" value="{{ old('kwikpass_pdp_base_url', $settings['kwikpass_pdp_base_url'] ?? '') }}"
+                                       placeholder="Auto: sandbox.pdp.gokwik.co"
+                                       class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2 text-xs font-mono text-ink">
+                            </div>
+                        </div>
+
+                        {{-- Storefront Placements & Automations --}}
+                        <div class="pt-2 border-t border-border-subtle space-y-2.5">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Placements &amp; Fulfillment Automations</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer">
+                                    <input type="hidden" name="gokwik_show_in_cart_drawer" value="0">
+                                    <input type="checkbox" name="gokwik_show_in_cart_drawer" value="1" @checked(filter_var($settings['gokwik_show_in_cart_drawer'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                                    <span class="font-medium text-ink">Show Button in Cart Drawer</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer">
+                                    <input type="hidden" name="gokwik_show_in_cart_page" value="0">
+                                    <input type="checkbox" name="gokwik_show_in_cart_page" value="1" @checked(filter_var($settings['gokwik_show_in_cart_page'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                                    <span class="font-medium text-ink">Show Button on Cart Page</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer">
+                                    <input type="hidden" name="gokwik_show_in_checkout" value="0">
+                                    <input type="checkbox" name="gokwik_show_in_checkout" value="1" @checked(filter_var($settings['gokwik_show_in_checkout'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                                    <span class="font-medium text-ink">Show Option on Checkout</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer">
+                                    <input type="hidden" name="gokwik_cod_enabled" value="0">
+                                    <input type="checkbox" name="gokwik_cod_enabled" value="1" @checked(filter_var($settings['gokwik_cod_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                                    <span class="font-medium text-ink">Allow COD in GoKwik</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer">
+                                    <input type="hidden" name="gokwik_auto_shiprocket" value="0">
+                                    <input type="checkbox" name="gokwik_auto_shiprocket" value="1" @checked(filter_var($settings['gokwik_auto_shiprocket'] ?? false, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                                    <span class="font-medium text-ink">Auto-Push to Shiprocket</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer">
+                                    <input type="hidden" name="gokwik_send_sms" value="0">
+                                    <input type="checkbox" name="gokwik_send_sms" value="1" @checked(filter_var($settings['gokwik_send_sms'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                                    <span class="font-medium text-ink">Send Confirm SMS (dtasit.ai)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        {{-- Copyable Endpoints for GoKwik Dashboard --}}
+                        <div class="pt-2 border-t border-border-subtle space-y-2">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Your Store Callback &amp; Webhook URLs (Paste in GoKwik Dashboard)</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
+                                <div class="p-2.5 rounded-lg bg-canvas border border-border-subtle">
+                                    <span class="block text-[10px] font-sans font-semibold uppercase text-ink-muted">Payment &amp; Order Webhook (POST)</span>
+                                    <span class="select-all text-ink break-all">{{ route('webhooks.gokwik') }}</span>
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-canvas border border-border-subtle">
+                                    <span class="block text-[10px] font-sans font-semibold uppercase text-ink-muted">KwikPass User Login API (POST)</span>
+                                    <span class="select-all text-ink break-all">{{ url('/api/gokwik/user/login') }}</span>
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-canvas border border-border-subtle">
+                                    <span class="block text-[10px] font-sans font-semibold uppercase text-ink-muted">KwikPass User Create API (POST)</span>
+                                    <span class="select-all text-ink break-all">{{ url('/api/gokwik/user/create') }}</span>
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-canvas border border-border-subtle">
+                                    <span class="block text-[10px] font-sans font-semibold uppercase text-ink-muted">Cart Details API (GET)</span>
+                                    <span class="select-all text-ink break-all">{{ url('/api/gokwik/cart/{cart_token}') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="flex justify-end">
                     <button type="submit" class="rounded-xl bg-plum hover:bg-plum-dark text-white text-sm font-semibold px-7 py-2.5 transition-colors cursor-pointer shadow-sm">
                         Save Settings
@@ -214,6 +387,39 @@
             try { localStorage.setItem('tsb_settings_tab', tab); } catch (e) {}
         }
 
+        async function runGoKwikDiagnostics() {
+            const btn = document.getElementById('test-gokwik-btn');
+            const box = document.getElementById('gokwik-test-results');
+            btn.disabled = true;
+            btn.innerHTML = '<span>Testing...</span>';
+            box.classList.remove('hidden');
+            box.innerHTML = '<p class="text-ink-muted">Running GoKwik diagnostics...</p>';
+
+            try {
+                const res = await fetch(@json(route('admin.settings.gokwik.test')), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                    },
+                });
+                const data = await res.json();
+                box.innerHTML = (data.checks || []).map(c => `
+                    <div class="flex items-start justify-between gap-3 py-1.5 border-b border-border-subtle/60 last:border-0">
+                        <div>
+                            <span class="font-semibold ${c.ok ? 'text-emerald-700' : 'text-amber-700'}">${c.ok ? '✓' : '⚠'} ${c.name}</span>
+                            <p class="text-ink-muted mt-0.5">${c.detail}</p>
+                        </div>
+                    </div>
+                `).join('') + `<p class="pt-1 font-semibold ${data.ok ? 'text-emerald-700' : 'text-amber-700'}">${data.ok ? 'All GoKwik checks passed (save settings first if you just typed keys).' : 'Some items need attention — save settings and re-test.'}</p>`;
+            } catch (err) {
+                box.innerHTML = `<p class="text-rose-700 font-semibold">Error running test: ${err.message}</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Test Connection</span>';
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const hashMap = {
                 '#identity': 'identity',
@@ -221,6 +427,7 @@
                 '#shiprocket-config': 'shiprocket',
                 '#shiprocket': 'shiprocket',
                 '#sms': 'sms',
+                '#gokwik': 'gokwik',
             };
             const fromHash = hashMap[window.location.hash];
             let saved = null;

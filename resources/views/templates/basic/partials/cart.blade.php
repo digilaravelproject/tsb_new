@@ -15,7 +15,16 @@
     <div class="cart-bottom">
         @include($activeTemplate . 'partials.cart_bottom')
         @if ($cartItems->count() > 0)
-            <div class="btn-wrapper text-end">
+            @php $gkCartService = app(\App\Services\GoKwikService::class); @endphp
+            <div class="btn-wrapper text-end d-flex flex-column gap-2 mt-3">
+                @if ($gkCartService->showInCartDrawer())
+                    <button type="button" onclick="window.tsbLaunchGoKwikCheckout(this)"
+                            class="btn w-100 fw-semibold text-white"
+                            style="background: linear-gradient(135deg, #4A1525, #722138); border-radius: 10px; padding: 11px 16px;">
+                        <span>@lang('Express Checkout via GoKwik')</span>
+                    </button>
+                @endif
+
                 @php
                     $route = cartManager()->checkPhysicalProductExistence()
                         ? route('checkout.shipping.info')
@@ -23,9 +32,9 @@
                 @endphp
 
                 @auth
-                    <a class="btn btn--base mt-3" href="{{ $route }}">@lang('Checkout')</a>
+                    <a class="btn btn--base w-100" href="{{ $route }}">@lang('Checkout')</a>
                 @else
-                    <button class="btn btn--base mt-3 login-trigger" data-bs-toggle="modal" data-bs-target="@if(gs('guest_checkout'))#loginAndGuestModal @else #loginModal @endif">@lang('Checkout')</button>
+                    <button class="btn btn--base w-100 login-trigger" data-bs-toggle="modal" data-bs-target="@if(gs('guest_checkout'))#loginAndGuestModal @else #loginModal @endif">@lang('Checkout')</button>
                 @endauth
             </div>
         @endif

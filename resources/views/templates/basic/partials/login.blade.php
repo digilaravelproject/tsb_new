@@ -24,6 +24,19 @@
 @endif
 
 <div class="login-wrapper tsb-auth-wrapper">
+    @php $gkLoginService = app(\App\Services\GoKwikService::class); @endphp
+    @if ($gkLoginService->isKwikPassEnabled())
+        <div class="mb-3 space-y-2 text-center">
+            <div id="kwikpass-sso-container" logo="{{ $gkLoginService->pdpBaseUrl() }}/kwikpass/assets/icons/kwik_pass_logo.svg" class="mb-2"></div>
+            <button type="button" onclick="window.tsbOpenKwikPassLogin()"
+                    class="btn w-100 fw-semibold text-white mb-2"
+                    style="background: linear-gradient(135deg, #4A1525, #722138); border-radius: 8px; padding: 10px 14px;">
+                @lang('Instant Login with KwikPass OTP')
+            </button>
+            <div class="text-center small text-muted mb-2">@lang('or continue below')</div>
+        </div>
+    @endif
+
     @if ($loginMode === 'both')
         <ul class="nav nav-pills nav-fill mb-3 p-1 rounded-pill" style="background:#fdf6f7;border:1px solid #eedce0;" role="tablist">
             <li class="nav-item" role="presentation">
