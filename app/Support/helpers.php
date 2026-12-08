@@ -354,6 +354,21 @@ if (! function_exists('getIpInfo')) {
     }
 }
 
+if (! function_exists('getCountries')) {
+    function getCountries(): array
+    {
+        return [
+            'IN' => (object) ['country' => 'India', 'dial_code' => '91'],
+            'US' => (object) ['country' => 'United States', 'dial_code' => '1'],
+            'GB' => (object) ['country' => 'United Kingdom', 'dial_code' => '44'],
+            'AE' => (object) ['country' => 'United Arab Emirates', 'dial_code' => '971'],
+            'CA' => (object) ['country' => 'Canada', 'dial_code' => '1'],
+            'AU' => (object) ['country' => 'Australia', 'dial_code' => '61'],
+            'SG' => (object) ['country' => 'Singapore', 'dial_code' => '65'],
+        ];
+    }
+}
+
 if (! function_exists('__')) {
     // Laravel's built-in __() is already loaded by framework.
 }
