@@ -33,10 +33,19 @@ class CartController extends Controller
         $validated = $request->validate([
             'product_variant_id' => ['nullable', 'integer'],
             'variant_id' => ['nullable', 'integer'],
+            'attribute_values' => ['nullable', 'array'],
             'quantity' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
 
         $variantId = $validated['product_variant_id'] ?? $validated['variant_id'] ?? null;
+        if (! $variantId && ! empty($validated['attribute_values'])) {
+            $attrVals = array_map('intval', $validated['attribute_values']);
+            $variantId = \App\Models\ProductVariant::where('product_id', $productId)
+                ->where('is_published', true)
+                ->get()
+                ->first(fn ($v) => empty(array_diff($attrVals, array_map('intval', $v->attribute_value_ids ?? []))))
+                ?->id;
+        }
         $qty = (int) ($validated['quantity'] ?? 1);
 
         $cart = $this->cartService->add($productId, $variantId, $qty);

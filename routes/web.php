@@ -102,6 +102,7 @@ Route::prefix('webhooks')->name('webhooks.')->controller(WebhookController::clas
 // Customer Auth & Account
 Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'showLogin')->name('login');
+    Route::get('/account', fn () => redirect()->route('user.home'))->name('account.redirect');
     Route::get('/user/login', 'showLogin')->name('user.login');
     Route::post('/user/login', 'login')->name('user.login.submit');
     Route::post('/user/send-otp', 'sendOtp')->name('user.sendOtp');
