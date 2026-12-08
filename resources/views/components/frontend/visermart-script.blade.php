@@ -564,18 +564,8 @@
         });
     }
 
-    let isLoadedCartData = false;
     const cartBtnClickHandler = () => {
-        if (isLoadedCartData) return false;
-        $.ajax({
-            type: "GET",
-            url: "{{ route('cart.shortlist') }}",
-            success: function(response) {
-                $('.cart--products').html(response);
-                lazyload();
-                isLoadedCartData = true;
-            }
-        });
+        refreshSmartCart();
     }
 
     $(document).on('click', '#loadMoreBtn', loadMoreClickHandler);
