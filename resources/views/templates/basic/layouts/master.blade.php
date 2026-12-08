@@ -12,7 +12,12 @@
             <div class="top-content d-flex gap-2">
                 <h5 class="cart-sidebar-area__title">@lang('My Cart')</h5> <a href="{{ route('cart.page') }}" class="text-muted text-decoration-underline">@lang('Cart Page')</a>
             </div>
-            <div class="cart-products cart--products"></div>
+            <div class="cart-products cart--products">
+                @include('Template::partials.smart_cart_drawer', [
+                    'summary' => app(\App\Services\CartService::class)->getSummary(),
+                    'upsells' => \App\Models\Product::published()->where('product_type', 'simple')->latest('id')->limit(6)->get(),
+                ])
+            </div>
         </div>
     @endif
 

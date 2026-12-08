@@ -43,7 +43,7 @@
         }
 
         $('.cart--products').html(cartData);
-        lazyload();
+        if (typeof lazyload === 'function') lazyload();
     }
 
     const refreshSmartCart = () => {
@@ -52,7 +52,7 @@
                 $('.cart--products').html(res.partialCartData);
                 if (typeof setCartCount === 'function') setCartCount(res.cartItemCount);
                 if (typeof setCartSubtotal === 'function') setCartSubtotal(res.cartSubtotal);
-                lazyload();
+                if (typeof lazyload === 'function') lazyload();
             }
         });
     };
