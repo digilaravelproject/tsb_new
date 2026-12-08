@@ -76,10 +76,6 @@ class AuthController extends Controller
             ->orWhere('phone', $request->input('mobile'))
             ->first();
 
-        if (! $user) {
-            return back()->withErrors(['mobile' => 'No account found with this mobile number. Please register first.'])->withInput();
-        }
-
         $smsDriver = Setting::getValue('sms_driver', config('services.sms.driver', 'log'));
         $isTestOrLog = $smsDriver === 'log' || app()->runningUnitTests();
         $otp = $isTestOrLog ? '123456' : (string) random_int(100000, 999999);
@@ -93,7 +89,8 @@ class AuthController extends Controller
         }
 
         session([
-            'user_otp_id' => $user->id,
+            'user_otp_id' => $user?->id,
+            'user_otp_mobile' => $mobile,
             'user_otp_hash' => Hash::make($otp),
             'user_otp_attempts' => 0,
             'user_otp_expires' => now()->addMinutes(5)->timestamp,
@@ -114,11 +111,12 @@ class AuthController extends Controller
         ]);
 
         $userId = session('user_otp_id');
+        $otpMobile = session('user_otp_mobile');
         $otpHash = session('user_otp_hash');
         $expiresAt = session('user_otp_expires');
         $attempts = (int) session('user_otp_attempts', 0);
 
-        if (! $userId || ! $otpHash || ! $expiresAt) {
+        if ((! $userId && ! $otpMobile) || ! $otpHash || ! $expiresAt) {
             return redirect()->route('user.login')->withErrors(['mobile' => 'OTP session expired. Please request a new OTP.']);
         }
 
@@ -140,9 +138,18 @@ class AuthController extends Controller
             return back()->withErrors(['otp' => 'Invalid OTP. Please try again.']);
         }
 
-        $user = User::find($userId);
+        $user = $userId ? User::find($userId) : null;
+        if (! $user && $otpMobile) {
+            $user = User::where('phone', $otpMobile)->first() ?? User::create([
+                'name' => 'Customer ' . substr($otpMobile, -4),
+                'phone' => $otpMobile,
+                'email' => "user_{$otpMobile}@thesecretboutique.in",
+                'password' => Hash::make(\Illuminate\Support\Str::random(24)),
+            ]);
+        }
+
         if (! $user) {
-            session()->forget(['user_otp_id', 'user_otp_hash', 'user_otp_attempts', 'user_otp_expires']);
+            session()->forget(['user_otp_id', 'user_otp_mobile', 'user_otp_hash', 'user_otp_attempts', 'user_otp_expires']);
 
             return redirect()->route('user.login')->withErrors(['mobile' => 'Account not found. Please try again.']);
         }

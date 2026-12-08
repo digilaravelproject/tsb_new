@@ -39,6 +39,14 @@
             </div>
         @endif
 
+        @if (app(\App\Services\GoKwikService::class)->isKwikPassEnabled())
+            <div id="kwikpass-sso-container" class="mb-3">
+                <button type="button" onclick="window.tsbOpenKwikPassLogin()" class="btn btn--base w-100 rounded-1 mb-2">
+                    <i class="las la-bolt"></i> @lang('Instant Login with KwikPass OTP')
+                </button>
+            </div>
+        @endif
+
         @if ($loginMode === 'both')
             <ul class="nav nav-pills nav-fill mb-4 tsb-split-tabs" role="tablist">
                 <li class="nav-item" role="presentation">
