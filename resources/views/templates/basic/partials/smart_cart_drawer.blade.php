@@ -33,7 +33,7 @@
             <div class="d-flex align-items-center gap-1">
                 @for ($step = 1; $step <= $buyQty; $step++)
                     @php
-                        $filled = ($count % $buyQty === 0 && $count > 0) ? true : ($step <= ($count % $buyQty));
+                        $filled = $bogoDiscount > 0 || ($count % $buyQty === 0 && $count > 0) ? true : ($step <= ($count % $buyQty));
                         $isFreeStep = $step > ($buyQty - $freeQty);
                     @endphp
                     <div class="flex-fill text-center rounded-2 py-1 fw-semibold"
@@ -49,7 +49,7 @@
         </div>
     @endif
 
-    <div class="flex-grow-1 overflow-auto pe-1">
+    <div class="flex-grow-1 overflow-auto pe-1" style="min-height: 0; max-height: calc(100vh - 280px);">
         @forelse ($items as $item)
             @php
                 $product = $item->product;
