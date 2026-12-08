@@ -15,7 +15,7 @@
 
     {{-- Sidebar --}}
     <aside id="adminSidebar"
-           class="fixed inset-y-0 left-0 z-40 w-64 bg-surface border-r border-border-subtle flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:static lg:shrink-0">
+           class="fixed inset-y-0 left-0 z-40 w-68 bg-surface border-r border-border-subtle flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0">
         {{-- Brand Header --}}
         <div class="h-16 px-5 flex items-center justify-between border-b border-border-subtle">
             <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : url('/admin') }}" class="flex items-center gap-2.5 min-w-0">
@@ -35,7 +35,7 @@
         </div>
 
         {{-- Navigation --}}
-        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6 text-[14px]">
+        <nav id="adminSidebarNav" class="flex-1 overflow-y-auto px-3 py-4 space-y-2 text-[13.5px]">
             @php
                 $navLink = function (string $routeName, string $label, string $activePattern) {
                     $url = Route::has($routeName) ? route($routeName) : '#';
@@ -44,188 +44,146 @@
                         'url' => $url,
                         'label' => $label,
                         'active' => $isActive,
+                        'badge' => null,
+                        'badgeClass' => '',
                     ];
                 };
-            @endphp
 
-            <div>
-                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Overview</p>
-                <ul class="space-y-1">
-                    @php $item = $navLink('admin.dashboard', 'Dashboard', 'admin.dashboard'); @endphp
-                    <li>
-                        <a href="{{ $item['url'] }}"
-                           class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition-colors {{ $item['active'] ? 'bg-plum-soft text-plum' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}">
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                            <span>{{ $item['label'] }}</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-
-            @php
                 $lowStockCount = \App\Models\Product::where('in_stock', '>', 0)->whereRaw('in_stock <= COALESCE(alert_quantity, 5)')->count();
                 $outOfStockCount = \App\Models\Product::where('in_stock', '<=', 0)->count();
                 $pendingReviewsCount = \App\Models\ProductReview::where('status', 'pending')->count();
-            @endphp
-
-            <div>
-                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Product Config</p>
-                <ul class="space-y-1">
-                    @foreach ([
-                        $navLink('admin.attributes.index', 'Attributes', 'admin.attributes.*'),
-                        $navLink('admin.brands.index', 'Brands', 'admin.brands.*'),
-                        $navLink('admin.categories.index', 'Categories', 'admin.categories.*'),
-                    ] as $item)
-                        <li>
-                            <a href="{{ $item['url'] }}"
-                               class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition-colors {{ $item['active'] ? 'bg-plum-soft text-plum' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $item['active'] ? 'bg-plum' : 'bg-border-subtle' }}"></span>
-                                <span>{{ $item['label'] }}</span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-
-            <div>
-                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Products</p>
-                <ul class="space-y-1">
-                    @foreach ([
-                        ['url' => route('admin.products.create'), 'label' => 'Add Product', 'active' => request()->routeIs('admin.products.create'), 'badge' => null, 'badgeClass' => ''],
-                        ['url' => route('admin.products.index'), 'label' => 'All Products', 'active' => request()->routeIs('admin.products.index', 'admin.products.edit'), 'badge' => null, 'badgeClass' => ''],
-                        ['url' => route('admin.products.low_stock'), 'label' => 'Low Stock Products', 'active' => request()->routeIs('admin.products.low_stock'), 'badge' => $lowStockCount ?: null, 'badgeClass' => 'bg-amber-100 text-amber-800'],
-                        ['url' => route('admin.products.out_of_stock'), 'label' => 'Out of Stock Products', 'active' => request()->routeIs('admin.products.out_of_stock'), 'badge' => $outOfStockCount ?: null, 'badgeClass' => 'bg-rose-100 text-rose-800'],
-                        ['url' => route('admin.products.top_selling'), 'label' => 'Top Selling Products', 'active' => request()->routeIs('admin.products.top_selling'), 'badge' => null, 'badgeClass' => ''],
-                        ['url' => route('admin.products.trashed'), 'label' => 'Trashed Products', 'active' => request()->routeIs('admin.products.trashed'), 'badge' => null, 'badgeClass' => ''],
-                        ['url' => route('admin.products.bulk_import'), 'label' => 'Bulk Import', 'active' => request()->routeIs('admin.products.bulk_import*'), 'badge' => null, 'badgeClass' => ''],
-                        ['url' => route('admin.products.bulk_export'), 'label' => 'Bulk Export', 'active' => request()->routeIs('admin.products.bulk_export*'), 'badge' => null, 'badgeClass' => ''],
-                        ['url' => route('admin.products.reviews'), 'label' => 'Reviews', 'active' => request()->routeIs('admin.products.reviews*'), 'badge' => $pendingReviewsCount ?: null, 'badgeClass' => 'bg-plum-soft text-plum'],
-                    ] as $item)
-                        <li>
-                            <a href="{{ $item['url'] }}"
-                               class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg font-medium transition-colors {{ $item['active'] ? 'bg-plum-soft text-plum' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}">
-                                <span class="flex items-center gap-3 min-w-0">
-                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $item['active'] ? 'bg-plum' : 'bg-border-subtle' }}"></span>
-                                    <span class="truncate">{{ $item['label'] }}</span>
-                                </span>
-                                @if ($item['badge'])
-                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums {{ $item['badgeClass'] }}">{{ $item['badge'] }}</span>
-                                @endif
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-
-            <div>
-                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Promotion</p>
-                <ul class="space-y-1">
-                    @foreach ([
-                        $navLink('admin.coupons.index', 'Coupons', 'admin.coupons.*'),
-                        $navLink('admin.offers.index', 'Offers', 'admin.offers.*'),
-                        $navLink('admin.lgbtq_banners.index', 'LGBTQ Banners', 'admin.lgbtq_banners.*'),
-                    ] as $item)
-                        <li>
-                            <a href="{{ $item['url'] }}"
-                               class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition-colors {{ $item['active'] ? 'bg-plum-soft text-plum' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $item['active'] ? 'bg-plum' : 'bg-border-subtle' }}"></span>
-                                <span>{{ $item['label'] }}</span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-
-            @php
                 $orderCounts = [
                     'pending' => \App\Models\Order::where('order_status', 'pending')->count(),
                     'processing' => \App\Models\Order::where('order_status', 'processing')->count(),
                     'dispatched' => \App\Models\Order::where('order_status', 'dispatched')->count(),
                 ];
+
+                $dashActive = request()->routeIs('admin.dashboard');
+
+                $navGroups = [
+                    [
+                        'id' => 'product-config',
+                        'label' => 'Product Config',
+                        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>',
+                        'items' => [
+                            $navLink('admin.attributes.index', 'Attributes', 'admin.attributes.*'),
+                            $navLink('admin.brands.index', 'Brands', 'admin.brands.*'),
+                            $navLink('admin.categories.index', 'Categories', 'admin.categories.*'),
+                        ],
+                    ],
+                    [
+                        'id' => 'products',
+                        'label' => 'Products',
+                        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>',
+                        'items' => [
+                            ['url' => route('admin.products.create'), 'label' => 'Add Product', 'active' => request()->routeIs('admin.products.create'), 'badge' => null, 'badgeClass' => ''],
+                            ['url' => route('admin.products.index'), 'label' => 'All Products', 'active' => request()->routeIs('admin.products.index', 'admin.products.edit'), 'badge' => null, 'badgeClass' => ''],
+                            ['url' => route('admin.products.low_stock'), 'label' => 'Low Stock Products', 'active' => request()->routeIs('admin.products.low_stock'), 'badge' => $lowStockCount ?: null, 'badgeClass' => 'bg-amber-100 text-amber-800'],
+                            ['url' => route('admin.products.out_of_stock'), 'label' => 'Out of Stock Products', 'active' => request()->routeIs('admin.products.out_of_stock'), 'badge' => $outOfStockCount ?: null, 'badgeClass' => 'bg-rose-100 text-rose-800'],
+                            ['url' => route('admin.products.top_selling'), 'label' => 'Top Selling Products', 'active' => request()->routeIs('admin.products.top_selling'), 'badge' => null, 'badgeClass' => ''],
+                            ['url' => route('admin.products.trashed'), 'label' => 'Trashed Products', 'active' => request()->routeIs('admin.products.trashed'), 'badge' => null, 'badgeClass' => ''],
+                            ['url' => route('admin.products.bulk_import'), 'label' => 'Bulk Import', 'active' => request()->routeIs('admin.products.bulk_import*'), 'badge' => null, 'badgeClass' => ''],
+                            ['url' => route('admin.products.bulk_export'), 'label' => 'Bulk Export', 'active' => request()->routeIs('admin.products.bulk_export*'), 'badge' => null, 'badgeClass' => ''],
+                            ['url' => route('admin.products.reviews'), 'label' => 'Reviews', 'active' => request()->routeIs('admin.products.reviews*'), 'badge' => $pendingReviewsCount ?: null, 'badgeClass' => 'bg-plum-soft text-plum'],
+                        ],
+                    ],
+                    [
+                        'id' => 'promotion',
+                        'label' => 'Promotion',
+                        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>',
+                        'items' => [
+                            $navLink('admin.coupons.index', 'Coupons', 'admin.coupons.*'),
+                            $navLink('admin.offers.index', 'Offers', 'admin.offers.*'),
+                            $navLink('admin.lgbtq_banners.index', 'LGBTQ Banners', 'admin.lgbtq_banners.*'),
+                        ],
+                    ],
+                    [
+                        'id' => 'orders',
+                        'label' => 'Orders',
+                        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>',
+                        'items' => [
+                            ['url' => route('admin.orders.index'), 'label' => 'All Orders', 'active' => request()->routeIs('admin.orders.index') && !request('status') && !request('cod'), 'badge' => null, 'badgeClass' => ''],
+                            ['url' => route('admin.orders.index', ['status' => 'pending']), 'label' => 'Pending Orders', 'active' => request('status') === 'pending', 'badge' => $orderCounts['pending'] ?: null, 'badgeClass' => 'bg-amber-100 text-amber-800'],
+                            ['url' => route('admin.orders.index', ['status' => 'processing']), 'label' => 'Processing Orders', 'active' => request('status') === 'processing', 'badge' => $orderCounts['processing'] ?: null, 'badgeClass' => 'bg-sky-100 text-sky-800'],
+                            ['url' => route('admin.orders.index', ['status' => 'dispatched']), 'label' => 'Dispatched Orders', 'active' => request('status') === 'dispatched', 'badge' => $orderCounts['dispatched'] ?: null, 'badgeClass' => 'bg-indigo-100 text-indigo-800'],
+                            ['url' => route('admin.orders.index', ['status' => 'delivered']), 'label' => 'Delivered Orders', 'active' => request('status') === 'delivered', 'badge' => null, 'badgeClass' => ''],
+                            ['url' => route('admin.orders.index', ['status' => 'cancelled']), 'label' => 'Canceled Orders', 'active' => request('status') === 'cancelled', 'badge' => null, 'badgeClass' => ''],
+                            ['url' => route('admin.orders.index', ['status' => 'returned']), 'label' => 'Returned Orders', 'active' => request('status') === 'returned', 'badge' => null, 'badgeClass' => ''],
+                            ['url' => route('admin.orders.index', ['cod' => 1]), 'label' => 'COD Orders', 'active' => request()->boolean('cod'), 'badge' => null, 'badgeClass' => ''],
+                        ],
+                    ],
+                    [
+                        'id' => 'fulfillment',
+                        'label' => 'Fulfillment',
+                        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>',
+                        'items' => [
+                            $navLink('admin.shipping.index', 'Shipping Methods', 'admin.shipping.*'),
+                        ],
+                    ],
+                    [
+                        'id' => 'storefront',
+                        'label' => 'Storefront',
+                        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>',
+                        'items' => [
+                            $navLink('admin.banners.index', 'Banners & Sliders', 'admin.banners.*'),
+                            $navLink('admin.lgbtq.index', 'LGBTQ+ Collection', 'admin.lgbtq.*'),
+                            $navLink('admin.settings.index', 'Store Settings', 'admin.settings.*'),
+                        ],
+                    ],
+                    [
+                        'id' => 'integrations',
+                        'label' => 'Integrations',
+                        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>',
+                        'items' => [
+                            $navLink('admin.logs.payments', 'Payment Logs', 'admin.logs.payments*'),
+                            $navLink('admin.logs.sms', 'SMS Logs', 'admin.logs.sms*'),
+                        ],
+                    ],
+                ];
             @endphp
 
-            <div>
-                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Orders</p>
-                <ul class="space-y-1">
-                    @foreach ([
-                        ['url' => route('admin.orders.index'), 'label' => 'All Orders', 'active' => request()->routeIs('admin.orders.index') && !request('status') && !request('cod'), 'badge' => null, 'badgeClass' => ''],
-                        ['url' => route('admin.orders.index', ['status' => 'pending']), 'label' => 'Pending Orders', 'active' => request('status') === 'pending', 'badge' => $orderCounts['pending'] ?: null, 'badgeClass' => 'bg-amber-100 text-amber-800'],
-                        ['url' => route('admin.orders.index', ['status' => 'processing']), 'label' => 'Processing Orders', 'active' => request('status') === 'processing', 'badge' => $orderCounts['processing'] ?: null, 'badgeClass' => 'bg-sky-100 text-sky-800'],
-                        ['url' => route('admin.orders.index', ['status' => 'dispatched']), 'label' => 'Dispatched Orders', 'active' => request('status') === 'dispatched', 'badge' => $orderCounts['dispatched'] ?: null, 'badgeClass' => 'bg-indigo-100 text-indigo-800'],
-                        ['url' => route('admin.orders.index', ['status' => 'delivered']), 'label' => 'Delivered Orders', 'active' => request('status') === 'delivered', 'badge' => null, 'badgeClass' => ''],
-                        ['url' => route('admin.orders.index', ['status' => 'cancelled']), 'label' => 'Canceled Orders', 'active' => request('status') === 'cancelled', 'badge' => null, 'badgeClass' => ''],
-                        ['url' => route('admin.orders.index', ['status' => 'returned']), 'label' => 'Returned Orders', 'active' => request('status') === 'returned', 'badge' => null, 'badgeClass' => ''],
-                        ['url' => route('admin.orders.index', ['cod' => 1]), 'label' => 'COD Orders', 'active' => request()->boolean('cod'), 'badge' => null, 'badgeClass' => ''],
-                    ] as $item)
-                        <li>
-                            <a href="{{ $item['url'] }}"
-                               class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg font-medium transition-colors {{ $item['active'] ? 'bg-plum-soft text-plum' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}">
-                                <span class="flex items-center gap-3 min-w-0">
-                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $item['active'] ? 'bg-plum' : 'bg-border-subtle' }}"></span>
+            {{-- Dashboard Link --}}
+            <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : url('/admin') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all {{ $dashActive ? 'bg-plum-soft text-plum font-semibold shadow-xs' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}"
+               @if($dashActive) data-nav-active="1" @endif>
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span>Dashboard</span>
+            </a>
+
+            {{-- Collapsible Accordion Groups --}}
+            @foreach ($navGroups as $group)
+                @php
+                    $groupActive = collect($group['items'])->contains(fn ($i) => !empty($i['active']));
+                @endphp
+                <div class="nav-group rounded-xl" data-nav-group="{{ $group['id'] }}" data-has-active="{{ $groupActive ? '1' : '0' }}">
+                    <button type="button"
+                            onclick="toggleNavGroup('{{ $group['id'] }}')"
+                            class="nav-group-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl font-semibold transition-all cursor-pointer {{ $groupActive ? 'text-plum bg-plum-soft/50' : 'text-ink hover:bg-canvas' }}">
+                        <span class="flex items-center gap-2.5 min-w-0">
+                            <svg class="w-4 h-4 shrink-0 {{ $groupActive ? 'text-plum' : 'text-ink-muted' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">{!! $group['icon'] !!}</svg>
+                            <span class="truncate">{{ $group['label'] }}</span>
+                        </span>
+                        <svg class="nav-chevron w-3.5 h-3.5 shrink-0 text-ink-muted transition-transform duration-200 {{ $groupActive ? 'rotate-180 text-plum' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+
+                    <ul class="nav-group-list {{ $groupActive ? '' : 'hidden' }} mt-1 ml-3 pl-3 border-l border-border-subtle space-y-0.5">
+                        @foreach ($group['items'] as $item)
+                            <li>
+                                <a href="{{ $item['url'] }}"
+                                   class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg transition-all {{ $item['active'] ? 'bg-plum-soft text-plum font-semibold' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}"
+                                   @if($item['active']) data-nav-active="1" @endif>
                                     <span class="truncate">{{ $item['label'] }}</span>
-                                </span>
-                                @if ($item['badge'])
-                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums {{ $item['badgeClass'] }}">{{ $item['badge'] }}</span>
-                                @endif
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-
-            <div>
-                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Fulfillment</p>
-                <ul class="space-y-1">
-                    @foreach ([
-                        $navLink('admin.shipping.index', 'Shipping Methods', 'admin.shipping.*'),
-                    ] as $item)
-                        <li>
-                            <a href="{{ $item['url'] }}"
-                               class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition-colors {{ $item['active'] ? 'bg-plum-soft text-plum' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $item['active'] ? 'bg-plum' : 'bg-border-subtle' }}"></span>
-                                <span>{{ $item['label'] }}</span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-
-            <div>
-                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Storefront</p>
-                <ul class="space-y-1">
-                    @foreach ([
-                        $navLink('admin.banners.index', 'Banners & Sliders', 'admin.banners.*'),
-                        $navLink('admin.lgbtq.index', 'LGBTQ+ Collection', 'admin.lgbtq.*'),
-                        $navLink('admin.settings.index', 'Store Settings', 'admin.settings.*'),
-                    ] as $item)
-                        <li>
-                            <a href="{{ $item['url'] }}"
-                               class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition-colors {{ $item['active'] ? 'bg-plum-soft text-plum' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $item['active'] ? 'bg-plum' : 'bg-border-subtle' }}"></span>
-                                <span>{{ $item['label'] }}</span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-
-            <div>
-                <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Integrations</p>
-                <ul class="space-y-1">
-                    @foreach ([
-                        $navLink('admin.logs.payments', 'Payment Logs', 'admin.logs.payments*'),
-                        $navLink('admin.logs.sms', 'SMS Logs', 'admin.logs.sms*'),
-                    ] as $item)
-                        <li>
-                            <a href="{{ $item['url'] }}"
-                               class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition-colors {{ $item['active'] ? 'bg-plum-soft text-plum' : 'text-ink-muted hover:text-ink hover:bg-canvas' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $item['active'] ? 'bg-plum' : 'bg-border-subtle' }}"></span>
-                                <span>{{ $item['label'] }}</span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
+                                    @if (!empty($item['badge']))
+                                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums shrink-0 {{ $item['badgeClass'] }}">{{ $item['badge'] }}</span>
+                                    @endif
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
         </nav>
 
         {{-- Bottom Storefront Link --}}
@@ -426,6 +384,68 @@
                 }
             });
         })();
+
+        // Collapsible Sidebar Accordion + Mobile Drawer + Active State Persistence
+        function toggleNavGroup(groupId, forceState = null) {
+            const group = document.querySelector(`.nav-group[data-nav-group="${groupId}"]`);
+            if (!group) return;
+            const list = group.querySelector('.nav-group-list');
+            const chevron = group.querySelector('.nav-chevron');
+            const isOpen = forceState !== null ? !forceState : !list.classList.contains('hidden');
+            list.classList.toggle('hidden', isOpen);
+            if (chevron) chevron.classList.toggle('rotate-180', !isOpen);
+
+            try {
+                const saved = JSON.parse(localStorage.getItem('tsb_admin_nav_open') || '{}');
+                saved[groupId] = !isOpen;
+                localStorage.setItem('tsb_admin_nav_open', JSON.stringify(saved));
+            } catch (e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Restore saved open groups (active group always stays open)
+            try {
+                const saved = JSON.parse(localStorage.getItem('tsb_admin_nav_open') || '{}');
+                document.querySelectorAll('.nav-group').forEach(group => {
+                    const id = group.dataset.navGroup;
+                    if (group.dataset.hasActive === '1') {
+                        toggleNavGroup(id, true);
+                    } else if (typeof saved[id] === 'boolean') {
+                        toggleNavGroup(id, saved[id]);
+                    }
+                });
+            } catch (e) {}
+
+            // Scroll active nav link into view on refresh
+            const activeNav = document.querySelector('#adminSidebarNav [data-nav-active="1"]');
+            if (activeNav) {
+                activeNav.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+
+            // Mobile Drawer Open/Close
+            const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('adminSidebarBackdrop');
+            const openBtn = document.getElementById('adminSidebarOpen');
+            const closeBtn = document.getElementById('adminSidebarClose');
+
+            const openDrawer = () => {
+                sidebar?.classList.remove('-translate-x-full');
+                backdrop?.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
+            };
+            const closeDrawer = () => {
+                sidebar?.classList.add('-translate-x-full');
+                backdrop?.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
+            };
+
+            openBtn?.addEventListener('click', openDrawer);
+            closeBtn?.addEventListener('click', closeDrawer);
+            backdrop?.addEventListener('click', closeDrawer);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeDrawer();
+            });
+        });
     </script>
 
     @stack('scripts')
