@@ -51,6 +51,7 @@ class CheckoutController extends Controller
             'total' => $summary['total'],
             'shippingAddresses' => $shippingAddresses,
             'shippingMethods' => $shippingMethods,
+            'countries' => getCountries(),
         ]);
     }
 
