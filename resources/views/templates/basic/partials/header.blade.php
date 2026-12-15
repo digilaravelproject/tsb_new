@@ -116,12 +116,12 @@
                     <!-- User Account -->
                     @auth
                         <a href="{{ route('user.home') }}" class="tsb-icon-action" title="My Account">
-                            <i class="lar la-user"></i>
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                             <span class="d-none d-xxl-inline tsb-action-word">Account</span>
                         </a>
                     @else
                         <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#loginModal" class="tsb-icon-action" title="Sign In">
-                            <i class="lar la-user"></i>
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                             <span class="d-none d-xxl-inline tsb-action-word">Sign In</span>
                         </a>
                     @endauth
@@ -129,7 +129,7 @@
                     <!-- Wishlist -->
                     @if (gs('product_wishlist'))
                         <a href="javascript:void(0)" class="tsb-icon-action wish-button position-relative" title="Wishlist">
-                            <i class="lar la-heart"></i>
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
                             <span class="d-none d-xxl-inline tsb-action-word">Wishlist</span>
                             <span class="tsb-badge-dot wishlist-count d-none">0</span>
                         </a>
@@ -137,7 +137,7 @@
 
                     <!-- Shopping Bag -->
                     <a href="javascript:void(0)" class="tsb-bag-button cart-button position-relative" title="Shopping Bag">
-                        <i class="las la-shopping-bag tsb-bag-icon"></i>
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tsb-bag-icon"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                         <span class="tsb-bag-label d-none d-sm-inline">Bag</span>
                         <span class="tsb-bag-counter cart-count d-none">0</span>
                     </a>

@@ -116,9 +116,9 @@
                         @lang('CHOOSE OPTIONS')
                     </a>
                 @else
-                    <button type="button" class="zest-choose-options-btn addToCart" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}">
+                    <a href="{{ $product->link() }}" class="zest-choose-options-btn">
                         @lang('ADD TO CART')
-                    </button>
+                    </a>
                 @endif
             </div>
         </div>

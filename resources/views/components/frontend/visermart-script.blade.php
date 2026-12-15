@@ -489,8 +489,49 @@
             if (response.status === 'success' || response.status === true) {
                 setPartialCart(response.partialCartData);
                 setCartCount(response.cartItemCount);
+                $('.cart-count').toggleClass('d-none', !(Number(response.cartItemCount) > 0));
                 setCartSubtotal(response.cartSubtotal);
                 notify('success', response.message);
+
+                // Fly-to-cart animation from clicked Add to Cart button to Bag
+                const $targetBag = $('.cart-button:visible').first();
+                const $srcImg = $('.sinderella-main-img:visible, .product-gallery img:visible, .product-item img:visible').first();
+                if ($targetBag.length && $btn.length) {
+                    const btnRect = $btn[0].getBoundingClientRect();
+                    const bagRect = $targetBag[0].getBoundingClientRect();
+                    const imgSrc = $srcImg.length ? $srcImg.attr('src') : '';
+                    const $fly = (imgSrc ? $('<img />', { src: imgSrc }) : $('<div><i class="las la-shopping-bag"></i></div>')).css({
+                        position: 'fixed',
+                        zIndex: 99999,
+                        top: (btnRect.top + btnRect.height / 2 - 22) + 'px',
+                        left: (btnRect.left + btnRect.width / 2 - 22) + 'px',
+                        width: '44px',
+                        height: '44px',
+                        objectFit: 'cover',
+                        borderRadius: '8px',
+                        boxShadow: '0 8px 20px rgba(0,0,0,0.22)',
+                        pointerEvents: 'none',
+                        transition: 'all 0.55s cubic-bezier(0.22, 1, 0.36, 1)'
+                    }).appendTo('body');
+
+                    requestAnimationFrame(() => {
+                        $fly.css({
+                            top: (bagRect.top + bagRect.height / 2 - 14) + 'px',
+                            left: (bagRect.left + bagRect.width / 2 - 14) + 'px',
+                            width: '28px',
+                            height: '28px',
+                            borderRadius: '50%',
+                            opacity: 0.2
+                        });
+                    });
+
+                    setTimeout(() => {
+                        $fly.remove();
+                        $targetBag.first().trigger('click');
+                    }, 560);
+                } else {
+                    $('.cart-button').first().trigger('click');
+                }
             } else {
                 notify('error', response.message);
             }

@@ -16,8 +16,29 @@
 @endphp
 
 <div class="tsb-smart-cart d-flex flex-column h-100">
+    @php
+        $freeShipThreshold = (float) \App\Models\Setting::getValue('free_shipping_threshold', 1499);
+        $freeShipRemaining = max(0, $freeShipThreshold - $subtotal);
+        $freeShipPct = min(100, $freeShipThreshold > 0 ? round(($subtotal / $freeShipThreshold) * 100) : 100);
+    @endphp
+
+    {{-- Subtle 1-Line Free Shipping Strip --}}
+    <div class="px-3 py-2 border-bottom" style="background: #fdf2f4; font-size: 12px; color: #5c0f1b;">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+            @if ($freeShipRemaining > 0)
+                <span>@lang('Add') <strong>{{ showAmount($freeShipRemaining) }}</strong> @lang('more for FREE shipping')</span>
+            @else
+                <span class="fw-semibold"><i class="las la-check-circle me-1"></i>@lang('FREE Express Shipping Unlocked')</span>
+            @endif
+            <span class="fw-semibold">{{ $freeShipPct }}%</span>
+        </div>
+        <div style="height: 3px; background: rgba(92,15,27,0.12); border-radius: 999px; overflow: hidden;">
+            <div style="width: {{ $freeShipPct }}%; height: 100%; background: #5c0f1b; border-radius: 999px; transition: width 0.3s ease;"></div>
+        </div>
+    </div>
+
     @if ($bogoEnabled)
-        <div class="p-3 rounded-3 mb-3 text-white" style="background: linear-gradient(135deg, #5d0e28 0%, #3d081a 100%);">
+        <div class="mx-3 mt-3 mb-2 p-2 px-3 rounded-2 text-white" style="background: linear-gradient(135deg, #5d0e28 0%, #3d081a 100%);">
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                 <div>
                     @if ($bogoDiscount > 0)
@@ -49,17 +70,17 @@
         </div>
     @endif
 
-    <div class="flex-grow-1 overflow-auto pe-1" style="min-height: 0; max-height: calc(100vh - 280px);">
+    <div class="flex-grow-1 overflow-auto px-3" style="min-height: 0; max-height: calc(100vh - 280px);">
         @forelse ($items as $item)
             @php
                 $product = $item->product;
                 $thumb = $product ? $product->mainImage(true) : asset('assets/images/default.png');
                 $unitPrice = $item->lineTotal() / max(1, (int) $item->quantity);
             @endphp
-            <div class="d-flex gap-3 py-3 border-bottom align-items-start tsb-cart-item" data-cart-id="{{ $item->id }}">
-                <img src="{{ $thumb }}" alt="{{ $product?->name }}" class="rounded-2 object-fit-cover" style="width: 68px; height: 84px; flex-shrink: 0;">
-                <div class="flex-grow-1 min-w-0">
-                    <div class="fw-semibold text-dark text-truncate" style="font-size: 13px;">{{ $product?->name ?? 'Product' }}</div>
+            <div class="d-flex gap-3 py-3 border-bottom align-items-start tsb-cart-item" data-cart-id="{{ $item->id }}" style="overflow: hidden; max-width: 100%;">
+                <img src="{{ $thumb }}" alt="{{ $product?->name }}" class="rounded-2 object-fit-cover" style="width: 64px; height: 80px; flex-shrink: 0;">
+                <div class="flex-grow-1" style="min-width: 0; overflow: hidden;">
+                    <div class="fw-semibold text-dark text-truncate" style="font-size: 13px; max-width: 100%;">{{ $product?->name ?? 'Product' }}</div>
                     @if ($item->variant)
                         <div class="text-muted" style="font-size: 11px;">{{ $item->variant->name }}</div>
                     @endif
@@ -70,7 +91,9 @@
                             <span class="px-2 small fw-semibold">{{ $item->quantity }}</span>
                             <button type="button" class="btn btn-sm px-2 py-0 border-0 tsb-qty-btn" data-id="{{ $item->id }}" data-qty="{{ $item->quantity + 1 }}">+</button>
                         </div>
-                        <button type="button" class="btn btn-link btn-sm p-0 text-muted text-decoration-underline tsb-remove-btn" data-id="{{ $item->id }}" style="font-size: 12px;">Remove</button>
+                        <button type="button" class="btn btn-sm text-white tsb-remove-btn ms-auto" data-id="{{ $item->id }}" title="Remove" style="background: #dc2626; border-radius: 6px; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 0;">
+                            <i class="las la-trash-alt" style="font-size: 14px;"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -82,20 +105,23 @@
         @endforelse
 
         @if ($upsellEnabled && isset($upsells) && $upsells->isNotEmpty())
-            <div class="mt-3 pt-2">
-                <div class="fw-semibold text-dark mb-2" style="font-size: 12px;">{{ $upsellTitle }}</div>
-                <div class="d-flex gap-2 overflow-auto pb-2">
-                    @foreach ($upsells as $up)
-                        <div class="border rounded-3 p-2 bg-white flex-shrink-0" style="width: 132px;">
-                            <img src="{{ $up->mainImage(true) }}" alt="{{ $up->name }}" class="w-100 rounded-2 object-fit-cover mb-1" style="height: 96px;">
-                            <div class="text-truncate fw-medium text-dark" style="font-size: 11px;">{{ $up->name }}</div>
-                            <div class="fw-bold text-dark mb-1" style="font-size: 11px;">{{ showAmount($up->sale_price ?? $up->regular_price) }}</div>
+            <div class="tsb-you-might-like-panel d-none d-lg-flex flex-column" id="tsbYouMightLikePanel" style="position: fixed; right: 430px; top: 64px; bottom: 0; width: 220px; background: #ffffff; border-right: 1px solid rgba(0,0,0,0.08); border-top-left-radius: 10px; box-shadow: -8px 0 24px rgba(0,0,0,0.08); z-index: 1045; padding: 16px 14px; overflow-y: auto;">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <span class="fw-semibold text-dark" style="font-size: 14px;">@lang('You might like')</span>
+                    <button type="button" onclick="document.getElementById('tsbYouMightLikePanel').style.display='none'" style="background: none; border: none; font-size: 16px; color: #52525b; cursor: pointer; padding: 0;">✕</button>
+                </div>
+                <div class="d-flex flex-column gap-3">
+                    @foreach ($upsells->take(3) as $up)
+                        <div class="text-center pb-3 border-bottom">
+                            <img src="{{ $up->mainImage(true) }}" alt="{{ $up->name }}" class="w-100 rounded-2 object-fit-cover mb-2" style="height: 145px;">
+                            <div class="text-truncate fw-medium text-dark mb-1" style="font-size: 12.5px;">{{ $up->name }}</div>
+                            <div class="fw-bold text-dark mb-2" style="font-size: 12.5px;">{{ showAmount($up->sale_price ?? $up->regular_price) }}</div>
                             <button type="button"
                                     class="btn btn-sm w-100 text-white fw-semibold py-1 tsb-upsell-add"
-                                    style="background: #5d0e28; font-size: 11px;"
+                                    style="background: #5c0f1b; font-size: 12px; border-radius: 5px;"
                                     data-product-id="{{ $up->id }}"
                                     data-product-type="{{ $up->product_type === 'variable' ? 2 : 1 }}">
-                                + Add
+                                @lang('Add To Cart')
                             </button>
                         </div>
                     @endforeach
@@ -105,27 +131,33 @@
     </div>
 
     @if ($items->isNotEmpty())
-        <div class="pt-3 border-top mt-2 bg-white">
+        <div class="pt-3 px-3 pb-3 border-top mt-auto bg-white">
             @if ($discount > 0)
                 <div class="d-flex justify-content-between small text-success fw-semibold mb-1">
                     <span>Offer / Coupon Savings</span>
                     <span>−{{ showAmount($discount) }}</span>
                 </div>
             @endif
-            <div class="text-center text-muted mb-2" style="font-size: 11px;">
-                Plain packaging · 7-day returns · Fast delivery
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-semibold text-dark" style="font-size: 14px;">@lang('Subtotal') ({{ $count }})</span>
+                <span class="fw-bold text-dark" style="font-size: 16px;">{{ showAmount($total) }}</span>
             </div>
-            @if ($gokwikEnabled)
-                <button type="button" onclick="window.tsbLaunchGoKwikCheckout(this)" class="btn w-100 text-white fw-bold py-2 rounded-3" style="background: #5d0e28;">
-                    Checkout securely · {{ showAmount($total) }}
-                </button>
-            @else
-                <a href="{{ url('/checkout') }}" class="btn w-100 text-white fw-bold py-2 rounded-3" style="background: #5d0e28;">
-                    Checkout securely · {{ showAmount($total) }}
+            <div class="d-flex gap-2 mb-2">
+                <a href="{{ route('cart.page') }}" class="btn flex-fill fw-semibold py-2 rounded-2" style="background: #f4f4f5; color: #18181b; border: 1px solid rgba(0,0,0,0.1); font-size: 13.5px;">
+                    @lang('View Cart')
                 </a>
-            @endif
-            <div class="text-center text-muted mt-1" style="font-size: 10px;">
-                UPI · Cards · COD Available · Plain Packaging
+                @if ($gokwikEnabled)
+                    <button type="button" onclick="window.tsbLaunchGoKwikCheckout(this)" class="btn flex-fill text-white fw-semibold py-2 rounded-2" style="background: #5c0f1b; font-size: 13.5px;">
+                        @lang('Checkout')
+                    </button>
+                @else
+                    <a href="{{ url('/checkout') }}" class="btn flex-fill text-white fw-semibold py-2 rounded-2" style="background: #5c0f1b; font-size: 13.5px;">
+                        @lang('Checkout')
+                    </a>
+                @endif
+            </div>
+            <div class="text-center text-muted mt-1" style="font-size: 10.5px;">
+                UPI · Cards · COD Available · 100% Discreet Packaging
             </div>
         </div>
     @endif

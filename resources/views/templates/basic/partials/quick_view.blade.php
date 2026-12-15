@@ -184,7 +184,20 @@
             </div>
 
             {{-- 9. Pincode & Delivery Availability Checker --}}
-            <div class="luxury-delivery-card mb-4">
+            <style>
+                .sinderella-qty-wrapper,
+                .sinderella-qty-wrapper > div,
+                .sinderella-qty-wrapper .quantity,
+                .sinderella-qty-wrapper .cart-plus-minus,
+                .sinderella-qty-box,
+                .sinderella-btn-cart,
+                .sinderella-btn-buy-now,
+                .btn-buy-now,
+                .qty-box {
+                    border-radius: 6px !important;
+                }
+            </style>
+            <div class="luxury-delivery-card mb-4" style="background: transparent !important; border: 1px solid rgba(0, 0, 0, 0.08) !important; box-shadow: none !important;">
                 <div class="delivery-card-header">
                     <span class="delivery-title">
                         <i class="las la-map-marker-alt text-plum me-1"></i>

@@ -7,10 +7,27 @@
     </main>
 
     @if (!Route::is('cart.page'))
+        <style>
+            @media (min-width: 768px) {
+                #cart-sidebar-area.site-sidebar {
+                    width: 430px !important;
+                    max-width: 92vw !important;
+                    padding: 0 !important;
+                }
+            }
+            #cart-sidebar-area:not(.active):not(.show) #tsbYouMightLikePanel {
+                display: none !important;
+            }
+        </style>
         <div class="site-sidebar cart-sidebar-area" id="cart-sidebar-area">
-            <button class="sidebar-close-btn"><i class="las la-times"></i></button>
-            <div class="top-content d-flex gap-2">
-                <h5 class="cart-sidebar-area__title">@lang('My Cart')</h5> <a href="{{ route('cart.page') }}" class="text-muted text-decoration-underline">@lang('Cart Page')</a>
+            <div class="top-content d-flex align-items-center justify-content-between px-3 py-3" style="background: #5c0f1b; color: #ffffff;">
+                <div class="d-flex align-items-baseline gap-2">
+                    <h5 class="cart-sidebar-area__title mb-0" style="font-size: 17px; font-weight: 600; color: #ffffff; font-family: inherit;">@lang('Shopping Cart')</h5>
+                    <a href="{{ route('cart.page') }}" style="font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500; text-decoration: underline;">@lang('View Bag')</a>
+                </div>
+                <button type="button" class="sidebar-close-btn" style="position: static !important; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.15); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer;">
+                    <i class="las la-times"></i>
+                </button>
             </div>
             <div class="cart-products cart--products">
                 @include('Template::partials.smart_cart_drawer', [

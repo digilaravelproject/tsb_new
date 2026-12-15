@@ -10,7 +10,7 @@
 <!-- ==========================================================================
      CLEAN MINIMAL TRUST FEATURES BAR (ABOVE FOOTER - LIGHT & MODERN UI)
      ========================================================================== -->
-<section class="tsb-clean-features-strip" style="border-top: none !important; border-bottom: none !important; margin-top: 1.5rem;">
+<section class="tsb-clean-features-strip" style="display: none !important; border-top: none !important; border-bottom: none !important; margin-top: 1.5rem;">
     <div class="container">
         <div class="row g-4 align-items-center">
 
@@ -85,50 +85,431 @@
 </section>
 
 <!-- ==========================================================================
-     COMPACT ULTRA-LUXURY FEMININE BOUTIQUE FOOTER (THE SECRET BOUTIQUE)
+     MODERN DARK LUXURY FOOTER (REDESIGNED)
      ========================================================================== -->
-<footer class="tsb-luxury-footer">
+<style>
+    .tsb-v2-footer {
+        background-color: #080808;
+        color: #d4d4d4;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.6;
+        padding: 0;
+        margin-top: 64px;
+        border-top: 1px solid #1f1f1f;
+    }
+
+    .tsb-v2-footer a {
+        color: #b5b5b5;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .tsb-v2-footer a:hover {
+        color: #ffffff;
+    }
+
+    /* Top Bar */
+    .tsb-v2-footer-top {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        padding: 24px 0;
+        border-bottom: 1px solid #1c1c1c;
+        gap: 16px;
+    }
+
+    .tsb-v2-socials {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        justify-self: start;
+    }
+
+    .tsb-v2-socials a {
+        color: #ffffff;
+        font-size: 17px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.85;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .tsb-v2-socials a:hover {
+        opacity: 1;
+        transform: translateY(-1px);
+    }
+
+    .tsb-v2-brand-logo {
+        max-height: 75px;
+        width: auto;
+        object-fit: contain;
+        display: block;
+    }
+
+    .tsb-v2-top-call {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #d4d4d4;
+        font-size: 14px;
+        justify-self: end;
+    }
+
+    .tsb-v2-top-call i {
+        font-size: 16px;
+        color: #ffffff;
+    }
+
+    .tsb-v2-top-call strong {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: 0.01em;
+    }
+
+    /* Main 4-Column Grid */
+    .tsb-v2-footer-main {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 40px;
+        padding: 48px 0 44px;
+    }
+
+    .tsb-v2-col-title {
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 18px;
+        letter-spacing: 0.01em;
+    }
+
+    .tsb-v2-newsletter-desc {
+        color: #a3a3a3;
+        font-size: 13.5px;
+        line-height: 1.55;
+        margin-bottom: 16px;
+        max-width: 340px;
+    }
+
+    .tsb-v2-newsletter-form {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+        max-width: 360px;
+        margin-bottom: 12px;
+    }
+
+    .tsb-v2-newsletter-input {
+        flex: 1;
+        min-width: 0;
+        background-color: #121212;
+        border: 1px solid #333333;
+        border-radius: 6px;
+        padding: 10px 14px;
+        color: #ffffff;
+        font-size: 13.5px;
+        outline: none;
+        transition: border-color 0.2s ease;
+    }
+
+    .tsb-v2-newsletter-input::placeholder {
+        color: #7a7a7a;
+    }
+
+    .tsb-v2-newsletter-input:focus {
+        border-color: #666666;
+    }
+
+    .tsb-v2-newsletter-btn {
+        background-color: #c81e2b;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        padding: 10px 20px;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.2s ease;
+    }
+
+    .tsb-v2-newsletter-btn:hover {
+        background-color: #a81823;
+    }
+
+    .tsb-v2-newsletter-note {
+        color: #8a8a8a;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .tsb-v2-newsletter-note a {
+        color: #b5b5b5;
+        text-decoration: underline;
+    }
+
+    .tsb-v2-links {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .tsb-v2-links li {
+        margin-bottom: 11px;
+    }
+
+    .tsb-v2-links li:last-child {
+        margin-bottom: 0;
+    }
+
+    .tsb-v2-links a {
+        font-size: 13.5px;
+        color: #b5b5b5;
+    }
+
+    .tsb-v2-contact-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .tsb-v2-contact-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 12px;
+        font-size: 13.5px;
+        color: #b5b5b5;
+    }
+
+    .tsb-v2-contact-list li i {
+        font-size: 16px;
+        color: #d4d4d4;
+        margin-top: 3px;
+        flex-shrink: 0;
+    }
+
+    .tsb-v2-store-link {
+        display: inline-block;
+        margin-top: 4px;
+        font-size: 13.5px;
+        color: #b5b5b5;
+    }
+
+    /* Bottom Bar */
+    .tsb-v2-footer-bottom {
+        border-top: 1px solid #1c1c1c;
+        padding: 20px 0 24px;
+    }
+
+    .tsb-v2-bottom-row-1 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .tsb-v2-policy-links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 13px;
+    }
+
+    .tsb-v2-policy-links a {
+        color: #b5b5b5;
+    }
+
+    .tsb-v2-policy-sep {
+        color: #3a3a3a;
+        font-size: 12px;
+    }
+
+    .tsb-v2-locale {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 13px;
+        color: #d4d4d4;
+    }
+
+    .tsb-v2-bottom-row-2 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .tsb-v2-copyright {
+        font-size: 13px;
+        color: #8a8a8a;
+        margin: 0;
+    }
+
+    .tsb-v2-payments {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .tsb-v2-pay-pill {
+        background: #ffffff;
+        color: #111111;
+        border-radius: 4px;
+        padding: 2px 7px;
+        font-size: 20px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 24px;
+    }
+
+    /* Mobile Accordion & Responsive */
+    .tsb-v2-accordion-btn {
+        display: none;
+    }
+
+    @media (max-width: 1199px) {
+        .tsb-v2-footer-main {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+    }
+
+    @media (max-width: 991px) {
+        .tsb-v2-footer-main {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .tsb-v2-footer-top {
+            grid-template-columns: 1fr;
+            justify-items: center;
+            text-align: center;
+            padding: 20px 0;
+        }
+        .tsb-v2-socials,
+        .tsb-v2-top-call {
+            justify-self: center;
+        }
+        .tsb-v2-footer-main {
+            grid-template-columns: 1fr;
+            gap: 0;
+            padding: 28px 0 20px;
+        }
+        .tsb-v2-col-newsletter {
+            margin-bottom: 24px;
+        }
+        .tsb-v2-newsletter-form {
+            max-width: 100%;
+        }
+        .tsb-v2-accordion-col {
+            border-top: 1px solid #1c1c1c;
+        }
+        .tsb-v2-col-title.desktop-only {
+            display: none;
+        }
+        .tsb-v2-accordion-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 15px 0;
+            cursor: pointer;
+            text-align: left;
+        }
+        .tsb-v2-accordion-body {
+            display: none;
+            padding-bottom: 16px;
+        }
+        .tsb-v2-accordion-col.active .tsb-v2-accordion-body {
+            display: block;
+        }
+        .tsb-v2-accordion-col.active .tsb-v2-acc-icon {
+            transform: rotate(45deg);
+        }
+        .tsb-v2-acc-icon {
+            transition: transform 0.2s ease;
+        }
+        .tsb-v2-bottom-row-1,
+        .tsb-v2-bottom-row-2 {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+    .scrollToTop {
+        background-color: #7a1c24 !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        border-radius: 8px !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+        transition: background-color 0.2s ease, transform 0.2s ease !important;
+    }
+
+    .scrollToTop:hover {
+        background-color: #9b242e !important;
+        color: #ffffff !important;
+        transform: translateY(-2px);
+    }
+
+    .scrollToTop i {
+        color: #ffffff !important;
+    }
+</style>
+
+<footer class="tsb-v2-footer">
     <div class="container">
 
-        <!-- Tier 3: Balanced Main Navigation Grid -->
-        <div class="tsb-footer-grid">
-            
-            <!-- Col 1: Brand & Contact -->
-            <div class="tsb-footer-col tsb-footer-col-about">
-                <a href="{{ route('home') }}" class="tsb-footer-logo-wrap mb-3 d-inline-block">
-                    <img src="{{ siteLogo() }}?v={{ time() }}" 
-                         alt="{{ gs('site_name') }}" 
-                         class="tsb-footer-logo"
-                         onerror="this.onerror=null;this.src='{{ siteLogo('dark') }}';">
-                </a>
-                <p class="tsb-brand-desc">
-                    Comfort, confidence, and sensual elegance for every woman. Handcrafted intimacy designed for sublime luxury.
-                </p>
-
-                <div class="tsb-contact-chips">
-                    <div class="tsb-contact-chip">
-                        <span class="tsb-chip-icon"><i class="las la-map-marker"></i></span>
-                        <span class="tsb-chip-text">Jacob Circle, Mahalaxmi, Mumbai</span>
-                    </div>
-                    <a href="tel:+919987931020" class="tsb-contact-chip">
-                        <span class="tsb-chip-icon"><i class="las la-phone"></i></span>
-                        <span class="tsb-chip-text">+91 99879 31020</span>
-                    </a>
-                    <a href="mailto:info@thesecretboutique.in" class="tsb-contact-chip">
-                        <span class="tsb-chip-icon"><i class="las la-envelope"></i></span>
-                        <span class="tsb-chip-text">info@thesecretboutique.in</span>
-                    </a>
-                </div>
+        <!-- Top Bar: Socials | Brand | Call Us -->
+        <div class="tsb-v2-footer-top">
+            <div class="tsb-v2-socials">
+                <a href="https://facebook.com" target="_blank" title="Facebook" rel="noopener"><i class="lab la-facebook-f"></i></a>
+                <a href="https://instagram.com" target="_blank" title="Instagram" rel="noopener"><i class="lab la-instagram"></i></a>
+                <a href="https://pinterest.com" target="_blank" title="Pinterest" rel="noopener"><i class="lab la-pinterest-p"></i></a>
+                <a href="https://wa.me/918454882266" target="_blank" title="WhatsApp" rel="noopener"><i class="lab la-whatsapp"></i></a>
             </div>
 
-            <!-- Col 2: Collections -->
-            <div class="tsb-footer-col tsb-footer-accordion-item tsb-footer-col-collections">
-                <button type="button" class="tsb-accordion-trigger" aria-expanded="false">
-                    <span>Collections</span>
-                    <i class="las la-plus tsb-accordion-icon"></i>
+            <a href="{{ route('home') }}" class="d-inline-block">
+                <img src="{{ siteLogo('dark') }}?v={{ time() }}"
+                     alt="{{ gs('site_name') }}"
+                     class="tsb-v2-brand-logo"
+                     onerror="this.onerror=null;this.src='{{ siteLogo() }}';">
+            </a>
+
+            <a href="tel:+919987931020" class="tsb-v2-top-call">
+                <i class="las la-phone-volume"></i>
+                <span>Call us:</span>
+                <strong>+91 99879 31020</strong>
+            </a>
+        </div>
+
+        <!-- Main 4-Column Grid -->
+        <div class="tsb-v2-footer-main">
+
+            <!-- Col 1: Quick links -->
+            <div class="tsb-v2-accordion-col">
+                <h5 class="tsb-v2-col-title desktop-only">Quick links</h5>
+                <button type="button" class="tsb-v2-accordion-btn" aria-expanded="false">
+                    <span>Quick links</span>
+                    <i class="las la-plus tsb-v2-acc-icon"></i>
                 </button>
-                <div class="tsb-accordion-content">
-                    <ul>
+                <div class="tsb-v2-accordion-body">
+                    <ul class="tsb-v2-links">
                         <li><a href="{{ url('category/shape-wear/6') }}">Shape Wear</a></li>
                         <li><a href="{{ url('category/bras/2') }}">Luxury Bras</a></li>
                         <li><a href="{{ url('category/panties/3') }}">Seamless Panties</a></li>
@@ -139,83 +520,95 @@
                 </div>
             </div>
 
-            <!-- Col 3: Concierge -->
-            <div class="tsb-footer-col tsb-footer-accordion-item tsb-footer-col-concierge">
-                <button type="button" class="tsb-accordion-trigger" aria-expanded="false">
-                    <span>Concierge</span>
-                    <i class="las la-plus tsb-accordion-icon"></i>
+            <!-- Col 3: Information -->
+            <div class="tsb-v2-accordion-col">
+                <h5 class="tsb-v2-col-title desktop-only">Information</h5>
+                <button type="button" class="tsb-v2-accordion-btn" aria-expanded="false">
+                    <span>Information</span>
+                    <i class="las la-plus tsb-v2-acc-icon"></i>
                 </button>
-                <div class="tsb-accordion-content">
-                    <ul>
+                <div class="tsb-v2-accordion-body">
+                    <ul class="tsb-v2-links">
+                        <li><a href="{{ route('about') }}">About Us</a></li>
+                        <li><a href="{{ route('contact') }}">Contact Us</a></li>
+                        <li><a href="{{ route('faq') }}">FAQs</a></li>
                         <li><a href="{{ route('order.track') }}">Track Order</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Col 4: Concierge -->
+            <div class="tsb-v2-accordion-col">
+                <h5 class="tsb-v2-col-title desktop-only">Concierge</h5>
+                <button type="button" class="tsb-v2-accordion-btn" aria-expanded="false">
+                    <span>Concierge</span>
+                    <i class="las la-plus tsb-v2-acc-icon"></i>
+                </button>
+                <div class="tsb-v2-accordion-body">
+                    <ul class="tsb-v2-links">
                         <li><a href="{{ route('user.login') }}">My Account</a></li>
                         <li><a href="{{ route('wishlist.page') }}">Wishlist</a></li>
                         <li><a href="{{ route('cart.page') }}">Shopping Bag</a></li>
-                        <li><a href="{{ route('faq') }}">FAQ &amp; Help</a></li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Col 4: Boutique Policies -->
-            <div class="tsb-footer-col tsb-footer-accordion-item tsb-footer-col-boutique">
-                <button type="button" class="tsb-accordion-trigger" aria-expanded="false">
-                    <span>The Boutique</span>
-                    <i class="las la-plus tsb-accordion-icon"></i>
-                </button>
-                <div class="tsb-accordion-content">
-                    <ul>
-                        <li><a href="{{ route('about') }}">About Us</a></li>
-                        <li><a href="{{ route('contact') }}">Contact Us</a></li>
-                        <li><a href="{{ url('policy/privacy-policy') }}">Privacy Policy</a></li>
                         <li><a href="{{ url('policy/return-policy') }}">Return &amp; Refund</a></li>
-                        <li><a href="{{ url('policy/terms-and-conditions') }}">Terms &amp; Conditions</a></li>
                     </ul>
                 </div>
             </div>
 
-            <!-- Col 5: Connect & Social -->
-            <div class="tsb-footer-col tsb-footer-accordion-item tsb-footer-col-social">
-                <button type="button" class="tsb-accordion-trigger" aria-expanded="false">
-                    <span>Connect</span>
-                    <i class="las la-plus tsb-accordion-icon"></i>
+            <!-- Col 5: Contact Info -->
+            <div class="tsb-v2-accordion-col">
+                <h5 class="tsb-v2-col-title desktop-only">Contact Info</h5>
+                <button type="button" class="tsb-v2-accordion-btn" aria-expanded="false">
+                    <span>Contact Info</span>
+                    <i class="las la-plus tsb-v2-acc-icon"></i>
                 </button>
-                <div class="tsb-accordion-content">
-                    <p class="tsb-social-desc">Follow our lookbooks &amp; sensual stories:</p>
-                    <div class="tsb-social-icons">
-                        <a href="https://instagram.com" target="_blank" class="tsb-social-btn" title="Instagram" rel="noopener">
-                            <i class="lab la-instagram"></i>
-                        </a>
-                        <a href="https://facebook.com" target="_blank" class="tsb-social-btn" title="Facebook" rel="noopener">
-                            <i class="lab la-facebook-f"></i>
-                        </a>
-                        <a href="https://pinterest.com" target="_blank" class="tsb-social-btn" title="Pinterest" rel="noopener">
-                            <i class="lab la-pinterest-p"></i>
-                        </a>
-                        <a href="https://wa.me/918454882266" target="_blank" class="tsb-social-btn" title="WhatsApp Concierge" rel="noopener">
-                            <i class="lab la-whatsapp"></i>
-                        </a>
-                    </div>
+                <div class="tsb-v2-accordion-body">
+                    <ul class="tsb-v2-contact-list">
+                        <li>
+                            <i class="las la-map-marker"></i>
+                            <span>Address: Jacob Circle, Mahalaxmi, Mumbai</span>
+                        </li>
+                        <li>
+                            <i class="las la-phone"></i>
+                            <a href="tel:+919987931020">+91 99879 31020</a>
+                        </li>
+                        <li>
+                            <i class="las la-envelope"></i>
+                            <a href="mailto:info@thesecretboutique.in">Email: info@thesecretboutique.in</a>
+                        </li>
+                    </ul>
+                    <a href="{{ route('contact') }}" class="tsb-v2-store-link">Find our Boutique</a>
                 </div>
             </div>
 
         </div>
 
-        <!-- Tier 4: Compact Bottom Bar -->
-        <div class="tsb-footer-bottom">
-            <div class="row align-items-center g-3 w-100 m-0">
-                <div class="col-md-6 p-0 text-center text-md-start">
-                    <p class="tsb-copyright-text">
-                        &copy; {{ date('Y') }} <strong>The Secret Boutique</strong>. All Rights Reserved.
-                    </p>
+        <!-- Bottom Bar -->
+        <div class="tsb-v2-footer-bottom">
+            <div class="tsb-v2-bottom-row-1">
+                <div class="tsb-v2-policy-links">
+                    <a href="{{ url('policy/return-policy') }}">Refund policy</a>
+                    <span class="tsb-v2-policy-sep">|</span>
+                    <a href="{{ url('policy/privacy-policy') }}">Privacy policy</a>
+                    <span class="tsb-v2-policy-sep">|</span>
+                    <a href="{{ url('policy/terms-and-conditions') }}">Terms of service</a>
                 </div>
-                <div class="col-md-6 p-0 text-center text-md-end">
-                    <div class="tsb-payment-methods">
-                        <span class="tsb-pay-badge" title="Visa"><i class="lab la-cc-visa"></i></span>
-                        <span class="tsb-pay-badge" title="Mastercard"><i class="lab la-cc-mastercard"></i></span>
-                        <span class="tsb-pay-badge" title="American Express"><i class="lab la-cc-amex"></i></span>
-                        <span class="tsb-pay-badge" title="Apple Pay"><i class="lab la-cc-apple-pay"></i></span>
-                        <span class="tsb-pay-badge" title="PayPal"><i class="lab la-cc-paypal"></i></span>
-                    </div>
+                <div class="tsb-v2-locale">
+                    <span>English</span>
+                    <span class="tsb-v2-policy-sep">|</span>
+                    <span>India (₹)</span>
+                </div>
+            </div>
+
+            <div class="tsb-v2-bottom-row-2">
+                <p class="tsb-v2-copyright">
+                    &copy; {{ date('Y') }}, The Secret Boutique. All Rights Reserved.
+                </p>
+                <div class="tsb-v2-payments">
+                    <span class="tsb-v2-pay-pill" title="Visa"><i class="lab la-cc-visa"></i></span>
+                    <span class="tsb-v2-pay-pill" title="Mastercard"><i class="lab la-cc-mastercard"></i></span>
+                    <span class="tsb-v2-pay-pill" title="American Express"><i class="lab la-cc-amex"></i></span>
+                    <span class="tsb-v2-pay-pill" title="Apple Pay"><i class="lab la-cc-apple-pay"></i></span>
+                    <span class="tsb-v2-pay-pill" title="PayPal"><i class="lab la-cc-paypal"></i></span>
                 </div>
             </div>
         </div>
@@ -243,12 +636,12 @@
 @push('script')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const triggers = document.querySelectorAll('.tsb-accordion-trigger');
+    const triggers = document.querySelectorAll('.tsb-v2-accordion-btn');
     triggers.forEach(function(trigger) {
         trigger.addEventListener('click', function(e) {
             if (window.innerWidth >= 768) return;
             e.preventDefault();
-            const parent = this.closest('.tsb-footer-accordion-item');
+            const parent = this.closest('.tsb-v2-accordion-col');
             if (!parent) return;
             const isCurrentlyActive = parent.classList.contains('active');
             parent.classList.toggle('active', !isCurrentlyActive);

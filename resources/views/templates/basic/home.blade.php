@@ -470,6 +470,16 @@
 <!-- ==========================================================================
      8. SCROLLING MARQUEE ("ONLINE SUPPORT ——— FLEXIBLE PAYMENT...")
      ========================================================================== -->
+<style>
+    .z-marquee-bar {
+        padding: 28px 0 !important;
+        margin-bottom: 0 !important;
+    }
+    .z-marquee-bar .z-marquee-text {
+        font-size: 18px !important;
+        letter-spacing: 0.14em !important;
+    }
+</style>
 <div class="z-marquee-bar">
     <div class="z-marquee-track">
         <div class="z-marquee-item">
@@ -512,134 +522,6 @@
 </div>
 
 <!-- ==========================================================================
-     10. CLIENT FEEDBACK & TESTIMONIAL (21ST HAUTE LUXURY REVIEW CARDS)
-     ========================================================================== -->
-<section class="z-ugc-section tsb-reviews-section">
-    <div class="z-container">
-        
-        <div class="z-testi-header">
-            <span class="tsb-section-pill"><span class="tsb-pill-dot"></span> CLIENT REVIEWS &amp; LOVE NOTES</span>
-            <h2 class="z-testi-title">Voices of <span>Pure Elegance</span></h2>
-            <p class="z-testi-subtitle">Discover genuine experiences from our discerning clients celebrating luxury, comfort, and unmatched craftsmanship.</p>
-
-            <div class="tsb-testi-trust-bar">
-                <div class="tsb-trust-item">
-                    <span class="tsb-trust-rating">4.9 / 5.0</span>
-                    <div class="tsb-trust-stars">
-                        <i class="las la-star"></i>
-                        <i class="las la-star"></i>
-                        <i class="las la-star"></i>
-                        <i class="las la-star"></i>
-                        <i class="las la-star"></i>
-                    </div>
-                    <span class="tsb-trust-count">Based on 3,400+ reviews</span>
-                </div>
-                <div class="tsb-trust-divider"></div>
-                <div class="tsb-trust-badge">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                    <span>100% Discreet Packaging Guaranteed</span>
-                </div>
-            </div>
-        </div>
-
-        @php
-            $defaultTestimonials = [
-                [
-                    'name' => 'Sneha R.',
-                    'designation' => 'Mumbai, India',
-                    'item' => 'Silk Lace Corset & Nightwear',
-                    'text' => 'The fabrics and silhouettes are simply breathtaking. From everyday bras to evening elegance, the comfort and luxury feel is unparalleled. Truly a second skin.'
-                ],
-                [
-                    'name' => 'Riya V.',
-                    'designation' => 'New Delhi, India',
-                    'item' => 'Satin Chemise & Intimate Set',
-                    'text' => 'Fast delivery and genuinely discreet luxury packaging. The intimate fits are so comfortable, flattering, and premium. I have already placed my second order!'
-                ],
-                [
-                    'name' => 'Priya M.',
-                    'designation' => 'Bengaluru, India',
-                    'item' => 'Signature Wireless Lace Bra',
-                    'text' => 'I absolutely love the comfort and tailored silhouette. Finally, a luxury boutique in India that understands authentic feminine elegance without pinching or stiffness.'
-                ],
-            ];
-            
-            $displayTestis = ($testimonialElements && $testimonialElements->count() > 0) 
-                                ? $testimonialElements->take(3) 
-                                : collect($defaultTestimonials);
-        @endphp
-
-        <div class="z-ugc-grid tsb-ugc-grid">
-            @foreach ($displayTestis as $testi)
-                @php
-                    $tName = is_array($testi) ? $testi['name'] : @$testi->data_values->name;
-                    $tDesignation = is_array($testi) ? $testi['designation'] : @$testi->data_values->designation;
-                    $tItem = is_array($testi) ? @$testi['item'] : 'Verified Intimates Purchase';
-                    $tText = is_array($testi) ? $testi['text'] : @$testi->data_values->testimonial_text;
-
-                    $parts = explode(' ', trim($tName ?: 'Client'));
-                    $initials = '';
-                    if (count($parts) >= 2) {
-                        $initials = strtoupper(substr($parts[0], 0, 1) . substr($parts[count($parts)-1], 0, 1));
-                    } else {
-                        $initials = strtoupper(substr($parts[0], 0, 2));
-                    }
-                @endphp
-                <div class="z-bubble-card tsb-review-card">
-                    <div class="tsb-card-glow"></div>
-                    
-                    <div class="tsb-card-header">
-                        <div class="tsb-author-avatar">
-                            <span>{{ $initials }}</span>
-                        </div>
-                        <div class="tsb-author-info">
-                            <div class="tsb-author-row">
-                                <h4 class="tsb-author-name">{{ __($tName ?: 'Client Name') }}</h4>
-                                <span class="tsb-verified-pill">
-                                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                                    Verified
-                                </span>
-                            </div>
-                            <div class="tsb-author-role">{{ __($tDesignation ?: 'Client') }}</div>
-                        </div>
-                    </div>
-
-                    <div class="tsb-card-stars-row">
-                        <div class="tsb-stars-wrap">
-                            <i class="las la-star"></i>
-                            <i class="las la-star"></i>
-                            <i class="las la-star"></i>
-                            <i class="las la-star"></i>
-                            <i class="las la-star"></i>
-                        </div>
-                        <span class="tsb-stars-rating">5.0</span>
-                    </div>
-
-                    <div class="tsb-card-body">
-                        <p class="tsb-card-text">“{{ __($tText) }}”</p>
-                    </div>
-
-                    <div class="tsb-card-footer">
-                        <span class="tsb-card-tag">
-                            <i class="las la-check-circle"></i> {{ $tItem }}
-                        </span>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-
-        <div class="z-testi-dots tsb-testi-dots">
-            <span class="z-testi-dot"></span>
-            <span class="z-testi-dot is-active"></span>
-            <span class="z-testi-dot"></span>
-        </div>
-
-    </div>
-</section>
-
-
-
-<!-- ==========================================================================
      12. PROMOTIONAL PRODUCT OFFER BANNER (HAUTE COUTURE EDITORIAL - ADMIN MANAGEABLE)
      Inspired by Life Shine, Swiss Beauty & Luvlette Luxe Lingerie Banners
      ========================================================================== -->
@@ -661,18 +543,16 @@
 @endphp
 
 @if ($offerDesktopImg)
-<section class="tsb-promo-offer-section">
-    <div class="z-container">
-        <div class="tsb-offer-full-graphic-banner">
-            <a href="{{ $offerBtnLink }}" class="d-block w-100 position-relative tsb-offer-artwork-link">
-                <picture>
-                    @if ($offerMobileImg)
-                        <source media="(max-width: 767px)" srcset="{{ $offerMobileImg }}">
-                    @endif
-                    <img src="{{ $offerDesktopImg }}" alt="{{ $offerHeading }}" class="w-100 tsb-offer-graphic-img">
-                </picture>
-            </a>
-        </div>
+<section class="tsb-promo-offer-section px-0" style="width: 100%; overflow: hidden; margin-top: 0 !important; padding-top: 0 !important;">
+    <div class="tsb-offer-full-graphic-banner" style="border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; width: 100%;">
+        <a href="{{ $offerBtnLink }}" class="d-block w-100 position-relative tsb-offer-artwork-link">
+            <picture>
+                @if ($offerMobileImg)
+                    <source media="(max-width: 767px)" srcset="{{ $offerMobileImg }}">
+                @endif
+                <img src="{{ $offerDesktopImg }}" alt="{{ $offerHeading }}" class="w-100 tsb-offer-graphic-img" style="border-radius: 0 !important; display: block; min-height: 280px; max-height: 380px; object-fit: cover;">
+            </picture>
+        </a>
     </div>
 </section>
 @endif
@@ -726,6 +606,251 @@
 
 
 
+
+<!-- ==========================================================================
+     CLIENT REVIEWS & TESTIMONIALS (SLEEK COMPACT AUTO-SLIDER - ABOVE FOOTER)
+     ========================================================================== -->
+<style>
+    .tsb-v2-reviews {
+        background: transparent;
+        padding: 20px 0 16px;
+        font-family: inherit;
+        overflow: hidden;
+    }
+
+    .tsb-v2-reviews-header {
+        text-align: center;
+        max-width: 560px;
+        margin: 0 auto 24px;
+    }
+
+    .tsb-v2-reviews-eyebrow {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #7a1c24;
+        margin-bottom: 6px;
+    }
+
+    .tsb-v2-reviews-title {
+        font-size: clamp(24px, 2.6vw, 30px);
+        font-weight: 600;
+        color: #18181b;
+        line-height: 1.25;
+        margin: 0;
+        letter-spacing: -0.01em;
+    }
+
+    .tsb-v2-reviews-title span {
+        color: #7a1c24;
+        font-style: italic;
+        font-weight: 500;
+    }
+
+    .tsb-v2-slider-wrap {
+        width: 100%;
+        overflow: hidden;
+        padding: 8px 0 16px;
+        mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+    }
+
+    .tsb-v2-slider-track {
+        display: flex;
+        gap: 20px;
+        width: max-content;
+        animation: tsbReviewsSlide 38s linear infinite;
+    }
+
+    .tsb-v2-slider-wrap:hover .tsb-v2-slider-track {
+        animation-play-state: paused;
+    }
+
+    @keyframes tsbReviewsSlide {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            transform: translateX(-50%);
+        }
+    }
+
+    .tsb-v2-review-card {
+        width: 330px;
+        flex-shrink: 0;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 12px;
+        padding: 18px 20px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.035);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tsb-v2-review-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+    }
+
+    .tsb-v2-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .tsb-v2-author-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .tsb-v2-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #fdf2f4;
+        color: #7a1c24;
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid rgba(122, 28, 36, 0.12);
+    }
+
+    .tsb-v2-author-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #18181b;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .tsb-v2-author-loc {
+        font-size: 11.5px;
+        color: #71717a;
+    }
+
+    .tsb-v2-card-stars {
+        color: #d97706;
+        font-size: 13px;
+        display: inline-flex;
+        gap: 1px;
+        flex-shrink: 0;
+    }
+
+    .tsb-v2-quote {
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #3f3f46;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    @media (max-width: 767px) {
+        .tsb-v2-reviews {
+            padding: 16px 0 10px;
+        }
+        .tsb-v2-review-card {
+            width: 280px;
+            padding: 16px;
+        }
+    }
+</style>
+
+<section class="tsb-v2-reviews">
+    <div class="container">
+        <div class="tsb-v2-reviews-header">
+            <span class="tsb-v2-reviews-eyebrow">CLIENT REVIEWS &amp; LOVE NOTES</span>
+            <h2 class="tsb-v2-reviews-title">Voices of <span>Pure Elegance</span></h2>
+        </div>
+    </div>
+
+    @php
+        $defaultTestimonials = [
+            [
+                'name' => 'Sneha R.',
+                'designation' => 'Mumbai',
+                'text' => 'The fabrics and silhouettes are simply breathtaking. Comfort and luxury feel truly like a second skin.'
+            ],
+            [
+                'name' => 'Riya V.',
+                'designation' => 'New Delhi',
+                'text' => 'Fast delivery and genuinely discreet luxury packaging. The fits are so comfortable and flattering!'
+            ],
+            [
+                'name' => 'Priya M.',
+                'designation' => 'Bengaluru',
+                'text' => 'Finally a luxury boutique in India that understands authentic feminine elegance without pinching or stiffness.'
+            ],
+            [
+                'name' => 'Ananya K.',
+                'designation' => 'Pune',
+                'text' => 'Ordered the shapewear and lace bra set—super soft material and zero visible lines under fitted dresses.'
+            ],
+            [
+                'name' => 'Meera S.',
+                'designation' => 'Hyderabad',
+                'text' => 'Loved the plain unbranded parcel and premium quality. Already recommended The Secret Boutique to my friends.'
+            ],
+            [
+                'name' => 'Kavya D.',
+                'designation' => 'Chennai',
+                'text' => 'Size guide was spot on and customer support helped me pick the perfect fit. Worth every rupee.'
+            ],
+            [
+                'name' => 'Nisha T.',
+                'designation' => 'Ahmedabad',
+                'text' => 'The satin nightwear feels effortless and elegant. Packaging was 100% discreet as promised.'
+            ],
+        ];
+
+        $displayTestis = ($testimonialElements && $testimonialElements->count() > 0)
+                            ? $testimonialElements
+                            : collect($defaultTestimonials);
+    @endphp
+
+    <div class="tsb-v2-slider-wrap">
+        <div class="tsb-v2-slider-track">
+            @for ($loopPass = 0; $loopPass < 2; $loopPass++)
+                @foreach ($displayTestis as $testi)
+                    @php
+                        $tName = is_array($testi) ? $testi['name'] : @$testi->data_values->name;
+                        $tDesignation = is_array($testi) ? $testi['designation'] : @$testi->data_values->designation;
+                        $tText = is_array($testi) ? $testi['text'] : @$testi->data_values->testimonial_text;
+
+                        $parts = explode(' ', trim($tName ?: 'Client'));
+                        $initials = count($parts) >= 2
+                            ? strtoupper(substr($parts[0], 0, 1) . substr($parts[count($parts) - 1], 0, 1))
+                            : strtoupper(substr($parts[0], 0, 2));
+                    @endphp
+                    <div class="tsb-v2-review-card">
+                        <div class="tsb-v2-card-top">
+                            <div class="tsb-v2-author-left">
+                                <div class="tsb-v2-avatar">{{ $initials }}</div>
+                                <div>
+                                    <h4 class="tsb-v2-author-name">{{ __($tName ?: 'Client Name') }}</h4>
+                                    <div class="tsb-v2-author-loc">{{ __($tDesignation ?: 'India') }}</div>
+                                </div>
+                            </div>
+                            <div class="tsb-v2-card-stars">
+                                <i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i>
+                            </div>
+                        </div>
+                        <p class="tsb-v2-quote">“{{ __($tText) }}”</p>
+                    </div>
+                @endforeach
+            @endfor
+        </div>
+    </div>
+</section>
 
 @push('script')
 <script>

@@ -2,6 +2,42 @@
 
 @section('content')
     <div class="shopify-product-details-page sinderella-product-page py-3 py-lg-4">
+        <style>
+            .sinderella-product-page .quantity-wrapper,
+            .sinderella-product-page .qty-container,
+            .sinderella-product-page .sinderella-qty-wrap,
+            .sinderella-product-page .sinderella-qty-box,
+            .sinderella-product-page .sinderella-btn-cart,
+            .sinderella-product-page .sinderella-buy-now,
+            .sinderella-product-page .gokwik-buy-now,
+            .sinderella-product-page .btn-buy-now,
+            .sinderella-product-page .cart-qty-box,
+            .sinderella-product-page [class*="qty"],
+            .sinderella-product-page [class*="buy"] {
+                border-radius: 6px !important;
+            }
+            @media (min-width: 1200px) {
+                .sinderella-product-page > .container {
+                    max-width: 1200px !important;
+                    padding-left: 28px !important;
+                    padding-right: 28px !important;
+                }
+                .sinderella-product-page .quick-view-wrapper > .row,
+                .sinderella-product-page .sinderella-qv-row {
+                    --bs-gutter-x: 3.5rem !important;
+                }
+                .sinderella-product-page .quick-view-wrapper > .row > .col-lg-6:first-child,
+                .sinderella-product-page .sinderella-qv-row > div:first-child {
+                    flex: 0 0 56% !important;
+                    max-width: 56% !important;
+                }
+                .sinderella-product-page .quick-view-wrapper > .row > .col-lg-6:last-child,
+                .sinderella-product-page .sinderella-qv-row > div:last-child {
+                    flex: 0 0 44% !important;
+                    max-width: 44% !important;
+                }
+            }
+        </style>
         <div class="container">
             {{-- Breadcrumbs --}}
             <nav aria-label="breadcrumb" class="sinderella-breadcrumb-nav mb-3 mb-lg-4">
@@ -135,71 +171,248 @@
 
                 {{-- 3. Dedicated Full-Width Customer Reviews Section (Orion Elite Pro Style) --}}
                 @if (gs('product_review'))
-                    <div class="col-12 mt-3 mt-md-5 pt-0 pt-md-2" id="reviewsSectionCol">
-                        <div class="luxury-reviews-container">
-                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
-                                <div>
-                                    <h3 class="fw-bold font-serif mb-1 fs-22 fs-md-24 text-dark">@lang('Customer Reviews')</h3>
-                                    <div class="d-flex align-items-center gap-2 text-warning fs-13">
-                                        <i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i>
-                                        <span class="text-dark fw-bold ms-1">5.0</span>
-                                        <span class="text-muted fs-12">• @lang('Verified Boutique Patrons across India')</span>
+                    @php
+                        $productReviews = $product->reviews()->with('user')->latest()->get();
+                        $totalReviews = $productReviews->count();
+                        $avgRating = $totalReviews > 0 ? round($productReviews->avg('rating'), 2) : 0;
+                        $starCounts = [];
+                        for ($s = 5; $s >= 1; $s--) {
+                            $starCounts[$s] = $productReviews->where('rating', $s)->count();
+                        }
+                    @endphp
+                    <div class="col-12 mt-4 mt-md-5 pt-2" id="reviewsSectionCol">
+                        <style>
+                            .tsb-pd-reviews-wrap {
+                                padding: 28px 0 12px;
+                            }
+                            .tsb-pd-reviews-heading {
+                                text-align: center;
+                                font-size: clamp(24px, 2.6vw, 30px);
+                                font-weight: 500;
+                                color: #18181b;
+                                margin-bottom: 28px;
+                            }
+                            .tsb-pd-summary-grid {
+                                display: grid;
+                                grid-template-columns: 1fr 1.4fr 1fr;
+                                align-items: center;
+                                gap: 28px;
+                                padding-bottom: 28px;
+                                border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+                                margin-bottom: 28px;
+                            }
+                            .tsb-pd-avg-box {
+                                display: flex;
+                                flex-direction: column;
+                                align-items: flex-start;
+                                gap: 4px;
+                            }
+                            .tsb-pd-avg-row {
+                                display: flex;
+                                align-items: center;
+                                gap: 8px;
+                                font-size: 15px;
+                                color: #18181b;
+                            }
+                            .tsb-pd-stars {
+                                color: #5c0f1b;
+                                font-size: 15px;
+                                display: inline-flex;
+                                gap: 2px;
+                            }
+                            .tsb-pd-based {
+                                font-size: 13px;
+                                color: #52525b;
+                            }
+                            .tsb-pd-bars {
+                                display: flex;
+                                flex-direction: column;
+                                gap: 6px;
+                            }
+                            .tsb-pd-bar-row {
+                                display: flex;
+                                align-items: center;
+                                gap: 10px;
+                                font-size: 12.5px;
+                                color: #52525b;
+                            }
+                            .tsb-pd-bar-stars {
+                                color: #5c0f1b;
+                                font-size: 12px;
+                                min-width: 72px;
+                                display: inline-flex;
+                                gap: 1px;
+                            }
+                            .tsb-pd-bar-track {
+                                flex: 1;
+                                height: 8px;
+                                background: #e5e7eb;
+                                border-radius: 4px;
+                                overflow: hidden;
+                            }
+                            .tsb-pd-bar-fill {
+                                height: 100%;
+                                background: #5c0f1b;
+                                border-radius: 4px;
+                            }
+                            .tsb-pd-bar-count {
+                                min-width: 24px;
+                                text-align: right;
+                            }
+                            .tsb-pd-write-wrap {
+                                display: flex;
+                                justify-content: flex-end;
+                            }
+                            .tsb-pd-write-btn {
+                                background: #5c0f1b;
+                                color: #ffffff !important;
+                                border: none;
+                                border-radius: 4px;
+                                padding: 10px 28px;
+                                font-size: 13.5px;
+                                font-weight: 600;
+                                cursor: pointer;
+                                transition: background-color 0.2s ease;
+                                text-decoration: none;
+                                display: inline-block;
+                            }
+                            .tsb-pd-write-btn:hover {
+                                background: #7a1c24;
+                            }
+                            .tsb-pd-cards-grid {
+                                display: grid;
+                                grid-template-columns: repeat(4, 1fr);
+                                gap: 16px;
+                            }
+                            .tsb-pd-review-card {
+                                background: #ffffff;
+                                border: 1px solid rgba(0, 0, 0, 0.07);
+                                border-radius: 10px;
+                                padding: 18px;
+                                display: flex;
+                                flex-direction: column;
+                                gap: 10px;
+                            }
+                            .tsb-pd-card-head {
+                                display: flex;
+                                align-items: center;
+                                justify-content: space-between;
+                                font-size: 12px;
+                                color: #71717a;
+                            }
+                            .tsb-pd-card-user {
+                                display: flex;
+                                align-items: center;
+                                gap: 8px;
+                                font-size: 13.5px;
+                                font-weight: 600;
+                                color: #5c0f1b;
+                            }
+                            .tsb-pd-verified-tag {
+                                background: #5c0f1b;
+                                color: #ffffff;
+                                font-size: 10px;
+                                padding: 2px 6px;
+                                border-radius: 3px;
+                                font-weight: 500;
+                            }
+                            .tsb-pd-card-comment {
+                                font-size: 13.5px;
+                                line-height: 1.55;
+                                color: #3f3f46;
+                                margin: 0;
+                            }
+                            @media (max-width: 991px) {
+                                .tsb-pd-summary-grid {
+                                    grid-template-columns: 1fr;
+                                    gap: 18px;
+                                }
+                                .tsb-pd-write-wrap {
+                                    justify-content: flex-start;
+                                }
+                                .tsb-pd-cards-grid {
+                                    grid-template-columns: repeat(2, 1fr);
+                                }
+                            }
+                            @media (max-width: 575px) {
+                                .tsb-pd-cards-grid {
+                                    grid-template-columns: 1fr;
+                                }
+                            }
+                        </style>
+
+                        <div class="tsb-pd-reviews-wrap">
+                            <h3 class="tsb-pd-reviews-heading">@lang('Customer Reviews')</h3>
+
+                            <div class="tsb-pd-summary-grid">
+                                <div class="tsb-pd-avg-box">
+                                    <div class="tsb-pd-avg-row">
+                                        <span class="tsb-pd-stars">
+                                            @for ($i = 1; $i <= 5; $i++)
+                                                <i class="{{ $i <= round($avgRating) ? 'las la-star' : 'lar la-star' }}"></i>
+                                            @endfor
+                                        </span>
+                                        <strong>{{ $totalReviews > 0 ? number_format($avgRating, 2) : '0.00' }} @lang('out of 5')</strong>
+                                    </div>
+                                    <div class="tsb-pd-based">
+                                        @lang('Based on') {{ $totalReviews }} {{ Str::plural('review', $totalReviews) }}
                                     </div>
                                 </div>
-                                <span class="badge bg-success-subtle text-success px-3 py-1.5 rounded-pill fw-medium fs-11 fs-md-12">
-                                    <i class="las la-shield-alt me-1"></i> @lang('100% Verified Buyer Community')
-                                </span>
+
+                                <div class="tsb-pd-bars">
+                                    @for ($s = 5; $s >= 1; $s--)
+                                        @php
+                                            $cnt = $starCounts[$s];
+                                            $pct = $totalReviews > 0 ? round(($cnt / $totalReviews) * 100) : 0;
+                                        @endphp
+                                        <div class="tsb-pd-bar-row">
+                                            <span class="tsb-pd-bar-stars">
+                                                @for ($k = 1; $k <= 5; $k++)
+                                                    <i class="{{ $k <= $s ? 'las la-star' : 'lar la-star' }}"></i>
+                                                @endfor
+                                            </span>
+                                            <div class="tsb-pd-bar-track">
+                                                <div class="tsb-pd-bar-fill" style="width: {{ $pct }}%;"></div>
+                                            </div>
+                                            <span class="tsb-pd-bar-count">{{ $cnt }}</span>
+                                        </div>
+                                    @endfor
+                                </div>
+
+                                <div class="tsb-pd-write-wrap">
+                                    @auth
+                                        <a href="{{ route('user.review.index') }}" class="tsb-pd-write-btn">@lang('Write a review')</a>
+                                    @else
+                                        <button type="button" class="tsb-pd-write-btn" data-bs-toggle="modal" data-bs-target="#loginModal">@lang('Write a review')</button>
+                                    @endauth
+                                </div>
                             </div>
 
-                            {{-- 3 Curated Verified Testimonials (Mobile Swipe Carousel / Desktop Grid) --}}
-                            <div class="reviews-slider-wrap mb-3 mb-md-4">
-                                <div class="row g-3 luxury-reviews-slider-track">
-                                    <div class="col-md-4 review-slide-col">
-                                        <div class="luxury-testimonial-card h-100">
-                                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <span class="testimonial-avatar">P</span>
-                                                    <div>
-                                                        <strong class="fs-13 text-dark d-block">Priya S.</strong>
-                                                        <span class="fs-11 text-success"><i class="las la-check-circle me-0.5"></i>@lang('Verified Buyer')</span>
-                                                    </div>
-                                                </div>
-                                                <div class="text-warning fs-12"><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i></div>
+                            @if ($totalReviews > 0)
+                                <div class="tsb-pd-cards-grid">
+                                    @foreach ($productReviews->take(8) as $rev)
+                                        <div class="tsb-pd-review-card">
+                                            <div class="tsb-pd-card-head">
+                                                <span class="tsb-pd-stars">
+                                                    @for ($i = 1; $i <= 5; $i++)
+                                                        <i class="{{ $i <= $rev->rating ? 'las la-star' : 'lar la-star' }}"></i>
+                                                    @endfor
+                                                </span>
+                                                <span>{{ $rev->created_at?->format('d/m/Y') }}</span>
                                             </div>
-                                            <p class="fs-13 text-muted mb-0 lh-base">"@lang('The fit is absolute perfection. Completely seamless under clothing with zero discomfort. Highly recommended!')"</p>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4 review-slide-col">
-                                        <div class="luxury-testimonial-card h-100">
-                                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <span class="testimonial-avatar">A</span>
-                                                    <div>
-                                                        <strong class="fs-13 text-dark d-block">Ananya R.</strong>
-                                                        <span class="fs-11 text-success"><i class="las la-check-circle me-0.5"></i>@lang('Verified Buyer')</span>
-                                                    </div>
-                                                </div>
-                                                <div class="text-warning fs-12"><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i></div>
+                                            <div class="tsb-pd-card-user">
+                                                <span>{{ __($rev->user?->fullname ?: $rev->user?->username ?: 'Verified Customer') }}</span>
+                                                <span class="tsb-pd-verified-tag">@lang('Verified')</span>
                                             </div>
-                                            <p class="fs-13 text-muted mb-0 lh-base">"@lang('Discreet delivery arrived within 2 days in a plain brown box with no labels. The fabric is ultra-luxurious and soft.')"</p>
+                                            <p class="tsb-pd-card-comment">{{ __($rev->review) }}</p>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4 review-slide-col">
-                                        <div class="luxury-testimonial-card h-100">
-                                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <span class="testimonial-avatar">N</span>
-                                                    <div>
-                                                        <strong class="fs-13 text-dark d-block">Neha M.</strong>
-                                                        <span class="fs-11 text-success"><i class="las la-check-circle me-0.5"></i>@lang('Verified Buyer')</span>
-                                                    </div>
-                                                </div>
-                                                <div class="text-warning fs-12"><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i></div>
-                                            </div>
-                                            <p class="fs-13 text-muted mb-0 lh-base">"@lang('Followed the size guide and it fit like a glove. Beautiful craftsmanship and exceptional comfort all day long.')"</p>
-                                        </div>
-                                    </div>
+                                    @endforeach
                                 </div>
+                            @else
+                                <p class="text-center text-muted py-3 mb-0">@lang('No reviews yet. Be the first to review this product!')</p>
+                            @endif
+                        </div>
+                    </div>
                             </div>
 
                             {{-- Live Database Reviews Container --}}
@@ -211,17 +424,92 @@
                 {{-- Related / Pair With These Section --}}
                 @if ($otherProducts->count() > 0)
                     <div class="col-12 mt-3 mt-md-5 pt-0 pt-md-3" id="crossSellSectionCol">
+                        <style>
+                            #crossSellSectionCol .cross-sell-pretitle {
+                                font-size: 13px !important;
+                                letter-spacing: 0.16em !important;
+                            }
+                            #crossSellSectionCol .cross-sell-title {
+                                font-size: clamp(28px, 3.2vw, 38px) !important;
+                                margin-top: 6px !important;
+                            }
+                            #crossSellSectionCol .cross-sell-subtitle {
+                                font-size: 15.5px !important;
+                            }
+                            .tsb-paired-slider-wrap {
+                                position: relative;
+                                margin-top: 24px;
+                            }
+                            .tsb-paired-track {
+                                display: flex;
+                                flex-wrap: nowrap;
+                                gap: 16px;
+                                overflow-x: auto;
+                                scroll-behavior: smooth;
+                                scrollbar-width: none;
+                                -ms-overflow-style: none;
+                                padding: 4px 2px 12px;
+                            }
+                            .tsb-paired-track::-webkit-scrollbar {
+                                display: none;
+                            }
+                            .tsb-paired-slide {
+                                flex: 0 0 calc(25% - 12px);
+                                min-width: 240px;
+                            }
+                            .tsb-paired-nav-btn {
+                                position: absolute;
+                                top: 40%;
+                                transform: translateY(-50%);
+                                width: 40px;
+                                height: 40px;
+                                border-radius: 50%;
+                                background: #ffffff;
+                                border: 1px solid rgba(0, 0, 0, 0.1);
+                                box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+                                color: #18181b;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                cursor: pointer;
+                                z-index: 5;
+                                transition: background-color 0.2s ease, transform 0.2s ease;
+                            }
+                            .tsb-paired-nav-btn:hover {
+                                background: #7a1c24;
+                                color: #ffffff;
+                                border-color: #7a1c24;
+                            }
+                            .tsb-paired-prev { left: -14px; }
+                            .tsb-paired-next { right: -14px; }
+                            @media (max-width: 991px) {
+                                .tsb-paired-slide { flex: 0 0 calc(33.333% - 11px); }
+                            }
+                            @media (max-width: 767px) {
+                                .tsb-paired-slide { flex: 0 0 calc(50% - 8px); min-width: 170px; }
+                                .tsb-paired-prev { left: 4px; }
+                                .tsb-paired-next { right: 4px; }
+                            }
+                        </style>
                         <div class="sinderella-cross-sell text-center">
                             <div class="cross-sell-pretitle">@lang('CURATED FOR YOU')</div>
                             <h2 class="cross-sell-title">@lang('Frequently Paired With')</h2>
                             <p class="cross-sell-subtitle">@lang('Handpicked styles crafted to complement your comfort and silhouette.')</p>
 
-                            <div class="row gx-2 gx-sm-3 gy-3 gy-md-4 mt-4 justify-content-center">
-                                @foreach ($otherProducts as $relatedProduct)
-                                    <div class="col-6 col-md-4 col-lg-3">
-                                        <x-dynamic-component :component="frontendComponent('product-card')" :product="$relatedProduct" />
-                                    </div>
-                                @endforeach
+                            <div class="tsb-paired-slider-wrap">
+                                <button type="button" class="tsb-paired-nav-btn tsb-paired-prev" aria-label="Previous" onclick="document.getElementById('tsbPairedTrack').scrollBy({ left: -320, behavior: 'smooth' })">
+                                    <i class="las la-angle-left"></i>
+                                </button>
+                                <div class="tsb-paired-track text-start" id="tsbPairedTrack">
+                                    @foreach ($otherProducts as $relatedProduct)
+                                        <div class="tsb-paired-slide">
+                                            <x-dynamic-component :component="frontendComponent('product-card')" :product="$relatedProduct" />
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <button type="button" class="tsb-paired-nav-btn tsb-paired-next" aria-label="Next" onclick="document.getElementById('tsbPairedTrack').scrollBy({ left: 320, behavior: 'smooth' })">
+                                    <i class="las la-angle-right"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -247,6 +535,190 @@
             </div>
         </div>
     </div>
+
+    {{-- Desktop Sticky Bottom Action Bar --}}
+    <style>
+        .tsb-desktop-sticky-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 250, 248, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.06);
+            z-index: 990;
+            padding: 10px 0;
+            transform: translateY(100%);
+            opacity: 0;
+            transition: transform 0.28s ease, opacity 0.28s ease;
+            pointer-events: none;
+        }
+        .tsb-desktop-sticky-bar.is-visible {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .tsb-desktop-sticky-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .tsb-sticky-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+        .tsb-sticky-thumb {
+            width: 46px;
+            height: 46px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            flex-shrink: 0;
+        }
+        .tsb-sticky-name {
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #18181b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 420px;
+        }
+        .tsb-sticky-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .tsb-sticky-price-pill {
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #18181b;
+        }
+        .tsb-sticky-variant-select {
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.14);
+            border-radius: 6px;
+            padding: 0 12px;
+            height: 38px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #18181b;
+            max-width: 220px;
+            cursor: pointer;
+            outline: none;
+        }
+        .tsb-sticky-qty {
+            display: inline-flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            border-radius: 6px;
+            height: 38px;
+        }
+        .tsb-sticky-qty button {
+            background: transparent;
+            border: none;
+            width: 32px;
+            height: 100%;
+            font-size: 15px;
+            color: #18181b;
+            cursor: pointer;
+        }
+        .tsb-sticky-qty span {
+            min-width: 26px;
+            text-align: center;
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+        .tsb-sticky-add-btn {
+            background: #5c0f1b;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 0 24px;
+            height: 38px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .tsb-sticky-add-btn:hover {
+            background: #7a1c24;
+        }
+    </style>
+
+    <div class="tsb-desktop-sticky-bar d-none d-lg-block" id="tsbDesktopStickyBar">
+        <div class="tsb-desktop-sticky-inner">
+            <div class="tsb-sticky-left">
+                <img src="{{ $images->first()?->full_url ?? asset('assets/images/default.png') }}" alt="{{ __($product->name) }}" class="tsb-sticky-thumb">
+                <div class="tsb-sticky-name">{{ __($product->name) }}</div>
+            </div>
+            <div class="tsb-sticky-right">
+                @if ($product->productVariants && $product->productVariants->count() > 0)
+                    <select class="tsb-sticky-variant-select" id="tsbStickyVariantSelect" onchange="tsbStickyVariantChange(this)">
+                        @foreach ($product->productVariants as $variant)
+                            @php
+                                $vPrice = $variant->sale_price ?: ($variant->regular_price ?: $product->salePrice());
+                            @endphp
+                            <option value="{{ $variant->id }}" data-price="{{ showAmount($vPrice, currencyFormat: false) }}">
+                                {{ __($variant->name) }} - {{ gs('cur_sym') }}{{ showAmount($vPrice, currencyFormat: false) }}
+                            </option>
+                        @endforeach
+                    </select>
+                @else
+                    <div class="tsb-sticky-price-pill">@php echo $product->formattedPrice(); @endphp</div>
+                @endif
+                <div class="tsb-sticky-qty">
+                    <button type="button" onclick="tsbStickyQty(-1)">−</button>
+                    <span id="tsbStickyQtyVal">1</span>
+                    <button type="button" onclick="tsbStickyQty(1)">+</button>
+                </div>
+                <button type="button" class="tsb-sticky-add-btn addToCart" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled(!$product->salePrice())>
+                    @lang('Add to Cart')
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function tsbStickyVariantChange(sel) {
+            const variantId = sel.value;
+            const mainVariantInput = document.querySelector('input[name="variant_id"]');
+            if (mainVariantInput) {
+                mainVariantInput.value = variantId;
+            }
+        }
+        function tsbStickyQty(delta) {
+            const mainQty = document.querySelector('input[name="quantity"]');
+            const disp = document.getElementById('tsbStickyQtyVal');
+            let val = parseInt(disp.textContent || '1', 10) + delta;
+            if (val < 1) val = 1;
+            disp.textContent = val;
+            if (mainQty) mainQty.value = val;
+        }
+        window.addEventListener('scroll', function() {
+            const bar = document.getElementById('tsbDesktopStickyBar');
+            if (!bar) return;
+            if (window.scrollY > 480) {
+                bar.classList.add('is-visible');
+            } else {
+                bar.classList.remove('is-visible');
+            }
+        }, { passive: true });
+    </script>
 
     {{-- Modern Comprehensive Size Guide Modal --}}
     <div class="modal fade" id="sizeGuideModal" tabindex="-1" aria-labelledby="sizeGuideModalLabel" aria-hidden="true">
