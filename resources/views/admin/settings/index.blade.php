@@ -14,7 +14,7 @@
                     <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
                     <div>
                         <p class="text-sm font-semibold leading-tight">Storefront Identity</p>
-                        <p class="text-xs text-ink-muted mt-0.5">Site name, currency &amp; login</p>
+                        <p class="text-xs text-ink-muted mt-0.5">Site name, contact &amp; login</p>
                     </div>
                 </button>
 
@@ -27,12 +27,21 @@
                     </div>
                 </button>
 
+                <button type="button" data-settings-tab="razorpay" onclick="switchSettingsTab('razorpay')"
+                        class="settings-tab-btn w-full text-left px-3.5 py-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3">
+                    <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
+                    <div>
+                        <p class="text-sm font-semibold leading-tight">Razorpay Payments</p>
+                        <p class="text-xs text-ink-muted mt-0.5">Key ID, secret &amp; webhook</p>
+                    </div>
+                </button>
+
                 <button type="button" data-settings-tab="shiprocket" onclick="switchSettingsTab('shiprocket')"
                         class="settings-tab-btn w-full text-left px-3.5 py-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3">
                     <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
                     <div>
                         <p class="text-sm font-semibold leading-tight">Shiprocket API</p>
-                        <p class="text-xs text-ink-muted mt-0.5">Email, password &amp; pickup</p>
+                        <p class="text-xs text-ink-muted mt-0.5">Credentials, pickup &amp; auto-push</p>
                     </div>
                 </button>
 
@@ -41,7 +50,7 @@
                     <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
                     <div>
                         <p class="text-sm font-semibold leading-tight">SMS &amp; OTP Gateway</p>
-                        <p class="text-xs text-ink-muted mt-0.5">Driver, sender ID &amp; API URL</p>
+                        <p class="text-xs text-ink-muted mt-0.5">OTP channel, driver &amp; API URL</p>
                     </div>
                 </button>
 
@@ -50,7 +59,7 @@
                     <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
                     <div>
                         <p class="text-sm font-semibold leading-tight">GoKwik &amp; KwikPass</p>
-                        <p class="text-xs text-ink-muted mt-0.5">Keys, webhooks &amp; live test</p>
+                        <p class="text-xs text-ink-muted mt-0.5">Master switch, keys &amp; smart cart</p>
                     </div>
                 </button>
             </div>
@@ -60,19 +69,43 @@
                 {{-- 1. Storefront Identity --}}
                 <div id="tab-panel-identity" class="settings-tab-panel bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
                     <div class="border-b border-border-subtle pb-4">
-                        <h2 class="text-base font-bold text-ink">Storefront Identity</h2>
-                        <p class="text-sm text-ink-muted mt-0.5">Manage your store name, currency symbol, and customer login experience.</p>
+                        <h2 class="font-serif text-xl font-bold text-ink">Storefront Identity</h2>
+                        <p class="text-sm text-ink-muted mt-0.5">Manage your store name, tagline, contact details, currency, and customer login experience.</p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Site Name</label>
-                            <input type="text" name="site_name" value="{{ old('site_name', $settings['site_name'] ?? 'The Secret Boutique') }}"
+                            <label for="site_name" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Site Name</label>
+                            <input id="site_name" type="text" name="site_name" value="{{ old('site_name', $settings['site_name'] ?? 'The Secret Boutique') }}"
                                    class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:bg-surface focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Currency Symbol</label>
-                            <input type="text" name="cur_sym" value="{{ old('cur_sym', $settings['cur_sym'] ?? '₹') }}"
+                            <label for="cur_sym" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Currency Symbol</label>
+                            <input id="cur_sym" type="text" name="cur_sym" value="{{ old('cur_sym', $settings['cur_sym'] ?? '₹') }}"
                                    class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="site_tagline" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Site Tagline</label>
+                            <input id="site_tagline" type="text" name="site_tagline" value="{{ old('site_tagline', $settings['site_tagline'] ?? '') }}"
+                                   placeholder="Luxury Intimate Wellness &amp; Lingerie"
+                                   class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="contact_email" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Contact Email</label>
+                            <input id="contact_email" type="email" name="contact_email" value="{{ old('contact_email', $settings['contact_email'] ?? '') }}"
+                                   placeholder="concierge@thesecretboutique.in"
+                                   class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="contact_phone" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Contact Phone</label>
+                            <input id="contact_phone" type="text" name="contact_phone" value="{{ old('contact_phone', $settings['contact_phone'] ?? '') }}"
+                                   placeholder="+91 98765 43210"
+                                   class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="store_address" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Store Address</label>
+                            <textarea id="store_address" name="store_address" rows="2"
+                                      placeholder="Atelier address for invoices &amp; footer"
+                                      class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:bg-surface focus:outline-none">{{ old('store_address', $settings['store_address'] ?? '') }}</textarea>
                         </div>
                         <div class="sm:col-span-2">
                             <label for="user_login_mode" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Customer Login Method</label>
@@ -92,29 +125,85 @@
                 {{-- 2. Checkout & Integrations --}}
                 <div id="tab-panel-checkout" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
                     <div class="border-b border-border-subtle pb-4">
-                        <h2 class="text-base font-bold text-ink">Checkout &amp; Integrations</h2>
-                        <p class="text-sm text-ink-muted mt-0.5">Enable or disable checkout modes, GoKwik Smart Cart, and Shiprocket dispatch.</p>
+                        <h2 class="font-serif text-xl font-bold text-ink">Checkout &amp; Integrations</h2>
+                        <p class="text-sm text-ink-muted mt-0.5">Enable or disable checkout modes, Razorpay, GoKwik Smart Cart, and Shiprocket dispatch.</p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40">
+                        <label class="flex items-start gap-3 p-4 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40">
                             <input type="hidden" name="cod" value="0">
-                            <input type="checkbox" name="cod" value="1" @checked(filter_var($settings['cod'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
-                            <span class="font-medium text-ink">Enable Cash on Delivery (COD)</span>
+                            <input type="checkbox" name="cod" value="1" @checked(filter_var($settings['cod'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="mt-0.5 rounded border-border-subtle text-plum">
+                            <div>
+                                <span class="font-medium text-ink block">Enable Cash on Delivery (COD)</span>
+                                <span class="text-xs text-ink-muted">Allow customers to pay in cash upon delivery.</span>
+                            </div>
                         </label>
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40">
+                        <label class="flex items-start gap-3 p-4 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40">
                             <input type="hidden" name="guest_checkout" value="0">
-                            <input type="checkbox" name="guest_checkout" value="1" @checked(filter_var($settings['guest_checkout'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
-                            <span class="font-medium text-ink">Enable Guest Checkout</span>
+                            <input type="checkbox" name="guest_checkout" value="1" @checked(filter_var($settings['guest_checkout'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="mt-0.5 rounded border-border-subtle text-plum">
+                            <div>
+                                <span class="font-medium text-ink block">Enable Guest Checkout</span>
+                                <span class="text-xs text-ink-muted">Allow shoppers to complete orders without creating an account.</span>
+                            </div>
                         </label>
-                        <button type="button" onclick="switchSettingsTab('gokwik')" class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-plum/25 bg-plum-soft/40 cursor-pointer hover:bg-plum-soft text-left">
-                            <span class="font-medium text-plum">GoKwik &amp; KwikPass Settings</span>
-                            <span class="text-xs font-semibold text-plum">Open Tab &rarr;</span>
-                        </button>
-                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40">
+                        <label class="flex items-start gap-3 p-4 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40">
                             <input type="hidden" name="shiprocket_enabled" value="0">
-                            <input type="checkbox" name="shiprocket_enabled" value="1" @checked(filter_var($settings['shiprocket_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
-                            <span class="font-medium text-ink">Enable Shiprocket Dispatch</span>
+                            <input type="checkbox" name="shiprocket_enabled" value="1" @checked(filter_var($settings['shiprocket_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="mt-0.5 rounded border-border-subtle text-plum">
+                            <div>
+                                <span class="font-medium text-ink block">Enable Shiprocket Dispatch</span>
+                                <span class="text-xs text-ink-muted">Sync orders and generate AWBs via Shiprocket.</span>
+                            </div>
                         </label>
+                        <div class="flex flex-col gap-2">
+                            <button type="button" onclick="switchSettingsTab('razorpay')" class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-plum/25 bg-plum-soft/40 cursor-pointer hover:bg-plum-soft text-left">
+                                <span class="font-medium text-plum">Razorpay Payment Gateway</span>
+                                <span class="text-xs font-semibold text-plum">Configure &rarr;</span>
+                            </button>
+                            <button type="button" onclick="switchSettingsTab('gokwik')" class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-plum/25 bg-plum-soft/40 cursor-pointer hover:bg-plum-soft text-left">
+                                <span class="font-medium text-plum">GoKwik &amp; KwikPass Settings</span>
+                                <span class="text-xs font-semibold text-plum">Open Tab &rarr;</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 2b. Razorpay Payments --}}
+                <div id="tab-panel-razorpay" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
+                    <div class="border-b border-border-subtle pb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-serif text-xl font-bold text-ink">Razorpay Payments</h2>
+                            <p class="text-sm text-ink-muted mt-0.5">Configure Razorpay API credentials for UPI, cards, netbanking, and webhook verification.</p>
+                        </div>
+                        <span class="text-xs font-semibold text-plum bg-plum-soft border border-plum/20 px-2.5 py-0.5 rounded-full">Prepaid Gateway</span>
+                    </div>
+                    <div>
+                        <label class="flex items-center gap-3 p-4 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40 text-sm">
+                            <input type="hidden" name="razorpay_enabled" value="0">
+                            <input type="checkbox" name="razorpay_enabled" value="1" @checked(filter_var($settings['razorpay_enabled'] ?? false, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                            <div>
+                                <span class="font-semibold text-ink block">Enable Razorpay Checkout</span>
+                                <span class="text-xs text-ink-muted">Show Razorpay online payment option on storefront checkout.</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="sm:col-span-2">
+                            <label for="razorpay_key_id" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Razorpay Key ID</label>
+                            <input id="razorpay_key_id" type="text" name="razorpay_key_id" value="{{ old('razorpay_key_id', $settings['razorpay_key_id'] ?? '') }}"
+                                   placeholder="rzp_live_xxxxxxxxxxxxxx"
+                                   class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="razorpay_key_secret" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Razorpay Key Secret</label>
+                            <input id="razorpay_key_secret" type="password" name="razorpay_key_secret" value="{{ old('razorpay_key_secret', $settings['razorpay_key_secret'] ?? '') }}"
+                                   placeholder="Enter Razorpay Key Secret"
+                                   class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="razorpay_webhook_secret" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Razorpay Webhook Secret</label>
+                            <input id="razorpay_webhook_secret" type="password" name="razorpay_webhook_secret" value="{{ old('razorpay_webhook_secret', $settings['razorpay_webhook_secret'] ?? '') }}"
+                                   placeholder="Enter Webhook Signing Secret"
+                                   class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                        </div>
                     </div>
                 </div>
 
@@ -122,10 +211,10 @@
                 <div id="tab-panel-shiprocket" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
                     <div class="border-b border-border-subtle pb-4 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-base font-bold text-ink">Shiprocket API Configuration</h2>
-                            <p class="text-sm text-ink-muted mt-0.5">Enter your Shiprocket API user email, password, and pickup location nickname.</p>
+                            <h2 class="font-serif text-xl font-bold text-ink">Shiprocket API Configuration</h2>
+                            <p class="text-sm text-ink-muted mt-0.5">Enter your Shiprocket API user email, password, pickup location, and webhook token.</p>
                         </div>
-                        <span class="text-xs font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-full">Courier &amp; AWB</span>
+                        <span class="text-xs font-semibold text-plum bg-plum-soft border border-plum/20 px-2.5 py-0.5 rounded-full">Courier &amp; AWB</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -140,11 +229,27 @@
                                    placeholder="Enter API password"
                                    class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:bg-surface focus:outline-none">
                         </div>
-                        <div class="sm:col-span-2">
+                        <div>
                             <label for="shiprocket_pickup_location" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Pickup Location Name</label>
                             <input id="shiprocket_pickup_location" type="text" name="shiprocket_pickup_location" value="{{ old('shiprocket_pickup_location', $settings['shiprocket_pickup_location'] ?? 'Primary') }}"
                                    placeholder="Primary"
                                    class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="shiprocket_webhook_token" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Shiprocket Webhook Token</label>
+                            <input id="shiprocket_webhook_token" type="text" name="shiprocket_webhook_token" value="{{ old('shiprocket_webhook_token', $settings['shiprocket_webhook_token'] ?? '') }}"
+                                   placeholder="x-api-key webhook secret"
+                                   class="w-full rounded-xl border border-border-subtle bg-canvas/50 px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:bg-surface focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40 text-sm">
+                                <input type="hidden" name="shiprocket_auto_push" value="0">
+                                <input type="checkbox" name="shiprocket_auto_push" value="1" @checked(filter_var($settings['shiprocket_auto_push'] ?? false, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
+                                <div>
+                                    <span class="font-medium text-ink block">Auto-Push Paid Orders to Shiprocket</span>
+                                    <span class="text-xs text-ink-muted">Automatically create a Shiprocket shipment as soon as an order is confirmed.</span>
+                                </div>
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -152,10 +257,19 @@
                 {{-- 4. SMS & OTP Gateway --}}
                 <div id="tab-panel-sms" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
                     <div class="border-b border-border-subtle pb-4">
-                        <h2 class="text-base font-bold text-ink">SMS &amp; OTP Gateway</h2>
-                        <p class="text-sm text-ink-muted mt-0.5">Configure your live SMS provider here. Use "Log / Local Testing" for OTP <span class="font-mono font-semibold text-ink">123456</span> without sending real SMS.</p>
+                        <h2 class="font-serif text-xl font-bold text-ink">SMS &amp; OTP Gateway</h2>
+                        <p class="text-sm text-ink-muted mt-0.5">Choose your OTP delivery channel and configure your live SMS provider. Use "Log / Local Testing" for OTP <span class="font-mono font-semibold text-ink">123456</span> without sending real SMS.</p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="sm:col-span-2">
+                            <label for="otp_channel" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">OTP Delivery Channel</label>
+                            @php $otpChannel = old('otp_channel', $settings['otp_channel'] ?? 'sms'); @endphp
+                            <select id="otp_channel" name="otp_channel" class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5 text-sm">
+                                <option value="sms" @selected($otpChannel === 'sms')>SMS OTP</option>
+                                <option value="email" @selected($otpChannel === 'email')>Email OTP</option>
+                                <option value="both" @selected($otpChannel === 'both')>Email &amp; SMS</option>
+                            </select>
+                        </div>
                         <div>
                             <label for="sms_driver" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">SMS Driver</label>
                             @php $smsDriver = old('sms_driver', $settings['sms_driver'] ?? 'log'); @endphp
@@ -198,13 +312,26 @@
                     <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
                         <div class="border-b border-border-subtle pb-4 flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h2 class="text-base font-bold text-ink">GoKwik Checkout &amp; KwikPass Configuration</h2>
+                                <h2 class="font-serif text-xl font-bold text-ink">GoKwik Checkout &amp; KwikPass Configuration</h2>
                                 <p class="text-sm text-ink-muted mt-0.5">Everything from your GoKwik Setup Hub / Merchant Dashboard is managed dynamically here.</p>
                             </div>
                             <button type="button" id="test-gokwik-btn" onclick="runGoKwikDiagnostics()"
                                     class="inline-flex items-center gap-2 rounded-xl border border-plum/30 bg-plum-soft hover:bg-plum hover:text-white text-plum text-xs font-semibold px-4 py-2 transition-colors cursor-pointer">
                                 <span>Test Connection</span>
                             </button>
+                        </div>
+
+                        {{-- Single-Click GoKwik Master Disable --}}
+                        <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-4 flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-rose-900">Disable All GoKwik &amp; KwikPass Services in One Click</p>
+                                <p class="text-xs text-rose-800/80 mt-0.5">When enabled, this master kill-switch immediately disables GoKwik Checkout, KwikPass SSO, and GoKwik scripts across the entire storefront.</p>
+                            </div>
+                            <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white border border-rose-200 cursor-pointer text-xs font-semibold text-rose-900 shrink-0">
+                                <input type="hidden" name="gokwik_master_disabled" value="0">
+                                <input type="checkbox" name="gokwik_master_disabled" value="1" @checked(filter_var($settings['gokwik_master_disabled'] ?? false, FILTER_VALIDATE_BOOLEAN)) class="rounded border-rose-300 text-rose-700">
+                                <span>Master Disable Active</span>
+                            </label>
                         </div>
 
                         <div id="gokwik-test-results" class="hidden rounded-xl border border-border-subtle bg-canvas/60 p-4 space-y-2 text-xs"></div>
@@ -330,12 +457,12 @@
                             </div>
                         </div>
 
-                        {{-- Smart Cart & Offers (Buy X Get Y Free) --}}
+                        {{-- Cart Drawer & Offers --}}
                         <div class="rounded-xl border border-border-subtle bg-canvas/40 p-4 space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <h3 class="text-sm font-semibold text-ink">Smart Cart &amp; Offers (GoKwik KwikCart Style)</h3>
-                                    <p class="text-xs text-ink-muted">Configure Buy X Get Y Free progress bar, upsell carousel, and instant GoKwik checkout in the cart drawer.</p>
+                                    <h3 class="text-sm font-semibold text-ink">Cart Drawer &amp; Offers (Smart Cart)</h3>
+                                    <p class="text-xs text-ink-muted">Configure offer type, Buy X Get Y Free progress bar, coupon promo, free shipping threshold, and upsell carousel.</p>
                                 </div>
                                 <label class="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
                                     <input type="hidden" name="smart_cart_enabled" value="0">
@@ -352,16 +479,33 @@
                                 </label>
 
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Total Items to Pick (X)</label>
-                                    <input type="number" min="2" max="20" name="smart_cart_bogo_buy_qty" value="{{ old('smart_cart_bogo_buy_qty', $settings['smart_cart_bogo_buy_qty'] ?? 3) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
+                                    <label for="smart_cart_offer_type" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Offer Type</label>
+                                    @php $offerType = old('smart_cart_offer_type', $settings['smart_cart_offer_type'] ?? 'bogo'); @endphp
+                                    <select id="smart_cart_offer_type" name="smart_cart_offer_type" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
+                                        <option value="bogo" @selected($offerType === 'bogo')>Buy X Get Y Free (BOGO)</option>
+                                        <option value="free_gift_threshold" @selected($offerType === 'free_gift_threshold')>Free Gift Above Threshold</option>
+                                        <option value="coupon_promo" @selected($offerType === 'coupon_promo')>Coupon Promo Banner</option>
+                                    </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Free Items Count (Y)</label>
-                                    <input type="number" min="1" max="10" name="smart_cart_bogo_free_qty" value="{{ old('smart_cart_bogo_free_qty', $settings['smart_cart_bogo_free_qty'] ?? 1) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
+                                    <label for="smart_cart_bogo_buy_qty" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Total Items to Pick (X)</label>
+                                    <input id="smart_cart_bogo_buy_qty" type="number" min="2" max="20" name="smart_cart_bogo_buy_qty" value="{{ old('smart_cart_bogo_buy_qty', $settings['smart_cart_bogo_buy_qty'] ?? 3) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Offer Badge Text</label>
-                                    <input type="text" name="smart_cart_offer_badge" value="{{ old('smart_cart_offer_badge', $settings['smart_cart_offer_badge'] ?? 'PICK ANY 3 · 1 FREE') }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
+                                    <label for="smart_cart_bogo_free_qty" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Free Items Count (Y)</label>
+                                    <input id="smart_cart_bogo_free_qty" type="number" min="1" max="10" name="smart_cart_bogo_free_qty" value="{{ old('smart_cart_bogo_free_qty', $settings['smart_cart_bogo_free_qty'] ?? 1) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
+                                </div>
+                                <div>
+                                    <label for="smart_cart_offer_badge" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Offer Badge Text</label>
+                                    <input id="smart_cart_offer_badge" type="text" name="smart_cart_offer_badge" value="{{ old('smart_cart_offer_badge', $settings['smart_cart_offer_badge'] ?? 'PICK ANY 3 · 1 FREE') }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
+                                </div>
+                                <div>
+                                    <label for="smart_cart_coupon_code" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Promo Coupon Code</label>
+                                    <input id="smart_cart_coupon_code" type="text" name="smart_cart_coupon_code" value="{{ old('smart_cart_coupon_code', $settings['smart_cart_coupon_code'] ?? '') }}" placeholder="e.g. LUXE10" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm font-mono uppercase text-ink">
+                                </div>
+                                <div>
+                                    <label for="free_shipping_threshold" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Free Shipping Threshold (&#8377;)</label>
+                                    <input id="free_shipping_threshold" type="number" min="0" step="1" name="free_shipping_threshold" value="{{ old('free_shipping_threshold', $settings['free_shipping_threshold'] ?? 999) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
                                 </div>
                             </div>
 
@@ -372,8 +516,8 @@
                                     Show Upsell Product Carousel in Smart Cart
                                 </label>
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Upsell Section Title</label>
-                                    <input type="text" name="smart_cart_upsell_title" value="{{ old('smart_cart_upsell_title', $settings['smart_cart_upsell_title'] ?? 'Pick any 3 — the 3rd one is FREE') }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
+                                    <label for="smart_cart_upsell_title" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Upsell Section Title</label>
+                                    <input id="smart_cart_upsell_title" type="text" name="smart_cart_upsell_title" value="{{ old('smart_cart_upsell_title', $settings['smart_cart_upsell_title'] ?? 'Pick any 3 — the 3rd one is FREE') }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
                                 </div>
                             </div>
                         </div>
@@ -472,6 +616,7 @@
             const hashMap = {
                 '#identity': 'identity',
                 '#checkout': 'checkout',
+                '#razorpay': 'razorpay',
                 '#shiprocket-config': 'shiprocket',
                 '#shiprocket': 'shiprocket',
                 '#sms': 'sms',

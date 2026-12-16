@@ -21,13 +21,26 @@ class GoKwikService
         protected SmsService $smsService,
     ) {}
 
+    public function isMasterDisabled(): bool
+    {
+        return $this->boolSetting('gokwik_master_disabled', true);
+    }
+
     public function isEnabled(): bool
     {
+        if ($this->isMasterDisabled()) {
+            return false;
+        }
+
         return $this->boolSetting('gokwik_enabled', (bool) config('services.gokwik.enabled', false));
     }
 
     public function isKwikPassEnabled(): bool
     {
+        if ($this->isMasterDisabled()) {
+            return false;
+        }
+
         return $this->boolSetting('kwikpass_enabled', (bool) config('services.gokwik.kwikpass_enabled', false));
     }
 
@@ -107,16 +120,28 @@ class GoKwikService
 
     public function showInCartDrawer(): bool
     {
+        if ($this->isMasterDisabled()) {
+            return false;
+        }
+
         return $this->isEnabled() && $this->boolSetting('gokwik_show_in_cart_drawer', true);
     }
 
     public function showInCartPage(): bool
     {
+        if ($this->isMasterDisabled()) {
+            return false;
+        }
+
         return $this->isEnabled() && $this->boolSetting('gokwik_show_in_cart_page', true);
     }
 
     public function showInCheckout(): bool
     {
+        if ($this->isMasterDisabled()) {
+            return false;
+        }
+
         return $this->isEnabled() && $this->boolSetting('gokwik_show_in_checkout', true);
     }
 

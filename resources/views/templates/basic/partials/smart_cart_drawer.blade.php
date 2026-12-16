@@ -6,18 +6,20 @@
     $bogoDiscount = (float) ($summary['bogo_discount'] ?? 0);
     $total = (float) ($summary['total'] ?? 0);
     $bogoEnabled = (bool) ($summary['bogo_enabled'] ?? false);
+    $offerType = (string) ($summary['offerType'] ?? \App\Models\Setting::getValue('smart_cart_offer_type', 'bogo'));
     $buyQty = (int) ($summary['bogo_buy_qty'] ?? 3);
     $freeQty = (int) ($summary['bogo_free_qty'] ?? 1);
     $remaining = (int) ($summary['bogo_remaining'] ?? $buyQty);
-    $offerBadge = \App\Models\Setting::getValue('smart_cart_offer_badge', "PICK ANY {$buyQty} · {$freeQty} FREE");
+    $offerBadge = (string) ($summary['offerBadge'] ?? \App\Models\Setting::getValue('smart_cart_offer_badge', "PICK ANY {$buyQty} · {$freeQty} FREE"));
+    $promoCouponCode = trim((string) ($summary['couponCode'] ?? \App\Models\Setting::getValue('smart_cart_coupon_code', '')));
     $upsellEnabled = filter_var(\App\Models\Setting::getValue('smart_cart_upsell_enabled', true), FILTER_VALIDATE_BOOLEAN);
-    $upsellTitle = \App\Models\Setting::getValue('smart_cart_upsell_title', "Pick any {$buyQty} — the {$buyQty}rd one is FREE");
-    $gokwikEnabled = app(\App\Services\GoKwikService::class)->isEnabled();
+    $upsellTitle = (string) ($summary['upsellTitle'] ?? \App\Models\Setting::getValue('smart_cart_upsell_title', "Pick any {$buyQty} — the {$buyQty}rd one is FREE"));
+    $freeShipThreshold = (float) ($summary['freeShippingThreshold'] ?? \App\Models\Setting::getValue('free_shipping_threshold', 1499));
+    $showGoKwikInDrawer = app(\App\Services\GoKwikService::class)->showInCartDrawer();
 @endphp
 
 <div class="tsb-smart-cart d-flex flex-column h-100">
     @php
-        $freeShipThreshold = (float) \App\Models\Setting::getValue('free_shipping_threshold', 1499);
         $freeShipRemaining = max(0, $freeShipThreshold - $subtotal);
         $freeShipPct = min(100, $freeShipThreshold > 0 ? round(($subtotal / $freeShipThreshold) * 100) : 100);
     @endphp
@@ -46,10 +48,12 @@
                         <div class="fw-bold">You saved {{ showAmount($bogoDiscount) }} (FREE item applied)</div>
                     @else
                         <div class="small opacity-75">Add any {{ $remaining }} more</div>
-                        <div class="fw-bold">Your {{ $buyQty }}rd piece is FREE</div>
+                        <div class="fw-bold">Buy {{ $buyQty }}, Get {{ $freeQty }} FREE</div>
                     @endif
                 </div>
-                <span class="badge bg-white text-dark fw-semibold px-2 py-1" style="font-size: 10px;">{{ $offerBadge }}</span>
+                @if ($offerBadge !== '')
+                    <span class="badge bg-white text-dark fw-semibold px-2 py-1" style="font-size: 10px;">{{ $offerBadge }}</span>
+                @endif
             </div>
             <div class="d-flex align-items-center gap-1">
                 @for ($step = 1; $step <= $buyQty; $step++)
@@ -67,6 +71,22 @@
                     </div>
                 @endfor
             </div>
+        </div>
+    @endif
+
+    @if ($promoCouponCode !== '')
+        <div class="mx-3 mt-2 mb-1 px-3 py-2 rounded-2 d-flex align-items-center justify-content-between gap-2"
+             style="background: #fdf2f4; border: 1px dashed rgba(92, 15, 27, 0.35); font-size: 12px; color: #5c0f1b;">
+            <div class="d-flex align-items-center gap-2 text-truncate">
+                <i class="las la-tag"></i>
+                <span>@lang('Use code:') <strong class="font-monospace">{{ $promoCouponCode }}</strong></span>
+            </div>
+            <button type="button"
+                    class="btn btn-sm py-0 px-2 fw-semibold"
+                    style="background: #5c0f1b; color: #fff; font-size: 11px; border-radius: 4px;"
+                    onclick="(function(btn){navigator.clipboard?.writeText(@js($promoCouponCode)); const orig=btn.textContent; btn.textContent='Copied!'; setTimeout(()=>btn.textContent=orig, 1500);})(this)">
+                @lang('Copy')
+            </button>
         </div>
     @endif
 
@@ -107,7 +127,7 @@
         @if ($upsellEnabled && isset($upsells) && $upsells->isNotEmpty())
             <div class="tsb-you-might-like-panel d-none d-lg-flex flex-column" id="tsbYouMightLikePanel" style="position: fixed; right: 430px; top: 64px; bottom: 0; width: 220px; background: #ffffff; border-right: 1px solid rgba(0,0,0,0.08); border-top-left-radius: 10px; box-shadow: -8px 0 24px rgba(0,0,0,0.08); z-index: 1045; padding: 16px 14px; overflow-y: auto;">
                 <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                    <span class="fw-semibold text-dark" style="font-size: 14px;">@lang('You might like')</span>
+                    <span class="fw-semibold text-dark" style="font-size: 14px;">{{ $upsellTitle ?: __('You might like') }}</span>
                     <button type="button" onclick="document.getElementById('tsbYouMightLikePanel').style.display='none'" style="background: none; border: none; font-size: 16px; color: #52525b; cursor: pointer; padding: 0;">✕</button>
                 </div>
                 <div class="d-flex flex-column gap-3">
@@ -146,16 +166,15 @@
                 <a href="{{ route('cart.page') }}" class="btn flex-fill fw-semibold py-2 rounded-2" style="background: #f4f4f5; color: #18181b; border: 1px solid rgba(0,0,0,0.1); font-size: 13.5px;">
                     @lang('View Cart')
                 </a>
-                @if ($gokwikEnabled)
-                    <button type="button" onclick="window.tsbLaunchGoKwikCheckout(this)" class="btn flex-fill text-white fw-semibold py-2 rounded-2" style="background: #5c0f1b; font-size: 13.5px;">
-                        @lang('Checkout')
-                    </button>
-                @else
-                    <a href="{{ url('/checkout') }}" class="btn flex-fill text-white fw-semibold py-2 rounded-2" style="background: #5c0f1b; font-size: 13.5px;">
-                        @lang('Checkout')
-                    </a>
-                @endif
+                <a href="{{ route('checkout.index') }}" class="btn flex-fill text-white fw-semibold py-2 rounded-2" style="background: #5c0f1b; font-size: 13.5px;">
+                    @lang('Secure Checkout')
+                </a>
             </div>
+            @if ($showGoKwikInDrawer)
+                <button type="button" onclick="window.tsbLaunchGoKwikCheckout(this)" class="btn w-100 text-white fw-semibold py-2 rounded-2 mb-2" style="background: #18181b; font-size: 13px;">
+                    @lang('Express Checkout via GoKwik')
+                </button>
+            @endif
             <div class="text-center text-muted mt-1" style="font-size: 10.5px;">
                 UPI · Cards · COD Available · 100% Discreet Packaging
             </div>

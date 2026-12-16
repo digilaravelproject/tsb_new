@@ -34,10 +34,10 @@
                         </span>
                     @endif
                     @if ($node->is_featured)
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-plum-soft text-plum">Featured</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-plum-soft text-plum border border-plum/15">Featured</span>
                     @endif
                     @if ($node->feature_in_banner)
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800">Banner</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gold-soft text-amber-900 border border-gold/30">Banner</span>
                     @endif
                 </div>
                 <p class="text-xs text-ink-muted font-mono truncate">/{{ $node->slug }} &middot; {{ $node->products_count ?? 0 }} products</p>
@@ -47,19 +47,19 @@
         <div class="flex items-center gap-2 shrink-0">
             <button type="button"
                     onclick="setParentForNew({{ $node->id }})"
-                    class="px-2.5 py-1 rounded-lg border border-border-subtle text-xs font-semibold text-ink-muted hover:text-ink hover:bg-canvas cursor-pointer"
+                    class="px-2.5 py-1 rounded-lg border border-border-subtle text-xs font-semibold text-ink-muted hover:text-ink hover:bg-canvas cursor-pointer transition-colors"
                     title="Add subcategory under {{ $node->name }}">
                 + Sub
             </button>
             <button type="button"
                     onclick="openEditCategory({{ $node->id }}, @js($node->name), @js($node->slug), {{ $node->parent_id ?? 'null' }}, {{ $node->sort_order }}, {{ $node->is_featured ? 'true' : 'false' }}, {{ $node->feature_in_banner ? 'true' : 'false' }}, {{ $node->is_active ? 'true' : 'false' }}, @js($node->description ?? ''), @js($node->meta_title ?? ''), @js($node->meta_description ?? ''), @js($node->meta_keywords ?? ''), @js($node->image ? asset($node->image) : ''), @js($node->icon ? asset($node->icon) : ''), @js($node->header_banner ? asset($node->header_banner) : ''))"
-                    class="px-2.5 py-1 rounded-lg border border-border-subtle text-xs font-semibold text-plum hover:bg-plum-soft cursor-pointer">
+                    class="px-2.5 py-1 rounded-lg border border-border-subtle text-xs font-semibold text-plum hover:bg-plum-soft cursor-pointer transition-colors">
                 Edit
             </button>
             <form action="{{ route('admin.categories.destroy', $node->id) }}" method="POST" class="inline" onsubmit="return confirm('Delete category {{ $node->name }}?')">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="px-2.5 py-1 rounded-lg border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer">
+                <button type="submit" class="px-2.5 py-1 rounded-lg border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer transition-colors">
                     Delete
                 </button>
             </form>

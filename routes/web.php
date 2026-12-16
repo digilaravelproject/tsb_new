@@ -125,6 +125,7 @@ Route::controller(AuthController::class)->group(function () {
         Route::get('/orders/dispatched', fn () => app(AuthController::class)->orders('dispatched'))->name('orders.dispatched');
         Route::get('/orders/completed', fn () => app(AuthController::class)->orders('completed'))->name('orders.completed');
         Route::get('/orders/canceled', fn () => app(AuthController::class)->orders('canceled'))->name('orders.canceled');
+        Route::get('/reviews', fn () => redirect()->route('user.orders.all'))->name('review.index');
         Route::get('/profile-setting', 'profile')->name('profile.setting');
         Route::post('/profile-setting', 'updateProfile')->name('data.submit');
         Route::get('/change-password', 'changePassword')->name('change.password');

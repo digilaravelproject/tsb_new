@@ -1,13 +1,14 @@
 @extends('layouts.admin')
 
 @section('header-actions')
-    <a href="{{ route('admin.products.index') }}" class="text-xs font-medium text-ink-muted hover:text-ink">&larr; All Products</a>
+    <a href="{{ route('admin.products.index') }}" class="px-3.5 py-2 rounded-xl border border-border-subtle bg-surface text-xs font-semibold text-ink hover:border-plum/40 hover:text-plum hover:bg-plum-soft/40 transition-colors">&larr; All Products</a>
 @endsection
 
 @section('content')
-    <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-6">
+    <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-6 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
         <div class="border-b border-border-subtle pb-3">
-            <h2 class="text-base font-bold text-ink">Step by Step Guide</h2>
+            <h2 class="font-serif text-lg font-semibold text-ink">Step by Step Guide</h2>
+            <p class="text-xs text-ink-muted mt-0.5">Follow these steps to prepare and import your boutique catalog via CSV.</p>
         </div>
 
         <div class="divide-y divide-border-subtle space-y-5 text-sm">
@@ -72,7 +73,7 @@
                                class="w-full text-xs text-ink-muted file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-border-subtle file:text-xs file:font-semibold file:bg-white file:text-ink hover:file:bg-canvas cursor-pointer">
                     </div>
                     <button type="submit"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-plum hover:bg-plum-dark text-white text-xs font-semibold transition-colors cursor-pointer">
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-plum hover:bg-plum-dark text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs">
                         <span>&uarr; Upload File</span>
                     </button>
                 </form>

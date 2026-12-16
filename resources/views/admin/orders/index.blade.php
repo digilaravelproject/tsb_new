@@ -1,11 +1,11 @@
 @extends('layouts.admin')
 
 @section('content')
-    <div class="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p class="text-xs text-ink-muted tabular-nums">
-                Showing <strong class="text-ink">{{ $orders->total() }}</strong> {{ strtolower($pageTitle ?? 'orders') }}
-            </p>
+    <div class="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
+        <div class="px-6 py-4 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-gold-soft text-amber-900 border border-gold/30 tabular-nums self-start sm:self-auto">
+                Showing {{ $orders->total() }} {{ strtolower($pageTitle ?? 'orders') }}
+            </span>
             <form method="GET" class="flex items-center gap-2 w-full sm:w-80">
                 @if (request('status'))
                     <input type="hidden" name="status" value="{{ request('status') }}">
@@ -161,7 +161,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-5 py-12 text-center text-xs text-ink-muted">No orders found.</td>
+                            <td colspan="8" class="px-6 py-14 text-center">
+                                <div class="max-w-xs mx-auto space-y-1.5">
+                                    <p class="font-serif text-base font-semibold text-ink">No Orders Found</p>
+                                    <p class="text-xs text-ink-muted">No orders match this view or search query.</p>
+                                </div>
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -176,10 +181,10 @@
     </div>
 
     {{-- Order Tracking Modal --}}
-    <div id="order-tracking-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-        <div class="bg-surface border border-border-subtle rounded-2xl w-full max-w-md p-6 space-y-4">
+    <div id="order-tracking-modal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-surface border border-border-subtle rounded-2xl w-full max-w-md p-6 space-y-4 shadow-[0_12px_40px_-10px_rgba(35,24,28,0.25)]">
             <div class="flex items-center justify-between border-b border-border-subtle pb-3">
-                <h3 class="text-sm font-bold text-ink">Order Tracking &mdash; <span id="trk-order-num"></span></h3>
+                <h3 class="font-serif text-lg font-semibold text-ink">Order Tracking &mdash; <span id="trk-order-num"></span></h3>
                 <button type="button" onclick="document.getElementById('order-tracking-modal').classList.add('hidden')" class="text-xl text-ink-muted hover:text-ink cursor-pointer">&times;</button>
             </div>
 

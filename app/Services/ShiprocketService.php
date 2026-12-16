@@ -24,6 +24,10 @@ class ShiprocketService
 
     public function authenticate(): string
     {
+        if ($this->email === '' || $this->password === '') {
+            throw new \RuntimeException('Shiprocket credentials are not configured.');
+        }
+
         return Cache::remember('shiprocket_auth_token', now()->addHours(240), function () {
             $response = Http::timeout(15)->post("{$this->baseUrl}/auth/login", [
                 'email' => $this->email,
@@ -45,6 +49,10 @@ class ShiprocketService
         float $height = 10,
         float $weight = 0.5
     ): array {
+        if (! filter_var(Setting::getValue('shiprocket_enabled', false), FILTER_VALIDATE_BOOLEAN)) {
+            throw new \RuntimeException('Shiprocket integration is currently disabled.');
+        }
+
         $token = $this->authenticate();
         $addr = $order->shipping_address ?? [];
 

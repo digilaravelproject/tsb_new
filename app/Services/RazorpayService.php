@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\PaymentLog;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class RazorpayService
 {
@@ -22,9 +23,17 @@ class RazorpayService
 
     public function createOrder(Order $order): array
     {
+        if ($this->keyId === '' || $this->keySecret === '') {
+            throw new \RuntimeException('Razorpay credentials are not configured.');
+        }
+
         $amountPaise = (int) round((float) $order->total_amount * 100);
+        $idempotencyKey = (string) ($order->idempotency_key ?: $order->order_number);
 
         $response = Http::withBasicAuth($this->keyId, $this->keySecret)
+            ->withHeaders([
+                'X-Razorpay-Idempotency-Key' => $idempotencyKey,
+            ])
             ->timeout(15)
             ->post('https://api.razorpay.com/v1/orders', [
                 'amount' => $amountPaise,
@@ -64,7 +73,7 @@ class RazorpayService
             return false;
         }
 
-        $expected = hash_hmac('sha256', $razorpayOrderId . '|' . $razorpayPaymentId, $this->keySecret);
+        $expected = hash_hmac('sha256', "{$razorpayOrderId}|{$razorpayPaymentId}", $this->keySecret);
 
         return hash_equals($expected, $signature);
     }
@@ -112,6 +121,8 @@ class RazorpayService
                     'payment_status' => 'paid',
                     'order_status' => $order->order_status === 'pending' ? 'processing' : $order->order_status,
                 ]);
+
+                $this->autoPushToShiprocket($order);
             }
 
             PaymentLog::updateOrCreate(
@@ -142,6 +153,25 @@ class RazorpayService
                 'currency' => 'INR',
                 'status' => 'failed',
                 'payload' => $payload,
+            ]);
+        }
+    }
+
+    protected function autoPushToShiprocket(Order $order): void
+    {
+        $shiprocketEnabled = filter_var(Setting::getValue('shiprocket_enabled', false), FILTER_VALIDATE_BOOLEAN);
+        $autoPushEnabled = filter_var(Setting::getValue('shiprocket_auto_push', false), FILTER_VALIDATE_BOOLEAN);
+
+        if (! $shiprocketEnabled || ! $autoPushEnabled || $order->courier_order_id) {
+            return;
+        }
+
+        try {
+            app(ShiprocketService::class)->createOrder($order);
+        } catch (\Throwable $e) {
+            Log::warning('Shiprocket auto-push failed on Razorpay webhook', [
+                'order_number' => $order->order_number,
+                'error' => $e->getMessage(),
             ]);
         }
     }

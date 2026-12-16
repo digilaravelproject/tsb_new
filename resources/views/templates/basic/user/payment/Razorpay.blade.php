@@ -2,21 +2,28 @@
 @section('blade')
     <div class="card custom--card">
         <div class="card-body">
-            <h5 class="card-title">@lang('Razorpay')</h5>
-            <ul class="list-group list-group-flush text-center">
+            <h5 class="card-title">@lang('Razorpay Payment')</h5>
+            <ul class="list-group list-group-flush text-center mb-3">
                 <li class="list-group-item d-flex justify-content-between">
-                    @lang('You have to pay '):
-                    <span>{{ showAmount($deposit->final_amount) }} {{ __($deposit->method_currency) }}</span>
+                    @lang('Order Number'):
+                    <span>#{{ $order->order_number }}</span>
                 </li>
                 <li class="list-group-item d-flex justify-content-between">
-                    @lang('You will get '):
-                    <span>{{ showAmount($deposit->amount) }} {{ __(gs('cur_text')) }}</span>
+                    @lang('Amount to Pay'):
+                    <span>{{ gs('cur_sym') }}{{ showAmount($order->total_amount, currencyFormat: false) }}</span>
                 </li>
             </ul>
-            <form action="{{ $data->url }}" method="{{ $data->method }}">
-                <input type="hidden" custom="{{ $data->custom }}" name="hidden">
-                <script src="{{ $data->checkout_js }}" @foreach ($data->val as $key => $value)
-            data-{{ $key }}="{{ $value }}" @endforeach></script>
+            <form action="{{ route('checkout.razorpay.verify') }}" method="POST">
+                @csrf
+                <input type="hidden" name="order_number" value="{{ $order->order_number }}">
+                <script src="https://checkout.razorpay.com/v1/checkout.js"
+                        data-key="{{ $razorpay['key_id'] ?? '' }}"
+                        data-amount="{{ $razorpay['amount'] ?? 0 }}"
+                        data-currency="{{ $razorpay['currency'] ?? 'INR' }}"
+                        data-order_id="{{ $razorpay['order_id'] ?? '' }}"
+                        data-name="{{ gs('site_name') }}"
+                        data-description="Order #{{ $order->order_number }}"
+                        data-theme.color="#78051F"></script>
             </form>
         </div>
     </div>

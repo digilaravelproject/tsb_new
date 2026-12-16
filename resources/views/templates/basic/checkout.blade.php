@@ -1,0 +1,819 @@
+@extends('Template::layouts.master')
+
+@push('style')
+    <style>
+        .tsb-checkout-wrap {
+            background: linear-gradient(180deg, #FFF5F3 0%, #ffffff 45%);
+            min-height: 75vh;
+            padding: 48px 0 72px;
+        }
+
+        .tsb-checkout-header {
+            border-bottom: 1px solid rgba(120, 5, 31, 0.12);
+            padding-bottom: 20px;
+            margin-bottom: 32px;
+        }
+
+        .tsb-checkout-title {
+            font-family: 'Cormorant', serif;
+            font-size: clamp(1.9rem, 3vw, 2.5rem);
+            font-weight: 600;
+            color: #590018;
+            letter-spacing: 0.01em;
+            margin: 0;
+        }
+
+        .tsb-checkout-subtitle {
+            color: #6b4b53;
+            font-size: 0.92rem;
+            margin: 4px 0 0;
+        }
+
+        .tsb-guest-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #FFF5F3;
+            border: 1px solid rgba(212, 161, 62, 0.55);
+            color: #590018;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 999px;
+        }
+
+        .tsb-card {
+            background: #ffffff;
+            border: 1px solid rgba(120, 5, 31, 0.12);
+            border-radius: 16px;
+            box-shadow: 0 10px 32px rgba(89, 0, 24, 0.05);
+            padding: 26px;
+        }
+
+        .tsb-card + .tsb-card {
+            margin-top: 22px;
+        }
+
+        .tsb-section-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Cormorant', serif;
+            font-size: 1.45rem;
+            font-weight: 600;
+            color: #590018;
+            margin-bottom: 18px;
+        }
+
+        .tsb-section-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #78051F;
+            color: #ffffff;
+            font-family: 'Jost', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tsb-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #4a232d;
+            margin-bottom: 6px;
+        }
+
+        .tsb-input {
+            border: 1px solid rgba(120, 5, 31, 0.2);
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 0.94rem;
+            color: #2c1218;
+            background: #fffdfb;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .tsb-input:focus {
+            border-color: #78051F;
+            box-shadow: 0 0 0 3px rgba(120, 5, 31, 0.1);
+            background: #ffffff;
+            outline: none;
+        }
+
+        .tsb-option-card {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 18px;
+            border: 1.5px solid rgba(120, 5, 31, 0.16);
+            border-radius: 12px;
+            cursor: pointer;
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .tsb-option-card:hover {
+            border-color: #78051F;
+            background: #FFF5F3;
+        }
+
+        .tsb-option-card.is-selected {
+            border-color: #78051F;
+            background: #FFF5F3;
+            box-shadow: 0 4px 16px rgba(120, 5, 31, 0.08);
+        }
+
+        .tsb-option-card input[type="radio"] {
+            accent-color: #78051F;
+            margin-top: 4px;
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+        }
+
+        .tsb-badge-gold {
+            display: inline-block;
+            background: rgba(212, 161, 62, 0.18);
+            color: #7a540b;
+            border: 1px solid rgba(212, 161, 62, 0.45);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+
+        .tsb-summary-sticky {
+            position: sticky;
+            top: 24px;
+        }
+
+        .tsb-item-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(120, 5, 31, 0.08);
+        }
+
+        .tsb-item-row:last-child {
+            border-bottom: none;
+        }
+
+        .tsb-item-thumb {
+            width: 58px;
+            height: 58px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid rgba(120, 5, 31, 0.1);
+            flex-shrink: 0;
+        }
+
+        .tsb-coupon-box {
+            display: flex;
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .tsb-btn-outline {
+            border: 1.5px solid #78051F;
+            color: #78051F;
+            background: transparent;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.86rem;
+            padding: 0 18px;
+            transition: all 0.2s;
+        }
+
+        .tsb-btn-outline:hover {
+            background: #78051F;
+            color: #ffffff;
+        }
+
+        .tsb-btn-primary {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 15px 22px;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: #ffffff;
+            background: linear-gradient(135deg, #78051F 0%, #590018 100%);
+            box-shadow: 0 8px 22px rgba(89, 0, 24, 0.24);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+        }
+
+        .tsb-btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(89, 0, 24, 0.3);
+            color: #ffffff;
+        }
+
+        .tsb-btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .tsb-totals-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.93rem;
+            color: #4a232d;
+            margin-bottom: 8px;
+        }
+
+        .tsb-totals-grand {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: #590018;
+            padding-top: 12px;
+            margin-top: 10px;
+            border-top: 1.5px solid rgba(120, 5, 31, 0.15);
+        }
+
+        .tsb-trust-strip {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px dashed rgba(120, 5, 31, 0.15);
+            font-size: 0.78rem;
+            color: #6b4b53;
+        }
+
+        .tsb-trust-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tsb-trust-item i {
+            color: #D4A13E;
+            font-size: 1rem;
+        }
+    </style>
+@endpush
+
+@section('content')
+    @php
+        $currencySymbol = gs()->cur_sym;
+        $defaultPayment = $razorpayEnabled ? 'razorpay' : ($codEnabled ? 'cod' : '');
+    @endphp
+
+    <section class="tsb-checkout-wrap">
+        <div class="container">
+            <div class="tsb-checkout-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <h1 class="tsb-checkout-title">@lang('Express Checkout')</h1>
+                    <p class="tsb-checkout-subtitle">@lang('Discreetly packed, securely delivered across India.')</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    @guest
+                        <span class="tsb-guest-pill">
+                            <i class="las la-user-shield"></i> @lang('Guest Checkout Enabled')
+                        </span>
+                        <a href="{{ route('user.login') }}" class="text-decoration-underline small" style="color: #78051F;">
+                            @lang('Have an account? Sign in')
+                        </a>
+                    @else
+                        <span class="tsb-guest-pill">
+                            <i class="las la-check-circle"></i> @lang('Signed in as') {{ auth()->user()->name ?? auth()->user()->email }}
+                        </span>
+                    @endguest
+                </div>
+            </div>
+
+            <div id="checkoutErrorAlert" class="alert alert-danger d-none rounded-3 mb-4" role="alert"></div>
+
+            <form id="singlePageCheckoutForm" novalidate>
+                @csrf
+                <input type="hidden" name="idempotency_key" id="idempotencyKeyInput" value="{{ $idempotencyKey }}">
+
+                <div class="row g-4">
+                    {{-- Left Column: Shipping + Payment --}}
+                    <div class="col-lg-7">
+                        <div class="tsb-card">
+                            <h2 class="tsb-section-heading">
+                                <span class="tsb-section-num">1</span>
+                                <span>@lang('Contact & Delivery Details')</span>
+                            </h2>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="checkoutName" class="tsb-label">@lang('Full Name') <span class="text-danger">*</span></label>
+                                    <input type="text" id="checkoutName" name="name" class="form-control tsb-input"
+                                           value="{{ old('name', $prefill['name']) }}" placeholder="@lang('e.g. Ananya Sharma')" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="checkoutMobile" class="tsb-label">@lang('Mobile Number') <span class="text-danger">*</span></label>
+                                    <input type="tel" id="checkoutMobile" name="mobile" class="form-control tsb-input"
+                                           value="{{ old('mobile', $prefill['mobile']) }}" placeholder="@lang('10-digit mobile number')" required>
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="checkoutEmail" class="tsb-label">@lang('Email Address') <span class="text-muted fw-normal">(@lang('Optional — for order updates'))</span></label>
+                                    <input type="email" id="checkoutEmail" name="email" class="form-control tsb-input"
+                                           value="{{ old('email', $prefill['email']) }}" placeholder="@lang('you@example.com')">
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="checkoutAddress" class="tsb-label">@lang('Full Address (House / Street / Landmark)') <span class="text-danger">*</span></label>
+                                    <textarea id="checkoutAddress" name="address" rows="2" class="form-control tsb-input"
+                                              placeholder="@lang('Flat / House No., Building, Street, Area')" required>{{ old('address', $prefill['address']) }}</textarea>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="checkoutCity" class="tsb-label">@lang('City') <span class="text-danger">*</span></label>
+                                    <input type="text" id="checkoutCity" name="city" class="form-control tsb-input"
+                                           value="{{ old('city', $prefill['city']) }}" placeholder="@lang('City')" required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="checkoutState" class="tsb-label">@lang('State') <span class="text-danger">*</span></label>
+                                    <input type="text" id="checkoutState" name="state" class="form-control tsb-input"
+                                           value="{{ old('state', $prefill['state']) }}" placeholder="@lang('State')" required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="checkoutZip" class="tsb-label">@lang('Pincode') <span class="text-danger">*</span></label>
+                                    <input type="text" id="checkoutZip" name="zip" class="form-control tsb-input"
+                                           value="{{ old('zip', $prefill['zip']) }}" placeholder="@lang('6-digit Pincode')" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if ($shippingMethods->isNotEmpty())
+                            <div class="tsb-card">
+                                <h2 class="tsb-section-heading">
+                                    <span class="tsb-section-num">2</span>
+                                    <span>@lang('Delivery Method')</span>
+                                </h2>
+
+                                <div class="d-flex flex-column gap-2">
+                                    @foreach ($shippingMethods as $method)
+                                        @php
+                                            $methodCharge = $method->calculateCharge($subtotal);
+                                            $isSelected = $selectedShippingMethod && $selectedShippingMethod->id === $method->id;
+                                        @endphp
+                                        <label class="tsb-option-card shipping-method-card {{ $isSelected ? 'is-selected' : '' }}">
+                                            <input type="radio" name="shipping_method_id" value="{{ $method->id }}"
+                                                   data-charge="{{ $methodCharge }}" {{ $isSelected ? 'checked' : '' }}>
+                                            <div class="flex-grow-1 d-flex justify-content-between align-items-center gap-2">
+                                                <div>
+                                                    <div class="fw-semibold" style="color: #590018;">{{ $method->name }}</div>
+                                                    @if (!empty($method->description))
+                                                        <div class="small text-muted">{{ $method->description }}</div>
+                                                    @endif
+                                                </div>
+                                                <div class="fw-semibold" style="color: #78051F;">
+                                                    {{ $methodCharge > 0 ? $currencySymbol . number_format($methodCharge, 2) : __('Free') }}
+                                                </div>
+                                            </div>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
+                        <div class="tsb-card">
+                            <h2 class="tsb-section-heading">
+                                <span class="tsb-section-num">{{ $shippingMethods->isNotEmpty() ? '3' : '2' }}</span>
+                                <span>@lang('Payment Method')</span>
+                            </h2>
+
+                            @if (! $razorpayEnabled && ! $codEnabled)
+                                <div class="alert alert-warning mb-0">
+                                    @lang('No payment methods are currently enabled. Please contact support.')
+                                </div>
+                            @else
+                                <div class="d-flex flex-column gap-3">
+                                    @if ($razorpayEnabled)
+                                        <label class="tsb-option-card payment-method-card {{ $defaultPayment === 'razorpay' ? 'is-selected' : '' }}">
+                                            <input type="radio" name="payment_method" value="razorpay" {{ $defaultPayment === 'razorpay' ? 'checked' : '' }}>
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                                    <span class="fw-semibold" style="color: #590018;">@lang('Pay Online via Razorpay')</span>
+                                                    <span class="tsb-badge-gold">@lang('UPI • Cards • NetBanking • Wallets')</span>
+                                                </div>
+                                                <p class="small text-muted mb-0 mt-1">
+                                                    @lang('Instant confirmation with 256-bit encrypted checkout.')
+                                                </p>
+                                            </div>
+                                        </label>
+                                    @endif
+
+                                    @if ($codEnabled)
+                                        <label class="tsb-option-card payment-method-card {{ $defaultPayment === 'cod' ? 'is-selected' : '' }}">
+                                            <input type="radio" name="payment_method" value="cod" {{ $defaultPayment === 'cod' ? 'checked' : '' }}>
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                                    <span class="fw-semibold" style="color: #590018;">@lang('Cash on Delivery (COD)')</span>
+                                                    <span class="tsb-badge-gold">@lang('Pay at Doorstep')</span>
+                                                </div>
+                                                <p class="small text-muted mb-0 mt-1">
+                                                    @lang('Pay in cash or UPI when your discreet parcel arrives.')
+                                                </p>
+                                            </div>
+                                        </label>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+
+                    {{-- Right Column: Sticky Order Summary --}}
+                    <div class="col-lg-5">
+                        <div class="tsb-card tsb-summary-sticky">
+                            <h2 class="tsb-section-heading mb-3">
+                                <span>@lang('Order Summary')</span>
+                                <span class="ms-auto small fw-normal text-muted">({{ $cartItems->sum('quantity') }} @lang('items'))</span>
+                            </h2>
+
+                            <div class="mb-3" style="max-height: 280px; overflow-y: auto;">
+                                @foreach ($cartItems as $item)
+                                    <div class="tsb-item-row">
+                                        <img src="{{ getImage($item->product->main_image) }}" alt="{{ $item->product->name }}" class="tsb-item-thumb">
+                                        <div class="flex-grow-1 min-w-0">
+                                            <div class="fw-semibold text-truncate" style="color: #2c1218; font-size: 0.92rem;">
+                                                {{ $item->product->name }}
+                                            </div>
+                                            <div class="small text-muted">
+                                                @if ($item->productVariant)
+                                                    {{ $item->productVariant->name }} ·
+                                                @endif
+                                                @lang('Qty'): {{ $item->quantity }}
+                                            </div>
+                                        </div>
+                                        <div class="fw-semibold" style="color: #590018; font-size: 0.92rem;">
+                                            {{ $currencySymbol }}{{ number_format($item->lineTotal(), 2) }}
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            {{-- Coupon Code Box --}}
+                            <div class="border-top border-bottom py-3 my-3" style="border-color: rgba(120, 5, 31, 0.1) !important;">
+                                <div id="couponAppliedBadge" class="d-flex align-items-center justify-content-between {{ $couponCode ? '' : 'd-none' }}">
+                                    <span class="small fw-semibold" style="color: #590018;">
+                                        <i class="las la-tag" style="color: #D4A13E;"></i>
+                                        @lang('Coupon'): <strong id="appliedCouponCode">{{ $couponCode }}</strong>
+                                    </span>
+                                    <button type="button" id="removeCouponBtn" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">
+                                        @lang('Remove')
+                                    </button>
+                                </div>
+
+                                <div id="couponInputGroup" class="tsb-coupon-box my-0 {{ $couponCode ? 'd-none' : '' }}">
+                                    <input type="text" id="couponCodeInput" class="form-control tsb-input" placeholder="@lang('Have a coupon code?')">
+                                    <button type="button" id="applyCouponBtn" class="tsb-btn-outline">@lang('Apply')</button>
+                                </div>
+                                <div id="couponMessage" class="small mt-2 d-none"></div>
+                            </div>
+
+                            {{-- Price Breakdown --}}
+                            <div>
+                                <div class="tsb-totals-row">
+                                    <span>@lang('Subtotal')</span>
+                                    <span id="summarySubtotal">{{ $currencySymbol }}{{ number_format($subtotal, 2) }}</span>
+                                </div>
+                                <div class="tsb-totals-row {{ $discount > 0 ? '' : 'd-none' }}" id="summaryDiscountRow" style="color: #157347;">
+                                    <span>@lang('Discount')</span>
+                                    <span id="summaryDiscount">-{{ $currencySymbol }}{{ number_format($discount, 2) }}</span>
+                                </div>
+                                <div class="tsb-totals-row">
+                                    <span>@lang('Shipping')</span>
+                                    <span id="summaryShipping">
+                                        {{ $shippingCharge > 0 ? $currencySymbol . number_format($shippingCharge, 2) : __('Free') }}
+                                    </span>
+                                </div>
+                                <div class="tsb-totals-grand">
+                                    <span>@lang('Total')</span>
+                                    <span id="summaryGrandTotal">{{ $currencySymbol }}{{ number_format($grandTotal, 2) }}</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                <button type="submit" id="placeOrderBtn" class="tsb-btn-primary" @disabled(!$razorpayEnabled && !$codEnabled)>
+                                    <span id="placeOrderBtnText">
+                                        @if ($defaultPayment === 'razorpay')
+                                            @lang('Pay Securely') {{ $currencySymbol }}{{ number_format($grandTotal, 2) }}
+                                        @else
+                                            @lang('Place COD Order') {{ $currencySymbol }}{{ number_format($grandTotal, 2) }}
+                                        @endif
+                                    </span>
+                                </button>
+                            </div>
+
+                            <div class="tsb-trust-strip">
+                                <div class="tsb-trust-item">
+                                    <i class="las la-box"></i>
+                                    <span>@lang('100% Discreet Packaging')</span>
+                                </div>
+                                <div class="tsb-trust-item">
+                                    <i class="las la-lock"></i>
+                                    <span>@lang('SSL Encrypted Checkout')</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+@endsection
+
+@push('script')
+    @if ($razorpayEnabled)
+        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    @endif
+    <script>
+        (function() {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const currencySym = @json($currencySymbol);
+            let currentSubtotal = {{ (float) $subtotal }};
+            let currentDiscount = {{ (float) $discount }};
+            const baseBogoDiscount = {{ (float) ($bogoDiscount ?? 0) }};
+            let currentShipping = {{ (float) $shippingCharge }};
+
+            const form = document.getElementById('singlePageCheckoutForm');
+            const errorAlert = document.getElementById('checkoutErrorAlert');
+            const placeOrderBtn = document.getElementById('placeOrderBtn');
+            const placeOrderBtnText = document.getElementById('placeOrderBtnText');
+
+            function formatMoney(val) {
+                return currencySym + Number(val || 0).toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            function getGrandTotal() {
+                return Math.max(0, currentSubtotal - currentDiscount) + currentShipping;
+            }
+
+            function refreshTotalsUI() {
+                const grandTotal = getGrandTotal();
+                const discountRow = document.getElementById('summaryDiscountRow');
+                const discountEl = document.getElementById('summaryDiscount');
+                const shippingEl = document.getElementById('summaryShipping');
+                const grandTotalEl = document.getElementById('summaryGrandTotal');
+
+                if (currentDiscount > 0) {
+                    discountRow.classList.remove('d-none');
+                    discountEl.textContent = '-' + formatMoney(currentDiscount);
+                } else {
+                    discountRow.classList.add('d-none');
+                }
+
+                shippingEl.textContent = currentShipping > 0 ? formatMoney(currentShipping) : 'Free';
+                grandTotalEl.textContent = formatMoney(grandTotal);
+
+                const selectedPayment = document.querySelector('input[name="payment_method"]:checked')?.value;
+                if (selectedPayment === 'razorpay') {
+                    placeOrderBtnText.textContent = 'Pay Securely ' + formatMoney(grandTotal);
+                } else {
+                    placeOrderBtnText.textContent = 'Place COD Order ' + formatMoney(grandTotal);
+                }
+            }
+
+            function showError(msg) {
+                errorAlert.textContent = msg;
+                errorAlert.classList.remove('d-none');
+                errorAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            function clearError() {
+                errorAlert.classList.add('d-none');
+                errorAlert.textContent = '';
+            }
+
+            function setButtonLoading(loading, label) {
+                placeOrderBtn.disabled = loading;
+                if (label) {
+                    placeOrderBtnText.textContent = label;
+                } else {
+                    refreshTotalsUI();
+                }
+            }
+
+            // Radio card active styling
+            document.querySelectorAll('input[name="payment_method"]').forEach((radio) => {
+                radio.addEventListener('change', () => {
+                    document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('is-selected'));
+                    radio.closest('.payment-method-card')?.classList.add('is-selected');
+                    refreshTotalsUI();
+                });
+            });
+
+            document.querySelectorAll('input[name="shipping_method_id"]').forEach((radio) => {
+                radio.addEventListener('change', () => {
+                    document.querySelectorAll('.shipping-method-card').forEach(c => c.classList.remove('is-selected'));
+                    radio.closest('.shipping-method-card')?.classList.add('is-selected');
+                    currentShipping = parseFloat(radio.dataset.charge || '0');
+                    refreshTotalsUI();
+                });
+            });
+
+            // Coupon Apply / Remove
+            const applyCouponBtn = document.getElementById('applyCouponBtn');
+            const removeCouponBtn = document.getElementById('removeCouponBtn');
+            const couponInput = document.getElementById('couponCodeInput');
+            const couponMessage = document.getElementById('couponMessage');
+            const couponAppliedBadge = document.getElementById('couponAppliedBadge');
+            const couponInputGroup = document.getElementById('couponInputGroup');
+            const appliedCouponCodeEl = document.getElementById('appliedCouponCode');
+
+            function showCouponMsg(text, isSuccess) {
+                couponMessage.textContent = text;
+                couponMessage.className = 'small mt-2 ' + (isSuccess ? 'text-success' : 'text-danger');
+                couponMessage.classList.remove('d-none');
+            }
+
+            applyCouponBtn?.addEventListener('click', async () => {
+                const code = (couponInput.value || '').trim();
+                if (!code) {
+                    showCouponMsg('Please enter a coupon code.', false);
+                    return;
+                }
+
+                applyCouponBtn.disabled = true;
+                try {
+                    const res = await fetch(@json(route('cart.coupon.apply')), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify({ coupon_code: code })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.status) {
+                        const errMsg = data.message || Object.values(data.errors || {})[0]?.[0] || 'Invalid coupon code.';
+                        showCouponMsg(errMsg, false);
+                    } else {
+                        currentDiscount = parseFloat(data.discount || 0);
+                        appliedCouponCodeEl.textContent = code.toUpperCase();
+                        couponAppliedBadge.classList.remove('d-none');
+                        couponInputGroup.classList.add('d-none');
+                        showCouponMsg(data.message || 'Coupon applied!', true);
+                        refreshTotalsUI();
+                    }
+                } catch (err) {
+                    showCouponMsg('Unable to apply coupon right now.', false);
+                } finally {
+                    applyCouponBtn.disabled = false;
+                }
+            });
+
+            removeCouponBtn?.addEventListener('click', async () => {
+                removeCouponBtn.disabled = true;
+                try {
+                    const res = await fetch(@json(route('cart.coupon.remove')), {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        }
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.status) {
+                        currentDiscount = baseBogoDiscount;
+                        couponInput.value = '';
+                        couponAppliedBadge.classList.add('d-none');
+                        couponInputGroup.classList.remove('d-none');
+                        showCouponMsg(data.message || 'Coupon removed.', true);
+                        refreshTotalsUI();
+                    }
+                } catch (err) {
+                    showCouponMsg('Unable to remove coupon.', false);
+                } finally {
+                    removeCouponBtn.disabled = false;
+                }
+            });
+
+            // Place Order + Razorpay Modal Flow
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearError();
+
+                const formData = new FormData(form);
+                const payload = Object.fromEntries(formData.entries());
+
+                if (!payload.name || !payload.mobile || !payload.address || !payload.city || !payload.state || !payload.zip) {
+                    showError('Please fill in all required contact and delivery fields.');
+                    return;
+                }
+
+                setButtonLoading(true, 'Processing Order...');
+
+                try {
+                    const response = await fetch(@json(route('checkout.place')), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.status) {
+                        const validationMsg = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                        showError(validationMsg || data.message || 'Could not place your order. Please check your details.');
+                        setButtonLoading(false);
+                        return;
+                    }
+
+                    // COD or already completed order
+                    if (data.redirect) {
+                        window.location.href = data.redirect;
+                        return;
+                    }
+
+                    // Razorpay Modal
+                    if (data.razorpay && typeof Razorpay !== 'undefined') {
+                        const rzpOptions = {
+                            key: data.razorpay.key_id,
+                            amount: data.razorpay.amount,
+                            currency: data.razorpay.currency || 'INR',
+                            name: @json(gs()->site_name),
+                            description: 'Order #' + data.order_number,
+                            order_id: data.razorpay.razorpay_order_id,
+                            prefill: {
+                                name: payload.name || '',
+                                email: payload.email || '',
+                                contact: payload.mobile || ''
+                            },
+                            theme: {
+                                color: '#78051F'
+                            },
+                            modal: {
+                                ondismiss: function() {
+                                    setButtonLoading(false);
+                                }
+                            },
+                            handler: async function(rzpResponse) {
+                                setButtonLoading(true, 'Verifying Payment...');
+                                try {
+                                    const verifyRes = await fetch(@json(route('checkout.razorpay.verify')), {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'Accept': 'application/json',
+                                            'X-CSRF-TOKEN': csrfToken
+                                        },
+                                        body: JSON.stringify({
+                                            order_number: data.order_number,
+                                            razorpay_order_id: rzpResponse.razorpay_order_id,
+                                            razorpay_payment_id: rzpResponse.razorpay_payment_id,
+                                            razorpay_signature: rzpResponse.razorpay_signature
+                                        })
+                                    });
+                                    const verifyData = await verifyRes.json();
+                                    if (verifyRes.ok && verifyData.status && verifyData.redirect) {
+                                        window.location.href = verifyData.redirect;
+                                    } else {
+                                        showError(verifyData.message || 'Payment verification failed. Please contact support.');
+                                        setButtonLoading(false);
+                                    }
+                                } catch (verifyErr) {
+                                    showError('Network error while verifying payment. Please contact support.');
+                                    setButtonLoading(false);
+                                }
+                            }
+                        };
+
+                        const rzp = new Razorpay(rzpOptions);
+                        rzp.on('payment.failed', function(failResp) {
+                            showError(failResp?.error?.description || 'Payment failed. You can try again.');
+                            setButtonLoading(false);
+                        });
+                        rzp.open();
+                        return;
+                    }
+
+                    showError('Razorpay SDK failed to load. Please refresh and try again.');
+                    setButtonLoading(false);
+                } catch (err) {
+                    showError('Something went wrong while placing your order. Please try again.');
+                    setButtonLoading(false);
+                }
+            });
+        })();
+    </script>
+@endpush

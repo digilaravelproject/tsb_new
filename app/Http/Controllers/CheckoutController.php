@@ -5,15 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaymentLog;
+use App\Models\Setting;
 use App\Models\ShippingMethod;
 use App\Services\CartService;
 use App\Services\GoKwikService;
 use App\Services\RazorpayService;
+use App\Services\ShiprocketService;
 use App\Services\SmsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
@@ -23,11 +27,71 @@ class CheckoutController extends Controller
         protected RazorpayService $razorpayService,
         protected GoKwikService $goKwikService,
         protected SmsService $smsService,
+        protected ShiprocketService $shiprocketService,
     ) {}
 
     public function index(): View|RedirectResponse
     {
-        return $this->shippingInfo();
+        $guestCheckoutEnabled = filter_var(Setting::getValue('guest_checkout', true), FILTER_VALIDATE_BOOLEAN);
+        if (! $guestCheckoutEnabled && ! auth()->check()) {
+            return redirect()->route('user.login')->with('error', 'Please sign in to proceed with checkout.');
+        }
+
+        $summary = $this->cartService->getSummary();
+        if ($summary['items']->isEmpty()) {
+            return redirect()->route('cart.page')->with('error', 'Your cart is empty.');
+        }
+
+        $shippingMethods = ShippingMethod::active()->get();
+        $selectedShippingMethod = ShippingMethod::active()->find(session('checkout_shipping_method_id'))
+            ?? $shippingMethods->first();
+        $shippingCharge = $selectedShippingMethod
+            ? $selectedShippingMethod->calculateCharge($summary['subtotal'])
+            : 0.0;
+
+        $razorpayEnabled = filter_var(Setting::getValue('razorpay_enabled', false), FILTER_VALIDATE_BOOLEAN);
+        $codSetting = Setting::getValue('cod', Setting::getValue('cod_enabled', true));
+        $codEnabled = filter_var($codSetting, FILTER_VALIDATE_BOOLEAN);
+
+        $user = auth()->user();
+        $savedAddr = session('checkout_shipping_address', []);
+        if (empty($savedAddr) && $user && ! empty($user->default_shipping_address)) {
+            $savedAddr = is_array($user->default_shipping_address)
+                ? $user->default_shipping_address
+                : (array) $user->default_shipping_address;
+        }
+
+        $prefillName = trim(($savedAddr['firstname'] ?? '') . ' ' . ($savedAddr['lastname'] ?? ''));
+        if ($prefillName === '' && $user) {
+            $prefillName = trim((string) ($user->name ?? (($user->firstname ?? '') . ' ' . ($user->lastname ?? ''))));
+        }
+
+        return view('templates.basic.checkout', [
+            'pageTitle' => 'Secure Checkout',
+            'cartItems' => $summary['items'],
+            'subtotal' => $summary['subtotal'],
+            'discount' => $summary['discount'],
+            'bogoDiscount' => $summary['bogo_discount'] ?? 0,
+            'couponCode' => $summary['coupon_code'] ?? null,
+            'total' => $summary['total'],
+            'shippingMethods' => $shippingMethods,
+            'selectedShippingMethod' => $selectedShippingMethod,
+            'shippingCharge' => $shippingCharge,
+            'grandTotal' => round($summary['total'] + $shippingCharge, 2),
+            'razorpayEnabled' => $razorpayEnabled,
+            'codEnabled' => $codEnabled,
+            'idempotencyKey' => (string) Str::uuid(),
+            'prefill' => [
+                'name' => $prefillName,
+                'mobile' => $savedAddr['mobile'] ?? $user?->mobile ?? '',
+                'email' => $savedAddr['email'] ?? $user?->email ?? '',
+                'address' => $savedAddr['address'] ?? '',
+                'city' => $savedAddr['city'] ?? '',
+                'state' => $savedAddr['state'] ?? '',
+                'zip' => $savedAddr['zip'] ?? '',
+                'country' => $savedAddr['country'] ?? 'India',
+            ],
+        ]);
     }
 
     public function shippingInfo(): View|RedirectResponse
@@ -138,6 +202,23 @@ class CheckoutController extends Controller
 
     public function placeOrder(Request $request): JsonResponse|RedirectResponse|View
     {
+        $guestCheckoutEnabled = filter_var(Setting::getValue('guest_checkout', true), FILTER_VALIDATE_BOOLEAN);
+        if (! $guestCheckoutEnabled && ! auth()->check()) {
+            if ($request->expectsJson()) {
+                return response()->json(['status' => false, 'message' => 'Please sign in to place your order.'], 401);
+            }
+
+            return redirect()->route('user.login')->with('error', 'Please sign in to proceed with checkout.');
+        }
+
+        $idempotencyKey = trim((string) $request->input('idempotency_key', ''));
+        if ($idempotencyKey !== '') {
+            $existingOrder = Order::where('idempotency_key', $idempotencyKey)->first();
+            if ($existingOrder) {
+                return $this->respondForExistingOrder($request, $existingOrder);
+            }
+        }
+
         $summary = $this->cartService->getSummary();
         if ($summary['items']->isEmpty()) {
             if ($request->expectsJson()) {
@@ -148,9 +229,10 @@ class CheckoutController extends Controller
         }
 
         $addr = session('checkout_shipping_address', []);
-        if (empty($addr) || $request->has('address')) {
-            $addr = $request->validate([
-                'firstname' => ['required', 'string', 'max:80'],
+        if (empty($addr) || $request->has('address') || $request->has('name')) {
+            $validated = $request->validate([
+                'name' => ['required_without:firstname', 'nullable', 'string', 'max:160'],
+                'firstname' => ['required_without:name', 'nullable', 'string', 'max:80'],
                 'lastname' => ['nullable', 'string', 'max:80'],
                 'email' => ['nullable', 'email', 'max:150'],
                 'mobile' => ['required', 'string', 'max:20'],
@@ -159,13 +241,33 @@ class CheckoutController extends Controller
                 'state' => ['required', 'string', 'max:100'],
                 'zip' => ['required', 'string', 'max:20'],
                 'country' => ['nullable', 'string', 'max:80'],
+                'idempotency_key' => ['nullable', 'string', 'max:100'],
             ]);
-            $addr['country'] = $addr['country'] ?: 'India';
+
+            if (! empty($validated['name']) && empty($validated['firstname'])) {
+                $parts = preg_split('/\s+/', trim($validated['name']), 2);
+                $validated['firstname'] = $parts[0] ?? 'Guest';
+                $validated['lastname'] = $parts[1] ?? '';
+            }
+
+            $validated['country'] = ! empty($validated['country']) ? $validated['country'] : 'India';
+            $addr = $validated;
         }
 
-        $paymentMethod = $request->input('payment_method', 'cod');
+        $razorpayEnabled = filter_var(Setting::getValue('razorpay_enabled', false), FILTER_VALIDATE_BOOLEAN);
+        $codEnabled = filter_var(Setting::getValue('cod', Setting::getValue('cod_enabled', true)), FILTER_VALIDATE_BOOLEAN);
+
+        $defaultMethod = $razorpayEnabled ? 'razorpay' : 'cod';
+        $paymentMethod = $request->input('payment_method', $defaultMethod);
         if (! in_array($paymentMethod, ['razorpay', 'cod', 'gokwik'], true)) {
-            $paymentMethod = 'cod';
+            $paymentMethod = $defaultMethod;
+        }
+
+        if ($paymentMethod === 'razorpay' && ! $razorpayEnabled) {
+            return $this->paymentErrorResponse($request, 'Razorpay payment is currently unavailable.');
+        }
+        if ($paymentMethod === 'cod' && ! $codEnabled) {
+            return $this->paymentErrorResponse($request, 'Cash on Delivery is currently unavailable.');
         }
 
         $shippingMethodId = $request->input('shipping_method_id') ?? session('checkout_shipping_method_id');
@@ -176,11 +278,12 @@ class CheckoutController extends Controller
         $shippingCharge = $shippingMethod ? $shippingMethod->calculateCharge($summary['subtotal']) : 0.0;
         $totalAmount = round($summary['total'] + $shippingCharge, 2);
 
-        $order = DB::transaction(function () use ($summary, $addr, $paymentMethod, $shippingMethod, $shippingCharge, $totalAmount) {
+        $order = DB::transaction(function () use ($summary, $addr, $paymentMethod, $shippingMethod, $shippingCharge, $totalAmount, $idempotencyKey) {
             $isCod = $paymentMethod === 'cod';
 
             $order = Order::create([
                 'order_number' => Order::generateOrderNumber(),
+                'idempotency_key' => $idempotencyKey !== '' ? $idempotencyKey : null,
                 'user_id' => auth()->id(),
                 'session_id' => session()->getId(),
                 'customer_name' => trim(($addr['firstname'] ?? 'Guest') . ' ' . ($addr['lastname'] ?? '')),
@@ -256,10 +359,14 @@ class CheckoutController extends Controller
         session()->forget(['checkout_shipping_address', 'checkout_shipping_method_id']);
 
         if ($order->customer_phone) {
-            $this->smsService->send(
-                $order->customer_phone,
-                "Order {$order->order_number} confirmed! Total: ₹{$order->total_amount}. Thank you for shopping with The Secret Boutique."
-            );
+            try {
+                $this->smsService->send(
+                    $order->customer_phone,
+                    "Order {$order->order_number} confirmed! Total: ₹{$order->total_amount}. Thank you for shopping with The Secret Boutique."
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Order confirmation SMS failed', ['order_number' => $order->order_number, 'error' => $e->getMessage()]);
+            }
         }
 
         if ($request->expectsJson()) {
@@ -295,13 +402,15 @@ class CheckoutController extends Controller
                 return response()->json(['status' => false, 'message' => 'Payment signature verification failed.'], 422);
             }
 
-            return redirect()->route('checkout.payment.methods')->with('error', 'Payment signature verification failed.');
+            return redirect()->route('checkout.index')->with('error', 'Payment signature verification failed.');
         }
 
-        $order->update([
-            'payment_status' => 'paid',
-            'order_status' => 'processing',
-        ]);
+        if ($order->payment_status !== 'paid') {
+            $order->update([
+                'payment_status' => 'paid',
+                'order_status' => 'processing',
+            ]);
+        }
 
         PaymentLog::updateOrCreate(
             [
@@ -318,14 +427,20 @@ class CheckoutController extends Controller
             ]
         );
 
+        $this->autoPushToShiprocket($order);
+
         $this->cartService->clear();
         session()->forget(['checkout_shipping_address', 'checkout_shipping_method_id']);
 
         if ($order->customer_phone) {
-            $this->smsService->send(
-                $order->customer_phone,
-                "Payment received for order {$order->order_number}! We are preparing your discreet parcel."
-            );
+            try {
+                $this->smsService->send(
+                    $order->customer_phone,
+                    "Payment received for order {$order->order_number}! We are preparing your discreet parcel."
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Payment confirmation SMS failed', ['order_number' => $order->order_number, 'error' => $e->getMessage()]);
+            }
         }
 
         if ($request->expectsJson()) {
@@ -336,6 +451,76 @@ class CheckoutController extends Controller
         }
 
         return redirect()->route('checkout.confirmation', $order->order_number);
+    }
+
+    protected function respondForExistingOrder(Request $request, Order $existingOrder): JsonResponse|RedirectResponse|View
+    {
+        if ($existingOrder->payment_method === 'razorpay' && $existingOrder->payment_status !== 'paid') {
+            $log = PaymentLog::where('order_id', $existingOrder->id)
+                ->where('gateway', 'razorpay')
+                ->whereNotNull('gateway_order_id')
+                ->latest()
+                ->first();
+
+            $razorpayData = $log ? [
+                'razorpay_order_id' => $log->gateway_order_id,
+                'key_id' => (string) Setting::getValue('razorpay_key_id', config('services.razorpay.key_id', '')),
+                'amount' => (int) round((float) $existingOrder->total_amount * 100),
+                'currency' => 'INR',
+            ] : $this->razorpayService->createOrder($existingOrder);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => true,
+                    'order_number' => $existingOrder->order_number,
+                    'razorpay' => $razorpayData,
+                ]);
+            }
+
+            return view('templates.basic.user.payment.Razorpay', [
+                'pageTitle' => 'Complete Payment — Razorpay',
+                'order' => $existingOrder,
+                'razorpay' => $razorpayData,
+            ]);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => true,
+                'order_number' => $existingOrder->order_number,
+                'redirect' => route('checkout.confirmation', $existingOrder->order_number),
+            ]);
+        }
+
+        return redirect()->route('checkout.confirmation', $existingOrder->order_number);
+    }
+
+    protected function paymentErrorResponse(Request $request, string $message): JsonResponse|RedirectResponse
+    {
+        if ($request->expectsJson()) {
+            return response()->json(['status' => false, 'message' => $message], 422);
+        }
+
+        return redirect()->route('checkout.index')->with('error', $message);
+    }
+
+    protected function autoPushToShiprocket(Order $order): void
+    {
+        $shiprocketEnabled = filter_var(Setting::getValue('shiprocket_enabled', false), FILTER_VALIDATE_BOOLEAN);
+        $autoPushEnabled = filter_var(Setting::getValue('shiprocket_auto_push', false), FILTER_VALIDATE_BOOLEAN);
+
+        if (! $shiprocketEnabled || ! $autoPushEnabled || $order->courier_order_id) {
+            return;
+        }
+
+        try {
+            $this->shiprocketService->createOrder($order);
+        } catch (\Throwable $e) {
+            Log::warning('Shiprocket auto-push failed on checkout verification', [
+                'order_number' => $order->order_number,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     public function confirmation(string $orderNumber): View

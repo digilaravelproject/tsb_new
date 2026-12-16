@@ -2,20 +2,25 @@
 
 @section('header-actions')
     <div class="flex items-center gap-3">
-        <span class="text-xs text-ink-muted">Total Products: <strong class="text-ink">{{ $totalProducts }}</strong></span>
-        <a href="{{ route('admin.products.index') }}" class="text-xs font-medium text-ink-muted hover:text-ink">&larr; All Products</a>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-gold-soft text-amber-900 border border-gold/30 tabular-nums">Total Products: {{ $totalProducts }}</span>
+        <a href="{{ route('admin.products.index') }}" class="px-3.5 py-2 rounded-xl border border-border-subtle bg-surface text-xs font-semibold text-ink hover:border-plum/40 hover:text-plum hover:bg-plum-soft/40 transition-colors">&larr; All Products</a>
     </div>
 @endsection
 
 @section('content')
-    <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-6">
+    <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-6 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
+        <div class="border-b border-border-subtle pb-3">
+            <h2 class="font-serif text-lg font-semibold text-ink">Configure Export Columns</h2>
+            <p class="text-xs text-ink-muted mt-0.5">Select the fields and optional ID range to include in your CSV export.</p>
+        </div>
+
         <form action="{{ route('admin.products.bulk_export.download') }}" method="POST" class="space-y-6">
             @csrf
 
             <div class="space-y-4">
                 <label class="inline-flex items-center gap-2.5 text-sm font-bold text-ink cursor-pointer select-none">
                     <input type="checkbox" id="export-select-all" checked onchange="toggleAllExportCols(this.checked)"
-                           class="w-4 h-4 rounded border-border-subtle text-plum focus:ring-plum">
+                           class="tsb-raw-checkbox w-4 h-4 rounded border-border-subtle accent-[#78051F] cursor-pointer">
                     <span>Select Columns</span>
                 </label>
 
@@ -24,7 +29,7 @@
                         <label class="flex items-center gap-2.5 text-xs font-medium text-ink cursor-pointer hover:text-plum select-none">
                             <input type="checkbox" name="columns[]" value="{{ $key }}" checked
                                    onchange="syncSelectAllExport()"
-                                   class="export-col-cb w-4 h-4 rounded border-border-subtle text-plum focus:ring-plum">
+                                   class="tsb-raw-checkbox export-col-cb w-4 h-4 rounded border-border-subtle accent-[#78051F] cursor-pointer">
                             <span>{{ $label }}</span>
                         </label>
                     @endforeach
@@ -45,7 +50,7 @@
             </div>
 
             <button type="submit"
-                    class="w-full rounded-xl bg-plum hover:bg-plum-dark text-white font-semibold text-sm py-3 px-4 transition-colors cursor-pointer">
+                    class="w-full rounded-xl bg-plum hover:bg-plum-dark text-white font-semibold text-sm py-3 px-4 transition-colors cursor-pointer shadow-xs">
                 Export CSV
             </button>
         </form>

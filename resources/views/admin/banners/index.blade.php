@@ -1,24 +1,26 @@
 @extends('layouts.admin')
 
 @section('content')
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 bg-surface border border-border-subtle rounded-2xl overflow-hidden">
-            <div class="px-5 py-4 border-b border-border-subtle flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-ink">Storefront &amp; Auth Banners</h2>
-                <span class="text-xs text-ink-muted">{{ $banners->count() }} banner(s)</span>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div class="lg:col-span-2 bg-surface border border-border-subtle rounded-2xl shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)] overflow-hidden">
+            <div class="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-gradient-to-r from-plum-soft/30 to-surface">
+                <h2 class="font-serif text-lg font-semibold text-ink">Storefront &amp; Auth Banners</h2>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gold-soft text-ink border border-gold/30 tabular-nums">
+                    {{ $banners->count() }} banner(s)
+                </span>
             </div>
             <div class="divide-y divide-border-subtle">
                 @forelse ($banners ?? [] as $banner)
-                    <div class="px-5 py-4 flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-16 h-12 rounded-lg bg-canvas border border-border-subtle overflow-hidden shrink-0">
+                    <div class="px-6 py-4 flex items-center justify-between gap-4 hover:bg-canvas/40 transition-colors">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-18 h-12 rounded-xl bg-canvas border border-border-subtle overflow-hidden shrink-0 shadow-xs">
                                 @if ($banner->desktop_image)
                                     <img src="{{ asset($banner->desktop_image) }}" alt="{{ $banner->title }}" class="w-full h-full object-cover">
                                 @endif
                             </div>
                             <div class="min-w-0">
                                 <p class="text-sm font-semibold text-ink truncate">{{ $banner->title ?: 'Banner #' . $banner->id }}</p>
-                                <p class="text-xs text-ink-muted uppercase tracking-wider">
+                                <p class="text-xs text-ink-muted uppercase tracking-wider mt-0.5">
                                     {{ str_replace('_', ' ', $banner->placement) }}
                                     @if ($banner->width || $banner->height)
                                         &middot; {{ $banner->width ?: '100%' }} &times; {{ $banner->height ?: 'auto' }}
@@ -29,38 +31,47 @@
                                 </p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 shrink-0 flex-wrap justify-end">
+                        <div class="flex items-center gap-2.5 shrink-0 flex-wrap justify-end">
                             <form action="{{ route('admin.banners.update', $banner->id) }}" method="POST" class="flex items-center gap-1.5">
                                 @csrf
                                 @method('PUT')
-                                <input type="text" name="width" value="{{ $banner->width ?: '100%' }}" placeholder="Width" title="Width (e.g. 100% or 1024px)" class="w-20 rounded-lg border border-border-subtle px-2 py-1 text-xs text-ink">
+                                <input type="text" name="width" value="{{ $banner->width ?: '100%' }}" placeholder="Width" title="Width (e.g. 100% or 1024px)" class="w-20 rounded-full border border-border-subtle bg-white px-2.5 py-1 text-xs text-ink focus:border-plum focus:outline-none">
                                 <span class="text-xs text-ink-muted">&times;</span>
-                                <input type="text" name="height" value="{{ $banner->height }}" placeholder="Auto" title="Height (e.g. 400px)" class="w-20 rounded-lg border border-border-subtle px-2 py-1 text-xs text-ink">
-                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-plum-soft text-plum text-xs font-semibold hover:bg-plum hover:text-white transition-colors cursor-pointer">Save</button>
+                                <input type="text" name="height" value="{{ $banner->height }}" placeholder="Auto" title="Height (e.g. 400px)" class="w-20 rounded-full border border-border-subtle bg-white px-2.5 py-1 text-xs text-ink focus:border-plum focus:outline-none">
+                                <button type="submit" class="px-3 py-1 rounded-full bg-plum-soft text-plum border border-plum/15 text-xs font-semibold hover:bg-plum hover:text-white transition-colors cursor-pointer">Save</button>
                             </form>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium {{ ($banner->is_active ?? true) ? 'bg-emerald-50 text-emerald-700' : 'bg-canvas text-ink-muted' }}">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold {{ ($banner->is_active ?? true) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70' : 'bg-canvas text-ink-muted border border-border-subtle' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ ($banner->is_active ?? true) ? 'bg-emerald-500' : 'bg-ink-muted/50' }}"></span>
                                 {{ ($banner->is_active ?? true) ? 'Active' : 'Hidden' }}
                             </span>
                             <form action="{{ route('admin.banners.destroy', $banner->id) }}" method="POST" onsubmit="return confirm('Delete this banner?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-xs font-semibold text-rose-700 hover:underline cursor-pointer">Delete</button>
+                                <button type="submit" class="px-3 py-1 rounded-full border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer">Delete</button>
                             </form>
                         </div>
                     </div>
                 @empty
-                    <p class="px-5 py-10 text-center text-xs text-ink-muted">No banners configured yet.</p>
+                    <div class="px-6 py-16 text-center">
+                        <div class="max-w-xs mx-auto space-y-2.5">
+                            <div class="w-11 h-11 rounded-full bg-plum-soft text-plum border border-plum/15 flex items-center justify-center mx-auto">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            </div>
+                            <p class="font-serif text-base font-semibold text-ink">No banners configured yet</p>
+                            <p class="text-xs text-ink-muted">Upload a hero slider, offer strip, or auth editorial banner on the right.</p>
+                        </div>
+                    </div>
                 @endforelse
             </div>
         </div>
 
-        <div class="bg-surface border border-border-subtle rounded-2xl p-6 h-fit">
-            <h2 class="text-sm font-semibold text-ink mb-4">Add Banner</h2>
+        <div class="bg-surface border border-border-subtle rounded-2xl shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)] p-6 h-fit space-y-4">
+            <h2 class="font-serif text-lg font-semibold text-ink border-b border-border-subtle pb-3">Add Banner</h2>
             <form action="{{ route('admin.banners.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Placement</label>
-                    <select id="banner-placement" name="placement" class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5 text-sm text-ink">
+                    <select id="banner-placement" name="placement" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2.5 text-sm text-ink">
                         <option value="home_hero">Home Hero Slider</option>
                         <option value="home_offer">Home Offer Banner</option>
                         <option value="lgbtq_hero">LGBTQ+ Hero Banner</option>
@@ -68,44 +79,44 @@
                     </select>
                 </div>
 
-                <div id="banner-size-hint" class="rounded-xl bg-plum-soft border border-plum/20 px-3.5 py-2.5 text-xs text-ink">
+                <div id="banner-size-hint" class="rounded-xl bg-gold-soft/75 border border-gold/30 px-3.5 py-2.5 text-xs text-ink">
                     <strong>Recommended Size (Exact Card Fit):</strong><br>
-                    <span id="banner-size-text">Desktop: 1600 &times; 750 px &nbsp;|&nbsp; Mobile: 800 &times; 1040 px</span>
+                    <span id="banner-size-text" class="text-ink-muted">Desktop: 1600 &times; 750 px &nbsp;|&nbsp; Mobile: 800 &times; 1040 px</span>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Title (optional)</label>
-                    <input type="text" name="title" placeholder="e.g. Auth Editorial Banner" class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5 text-sm text-ink">
+                    <input type="text" name="title" placeholder="e.g. Auth Editorial Banner" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Width</label>
-                        <input id="banner-width-input" type="text" name="width" value="100%" placeholder="e.g. 100% or 1024px" class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5 text-sm text-ink">
+                        <input id="banner-width-input" type="text" name="width" value="100%" placeholder="e.g. 100% or 1024px" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Height</label>
-                        <input id="banner-height-input" type="text" name="height" placeholder="e.g. 274px" class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5 text-sm text-ink">
+                        <input id="banner-height-input" type="text" name="height" placeholder="e.g. 274px" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Desktop Image</label>
-                    <input type="file" name="desktop_image_file" accept="image/*" required class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum">
+                    <input type="file" name="desktop_image_file" accept="image/*" required class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer">
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Mobile Image (optional)</label>
-                    <input type="file" name="mobile_image_file" accept="image/*" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum">
+                    <input type="file" name="mobile_image_file" accept="image/*" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer">
                     <p class="text-xs text-ink-muted mt-1">If omitted on Login/Register, Desktop image is used on mobile too.</p>
                 </div>
 
-                <label class="flex items-center gap-2 text-xs text-ink cursor-pointer">
-                    <input type="checkbox" name="is_active" value="1" checked class="rounded border-border-subtle text-plum">
-                    <span>Active</span>
+                <label class="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-canvas/40 hover:border-plum/30 px-3.5 py-2.5 cursor-pointer select-none transition-colors">
+                    <span class="text-xs font-semibold text-ink">Active</span>
+                    <input type="checkbox" name="is_active" value="1" checked>
                 </label>
 
-                <button type="submit" class="w-full rounded-xl bg-plum hover:bg-plum-dark text-white text-sm font-medium py-2.5 transition-colors cursor-pointer">
+                <button type="submit" class="w-full rounded-full bg-plum hover:bg-plum-dark text-white text-sm font-semibold py-2.5 px-5 shadow-xs transition-colors cursor-pointer">
                     Upload Banner
                 </button>
             </form>

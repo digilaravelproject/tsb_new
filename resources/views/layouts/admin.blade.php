@@ -6,6 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $pageTitle ?? 'Admin' }} — The Secret Boutique</title>
     <link rel="shortcut icon" href="{{ asset('assets/images/logo_icon/favicon.png') }}" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600;700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
@@ -17,14 +20,14 @@
     <aside id="adminSidebar"
            class="fixed inset-y-0 left-0 z-40 w-68 bg-surface border-r border-border-subtle flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0">
         {{-- Brand Header --}}
-        <div class="h-16 px-5 flex items-center justify-between border-b border-border-subtle">
-            <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : url('/admin') }}" class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-lg bg-plum text-white flex items-center justify-center text-xs font-semibold tracking-wider shrink-0">
+        <div class="h-16 px-5 flex items-center justify-between border-b border-border-subtle bg-gradient-to-r from-plum-soft/60 to-surface">
+            <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : url('/admin') }}" class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-plum text-white ring-1 ring-gold/40 shadow-xs flex items-center justify-center font-serif text-sm font-bold tracking-wider shrink-0">
                     TSB
                 </span>
                 <div class="truncate">
-                    <p class="text-sm font-semibold tracking-tight text-ink truncate">The Secret Boutique</p>
-                    <p class="text-[11px] uppercase tracking-widest text-gold font-medium">Atelier Ops</p>
+                    <p class="font-serif text-base font-bold tracking-wide text-ink truncate leading-tight">The Secret Boutique</p>
+                    <p class="text-[10px] uppercase tracking-[0.18em] text-gold font-semibold">Atelier Ops</p>
                 </div>
             </a>
             <button id="adminSidebarClose" type="button" class="lg:hidden p-1.5 rounded-md text-ink-muted hover:text-ink hover:bg-canvas" aria-label="Close menu">
@@ -49,13 +52,13 @@
                     ];
                 };
 
-                $lowStockCount = \App\Models\Product::where('in_stock', '>', 0)->whereRaw('in_stock <= COALESCE(alert_quantity, 5)')->count();
-                $outOfStockCount = \App\Models\Product::where('in_stock', '<=', 0)->count();
-                $pendingReviewsCount = \App\Models\ProductReview::where('status', 'pending')->count();
-                $orderCounts = [
-                    'pending' => \App\Models\Order::where('order_status', 'pending')->count(),
-                    'processing' => \App\Models\Order::where('order_status', 'processing')->count(),
-                    'dispatched' => \App\Models\Order::where('order_status', 'dispatched')->count(),
+                $lowStockCount = $lowStockCount ?? 0;
+                $outOfStockCount = $outOfStockCount ?? 0;
+                $pendingReviewsCount = $pendingReviewsCount ?? 0;
+                $orderCounts = $orderCounts ?? [
+                    'pending' => 0,
+                    'processing' => 0,
+                    'dispatched' => 0,
                 ];
 
                 $dashActive = request()->routeIs('admin.dashboard');
@@ -205,7 +208,7 @@
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div class="truncate">
-                    <h1 class="text-base sm:text-lg font-semibold tracking-tight text-ink truncate">{{ $pageTitle ?? 'Dashboard' }}</h1>
+                    <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-ink truncate">{{ $pageTitle ?? 'Dashboard' }}</h1>
                 </div>
             </div>
 
@@ -215,12 +218,12 @@
                 <div class="flex items-center gap-2.5">
                     <div class="text-right hidden sm:block">
                         <p class="text-xs font-semibold text-ink">{{ auth('admin')->user()->name ?? 'Admin' }}</p>
-                        <p class="text-[11px] text-ink-muted">Store Manager</p>
+                        <p class="text-[11px] text-gold font-medium">Store Manager</p>
                     </div>
                     @if (Route::has('admin.logout'))
                         <form action="{{ route('admin.logout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="px-3 py-1.5 rounded-lg border border-border-subtle text-xs font-medium text-ink-muted hover:text-ink hover:bg-canvas transition-colors">
+                            <button type="submit" class="px-3 py-1.5 rounded-lg border border-border-subtle text-xs font-medium text-ink-muted hover:text-plum hover:border-plum/40 hover:bg-plum-soft/40 transition-colors cursor-pointer">
                                 Sign out
                             </button>
                         </form>
@@ -297,7 +300,7 @@
                 }
 
                 const list = document.createElement('div');
-                list.className = 'max-h-60 overflow-y-auto divide-y divide-slate-100';
+                list.className = 'max-h-60 overflow-y-auto divide-y divide-border-subtle/50';
                 menu.appendChild(list);
 
                 const syncTriggerLabel = () => {
@@ -368,14 +371,31 @@
                     if (!menu.classList.contains('hidden')) renderOptions(searchInput ? searchInput.value : '');
                 }).observe(select, { attributes: true, childList: true, subtree: true });
 
-                select.classList.add('hidden');
+                select.style.display = 'none';
+                select.setAttribute('aria-hidden', 'true');
+                select.tabIndex = -1;
                 select.parentNode.insertBefore(wrapper, select);
                 wrapper.append(trigger, menu, select);
                 syncTriggerLabel();
             }
 
             document.addEventListener('DOMContentLoaded', () => {
-                document.querySelectorAll('select').forEach(buildCustomSelect);
+                document.querySelectorAll('select:not([multiple]):not([data-native-select])').forEach(buildCustomSelect);
+
+                // Watch for dynamically added <select> elements (e.g. variant rows, modals)
+                new MutationObserver((mutations) => {
+                    mutations.forEach((m) => {
+                        m.addedNodes.forEach((node) => {
+                            if (node.nodeType !== 1) return;
+                            if (node.matches && node.matches('select:not([multiple]):not([data-native-select])')) {
+                                buildCustomSelect(node);
+                            }
+                            if (node.querySelectorAll) {
+                                node.querySelectorAll('select:not([multiple]):not([data-native-select])').forEach(buildCustomSelect);
+                            }
+                        });
+                    });
+                }).observe(document.body, { childList: true, subtree: true });
             });
 
             document.addEventListener('click', (e) => {

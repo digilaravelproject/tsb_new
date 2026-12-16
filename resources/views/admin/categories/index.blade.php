@@ -3,10 +3,10 @@
 @section('content')
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {{-- Left 7/12: Collapsible Category Tree --}}
-        <div class="xl:col-span-7 bg-surface border border-border-subtle rounded-2xl overflow-hidden h-fit">
-            <div class="px-5 py-4 border-b border-border-subtle flex flex-wrap items-center justify-between gap-3">
+        <div class="xl:col-span-7 bg-surface border border-border-subtle rounded-2xl overflow-hidden h-fit shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
+            <div class="px-6 py-4 border-b border-border-subtle flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-base font-bold text-ink">Category Tree ({{ $categories->count() }})</h2>
+                    <h2 class="font-serif text-lg font-semibold text-ink">Category Tree ({{ $categories->count() }})</h2>
                     <p class="text-xs text-ink-muted mt-0.5">Click <strong>+</strong> to view subcategories inside a parent category.</p>
                 </div>
                 <div class="flex items-center gap-2">
@@ -24,16 +24,19 @@
                 @forelse ($rootCategories as $root)
                     @include('admin.categories.partials.tree-node', ['node' => $root, 'depth' => 0])
                 @empty
-                    <p class="px-5 py-12 text-center text-sm text-ink-muted">No categories created yet.</p>
+                    <div class="px-6 py-14 text-center">
+                        <p class="font-serif text-base font-semibold text-ink">No Categories Yet</p>
+                        <p class="text-xs text-ink-muted mt-1">Create your first storefront category using the form on the right.</p>
+                    </div>
                 @endforelse
             </div>
         </div>
 
         {{-- Right 5/12: Create New Category --}}
-        <div class="xl:col-span-5 bg-surface border border-border-subtle rounded-2xl p-6 h-fit">
-            <div class="flex items-center justify-between mb-4">
+        <div class="xl:col-span-5 bg-surface border border-border-subtle rounded-2xl p-6 h-fit shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-border-subtle">
                 <div>
-                    <h2 class="text-base font-bold text-ink">Add New Category</h2>
+                    <h2 class="font-serif text-lg font-semibold text-ink">Add New Category</h2>
                     <p class="text-xs text-ink-muted mt-0.5">Create a top-level or nested storefront category.</p>
                 </div>
             </div>
@@ -134,7 +137,7 @@
                                 <div class="p-2 border-b border-border-subtle bg-canvas/50">
                                     <input type="text" class="pp-primary-search w-full rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-xs text-ink focus:border-plum focus:outline-none" placeholder="Search primary category...">
                                 </div>
-                                <div class="pp-primary-list max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                                <div class="pp-primary-list max-h-56 overflow-y-auto divide-y divide-border-subtle/50"></div>
                             </div>
                         </div>
                     </div>
@@ -152,7 +155,7 @@
                                 <div class="p-2 border-b border-border-subtle bg-canvas/50">
                                     <input type="text" class="pp-child-search w-full rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-xs text-ink focus:border-plum focus:outline-none" placeholder="Search child category...">
                                 </div>
-                                <div class="pp-child-list max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                                <div class="pp-child-list max-h-56 overflow-y-auto divide-y divide-border-subtle/50"></div>
                             </div>
                         </div>
                     </div>
@@ -196,10 +199,10 @@
     </div>
 
     {{-- Edit Category Modal --}}
-    <div id="edit-cat-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-surface border border-border-subtle rounded-2xl w-full max-w-2xl p-6 space-y-4 my-8">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-ink">Edit Category</h3>
+    <div id="edit-cat-modal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-surface border border-border-subtle rounded-2xl w-full max-w-2xl p-6 space-y-4 my-8 shadow-[0_12px_40px_-10px_rgba(35,24,28,0.25)]">
+            <div class="flex items-center justify-between border-b border-border-subtle pb-3">
+                <h3 class="font-serif text-lg font-semibold text-ink">Edit Category</h3>
                 <button type="button" onclick="document.getElementById('edit-cat-modal').classList.add('hidden')" class="text-ink-muted hover:text-ink text-xl cursor-pointer">&times;</button>
             </div>
 
@@ -296,7 +299,7 @@
                                 <div class="p-2 border-b border-border-subtle bg-canvas/50">
                                     <input type="text" class="pp-primary-search w-full rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-xs text-ink focus:border-plum focus:outline-none" placeholder="Search primary category...">
                                 </div>
-                                <div class="pp-primary-list max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                                <div class="pp-primary-list max-h-56 overflow-y-auto divide-y divide-border-subtle/50"></div>
                             </div>
                         </div>
                     </div>
@@ -314,7 +317,7 @@
                                 <div class="p-2 border-b border-border-subtle bg-canvas/50">
                                     <input type="text" class="pp-child-search w-full rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-xs text-ink focus:border-plum focus:outline-none" placeholder="Search child category...">
                                 </div>
-                                <div class="pp-child-list max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                                <div class="pp-child-list max-h-56 overflow-y-auto divide-y divide-border-subtle/50"></div>
                             </div>
                         </div>
                     </div>
@@ -373,23 +376,25 @@
             width: 40px;
             height: 22px;
             border-radius: 9999px;
-            background-color: #CBD5E1;
-            transition: background-color 0.18s ease;
+            background-color: #E5D6D2;
+            border: 1px solid #D6C2BC;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
             flex-shrink: 0;
         }
         .tsb-knob {
             position: absolute;
-            top: 3px;
-            left: 3px;
+            top: 2px;
+            left: 2px;
             width: 16px;
             height: 16px;
             border-radius: 9999px;
             background-color: #FFFFFF;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+            box-shadow: 0 1px 3px rgba(35, 24, 28, 0.22);
             transition: transform 0.18s ease;
         }
         .tsb-switch input:checked + .tsb-track {
-            background-color: #4A1D33;
+            background-color: #78051F;
+            border-color: #78051F;
         }
         .tsb-switch input:checked + .tsb-track .tsb-knob {
             transform: translateX(18px);

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('header-actions')
-    <a href="{{ route('admin.coupons.index') }}" class="px-3.5 py-1.5 rounded-lg border border-border-subtle bg-white text-xs font-semibold text-ink hover:bg-canvas">
+    <a href="{{ route('admin.coupons.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border-subtle bg-white text-xs font-semibold text-ink hover:border-plum hover:text-plum hover:bg-plum-soft/40 transition-colors">
         &larr; Back
     </a>
 @endsection
@@ -16,14 +16,6 @@
         $paymentMode = old('payment_mode', $coupon->payment_mode ?? 'all');
     @endphp
 
-    <style>
-        .tsb-switch input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
-        .tsb-track { position: relative; display: inline-flex; align-items: center; width: 38px; height: 20px; border-radius: 9999px; background-color: #CBD5E1; transition: background-color 0.18s ease; flex-shrink: 0; }
-        .tsb-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 9999px; background-color: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,42,0.2); transition: transform 0.18s ease; }
-        .tsb-switch input:checked + .tsb-track { background-color: #4A1D33; }
-        .tsb-switch input:checked + .tsb-track .tsb-knob { transform: translateX(18px); }
-    </style>
-
     <form action="{{ $isEdit ? route('admin.coupons.update', $coupon->id) : route('admin.coupons.store') }}"
           method="POST" class="space-y-6">
         @csrf
@@ -32,10 +24,10 @@
         @endif
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {{-- Left Column (6/12): General Info + Usage Limit + GoKwik Checkout Rules --}}
+            {{-- Left Column (6/12): General Info + Usage Limit --}}
             <div class="lg:col-span-6 space-y-6">
-                <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-4">
-                    <h2 class="text-sm font-bold text-ink border-b border-border-subtle pb-3">General Information</h2>
+                <div class="bg-surface border border-border-subtle rounded-2xl shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)] p-6 space-y-4">
+                    <h2 class="font-serif text-lg font-semibold text-ink border-b border-border-subtle pb-3">General Information</h2>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                         <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Coupon Name</label>
@@ -46,13 +38,13 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                        <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Coupon Code <span class="text-red-500">*</span></label>
+                        <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Coupon Code <span class="text-rose-600">*</span></label>
                         <div class="sm:col-span-8">
                             <div class="flex rounded-xl border border-border-subtle overflow-hidden bg-white focus-within:border-plum">
                                 <input id="coupon-code-input" type="text" name="code" value="{{ old('code', $coupon->code) }}" required
                                        placeholder="SECRET15" class="flex-1 border-0 bg-transparent px-3.5 py-2 text-sm font-mono uppercase text-ink focus:outline-none">
                                 <button type="button" onclick="generateCouponCode()"
-                                        class="px-3.5 bg-canvas border-l border-border-subtle text-xs font-semibold text-ink hover:bg-plum-soft hover:text-plum cursor-pointer">
+                                        class="px-4 bg-plum-soft/60 border-l border-border-subtle text-xs font-semibold text-plum hover:bg-plum hover:text-white transition-colors cursor-pointer">
                                     Generate
                                 </button>
                             </div>
@@ -60,7 +52,7 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                        <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Discount Type <span class="text-red-500">*</span></label>
+                        <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Discount Type <span class="text-rose-600">*</span></label>
                         <div class="sm:col-span-8">
                             <div id="coupon-type-picker" class="relative">
                                 <input type="hidden" id="coupon-discount-type" name="discount_type" value="{{ $discountType }}">
@@ -69,7 +61,7 @@
                                     <span id="coupon-type-label">{{ $discountType === 'percent' ? 'Percentage (%)' : 'Fixed Amount (INR)' }}</span>
                                     <svg class="w-4 h-4 text-ink-muted shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                 </button>
-                                <div class="dt-menu hidden absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-lg overflow-hidden divide-y divide-slate-100">
+                                <div class="dt-menu hidden absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-lg overflow-hidden divide-y divide-border-subtle/50">
                                     <button type="button" onclick="selectCouponDiscountType('percent', 'Percentage (%)')"
                                             class="dt-opt w-full px-3.5 py-2.5 text-left text-xs font-medium flex items-center justify-between hover:bg-canvas cursor-pointer {{ $discountType === 'percent' ? 'bg-plum-soft text-plum font-semibold' : 'text-ink' }}" data-val="percent">
                                         <span>Percentage (%)</span>
@@ -86,7 +78,7 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                        <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Amount <span class="text-red-500">*</span></label>
+                        <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Amount <span class="text-rose-600">*</span></label>
                         <div class="sm:col-span-8">
                             <div class="flex rounded-xl border border-border-subtle overflow-hidden bg-white focus-within:border-plum">
                                 <input type="number" min="0" step="0.01" name="amount" value="{{ old('amount', $coupon->amount) }}" required placeholder="15"
@@ -107,20 +99,19 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center pt-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center pt-2 border-t border-border-subtle">
                         <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Status</label>
                         <div class="sm:col-span-8">
-                            <label class="tsb-switch inline-flex items-center gap-2.5 cursor-pointer select-none">
+                            <label class="inline-flex items-center gap-3 cursor-pointer select-none">
                                 <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $coupon->is_active ?? true))>
-                                <span class="tsb-track"><span class="tsb-knob"></span></span>
                                 <span class="text-xs font-semibold text-ink">Active</span>
                             </label>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-4">
-                    <h2 class="text-sm font-bold text-ink border-b border-border-subtle pb-3">Usage Limit</h2>
+                <div class="bg-surface border border-border-subtle rounded-2xl shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)] p-6 space-y-4">
+                    <h2 class="font-serif text-lg font-semibold text-ink border-b border-border-subtle pb-3">Usage Limit</h2>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                         <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Limit Per Coupon</label>
@@ -141,8 +132,8 @@
             </div>
 
             {{-- Right Column (6/12): Usage Restrictions --}}
-            <div class="lg:col-span-6 bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
-                <h2 class="text-sm font-bold text-ink border-b border-border-subtle pb-3">Usage Restrictions</h2>
+            <div class="lg:col-span-6 bg-surface border border-border-subtle rounded-2xl shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)] p-6 space-y-5">
+                <h2 class="font-serif text-lg font-semibold text-ink border-b border-border-subtle pb-3">Usage Restrictions</h2>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                     <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Minimum Spend</label>
@@ -171,14 +162,14 @@
                     <div class="sm:col-span-8 space-y-2">
                         <input type="text" placeholder="Search Category" oninput="filterCouponCats(this.value)"
                                class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-xs text-ink focus:border-plum focus:outline-none">
-                        <div id="coupon-cats-tree" class="max-h-60 overflow-y-auto space-y-1.5 rounded-xl border border-border-subtle bg-canvas/30 p-3">
+                        <div id="coupon-cats-tree" class="max-h-60 overflow-y-auto space-y-1.5 rounded-xl border border-border-subtle bg-canvas/40 p-3">
                             @php
                                 $renderCatBranch = function ($parentId, $depth) use (&$renderCatBranch, $catsByParent, $selCats) {
                                     foreach ($catsByParent->get($parentId, collect()) as $cat) {
                                         $pad = $depth * 16;
                                         $checked = in_array($cat->id, $selCats, true);
-                                        echo '<label class="coupon-cat-item flex items-start gap-2 text-xs text-ink cursor-pointer hover:text-plum py-0.5" style="padding-left:' . $pad . 'px" data-name="' . e(strtolower($cat->name)) . '">';
-                                        echo '<input type="checkbox" name="category_ids[]" value="' . $cat->id . '" ' . ($checked ? 'checked' : '') . ' class="mt-0.5 rounded border-border-subtle text-plum shrink-0">';
+                                        echo '<label class="coupon-cat-item flex items-start gap-2.5 text-xs text-ink cursor-pointer hover:text-plum py-0.5" style="padding-left:' . $pad . 'px" data-name="' . e(strtolower($cat->name)) . '">';
+                                        echo '<input type="checkbox" name="category_ids[]" value="' . $cat->id . '" ' . ($checked ? 'checked' : '') . ' class="tsb-raw-checkbox mt-0.5 w-4 h-4 rounded border-border-subtle accent-plum shrink-0">';
                                         echo '<span class="' . ($depth === 0 ? 'font-semibold' : '') . '">' . e($cat->name) . '</span>';
                                         echo '</label>';
                                         $renderCatBranch($cat->id, $depth + 1);
@@ -193,11 +184,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
                     <label class="sm:col-span-4 text-xs font-semibold text-ink-muted sm:pt-2">Select Product</label>
                     <div class="sm:col-span-8 space-y-2">
-                        <div class="rounded-xl border border-border-subtle bg-white p-3 space-y-2.5">
+                        <div class="rounded-xl border border-border-subtle bg-canvas/30 p-3.5 space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] text-ink-muted" id="coupon-prod-count">{{ count($selProds) }} product(s) selected</span>
+                                <span class="text-[11px] font-medium text-ink-muted" id="coupon-prod-count">{{ count($selProds) }} product(s) selected</span>
                                 <button type="button" onclick="document.getElementById('coupon-prod-modal').classList.remove('hidden')"
-                                        class="px-3 py-1.5 rounded-lg bg-canvas border border-border-subtle text-xs font-semibold text-ink hover:border-plum hover:text-plum cursor-pointer">
+                                        class="px-3.5 py-1.5 rounded-full bg-white border border-border-subtle text-xs font-semibold text-ink hover:border-plum hover:text-plum hover:bg-plum-soft/40 transition-colors cursor-pointer">
                                     + Add Products
                                 </button>
                             </div>
@@ -206,12 +197,11 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center pt-1">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center pt-2 border-t border-border-subtle">
                     <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Exclude Sale Items</label>
                     <div class="sm:col-span-8">
-                        <label class="tsb-switch inline-flex items-center gap-2.5 cursor-pointer select-none">
+                        <label class="inline-flex items-center gap-3 cursor-pointer select-none">
                             <input type="checkbox" name="exclude_sale_items" value="1" @checked(old('exclude_sale_items', $coupon->exclude_sale_items ?? false))>
-                            <span class="tsb-track"><span class="tsb-knob"></span></span>
                             <span class="text-xs text-ink-muted">Do not apply coupon on already discounted items</span>
                         </label>
                     </div>
@@ -220,19 +210,19 @@
         </div>
 
         <button type="submit"
-                class="w-full rounded-xl bg-plum hover:bg-plum-dark text-white font-semibold text-sm py-3 px-4 transition-colors cursor-pointer">
+                class="w-full rounded-full bg-plum hover:bg-plum-dark text-white font-semibold text-sm py-3.5 px-6 shadow-xs transition-colors cursor-pointer">
             {{ $isEdit ? 'Save Coupon Changes' : 'Create Coupon' }}
         </button>
 
         {{-- Product Picker Modal --}}
-        <div id="coupon-prod-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-            <div class="bg-surface border border-border-subtle rounded-2xl w-full max-w-xl p-5 space-y-4">
+        <div id="coupon-prod-modal" class="hidden fixed inset-0 z-50 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-surface border border-border-subtle rounded-2xl shadow-xl w-full max-w-xl p-6 space-y-4">
                 <div class="flex items-center justify-between border-b border-border-subtle pb-3">
-                    <h3 class="text-sm font-bold text-ink">Select Products for Coupon</h3>
-                    <button type="button" onclick="document.getElementById('coupon-prod-modal').classList.add('hidden')" class="text-xl text-ink-muted hover:text-ink cursor-pointer">&times;</button>
+                    <h3 class="font-serif text-lg font-semibold text-ink">Select Products for Coupon</h3>
+                    <button type="button" onclick="document.getElementById('coupon-prod-modal').classList.add('hidden')" class="w-8 h-8 rounded-full hover:bg-canvas text-xl text-ink-muted hover:text-ink flex items-center justify-center cursor-pointer">&times;</button>
                 </div>
                 <input type="text" placeholder="Search product name or SKU..." oninput="filterModalProducts(this.value)"
-                       class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-xs text-ink focus:border-plum focus:outline-none">
+                       class="w-full rounded-full border border-border-subtle bg-white px-4 py-2 text-xs text-ink focus:border-plum focus:outline-none">
                 <div id="coupon-modal-prod-list" class="max-h-80 overflow-y-auto divide-y divide-border-subtle border border-border-subtle rounded-xl">
                     @foreach ($products as $prod)
                         @php $catLabel = $prod->categories->pluck('name')->take(2)->implode(', '); @endphp
@@ -246,7 +236,7 @@
                                        data-image="{{ $prod->mainImage() ?? '' }}"
                                        @checked(in_array($prod->id, $selProds, true))
                                        onchange="syncCouponSelectedProducts()"
-                                       class="coupon-prod-cb rounded border-border-subtle text-plum shrink-0">
+                                       class="coupon-prod-cb tsb-raw-checkbox w-4 h-4 rounded border-border-subtle accent-plum shrink-0">
                                 <span class="w-9 h-11 rounded-lg bg-canvas border border-border-subtle overflow-hidden shrink-0">
                                     @if ($prod->mainImage())
                                         <img src="{{ $prod->mainImage() }}" alt="" class="w-full h-full object-cover">
@@ -266,7 +256,7 @@
                 </div>
                 <div class="flex justify-end">
                     <button type="button" onclick="document.getElementById('coupon-prod-modal').classList.add('hidden')"
-                            class="px-5 py-2 rounded-xl bg-plum text-white text-xs font-semibold cursor-pointer">Done</button>
+                            class="px-5 py-2 rounded-full bg-plum hover:bg-plum-dark text-white text-xs font-semibold transition-colors cursor-pointer">Done</button>
                 </div>
             </div>
         </div>
@@ -329,10 +319,10 @@
             checked.forEach(cb => {
                 const imgUrl = cb.getAttribute('data-image');
                 const row = document.createElement('div');
-                row.className = 'px-3 py-2 rounded-xl border border-border-subtle bg-canvas/30 flex items-center justify-between gap-3';
+                row.className = 'px-3 py-2 rounded-xl border border-border-subtle bg-white flex items-center justify-between gap-3';
                 row.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-12 rounded-lg bg-white border border-border-subtle overflow-hidden shrink-0">
+                        <div class="w-10 h-12 rounded-lg bg-canvas border border-border-subtle overflow-hidden shrink-0">
                             ${imgUrl ? `<img src="${imgUrl}" alt="" class="w-full h-full object-cover">` : ''}
                         </div>
                         <div class="min-w-0">

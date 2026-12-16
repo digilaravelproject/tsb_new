@@ -4,11 +4,11 @@
     <div class="flex items-center gap-3">
         @if (isset($product) && $product->exists)
             <a href="{{ url('/product/' . $product->slug) }}" target="_blank"
-               class="px-3.5 py-1.5 rounded-lg bg-gold text-white text-xs font-semibold hover:opacity-90 transition-opacity">
+               class="px-3.5 py-2 rounded-xl bg-gold text-white text-xs font-semibold hover:opacity-90 transition-opacity shadow-xs">
                 View In Shop &nearr;
             </a>
         @endif
-        <a href="{{ route('admin.products.index') }}" class="text-xs font-medium text-ink-muted hover:text-ink">&larr; Back to Products</a>
+        <a href="{{ route('admin.products.index') }}" class="px-3.5 py-2 rounded-xl border border-border-subtle bg-surface text-xs font-semibold text-ink hover:border-plum/40 hover:text-plum hover:bg-plum-soft/40 transition-colors">&larr; Back to Products</a>
     </div>
 @endsection
 
@@ -40,23 +40,25 @@
             width: 38px;
             height: 20px;
             border-radius: 9999px;
-            background-color: #CBD5E1;
-            transition: background-color 0.18s ease;
+            background-color: #E5D6D2;
+            border: 1px solid #D6C2BC;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
             flex-shrink: 0;
         }
         .tsb-knob {
             position: absolute;
-            top: 2px;
+            top: 1px;
             left: 2px;
             width: 16px;
             height: 16px;
             border-radius: 9999px;
             background-color: #FFFFFF;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+            box-shadow: 0 1px 3px rgba(35, 24, 28, 0.22);
             transition: transform 0.18s ease;
         }
         .tsb-switch input:checked + .tsb-track {
-            background-color: #4A1D33;
+            background-color: #78051F;
+            border-color: #78051F;
         }
         .tsb-switch input:checked + .tsb-track .tsb-knob {
             transform: translateX(18px);
@@ -97,9 +99,9 @@
         {{-- Center Column: Active Tab Card + Save Button (7/12) --}}
         <div class="lg:col-span-7 space-y-4">
             {{-- TAB 1: GENERAL --}}
-            <div id="tab-panel-general" class="prod-tab-panel bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
+            <div id="tab-panel-general" class="prod-tab-panel bg-surface border border-border-subtle rounded-2xl p-6 space-y-5 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
                 <div class="border-b border-border-subtle pb-3">
-                    <h2 class="text-sm font-bold text-ink">General</h2>
+                    <h2 class="font-serif text-lg font-semibold text-ink">General</h2>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
@@ -235,9 +237,9 @@
             </div>
 
             {{-- TAB 2: MEDIA CONTENTS --}}
-            <div id="tab-panel-media" class="prod-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
+            <div id="tab-panel-media" class="prod-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
                 <div class="border-b border-border-subtle pb-3">
-                    <h2 class="text-sm font-bold text-ink">Media Contents</h2>
+                    <h2 class="font-serif text-lg font-semibold text-ink">Media Contents</h2>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
@@ -287,9 +289,9 @@
             </div>
 
             {{-- TAB 3: DESCRIPTION --}}
-            <div id="tab-panel-description" class="prod-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
+            <div id="tab-panel-description" class="prod-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
                 <div class="border-b border-border-subtle pb-3">
-                    <h2 class="text-sm font-bold text-ink">Product Description</h2>
+                    <h2 class="font-serif text-lg font-semibold text-ink">Product Description</h2>
                 </div>
 
                 <div>
@@ -314,9 +316,9 @@
                     ? implode(', ', array_filter($rawMetaKw))
                     : (string) $rawMetaKw;
             @endphp
-            <div id="tab-panel-seo" class="prod-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
+            <div id="tab-panel-seo" class="prod-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
                 <div class="border-b border-border-subtle pb-3">
-                    <h2 class="text-sm font-bold text-ink">SEO Contents</h2>
+                    <h2 class="font-serif text-lg font-semibold text-ink">SEO Contents</h2>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
@@ -351,9 +353,9 @@
             </div>
 
             {{-- TAB 4: INVENTORY & PRICING --}}
-            <div id="tab-panel-inventory" class="prod-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
+            <div id="tab-panel-inventory" class="prod-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
                 <div class="border-b border-border-subtle pb-3">
-                    <h2 class="text-sm font-bold text-ink">Inventory &amp; Pricing</h2>
+                    <h2 class="font-serif text-lg font-semibold text-ink">Inventory &amp; Pricing</h2>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -388,10 +390,10 @@
             </div>
 
             {{-- TAB 5: VARIANTS --}}
-            <div id="tab-panel-variants" class="prod-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-4">
+            <div id="tab-panel-variants" class="prod-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-4 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-3">
                     <div>
-                        <h2 class="text-sm font-bold text-ink">Variants</h2>
+                        <h2 class="font-serif text-lg font-semibold text-ink">Variants</h2>
                         <p class="text-xs text-ink-muted">Manage SKU, pricing, stock, and photos per combination.</p>
                     </div>
                     <button type="button" id="btn-generate-variants"
@@ -549,8 +551,8 @@
         {{-- Right Column: Product Status + Nested Categories (3/12) --}}
         <div class="lg:col-span-3 space-y-5 lg:sticky lg:top-6">
             {{-- Product Status Card --}}
-            <div class="bg-surface border border-border-subtle rounded-2xl p-5 space-y-4">
-                <h2 class="text-sm font-bold text-ink border-b border-border-subtle pb-2.5">Product Status</h2>
+            <div class="bg-surface border border-border-subtle rounded-2xl p-5 space-y-4 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
+                <h2 class="font-serif text-lg font-semibold text-ink border-b border-border-subtle pb-2.5">Product Status</h2>
 
                 <div class="space-y-3">
                     <label class="tsb-switch flex items-center justify-between cursor-pointer select-none">
@@ -580,10 +582,10 @@
             </div>
 
             {{-- Categories Tree Card --}}
-            <div class="bg-surface border border-border-subtle rounded-2xl p-5 space-y-3">
+            <div class="bg-surface border border-border-subtle rounded-2xl p-5 space-y-3 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-bold text-ink">Categories</h2>
-                    <span id="cat-selected-badge" class="text-[11px] font-semibold text-plum bg-plum-soft px-2 py-0.5 rounded-full">
+                    <h2 class="font-serif text-lg font-semibold text-ink">Categories</h2>
+                    <span id="cat-selected-badge" class="text-[11px] font-semibold text-plum bg-plum-soft border border-plum/15 px-2.5 py-0.5 rounded-full">
                         {{ count($selectedCategories) }}
                     </span>
                 </div>
@@ -598,7 +600,7 @@
                                 $pad = $depth * 14;
                                 $checked = in_array($cat->id, $selectedCategories, true);
                                 echo '<label class="product-cat-item flex items-start gap-2 text-xs text-ink cursor-pointer hover:text-plum py-0.5" style="padding-left:' . $pad . 'px" data-name="' . e(strtolower($cat->name)) . '">';
-                                echo '<input type="checkbox" name="category_ids[]" value="' . $cat->id . '" ' . ($checked ? 'checked' : '') . ' onchange="updateCatCount()" class="product-cat-cb mt-0.5 rounded border-border-subtle text-plum shrink-0">';
+                                echo '<input type="checkbox" name="category_ids[]" value="' . $cat->id . '" ' . ($checked ? 'checked' : '') . ' onchange="updateCatCount()" class="tsb-raw-checkbox product-cat-cb mt-0.5 w-4 h-4 rounded border-border-subtle accent-[#78051F] shrink-0 cursor-pointer">';
                                 echo '<span class="' . ($depth === 0 ? 'font-semibold' : '') . '">' . e($cat->name) . '</span>';
                                 echo '</label>';
                                 $renderCatBranch($cat->id, $depth + 1);

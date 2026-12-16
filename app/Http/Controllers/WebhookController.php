@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Setting;
 use App\Services\GoKwikService;
 use App\Services\RazorpayService;
 use App\Services\ShiprocketService;
@@ -26,7 +27,7 @@ class WebhookController extends Controller
 
     public function shiprocket(Request $request, ShiprocketService $shiprocketService): JsonResponse
     {
-        $expectedToken = (string) config('services.shiprocket.webhook_token', '');
+        $expectedToken = (string) (Setting::getValue('shiprocket_webhook_token') ?: config('services.shiprocket.webhook_token', ''));
         if ($expectedToken !== '') {
             $providedToken = (string) $request->header('X-Api-Key', '');
             if (! hash_equals($expectedToken, $providedToken)) {

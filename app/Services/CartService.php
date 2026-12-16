@@ -7,6 +7,7 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
 
@@ -53,12 +54,17 @@ class CartService
             }
         }
 
-        $bogoEnabled = filter_var(\App\Models\Setting::getValue('smart_cart_bogo_enabled', true), FILTER_VALIDATE_BOOLEAN);
-        $bogoBuyQty = max(2, (int) \App\Models\Setting::getValue('smart_cart_bogo_buy_qty', 3));
-        $bogoFreeQty = max(1, (int) \App\Models\Setting::getValue('smart_cart_bogo_free_qty', 1));
+        $offerType = (string) Setting::getValue('smart_cart_offer_type', 'bogo');
+        if (! in_array($offerType, ['bogo', 'free_gift_threshold', 'coupon_promo'], true)) {
+            $offerType = 'bogo';
+        }
+
+        $bogoEnabled = filter_var(Setting::getValue('smart_cart_bogo_enabled', true), FILTER_VALIDATE_BOOLEAN);
+        $bogoBuyQty = max(2, (int) Setting::getValue('smart_cart_bogo_buy_qty', 3));
+        $bogoFreeQty = max(1, (int) Setting::getValue('smart_cart_bogo_free_qty', 1));
         $bogoDiscount = 0.0;
 
-        if ($bogoEnabled && $count >= $bogoBuyQty) {
+        if ($offerType === 'bogo' && $bogoEnabled && $count >= $bogoBuyQty) {
             $unitPrices = [];
             foreach ($items as $item) {
                 $unit = (float) ($item->lineTotal() / max(1, (int) $item->quantity));
@@ -84,6 +90,11 @@ class CartService
             'bogo_free_qty' => $bogoFreeQty,
             'bogo_remaining' => max(0, $bogoBuyQty - ($count % $bogoBuyQty === 0 && $count > 0 ? $bogoBuyQty : ($count % $bogoBuyQty))),
             'coupon_code' => $couponCode,
+            'offerType' => $offerType,
+            'couponCode' => trim((string) Setting::getValue('smart_cart_coupon_code', '')),
+            'freeShippingThreshold' => (float) Setting::getValue('free_shipping_threshold', 1499),
+            'upsellTitle' => (string) Setting::getValue('smart_cart_upsell_title', "Pick any {$bogoBuyQty} — the {$bogoBuyQty}rd one is FREE"),
+            'offerBadge' => (string) Setting::getValue('smart_cart_offer_badge', "PICK ANY {$bogoBuyQty} · {$bogoFreeQty} FREE"),
             'total' => round(max(0, $subtotal - $totalDiscount), 2),
         ];
     }

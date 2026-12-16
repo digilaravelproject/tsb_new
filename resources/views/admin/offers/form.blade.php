@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('header-actions')
-    <a href="{{ route('admin.offers.index') }}" class="px-3.5 py-1.5 rounded-lg border border-border-subtle bg-white text-xs font-semibold text-ink hover:bg-canvas">
+    <a href="{{ route('admin.offers.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border-subtle bg-white text-xs font-semibold text-ink hover:border-plum hover:text-plum hover:bg-plum-soft/40 transition-colors">
         &larr; Back
     </a>
 @endsection
@@ -14,14 +14,6 @@
         $selProds = collect(old('product_ids', $selectedProductIds ?? []))->map(fn ($id) => (int) $id)->all();
     @endphp
 
-    <style>
-        .tsb-switch input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
-        .tsb-track { position: relative; display: inline-flex; align-items: center; width: 38px; height: 20px; border-radius: 9999px; background-color: #CBD5E1; transition: background-color 0.18s ease; flex-shrink: 0; }
-        .tsb-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 9999px; background-color: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,42,0.2); transition: transform 0.18s ease; }
-        .tsb-switch input:checked + .tsb-track { background-color: #4A1D33; }
-        .tsb-switch input:checked + .tsb-track .tsb-knob { transform: translateX(18px); }
-    </style>
-
     <form action="{{ $isEdit ? route('admin.offers.update', $offer->id) : route('admin.offers.store') }}"
           method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf
@@ -31,20 +23,20 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {{-- Left Column (6/12): General Information --}}
-            <div class="lg:col-span-6 bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
-                <h2 class="text-sm font-bold text-ink border-b border-border-subtle pb-3">General Information</h2>
+            <div class="lg:col-span-6 bg-surface border border-border-subtle rounded-2xl shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)] p-6 space-y-5">
+                <h2 class="font-serif text-lg font-semibold text-ink border-b border-border-subtle pb-3">General Information</h2>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
                     <label class="sm:col-span-4 text-xs font-semibold text-ink-muted sm:pt-2">Banner</label>
                     <div class="sm:col-span-8">
                         <div onclick="document.getElementById('offer-banner-input').click()"
-                             class="relative group w-40 aspect-[450/616] rounded-xl border border-dashed border-border-subtle bg-canvas/50 hover:border-plum flex items-center justify-center overflow-hidden cursor-pointer">
+                             class="relative group w-40 aspect-[450/616] rounded-xl border border-dashed border-border-subtle bg-canvas/60 hover:border-plum flex items-center justify-center overflow-hidden cursor-pointer transition-colors">
                             <img id="offer-banner-preview" src="{{ $offer->banner_image ? asset($offer->banner_image) : '' }}" alt=""
                                  class="{{ $offer->banner_image ? '' : 'hidden' }} w-full h-full object-cover">
                             <div id="offer-banner-placeholder" class="{{ $offer->banner_image ? 'hidden' : '' }} text-center p-3 text-ink-muted">
-                                <span class="text-lg font-semibold text-ink-muted/60">450&times;616</span>
+                                <span class="font-serif text-lg font-semibold text-ink-muted/70">450&times;616</span>
                             </div>
-                            <span class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-plum text-white shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform">
+                            <span class="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-plum text-white shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                             </span>
                         </div>
@@ -54,7 +46,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                    <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Offer Name <span class="text-red-500">*</span></label>
+                    <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Offer Name <span class="text-rose-600">*</span></label>
                     <div class="sm:col-span-8">
                         <input type="text" name="name" value="{{ old('name', $offer->name) }}" required placeholder="e.g. Valentine Flash Sale"
                                class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink focus:border-plum focus:outline-none">
@@ -62,7 +54,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                    <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Discount Type <span class="text-red-500">*</span></label>
+                    <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Discount Type <span class="text-rose-600">*</span></label>
                     <div class="sm:col-span-8">
                         <div id="offer-type-picker" class="relative">
                             <input type="hidden" id="offer-discount-type" name="discount_type" value="{{ $discountType }}">
@@ -71,7 +63,7 @@
                                 <span id="offer-type-label">{{ $discountType === 'percent' ? 'Percentage (%)' : 'Fixed Amount (INR)' }}</span>
                                 <svg class="w-4 h-4 text-ink-muted shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                             </button>
-                            <div class="dt-menu hidden absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-lg overflow-hidden divide-y divide-slate-100">
+                            <div class="dt-menu hidden absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-lg overflow-hidden divide-y divide-border-subtle/50">
                                 <button type="button" onclick="selectOfferDiscountType('percent', 'Percentage (%)')"
                                         class="dt-opt w-full px-3.5 py-2.5 text-left text-xs font-medium flex items-center justify-between hover:bg-canvas cursor-pointer {{ $discountType === 'percent' ? 'bg-plum-soft text-plum font-semibold' : 'text-ink' }}" data-val="percent">
                                     <span>Percentage (%)</span>
@@ -88,7 +80,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                    <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Amount <span class="text-red-500">*</span></label>
+                    <label class="sm:col-span-4 text-xs font-semibold text-ink-muted">Amount <span class="text-rose-600">*</span></label>
                     <div class="sm:col-span-8">
                         <div class="flex rounded-xl border border-border-subtle overflow-hidden bg-white focus-within:border-plum">
                             <input type="number" min="0" step="0.01" name="amount" value="{{ old('amount', $offer->amount) }}" required placeholder="20"
@@ -118,36 +110,33 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-border-subtle">
-                    <label class="tsb-switch flex items-center justify-between rounded-xl border border-border-subtle px-3.5 py-2.5 cursor-pointer select-none">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-border-subtle">
+                    <label class="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-canvas/40 hover:border-plum/30 px-3.5 py-2.5 cursor-pointer select-none transition-colors">
                         <span class="text-xs font-semibold text-ink">Show Banner</span>
                         <input type="checkbox" name="show_banner" value="1" @checked(old('show_banner', $offer->show_banner ?? true))>
-                        <span class="tsb-track"><span class="tsb-knob"></span></span>
                     </label>
-                    <label class="tsb-switch flex items-center justify-between rounded-xl border border-border-subtle px-3.5 py-2.5 cursor-pointer select-none">
+                    <label class="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-canvas/40 hover:border-plum/30 px-3.5 py-2.5 cursor-pointer select-none transition-colors">
                         <span class="text-xs font-semibold text-ink">Show Countdown</span>
                         <input type="checkbox" name="show_countdown" value="1" @checked(old('show_countdown', $offer->show_countdown ?? false))>
-                        <span class="tsb-track"><span class="tsb-knob"></span></span>
                     </label>
-                    <label class="tsb-switch flex items-center justify-between rounded-xl border border-border-subtle px-3.5 py-2.5 cursor-pointer select-none">
+                    <label class="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-canvas/40 hover:border-plum/30 px-3.5 py-2.5 cursor-pointer select-none transition-colors">
                         <span class="text-xs font-semibold text-ink">Active</span>
                         <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $offer->is_active ?? true))>
-                        <span class="tsb-track"><span class="tsb-knob"></span></span>
                     </label>
                 </div>
             </div>
 
             {{-- Right Column (6/12): Products --}}
-            <div class="lg:col-span-6 bg-surface border border-border-subtle rounded-2xl p-6 space-y-4">
+            <div class="lg:col-span-6 bg-surface border border-border-subtle rounded-2xl shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)] p-6 space-y-4">
                 <div class="flex items-center justify-between border-b border-border-subtle pb-3">
-                    <h2 class="text-sm font-bold text-ink">Products (<span id="offer-prod-count">{{ count($selProds) }}</span>)</h2>
+                    <h2 class="font-serif text-lg font-semibold text-ink">Products (<span id="offer-prod-count">{{ count($selProds) }}</span>)</h2>
                     <button type="button" onclick="document.getElementById('offer-prod-modal').classList.remove('hidden')"
-                            class="px-3.5 py-1.5 rounded-lg bg-plum hover:bg-plum-dark text-white text-xs font-semibold cursor-pointer">
+                            class="px-4 py-1.5 rounded-full bg-plum hover:bg-plum-dark text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer">
                         + Add Products
                     </button>
                 </div>
 
-                <div class="rounded-xl bg-sky-50 border border-sky-200 px-4 py-3 text-xs text-sky-900 leading-relaxed">
+                <div class="rounded-xl bg-gold-soft/75 border border-gold/30 px-4 py-3 text-xs text-ink leading-relaxed">
                     If a product has both a sale price and is part of an offer, the discount from the offer will still be applied on top of the sale price. If the product is already part of a previous offer, it will automatically be replaced by the new offer.
                 </div>
 
@@ -156,19 +145,19 @@
         </div>
 
         <button type="submit"
-                class="w-full rounded-xl bg-plum hover:bg-plum-dark text-white font-semibold text-sm py-3 px-4 transition-colors cursor-pointer">
+                class="w-full rounded-full bg-plum hover:bg-plum-dark text-white font-semibold text-sm py-3.5 px-6 shadow-xs transition-colors cursor-pointer">
             {{ $isEdit ? 'Save Offer Changes' : 'Create Offer' }}
         </button>
 
         {{-- Product Picker Modal --}}
-        <div id="offer-prod-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-            <div class="bg-surface border border-border-subtle rounded-2xl w-full max-w-xl p-5 space-y-4">
+        <div id="offer-prod-modal" class="hidden fixed inset-0 z-50 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-surface border border-border-subtle rounded-2xl shadow-xl w-full max-w-xl p-6 space-y-4">
                 <div class="flex items-center justify-between border-b border-border-subtle pb-3">
-                    <h3 class="text-sm font-bold text-ink">Select Products for Offer</h3>
-                    <button type="button" onclick="document.getElementById('offer-prod-modal').classList.add('hidden')" class="text-xl text-ink-muted hover:text-ink cursor-pointer">&times;</button>
+                    <h3 class="font-serif text-lg font-semibold text-ink">Select Products for Offer</h3>
+                    <button type="button" onclick="document.getElementById('offer-prod-modal').classList.add('hidden')" class="w-8 h-8 rounded-full hover:bg-canvas text-xl text-ink-muted hover:text-ink flex items-center justify-center cursor-pointer">&times;</button>
                 </div>
                 <input type="text" placeholder="Search product name or SKU..." oninput="filterOfferModalProds(this.value)"
-                       class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-xs text-ink focus:border-plum focus:outline-none">
+                       class="w-full rounded-full border border-border-subtle bg-white px-4 py-2 text-xs text-ink focus:border-plum focus:outline-none">
                 <div id="offer-modal-prod-list" class="max-h-80 overflow-y-auto divide-y divide-border-subtle border border-border-subtle rounded-xl">
                     @foreach ($products as $prod)
                         @php $catLabel = $prod->categories->pluck('name')->take(2)->implode(', '); @endphp
@@ -182,7 +171,7 @@
                                        data-image="{{ $prod->mainImage() ?? '' }}"
                                        @checked(in_array($prod->id, $selProds, true))
                                        onchange="syncOfferSelectedProducts()"
-                                       class="offer-prod-cb rounded border-border-subtle text-plum shrink-0">
+                                       class="offer-prod-cb tsb-raw-checkbox w-4 h-4 rounded border-border-subtle accent-plum shrink-0">
                                 <span class="w-9 h-11 rounded-lg bg-canvas border border-border-subtle overflow-hidden shrink-0">
                                     @if ($prod->mainImage())
                                         <img src="{{ $prod->mainImage() }}" alt="" class="w-full h-full object-cover">
@@ -202,7 +191,7 @@
                 </div>
                 <div class="flex justify-end">
                     <button type="button" onclick="document.getElementById('offer-prod-modal').classList.add('hidden')"
-                            class="px-5 py-2 rounded-xl bg-plum text-white text-xs font-semibold cursor-pointer">Done</button>
+                            class="px-5 py-2 rounded-full bg-plum hover:bg-plum-dark text-white text-xs font-semibold transition-colors cursor-pointer">Done</button>
                 </div>
             </div>
         </div>
@@ -259,7 +248,7 @@
             list.innerHTML = '';
 
             if (!checked.length) {
-                list.innerHTML = '<div class="px-4 py-8 text-center text-xs text-ink-muted">No products attached yet. Click <strong>+ Add Products</strong> above.</div>';
+                list.innerHTML = '<div class="px-4 py-10 text-center text-xs text-ink-muted">No products attached yet. Click <strong class="text-plum">+ Add Products</strong> above.</div>';
                 return;
             }
 

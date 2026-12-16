@@ -6,6 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Admin Sign In — The Secret Boutique</title>
     <link rel="shortcut icon" href="{{ asset('assets/images/logo_icon/favicon.png') }}" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600;700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="admin-body min-h-screen bg-surface text-ink">
@@ -33,8 +36,9 @@
                     <a href="{{ url('/') }}" class="inline-flex justify-center w-full mb-4">
                         <img src="{{ siteLogo('dark') }}" alt="The Secret Boutique" class="h-20 w-auto object-contain">
                     </a>
-                    <h1 class="text-2xl font-bold tracking-tight text-ink">Admin Sign In</h1>
-                    <p class="text-sm text-ink-muted mt-1">Sign in to Atelier Operations</p>
+                    <p class="text-[11px] uppercase tracking-[0.22em] text-gold font-semibold mb-1">Atelier Operations</p>
+                    <h1 class="font-serif text-3xl font-bold tracking-tight text-ink">Admin Sign In</h1>
+                    <p class="text-sm text-ink-muted mt-1">Manage boutique catalog, orders &amp; integrations</p>
                 </div>
 
                 {{-- Dual Mode Switcher: Mobile + OTP AND Email / Password --}}
@@ -78,7 +82,7 @@
                                 <label for="mobile" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
                                     Admin Mobile Number
                                 </label>
-                                <div class="flex items-center rounded-xs border border-slate-400 bg-surface focus-within:border-plum">
+                                <div class="flex items-center rounded-xs border border-border-subtle bg-surface focus-within:border-plum">
                                     <span class="pl-3.5 pr-2.5 text-sm font-semibold text-ink-muted border-r border-border-subtle">+91</span>
                                     <input id="mobile" type="tel" name="mobile" value="{{ $otpMobile }}"
                                            placeholder="9876543210" maxlength="15" required autofocus
@@ -106,7 +110,7 @@
                                     </a>
                                 </div>
                                 <input id="otp-mobile" type="tel" name="mobile" value="{{ $otpMobile }}" readonly
-                                       class="w-full rounded-xs border border-slate-300 bg-canvas! px-3.5 py-2.5 text-sm text-ink-muted focus:outline-none">
+                                       class="w-full rounded-xs border border-border-subtle bg-canvas! px-3.5 py-2.5 text-sm text-ink-muted focus:outline-none">
                             </div>
 
                             <div>
@@ -115,11 +119,11 @@
                                 </label>
                                 <input id="otp" type="text" name="otp" inputmode="numeric" maxlength="6"
                                        placeholder="123456" required autofocus
-                                       class="w-full rounded-xs border border-slate-400 px-3.5 py-2.5 text-center text-lg font-bold tracking-[0.4em] text-ink focus:border-plum focus:outline-none">
+                                       class="w-full rounded-xs border border-border-subtle px-3.5 py-2.5 text-center text-lg font-bold tracking-[0.4em] text-ink focus:border-plum focus:outline-none">
                             </div>
 
                             <label class="inline-flex items-center gap-2 text-xs text-ink-muted cursor-pointer">
-                                <input type="checkbox" name="remember" class="w-4 h-4 rounded-xs border-slate-400 text-plum focus:ring-plum">
+                                <input type="checkbox" name="remember" class="w-4 h-4 rounded-xs border-border-subtle text-plum focus:ring-plum">
                                 <span>Keep me signed in</span>
                             </label>
 
@@ -143,7 +147,7 @@
                             </label>
                             <input id="username" type="text" name="username" value="{{ old('username') }}"
                                    placeholder="admin@thesecretboutique.in" required
-                                   class="w-full rounded-xs border border-slate-400 px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                                   class="w-full rounded-xs border border-border-subtle px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                         </div>
 
                         <div>
@@ -151,11 +155,11 @@
                                 Password
                             </label>
                             <input id="password" type="password" name="password" placeholder="Enter password" required
-                                   class="w-full rounded-xs border border-slate-400 px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                                   class="w-full rounded-xs border border-border-subtle px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                         </div>
 
                         <label class="inline-flex items-center gap-2 text-xs text-ink-muted cursor-pointer">
-                            <input type="checkbox" name="remember" class="w-4 h-4 rounded-xs border-slate-400 text-plum focus:ring-plum">
+                            <input type="checkbox" name="remember" class="w-4 h-4 rounded-xs border-border-subtle text-plum focus:ring-plum">
                             <span>Keep me signed in</span>
                         </label>
 

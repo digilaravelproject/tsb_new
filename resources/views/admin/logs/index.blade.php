@@ -1,9 +1,9 @@
 @extends('layouts.admin')
 
 @section('content')
-    <div class="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-border-subtle flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-ink">{{ $pageTitle ?? 'Activity Logs' }}</h2>
+    <div class="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
+        <div class="px-6 py-4 border-b border-border-subtle flex items-center justify-between">
+            <h2 class="font-serif text-lg font-semibold text-ink">{{ $pageTitle ?? 'Activity Logs' }}</h2>
         </div>
 
         <div class="overflow-x-auto">
@@ -22,7 +22,7 @@
                             <td class="px-5 py-3.5 font-mono text-xs text-ink">{{ $log->reference ?? $log->recipient ?? $log->id }}</td>
                             <td class="px-5 py-3.5 text-xs text-ink-muted">{{ $log->gateway ?? $log->provider ?? 'System' }}</td>
                             <td class="px-5 py-3.5">
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-plum-soft text-plum">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-plum-soft text-plum border border-plum/15">
                                     {{ ucfirst((string) ($log->status ?? 'logged')) }}
                                 </span>
                             </td>
@@ -32,7 +32,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="px-5 py-12 text-center text-xs text-ink-muted">No logs recorded yet.</td>
+                            <td colspan="4" class="px-6 py-14 text-center">
+                                <div class="max-w-xs mx-auto space-y-1.5">
+                                    <p class="font-serif text-base font-semibold text-ink">No Logs Recorded</p>
+                                    <p class="text-xs text-ink-muted">System integration and gateway activity logs will appear here.</p>
+                                </div>
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -3,12 +3,12 @@
 @section('header-actions')
     <div class="flex items-center gap-2 print:hidden">
         <button type="button" onclick="window.print()"
-                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-ink text-white text-xs font-semibold hover:opacity-90 cursor-pointer">
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 cursor-pointer shadow-xs">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
             <span>Print</span>
         </button>
         <a href="{{ route('admin.orders.index') }}"
-           class="px-3.5 py-1.5 rounded-lg border border-border-subtle bg-white text-xs font-semibold text-ink hover:bg-canvas">
+           class="px-3.5 py-2 rounded-xl border border-border-subtle bg-surface text-xs font-semibold text-ink hover:border-plum/40 hover:text-plum hover:bg-plum-soft/40 transition-colors">
             &larr; Back to Orders
         </a>
     </div>
@@ -40,11 +40,11 @@
 
     <div class="space-y-6">
         {{-- Top Order Card + Quick Shortcuts --}}
-        <div class="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
+        <div class="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
             <div class="px-6 py-4 border-b border-border-subtle flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <h2 class="text-lg font-bold text-ink">Order ID: {{ $order->order_number ?? ('#' . $order->id) }}</h2>
+                        <h2 class="font-serif text-xl font-semibold text-ink">Order ID: {{ $order->order_number ?? ('#' . $order->id) }}</h2>
                         <span class="inline-flex px-3 py-1 rounded-full text-xs font-semibold border {{ $paySt === 'paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200' }}">
                             {{ ucfirst($paySt) }}
                         </span>
@@ -168,8 +168,8 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-6 space-y-6">
                 {{-- Shipping Details --}}
-                <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-4">
-                    <h3 class="text-base font-bold text-ink border-b border-border-subtle pb-3">Shipping Details</h3>
+                <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-4 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
+                    <h3 class="font-serif text-lg font-semibold text-ink border-b border-border-subtle pb-3">Shipping Details</h3>
 
                     <dl class="grid grid-cols-3 gap-y-3 text-sm">
                         <dt class="font-semibold text-ink-muted">Name</dt>
@@ -205,9 +205,9 @@
 
                 {{-- Manage Status & Payment Shortcut --}}
                 <form action="{{ route('admin.orders.status', $order->id) }}" method="POST"
-                      class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-4 print:hidden">
+                      class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-4 print:hidden shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
                     @csrf
-                    <h3 class="text-base font-bold text-ink border-b border-border-subtle pb-3">Manage Order &amp; Payment Status</h3>
+                    <h3 class="font-serif text-lg font-semibold text-ink border-b border-border-subtle pb-3">Manage Order &amp; Payment Status</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         @php
                             $orderStatusOpts = ['pending' => 'Pending', 'processing' => 'Processing', 'dispatched' => 'Dispatched', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled', 'returned' => 'Returned'];
@@ -222,7 +222,7 @@
                                     <span class="dd-label">{{ $orderStatusOpts[$st] ?? ucfirst($st) }}</span>
                                     <svg class="w-4 h-4 text-ink-muted shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                 </button>
-                                <div class="dd-menu hidden absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-lg overflow-hidden divide-y divide-slate-100">
+                                <div class="dd-menu hidden absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-lg overflow-hidden divide-y divide-border-subtle/50">
                                     @foreach ($orderStatusOpts as $val => $label)
                                         <button type="button" onclick="pickCustomDd('order-status-picker', '{{ $val }}', '{{ $label }}')"
                                                 class="dd-opt w-full px-3.5 py-2.5 text-left text-sm font-medium flex items-center justify-between hover:bg-canvas cursor-pointer {{ $st === $val ? 'bg-plum-soft text-plum font-semibold' : 'text-ink' }}" data-val="{{ $val }}">
@@ -242,7 +242,7 @@
                                     <span class="dd-label">{{ $payStatusOpts[$paySt] ?? ucfirst($paySt) }}</span>
                                     <svg class="w-4 h-4 text-ink-muted shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                 </button>
-                                <div class="dd-menu hidden absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-lg overflow-hidden divide-y divide-slate-100">
+                                <div class="dd-menu hidden absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-border-subtle bg-white shadow-lg overflow-hidden divide-y divide-border-subtle/50">
                                     @foreach ($payStatusOpts as $val => $label)
                                         <button type="button" onclick="pickCustomDd('pay-status-picker', '{{ $val }}', '{{ $label }}')"
                                                 class="dd-opt w-full px-3.5 py-2.5 text-left text-sm font-medium flex items-center justify-between hover:bg-canvas cursor-pointer {{ $paySt === $val ? 'bg-plum-soft text-plum font-semibold' : 'text-ink' }}" data-val="{{ $val }}">
@@ -262,9 +262,9 @@
 
             <div class="lg:col-span-6 space-y-6">
                 {{-- Tracking & Shiprocket Details --}}
-                <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-4">
+                <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-4 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
                     <div class="flex items-center justify-between border-b border-border-subtle pb-3">
-                        <h3 class="text-base font-bold text-ink">Tracking Details</h3>
+                        <h3 class="font-serif text-lg font-semibold text-ink">Tracking Details</h3>
                         @if ($order->courier_order_id)
                             <span class="text-xs font-mono font-semibold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded">
                                 Shiprocket #{{ $order->courier_order_id }}
@@ -303,8 +303,8 @@
                 </div>
 
                 {{-- Order Summary --}}
-                <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-3.5 text-sm">
-                    <h3 class="text-base font-bold text-ink border-b border-border-subtle pb-3">Order Summary</h3>
+                <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-3.5 text-sm shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
+                    <h3 class="font-serif text-lg font-semibold text-ink border-b border-border-subtle pb-3">Order Summary</h3>
 
                     <div class="flex justify-between text-sm text-ink-muted">
                         <span>Subtotal</span>

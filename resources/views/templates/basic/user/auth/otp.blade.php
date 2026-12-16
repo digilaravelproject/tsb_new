@@ -6,7 +6,17 @@
                 <img src="{{ siteLogo('dark') }}" alt="{{ gs('site_name', 'The Secret Boutique') }}" class="tsb-split-logo">
             </a>
             <h1 class="tsb-split-title mt-3 mb-1">@lang('Verify OTP')</h1>
-            <p class="tsb-split-subtitle mb-0">@lang('Enter the 6-digit code sent to your mobile number.')</p>
+            <p class="tsb-split-subtitle mb-0">
+                @if (session('user_otp_email') && session('user_otp_mobile'))
+                    @lang('Enter the 6-digit code sent to') {{ session('user_otp_email') }} &amp; {{ session('user_otp_mobile') }}.
+                @elseif (session('user_otp_email'))
+                    @lang('Enter the 6-digit code sent to') {{ session('user_otp_email') }}.
+                @elseif (session('user_otp_mobile'))
+                    @lang('Enter the 6-digit code sent to') {{ session('user_otp_mobile') }}.
+                @else
+                    @lang('Enter the 6-digit code sent to you.')
+                @endif
+            </p>
         </div>
 
         @if ($errors->any())
@@ -42,7 +52,7 @@
         </form>
 
         <p class="text-center mt-4 mb-0 small text-muted">
-            @lang('Need to change your number?')
+            @lang('Need to use a different account?')
             <a href="{{ route('user.login') }}" class="tsb-split-link fw-semibold ms-1">@lang('Back to Sign In')</a>
         </p>
     </x-frontend.auth-split>

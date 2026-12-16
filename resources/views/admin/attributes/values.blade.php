@@ -1,32 +1,32 @@
 @extends('layouts.admin')
 
 @section('header-actions')
-    <a href="{{ route('admin.attributes.index') }}" class="px-3.5 py-2 rounded-lg border border-border-subtle text-xs font-semibold text-ink hover:bg-canvas">
+    <a href="{{ route('admin.attributes.index') }}" class="px-3.5 py-2 rounded-xl border border-border-subtle bg-surface text-xs font-semibold text-ink hover:border-plum/40 hover:text-plum hover:bg-plum-soft/40 transition-colors">
         &larr; Back to All Attributes
     </a>
 @endsection
 
 @section('content')
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 bg-surface border border-border-subtle rounded-2xl overflow-hidden">
-            <div class="px-6 py-4 border-b border-border-subtle flex items-center justify-between">
+        <div class="lg:col-span-2 bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
+            <div class="px-6 py-4 border-b border-border-subtle flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    <h2 class="text-base font-bold text-ink">{{ $attribute->name }} Elements</h2>
-                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold uppercase bg-plum-soft text-plum">
+                    <h2 class="font-serif text-lg font-semibold text-ink">{{ $attribute->name }} Elements</h2>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide bg-plum-soft text-plum border border-plum/15">
                         {{ $attribute->type }}
                     </span>
                 </div>
-                <span class="text-xs font-semibold text-ink-muted">{{ $attribute->attributeValues->count() }} element(s)</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-gold-soft text-amber-900 border border-gold/30 tabular-nums">{{ $attribute->attributeValues->count() }} element(s)</span>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left">
-                    <thead class="bg-canvas border-b border-border-subtle">
+                    <thead class="bg-canvas/70 border-b border-border-subtle">
                         <tr>
-                            <th class="px-6 py-3 font-semibold uppercase tracking-wider">Preview</th>
-                            <th class="px-6 py-3 font-semibold uppercase tracking-wider">Element Name</th>
-                            <th class="px-6 py-3 font-semibold uppercase tracking-wider">Value / Code</th>
-                            <th class="px-6 py-3 font-semibold uppercase tracking-wider text-right">Actions</th>
+                            <th class="px-6 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Preview</th>
+                            <th class="px-6 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Element Name</th>
+                            <th class="px-6 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Value / Code</th>
+                            <th class="px-6 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink-muted text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-border-subtle">
@@ -67,8 +67,11 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="px-6 py-12 text-center text-sm text-ink-muted">
-                                    No elements added yet. Use the form on the right to add your first element.
+                                <td colspan="4" class="px-6 py-14 text-center">
+                                    <div class="max-w-xs mx-auto space-y-1.5">
+                                        <p class="font-serif text-base font-semibold text-ink">No Elements Added</p>
+                                        <p class="text-xs text-ink-muted">Use the form on the right to add your first element under {{ $attribute->name }}.</p>
+                                    </div>
                                 </td>
                             </tr>
                         @endforelse
@@ -78,9 +81,9 @@
         </div>
 
         {{-- Add New Element Sidebar --}}
-        <div class="bg-surface border border-border-subtle rounded-2xl p-6 h-fit space-y-4">
+        <div class="bg-surface border border-border-subtle rounded-2xl p-6 h-fit space-y-4 shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
             <div>
-                <h2 class="text-base font-bold text-ink">Add New Element</h2>
+                <h2 class="font-serif text-lg font-semibold text-ink">Add New Element</h2>
                 <p class="text-xs text-ink-muted mt-0.5">Add a new option under <strong>{{ $attribute->name }}</strong>.</p>
             </div>
 
@@ -121,10 +124,10 @@
     </div>
 
     {{-- Edit Element Modal --}}
-    <div id="edit-val-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-        <div class="bg-surface border border-border-subtle rounded-2xl w-full max-w-md p-6 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-ink">Edit {{ $attribute->name }} Element</h3>
+    <div id="edit-val-modal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-surface border border-border-subtle rounded-2xl w-full max-w-md p-6 space-y-4 shadow-[0_12px_40px_-10px_rgba(35,24,28,0.25)]">
+            <div class="flex items-center justify-between border-b border-border-subtle pb-3">
+                <h3 class="font-serif text-lg font-semibold text-ink">Edit {{ $attribute->name }} Element</h3>
                 <button type="button" onclick="document.getElementById('edit-val-modal').classList.add('hidden')" class="text-ink-muted hover:text-ink text-lg cursor-pointer">&times;</button>
             </div>
             <form id="edit-val-form" method="POST" enctype="multipart/form-data" class="space-y-4">
@@ -152,9 +155,9 @@
                     </div>
                 @endif
 
-                <div class="flex justify-end gap-2">
-                    <button type="button" onclick="document.getElementById('edit-val-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-border-subtle text-xs font-semibold text-ink-muted cursor-pointer">Cancel</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-plum text-white text-xs font-semibold cursor-pointer">Save Element</button>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="document.getElementById('edit-val-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-border-subtle text-xs font-semibold text-ink-muted hover:bg-canvas cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-plum hover:bg-plum-dark text-white text-xs font-semibold cursor-pointer">Save Element</button>
                 </div>
             </form>
         </div>

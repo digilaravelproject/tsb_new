@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OtpMail;
+use App\Mail\PasswordResetMail;
 use App\Models\Order;
 use App\Models\Setting;
 use App\Models\User;
@@ -10,7 +12,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -57,30 +63,82 @@ class AuthController extends Controller
 
     public function sendOtp(Request $request): RedirectResponse
     {
-        if (! $request->filled('mobile') && $request->filled('login')) {
-            $request->merge(['mobile' => $request->input('login')]);
+        $otpChannel = Setting::getValue('otp_channel', 'email');
+        if (! in_array($otpChannel, ['email', 'sms', 'both'], true)) {
+            $otpChannel = 'email';
         }
 
-        $request->validate([
-            'mobile' => ['required', 'string', 'min:10', 'max:15'],
-        ]);
-
-        $digits = preg_replace('/\D+/', '', (string) $request->input('mobile'));
-        if (strlen($digits) < 10) {
-            return back()->withErrors(['mobile' => 'Please enter a valid 10-digit mobile number.'])->withInput();
+        if ($request->filled('login')) {
+            $loginInput = trim((string) $request->input('login'));
+            if (! $request->filled('email') && filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
+                $request->merge(['email' => $loginInput]);
+            } elseif (! $request->filled('mobile')) {
+                $request->merge(['mobile' => $loginInput]);
+            }
         }
 
-        $mobile = substr($digits, -10);
+        if ($otpChannel === 'email') {
+            $request->validate([
+                'email' => ['required', 'email', 'max:150'],
+            ]);
+        } elseif ($otpChannel === 'sms') {
+            $request->validate([
+                'mobile' => ['required', 'string', 'min:10', 'max:15'],
+            ]);
+        } else {
+            $request->validate([
+                'email' => ['nullable', 'required_without:mobile', 'email', 'max:150'],
+                'mobile' => ['nullable', 'required_without:email', 'string', 'min:10', 'max:15'],
+            ]);
+        }
 
-        $user = User::where('phone', $mobile)
-            ->orWhere('phone', $request->input('mobile'))
+        $email = $request->filled('email') ? strtolower(trim((string) $request->input('email'))) : null;
+        $mobile = null;
+
+        if ($request->filled('mobile') && in_array($otpChannel, ['sms', 'both'], true)) {
+            $digits = preg_replace('/\D+/', '', (string) $request->input('mobile'));
+            if (strlen($digits) < 10) {
+                return back()->withErrors(['mobile' => 'Please enter a valid 10-digit mobile number.'])->withInput();
+            }
+            $mobile = substr($digits, -10);
+        }
+
+        $user = User::query()
+            ->when($email, fn ($q) => $q->where('email', $email))
+            ->when($mobile, function ($q) use ($email, $mobile, $request) {
+                $method = $email ? 'orWhere' : 'where';
+                $q->{$method}(function ($sub) use ($mobile, $request) {
+                    $sub->where('phone', $mobile)
+                        ->orWhere('phone', $request->input('mobile'));
+                });
+            })
             ->first();
 
         $smsDriver = Setting::getValue('sms_driver', config('services.sms.driver', 'log'));
-        $isTestOrLog = $smsDriver === 'log' || app()->runningUnitTests();
-        $otp = $isTestOrLog ? '123456' : (string) random_int(100000, 999999);
+        $useLocalLogOtp = app()->environment('local') && $otpChannel === 'sms' && $smsDriver === 'log';
+        $otp = $useLocalLogOtp ? '123456' : (string) random_int(100000, 999999);
 
-        if (! $isTestOrLog) {
+        if ($useLocalLogOtp) {
+            Log::info('[OTP][local-log] Generated local SMS OTP', [
+                'mobile' => $mobile,
+                'otp' => $otp,
+            ]);
+        }
+
+        $emailSent = false;
+        if ($email && in_array($otpChannel, ['email', 'both'], true)) {
+            try {
+                Mail::to($email)->send(new OtpMail($otp, (string) gs('site_name', 'The Secret Boutique')));
+                $emailSent = true;
+            } catch (\Throwable $e) {
+                Log::error('Failed to send OTP email: ' . $e->getMessage(), ['email' => $email]);
+                if (! $mobile || $otpChannel === 'email') {
+                    return back()->withErrors(['email' => 'Unable to send OTP email right now. Please try again.'])->withInput();
+                }
+            }
+        }
+
+        if ($mobile && in_array($otpChannel, ['sms', 'both'], true) && $smsDriver !== 'log') {
             app(SmsService::class)->send(
                 '91' . $mobile,
                 "Dear user, Your OTP for login is {$otp}. Do not share this OTP with anyone. THE SECRET BOUTIQUE",
@@ -90,13 +148,21 @@ class AuthController extends Controller
 
         session([
             'user_otp_id' => $user?->id,
+            'user_otp_email' => $emailSent ? $email : null,
             'user_otp_mobile' => $mobile,
+            'user_otp_channel' => $otpChannel,
             'user_otp_hash' => Hash::make($otp),
             'user_otp_attempts' => 0,
             'user_otp_expires' => now()->addMinutes(5)->timestamp,
         ]);
 
-        return redirect()->route('user.otp.form')->with('success', 'OTP sent successfully to your mobile number.');
+        $message = match (true) {
+            $emailSent && $mobile !== null => 'OTP sent successfully to your email and mobile number.',
+            $emailSent => 'OTP sent successfully to your email address.',
+            default => 'OTP sent successfully to your mobile number.',
+        };
+
+        return redirect()->route('user.otp.form')->with('success', $message);
     }
 
     public function showOtpForm(): View
@@ -110,28 +176,39 @@ class AuthController extends Controller
             'otp' => ['required', 'digits:6'],
         ]);
 
+        $otpSessionKeys = [
+            'user_otp_id',
+            'user_otp_email',
+            'user_otp_mobile',
+            'user_otp_channel',
+            'user_otp_hash',
+            'user_otp_attempts',
+            'user_otp_expires',
+        ];
+
         $userId = session('user_otp_id');
+        $otpEmail = session('user_otp_email');
         $otpMobile = session('user_otp_mobile');
         $otpHash = session('user_otp_hash');
         $expiresAt = session('user_otp_expires');
         $attempts = (int) session('user_otp_attempts', 0);
 
-        if ((! $userId && ! $otpMobile) || ! $otpHash || ! $expiresAt) {
-            return redirect()->route('user.login')->withErrors(['mobile' => 'OTP session expired. Please request a new OTP.']);
+        if ((! $userId && ! $otpEmail && ! $otpMobile) || ! $otpHash || ! $expiresAt) {
+            return redirect()->route('user.login')->withErrors(['otp' => 'OTP session expired. Please request a new OTP.']);
         }
 
         if (now()->timestamp > (int) $expiresAt) {
-            session()->forget(['user_otp_id', 'user_otp_hash', 'user_otp_attempts', 'user_otp_expires']);
+            session()->forget($otpSessionKeys);
 
-            return redirect()->route('user.login')->withErrors(['mobile' => 'OTP has expired. Please request a new OTP.']);
+            return redirect()->route('user.login')->withErrors(['otp' => 'OTP has expired. Please request a new OTP.']);
         }
 
         if (! Hash::check((string) $request->input('otp'), (string) $otpHash)) {
             $attempts++;
             if ($attempts >= 5) {
-                session()->forget(['user_otp_id', 'user_otp_hash', 'user_otp_attempts', 'user_otp_expires']);
+                session()->forget($otpSessionKeys);
 
-                return redirect()->route('user.login')->withErrors(['mobile' => 'Too many invalid OTP attempts. Please request a new OTP.']);
+                return redirect()->route('user.login')->withErrors(['otp' => 'Too many invalid OTP attempts. Please request a new OTP.']);
             }
             session(['user_otp_attempts' => $attempts]);
 
@@ -139,24 +216,40 @@ class AuthController extends Controller
         }
 
         $user = $userId ? User::find($userId) : null;
+        if (! $user && $otpEmail) {
+            $user = User::where('email', $otpEmail)->first();
+        }
         if (! $user && $otpMobile) {
-            $user = User::where('phone', $otpMobile)->first() ?? User::create([
-                'name' => 'Customer ' . substr($otpMobile, -4),
-                'phone' => $otpMobile,
-                'email' => "user_{$otpMobile}@thesecretboutique.in",
-                'password' => Hash::make(\Illuminate\Support\Str::random(24)),
-            ]);
+            $user = User::where('phone', $otpMobile)->first();
         }
 
         if (! $user) {
-            session()->forget(['user_otp_id', 'user_otp_mobile', 'user_otp_hash', 'user_otp_attempts', 'user_otp_expires']);
+            if ($otpEmail) {
+                $user = User::create([
+                    'name' => Str::before($otpEmail, '@') ?: 'Customer',
+                    'email' => $otpEmail,
+                    'phone' => $otpMobile,
+                    'password' => Hash::make(Str::random(24)),
+                ]);
+            } elseif ($otpMobile) {
+                $user = User::create([
+                    'name' => 'Customer ' . substr($otpMobile, -4),
+                    'phone' => $otpMobile,
+                    'email' => "user_{$otpMobile}@thesecretboutique.in",
+                    'password' => Hash::make(Str::random(24)),
+                ]);
+            }
+        }
 
-            return redirect()->route('user.login')->withErrors(['mobile' => 'Account not found. Please try again.']);
+        if (! $user) {
+            session()->forget($otpSessionKeys);
+
+            return redirect()->route('user.login')->withErrors(['otp' => 'Account not found. Please try again.']);
         }
 
         Auth::login($user);
         $request->session()->regenerate();
-        session()->forget(['user_otp_id', 'user_otp_hash', 'user_otp_attempts', 'user_otp_expires']);
+        session()->forget($otpSessionKeys);
 
         return redirect()->intended(route('user.home'));
     }
@@ -201,8 +294,11 @@ class AuthController extends Controller
             'password' => Hash::make(! empty($validated['password']) ? $validated['password'] : \Illuminate\Support\Str::random(24)),
         ]);
 
-        if ($isOtpOnly && $phone) {
-            $request->merge(['mobile' => $phone]);
+        if ($isOtpOnly && ($phone || $user->email)) {
+            $request->merge([
+                'mobile' => $phone,
+                'email' => $user->email,
+            ]);
 
             return $this->sendOtp($request);
         }
@@ -347,6 +443,41 @@ class AuthController extends Controller
 
         if (! $user) {
             return back()->withErrors(['value' => 'No account found with this email or mobile number.'])->withInput();
+        }
+
+        if (! $user->email) {
+            return back()->withErrors(['value' => 'No email address is associated with this account. Please sign in with OTP.'])->withInput();
+        }
+
+        $token = Str::random(64);
+
+        DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $user->email],
+            [
+                'token' => Hash::make($token),
+                'created_at' => now(),
+            ]
+        );
+
+        $resetUrl = route('user.password.request', [
+            'token' => $token,
+            'email' => $user->email,
+        ]);
+
+        try {
+            Mail::to($user->email)->send(new PasswordResetMail(
+                resetUrl: $resetUrl,
+                token: $token,
+                userName: $user->name ?: 'Valued Guest',
+                siteName: (string) gs('site_name', 'The Secret Boutique'),
+            ));
+        } catch (\Throwable $e) {
+            Log::error('Failed to send password reset email: ' . $e->getMessage(), [
+                'user_id' => $user->id,
+                'email' => $user->email,
+            ]);
+
+            return back()->withErrors(['value' => 'Unable to send password reset email right now. Please try again later.'])->withInput();
         }
 
         return back()->with('status', 'Password reset instructions have been sent to your email.');

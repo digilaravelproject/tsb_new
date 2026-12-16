@@ -1,9 +1,10 @@
 @php
     $gkService = app(\App\Services\GoKwikService::class);
-    $gkCfg = $gkService->frontendConfig();
+    $gkMasterDisabled = $gkService->isMasterDisabled();
+    $gkCfg = $gkMasterDisabled ? ['enabled' => false, 'kwikpass_enabled' => false] : $gkService->frontendConfig();
 @endphp
 
-@if ($gkCfg['enabled'] || $gkCfg['kwikpass_enabled'])
+@if (! $gkMasterDisabled && ($gkCfg['enabled'] || $gkCfg['kwikpass_enabled']))
     @if ($gkCfg['kwikpass_enabled'] && $gkCfg['merchant_id'] !== '')
         <script id="kwikpass-init">
             window.merchantInfo = {

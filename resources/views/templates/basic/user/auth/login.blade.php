@@ -2,6 +2,10 @@
 @section('app')
     @php
         $loginMode = gs('user_login_mode', 'otp_only');
+        $otpChannel = \App\Models\Setting::getValue('otp_channel', 'email');
+        if (! in_array($otpChannel, ['email', 'sms', 'both'], true)) {
+            $otpChannel = 'email';
+        }
         $showOtp = in_array($loginMode, ['otp_only', 'both'], true);
         $showPassword = in_array($loginMode, ['password_only', 'both'], true);
     @endphp
@@ -14,7 +18,13 @@
             <h1 class="tsb-split-title mt-3 mb-1">@lang('Sign In')</h1>
             <p class="tsb-split-subtitle mb-0">
                 @if ($loginMode === 'otp_only')
-                    @lang('Enter your mobile number to receive a 6-digit OTP.')
+                    @if ($otpChannel === 'email')
+                        @lang('Enter your email address to receive a 6-digit OTP.')
+                    @elseif ($otpChannel === 'sms')
+                        @lang('Enter your mobile number to receive a 6-digit OTP.')
+                    @else
+                        @lang('Enter your email or mobile number to receive a 6-digit OTP.')
+                    @endif
                 @else
                     @lang('Sign in to access your wishlist, orders & discreet checkout.')
                 @endif
@@ -51,7 +61,13 @@
             <ul class="nav nav-pills nav-fill mb-4 tsb-split-tabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="otp-login-tab" data-bs-toggle="pill" data-bs-target="#otp-login-pane" type="button" role="tab">
-                        @lang('Mobile + OTP')
+                        @if ($otpChannel === 'email')
+                            @lang('Email + OTP')
+                        @elseif ($otpChannel === 'sms')
+                            @lang('Mobile + OTP')
+                        @else
+                            @lang('Email / Mobile + OTP')
+                        @endif
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
@@ -67,11 +83,25 @@
                 <div class="{{ $loginMode === 'both' ? 'tab-pane fade show active' : '' }}" id="otp-login-pane" role="tabpanel">
                     <form method="POST" action="{{ route('user.sendOtp') }}">
                         @csrf
-                        <div class="mb-3">
-                            <label class="tsb-split-label" for="login-mobile">@lang('Contact No')</label>
-                            <input type="tel" id="login-mobile" name="mobile" class="form-control tsb-split-input"
-                                   value="{{ old('mobile', old('login')) }}" placeholder="@lang('Enter 10-digit mobile number')" required autofocus>
-                        </div>
+                        @if ($otpChannel === 'email' || $otpChannel === 'both')
+                            <div class="mb-3">
+                                <label class="tsb-split-label" for="login-email">@lang('Email Address')</label>
+                                <input type="email" id="login-email" name="email" class="form-control tsb-split-input"
+                                       value="{{ old('email') }}" placeholder="@lang('Enter your email address')" @if($otpChannel === 'email') required autofocus @endif>
+                            </div>
+                        @endif
+
+                        @if ($otpChannel === 'sms' || $otpChannel === 'both')
+                            <div class="mb-3">
+                                <label class="tsb-split-label" for="login-mobile">@lang('Contact No')</label>
+                                <input type="tel" id="login-mobile" name="mobile" class="form-control tsb-split-input"
+                                       value="{{ old('mobile', old('login')) }}" placeholder="@lang('Enter 10-digit mobile number')" @if($otpChannel === 'sms') required autofocus @endif>
+                            </div>
+                        @endif
+
+                        @if ($otpChannel === 'both')
+                            <p class="text-muted small mb-3">@lang('Enter your email, mobile number, or both to receive your OTP.')</p>
+                        @endif
 
                         <button type="submit" class="btn tsb-split-btn w-100">
                             @lang('Send OTP')

@@ -13,6 +13,88 @@ use Illuminate\View\View;
 
 class SettingController extends Controller
 {
+    /** @var array<string, string> */
+    protected static array $groupMap = [
+        'site_name' => 'general',
+        'site_tagline' => 'general',
+        'cur_sym' => 'general',
+        'cur_text' => 'general',
+        'contact_email' => 'general',
+        'contact_phone' => 'general',
+        'store_address' => 'general',
+        'cod' => 'general',
+        'cod_enabled' => 'general',
+        'guest_checkout' => 'general',
+        'user_login_mode' => 'general',
+        'free_shipping_threshold' => 'general',
+        'razorpay_enabled' => 'razorpay',
+        'razorpay_key_id' => 'razorpay',
+        'razorpay_key_secret' => 'razorpay',
+        'razorpay_webhook_secret' => 'razorpay',
+        'shiprocket_enabled' => 'shiprocket',
+        'shiprocket_email' => 'shiprocket',
+        'shiprocket_password' => 'shiprocket',
+        'shiprocket_pickup_location' => 'shiprocket',
+        'shiprocket_webhook_token' => 'shiprocket',
+        'sms_driver' => 'sms',
+        'sms_sender_id' => 'sms',
+        'sms_dlt_template_id' => 'sms',
+        'sms_custom_method' => 'sms',
+        'sms_custom_url' => 'sms',
+        'otp_channel' => 'sms',
+        'gokwik_master_disabled' => 'gokwik',
+        'gokwik_enabled' => 'gokwik',
+        'gokwik_environment' => 'gokwik',
+        'gokwik_merchant_id' => 'gokwik',
+        'gokwik_app_id' => 'gokwik',
+        'gokwik_app_secret' => 'gokwik',
+        'gokwik_webhook_secret' => 'gokwik',
+        'gokwik_api_url' => 'gokwik',
+        'gokwik_checkout_js_url' => 'gokwik',
+        'kwikpass_enabled' => 'gokwik',
+        'kwikpass_pdp_base_url' => 'gokwik',
+        'kwikpass_jwt_secret' => 'gokwik',
+        'kwikpass_jwe_secret' => 'gokwik',
+        'gokwik_show_in_cart_drawer' => 'gokwik',
+        'gokwik_show_in_cart_page' => 'gokwik',
+        'gokwik_show_in_checkout' => 'gokwik',
+        'gokwik_cod_enabled' => 'gokwik',
+        'gokwik_auto_shiprocket' => 'gokwik',
+        'gokwik_send_sms' => 'gokwik',
+        'smart_cart_enabled' => 'smart_cart',
+        'smart_cart_bogo_enabled' => 'smart_cart',
+        'smart_cart_offer_type' => 'smart_cart',
+        'smart_cart_bogo_buy_qty' => 'smart_cart',
+        'smart_cart_bogo_free_qty' => 'smart_cart',
+        'smart_cart_offer_badge' => 'smart_cart',
+        'smart_cart_coupon_code' => 'smart_cart',
+        'smart_cart_upsell_enabled' => 'smart_cart',
+        'smart_cart_upsell_title' => 'smart_cart',
+        'shiprocket_auto_push' => 'shiprocket',
+    ];
+
+    /** @var array<int, string> */
+    protected static array $booleanKeys = [
+        'cod',
+        'cod_enabled',
+        'guest_checkout',
+        'razorpay_enabled',
+        'shiprocket_enabled',
+        'shiprocket_auto_push',
+        'gokwik_master_disabled',
+        'gokwik_enabled',
+        'kwikpass_enabled',
+        'gokwik_show_in_cart_drawer',
+        'gokwik_show_in_cart_page',
+        'gokwik_show_in_checkout',
+        'gokwik_cod_enabled',
+        'gokwik_auto_shiprocket',
+        'gokwik_send_sms',
+        'smart_cart_enabled',
+        'smart_cart_bogo_enabled',
+        'smart_cart_upsell_enabled',
+    ];
+
     public function index(): View
     {
         $settings = Setting::query()->pluck('value', 'key')->all();
@@ -29,68 +111,31 @@ class SettingController extends Controller
             'user_login_mode' => ['nullable', 'in:otp_only,password_only,both'],
             'sms_driver' => ['nullable', 'in:log,custom,twilio'],
             'sms_custom_method' => ['nullable', 'in:GET,POST'],
+            'otp_channel' => ['nullable', 'string', 'max:50'],
             'gokwik_environment' => ['nullable', 'in:sandbox,production'],
             'gokwik_api_url' => ['nullable', 'url', 'max:255'],
             'gokwik_checkout_js_url' => ['nullable', 'url', 'max:255'],
             'kwikpass_pdp_base_url' => ['nullable', 'url', 'max:255'],
+            'shiprocket_webhook_token' => ['nullable', 'string', 'max:255'],
+            'free_shipping_threshold' => ['nullable', 'numeric', 'min:0'],
+            'smart_cart_offer_type' => ['nullable', 'in:bogo,free_gift_threshold,coupon_promo'],
+            'smart_cart_bogo_buy_qty' => ['nullable', 'integer', 'min:2', 'max:20'],
+            'smart_cart_bogo_free_qty' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'smart_cart_offer_badge' => ['nullable', 'string', 'max:100'],
+            'smart_cart_coupon_code' => ['nullable', 'string', 'max:50'],
+            'smart_cart_upsell_title' => ['nullable', 'string', 'max:150'],
         ]);
 
-        $groupMap = [
-            'site_name' => 'general',
-            'site_tagline' => 'general',
-            'cur_sym' => 'general',
-            'cur_text' => 'general',
-            'contact_email' => 'general',
-            'contact_phone' => 'general',
-            'store_address' => 'general',
-            'cod' => 'general',
-            'cod_enabled' => 'general',
-            'guest_checkout' => 'general',
-            'user_login_mode' => 'general',
-            'razorpay_enabled' => 'razorpay',
-            'razorpay_key_id' => 'razorpay',
-            'razorpay_key_secret' => 'razorpay',
-            'razorpay_webhook_secret' => 'razorpay',
-            'shiprocket_enabled' => 'shiprocket',
-            'shiprocket_email' => 'shiprocket',
-            'shiprocket_password' => 'shiprocket',
-            'shiprocket_pickup_location' => 'shiprocket',
-            'sms_driver' => 'sms',
-            'sms_sender_id' => 'sms',
-            'sms_dlt_template_id' => 'sms',
-            'sms_custom_method' => 'sms',
-            'sms_custom_url' => 'sms',
-            'gokwik_enabled' => 'gokwik',
-            'gokwik_environment' => 'gokwik',
-            'gokwik_merchant_id' => 'gokwik',
-            'gokwik_app_id' => 'gokwik',
-            'gokwik_app_secret' => 'gokwik',
-            'gokwik_webhook_secret' => 'gokwik',
-            'gokwik_api_url' => 'gokwik',
-            'gokwik_checkout_js_url' => 'gokwik',
-            'kwikpass_enabled' => 'gokwik',
-            'kwikpass_pdp_base_url' => 'gokwik',
-            'kwikpass_jwt_secret' => 'gokwik',
-            'kwikpass_jwe_secret' => 'gokwik',
-            'gokwik_show_in_cart_drawer' => 'gokwik',
-            'gokwik_show_in_cart_page' => 'gokwik',
-            'gokwik_show_in_checkout' => 'gokwik',
-            'gokwik_cod_enabled' => 'gokwik',
-            'gokwik_auto_shiprocket' => 'gokwik',
-            'gokwik_send_sms' => 'gokwik',
-            'smart_cart_enabled' => 'gokwik',
-            'smart_cart_bogo_enabled' => 'gokwik',
-            'smart_cart_bogo_buy_qty' => 'gokwik',
-            'smart_cart_bogo_free_qty' => 'gokwik',
-            'smart_cart_offer_badge' => 'gokwik',
-            'smart_cart_upsell_enabled' => 'gokwik',
-            'smart_cart_upsell_title' => 'gokwik',
-        ];
-
         foreach ($request->except(['_token', '_method']) as $key => $value) {
-            if (array_key_exists($key, $groupMap)) {
-                Setting::setValue($key, $value, $groupMap[$key]);
+            if (! array_key_exists($key, self::$groupMap)) {
+                continue;
             }
+
+            if (in_array($key, self::$booleanKeys, true)) {
+                $value = filter_var($value, FILTER_VALIDATE_BOOLEAN) ? '1' : '0';
+            }
+
+            Setting::setValue($key, $value, self::$groupMap[$key]);
         }
 
         if ($request->hasAny(['shiprocket_email', 'shiprocket_password', 'shiprocket_pickup_location'])) {

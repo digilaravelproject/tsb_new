@@ -2,6 +2,10 @@
     $content = getContent('login_page.content', true)->data_values;
     $idPrefix = isset($idPrefix) ? $idPrefix : '';
     $loginMode = gs('user_login_mode', 'otp_only');
+    $otpChannel = \App\Models\Setting::getValue('otp_channel', 'email');
+    if (! in_array($otpChannel, ['email', 'sms', 'both'], true)) {
+        $otpChannel = 'email';
+    }
     $showOtp = in_array($loginMode, ['otp_only', 'both'], true);
     $showPassword = in_array($loginMode, ['password_only', 'both'], true);
 @endphp
@@ -10,7 +14,13 @@
     <h4 class="tsb-auth-title mb-1">{{ @$content->heading ?: __('Welcome Back') }}</h4>
     <p class="tsb-auth-subtitle mb-0">
         @if ($loginMode === 'otp_only')
-            @lang('Enter your mobile number to receive a 6-digit login OTP.')
+            @if ($otpChannel === 'email')
+                @lang('Enter your email address to receive a 6-digit login OTP.')
+            @elseif ($otpChannel === 'sms')
+                @lang('Enter your mobile number to receive a 6-digit login OTP.')
+            @else
+                @lang('Enter your email or mobile number to receive a 6-digit login OTP.')
+            @endif
         @else
             @lang('Sign in to access your wishlist, orders & discreet checkout.')
         @endif
@@ -40,7 +50,15 @@
     @if ($loginMode === 'both')
         <ul class="nav nav-pills nav-fill mb-3 p-1 rounded-pill" style="background:#fdf6f7;border:1px solid #eedce0;" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active rounded-pill py-1.5 small fw-semibold" id="{{$idPrefix}}modal-otp-tab" data-bs-toggle="pill" data-bs-target="#{{$idPrefix}}modal-otp-pane" type="button" role="tab">@lang('Mobile + OTP')</button>
+                <button class="nav-link active rounded-pill py-1.5 small fw-semibold" id="{{$idPrefix}}modal-otp-tab" data-bs-toggle="pill" data-bs-target="#{{$idPrefix}}modal-otp-pane" type="button" role="tab">
+                    @if ($otpChannel === 'email')
+                        @lang('Email + OTP')
+                    @elseif ($otpChannel === 'sms')
+                        @lang('Mobile + OTP')
+                    @else
+                        @lang('Email / Mobile + OTP')
+                    @endif
+                </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link rounded-pill py-1.5 small fw-semibold" id="{{$idPrefix}}modal-pw-tab" data-bs-toggle="pill" data-bs-target="#{{$idPrefix}}modal-pw-pane" type="button" role="tab">@lang('Email / Password')</button>
@@ -53,12 +71,25 @@
             <div class="{{ $loginMode === 'both' ? 'tab-pane fade show active' : '' }}" id="{{$idPrefix}}modal-otp-pane" role="tabpanel">
                 <form method="POST" action="{{ route('user.sendOtp') }}" class="sign-in-form">
                     @csrf
-                    <div class="form-group mb-4">
-                        <label class="form--label tsb-auth-label" for="{{$idPrefix}}login-mobile">@lang('Contact No')</label>
-                        <input type="tel" class="form--control tsb-auth-input" name="mobile" id="{{$idPrefix}}login-mobile" value="{{ old('mobile') }}" placeholder="@lang('Enter 10-digit mobile number')" required>
-                    </div>
+                    @if ($otpChannel === 'email' || $otpChannel === 'both')
+                        <div class="form-group mb-3">
+                            <label class="form--label tsb-auth-label" for="{{$idPrefix}}login-email">@lang('Email Address')</label>
+                            <input type="email" class="form--control tsb-auth-input" name="email" id="{{$idPrefix}}login-email" value="{{ old('email') }}" placeholder="@lang('Enter your email address')" @if($otpChannel === 'email') required @endif>
+                        </div>
+                    @endif
 
-                    <button type="submit" class="btn tsb-auth-submit-btn w-100">@lang('SEND OTP')</button>
+                    @if ($otpChannel === 'sms' || $otpChannel === 'both')
+                        <div class="form-group mb-3">
+                            <label class="form--label tsb-auth-label" for="{{$idPrefix}}login-mobile">@lang('Contact No')</label>
+                            <input type="tel" class="form--control tsb-auth-input" name="mobile" id="{{$idPrefix}}login-mobile" value="{{ old('mobile', old('login')) }}" placeholder="@lang('Enter 10-digit mobile number')" @if($otpChannel === 'sms') required @endif>
+                        </div>
+                    @endif
+
+                    @if ($otpChannel === 'both')
+                        <p class="text-muted small mb-3">@lang('Enter your email, mobile number, or both to receive your OTP.')</p>
+                    @endif
+
+                    <button type="submit" class="btn tsb-auth-submit-btn w-100 mt-1">@lang('SEND OTP')</button>
 
                     <p class="create-accounts text-center mb-0 mt-3">
                         <span class="tsb-auth-footer-text">
