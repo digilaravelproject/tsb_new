@@ -73,32 +73,24 @@ class WishlistController extends Controller
             $query->where('session_id', session()->getId());
         }
 
-        return response()->json(['count' => $query->count()]);
+        return response()->json($query->count());
     }
 
-    public function shortlist(): JsonResponse
+    public function shortlist(): \Illuminate\Http\Response
     {
-        $query = Wishlist::with('product');
+        $query = Wishlist::with(['product.images', 'product.activeOffer']);
         if (auth()->check()) {
             $query->where('user_id', auth()->id());
         } else {
             $query->where('session_id', session()->getId());
         }
 
-        $items = $query->latest()->get()->filter(fn ($w) => $w->product !== null);
+        $wishlist = $query->latest()->get()->filter(fn ($w) => $w->product !== null);
+        $wishlistCount = $wishlist->count();
 
-        return response()->json([
-            'status' => true,
-            'count' => $items->count(),
-            'items' => $items->map(fn ($w) => [
-                'id' => $w->id,
-                'product_id' => $w->product_id,
-                'name' => $w->product->name,
-                'slug' => $w->product->slug,
-                'image' => getImage($w->product->main_image),
-                'price' => showAmount($w->product->effectivePrice()),
-            ])->values(),
-        ]);
+        return response(
+            view('templates.basic.partials.wishlist', compact('wishlist', 'wishlistCount'))->render()
+        );
     }
 
     public function compareAdd(Request $request, int $productId): JsonResponse
