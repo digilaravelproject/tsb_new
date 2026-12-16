@@ -131,6 +131,7 @@
                             $navLink('admin.banners.index', 'Banners & Sliders', 'admin.banners.*'),
                             $navLink('admin.lgbtq.index', 'LGBTQ+ Collection', 'admin.lgbtq.*'),
                             $navLink('admin.settings.index', 'Store Settings', 'admin.settings.*'),
+                            $navLink('admin.profile', 'Admin Profile', 'admin.profile*'),
                         ],
                     ],
                     [
@@ -216,10 +217,10 @@
                 @yield('header-actions')
                 <div class="h-6 w-px bg-border-subtle hidden sm:block"></div>
                 <div class="flex items-center gap-2.5">
-                    <div class="text-right hidden sm:block">
+                    <a href="{{ Route::has('admin.profile') ? route('admin.profile') : '#' }}" class="text-right hidden sm:block hover:opacity-80 transition-opacity">
                         <p class="text-xs font-semibold text-ink">{{ auth('admin')->user()->name ?? 'Admin' }}</p>
-                        <p class="text-[11px] text-gold-ink font-medium">Store Manager</p>
-                    </div>
+                        <p class="text-[11px] text-gold-ink font-medium">Profile &amp; Settings</p>
+                    </a>
                     @if (Route::has('admin.logout'))
                         <form action="{{ route('admin.logout') }}" method="POST">
                             @csrf

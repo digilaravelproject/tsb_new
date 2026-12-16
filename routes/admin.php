@@ -94,6 +94,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
         Route::post('settings/gokwik/test', [SettingController::class, 'testGoKwik'])->name('settings.gokwik.test');
 
+        Route::get('profile', [AuthController::class, 'profile'])->name('profile');
+        Route::put('profile', [AuthController::class, 'updateProfile'])->name('profile.update');
+        Route::put('profile/password', [AuthController::class, 'updatePassword'])->name('profile.password');
+
         Route::get('logs/sms', [LogController::class, 'smsLogs'])->name('logs.sms');
         Route::get('logs/payments', [LogController::class, 'paymentLogs'])->name('logs.payments');
     });

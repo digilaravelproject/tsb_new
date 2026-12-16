@@ -204,6 +204,74 @@ class AuthController extends Controller
         return redirect()->route('admin.login');
     }
 
+    public function profile(): View
+    {
+        return view('admin.auth.profile', [
+            'pageTitle' => 'Admin Profile & Security',
+            'admin' => Auth::guard('admin')->user(),
+        ]);
+    }
+
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        /** @var Admin $admin */
+        $admin = Auth::guard('admin')->user();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'username' => ['required', 'string', 'max:80', 'alpha_dash', 'unique:admins,username,'.$admin->id],
+            'email' => ['required', 'email', 'max:150', 'unique:admins,email,'.$admin->id],
+            'mobile' => ['required', 'string', 'min:10', 'max:20'],
+        ]);
+
+        $mobile = $this->normalizeMobile($validated['mobile']);
+        if (strlen($mobile) !== 10) {
+            return back()->withErrors(['mobile' => 'Please enter a valid 10-digit mobile number.'])->withInput();
+        }
+
+        if (Admin::query()->where('mobile', $mobile)->where('id', '!=', $admin->id)->exists()) {
+            return back()->withErrors(['mobile' => 'This mobile number is already linked to another admin account.'])->withInput();
+        }
+
+        try {
+            $admin->update([
+                'name' => trim($validated['name']),
+                'username' => trim($validated['username']),
+                'email' => strtolower(trim($validated['email'])),
+                'mobile' => $mobile,
+            ]);
+
+            return back()->with('success', 'Admin profile updated successfully.');
+        } catch (\Throwable $e) {
+            Log::error('Admin profile update failed', ['admin_id' => $admin->id, 'error' => $e->getMessage()]);
+
+            return back()->withInput()->with('error', 'Could not update profile. Please try again.');
+        }
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        /** @var Admin $admin */
+        $admin = Auth::guard('admin')->user();
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password:admin'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ]);
+
+        try {
+            $admin->update([
+                'password' => $validated['password'],
+            ]);
+
+            return back()->with('success', 'Admin password updated successfully.');
+        } catch (\Throwable $e) {
+            Log::error('Admin password update failed', ['admin_id' => $admin->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not update password. Please try again.');
+        }
+    }
+
     private function normalizeMobile(string $mobile): string
     {
         return AddressService::normalizePhone($mobile);
