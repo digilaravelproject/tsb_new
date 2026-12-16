@@ -1,6 +1,6 @@
 <script>
     'use strict';
-    const cartCountElement = $('.cartItemCount');
+    const cartCountElement = $('.cartItemCount, .cart-count');
     const quickViewModal = $('#quickView');
 
     const getCartCount = () => $.get("{{ route('cart.items.count') }}");
@@ -12,15 +12,17 @@
     }
 
     const setCartCount = (count = null) => {
-
         if (count === null) {
-            getCartCount().then((response) => setCartCount(response));
+            getCartCount().then((response) => setCartCount(response?.count ?? response));
+            return;
         }
 
-        if (count > 0) {
-            cartCountElement.text(count).removeClass('d-none');
+        const numericCount = Number(count?.count ?? count) || 0;
+        const $badges = $('.cartItemCount, .cart-count');
+        if (numericCount > 0) {
+            $badges.text(numericCount).removeClass('d-none');
         } else {
-            cartCountElement.text(0).addClass('d-none');
+            $badges.text(0).addClass('d-none');
         }
     }
 

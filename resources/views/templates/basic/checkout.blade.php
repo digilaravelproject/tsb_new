@@ -3,7 +3,7 @@
 @push('style')
     <style>
         .tsb-checkout-wrap {
-            background: linear-gradient(180deg, #FFF5F3 0%, #ffffff 45%);
+            background: #FFF5F3;
             min-height: 75vh;
             padding: 48px 0 72px;
         }
@@ -100,7 +100,7 @@
         .tsb-input:focus {
             border-color: #78051F;
             box-shadow: 0 0 0 3px rgba(120, 5, 31, 0.1);
-            background: #ffffff;
+            background: #FFFDFB;
             outline: none;
         }
 
@@ -128,21 +128,21 @@
             align-items: flex-start;
             gap: 14px;
             padding: 16px 18px;
-            border: 1.5px solid rgba(120, 5, 31, 0.16);
+            border: 1.5px solid #EAD8D4;
             border-radius: 12px;
             cursor: pointer;
-            background: #ffffff;
+            background: #FFF5F3;
             transition: all 0.2s ease;
         }
 
         .tsb-option-card:hover {
             border-color: #78051F;
-            background: #FFF5F3;
+            background: #FDF2F4;
         }
 
         .tsb-option-card.is-selected {
             border-color: #78051F;
-            background: #FFF5F3;
+            background: #FDF2F4;
             box-shadow: 0 4px 16px rgba(120, 5, 31, 0.08);
         }
 
