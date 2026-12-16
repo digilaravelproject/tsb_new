@@ -1,9 +1,9 @@
 @extends('layouts.admin')
 
 @section('content')
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start admin-profile-grid">
         {{-- Profile Details --}}
-        <div class="lg:col-span-7 bg-surface border border-border-subtle rounded-2xl shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)] overflow-hidden">
+        <div class="w-full min-w-0 bg-surface border border-border-subtle rounded-2xl shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)] overflow-hidden">
             <div class="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-gradient-to-r from-plum-soft/30 to-surface">
                 <div>
                     <h2 class="font-serif text-lg font-semibold text-ink">Admin Profile Details</h2>
@@ -58,7 +58,7 @@
         </div>
 
         {{-- Change Password --}}
-        <div class="lg:col-span-5 bg-surface border border-border-subtle rounded-2xl shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)] overflow-hidden">
+        <div class="w-full min-w-0 bg-surface border border-border-subtle rounded-2xl shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)] overflow-hidden">
             <div class="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-gradient-to-r from-plum-soft/30 to-surface">
                 <div>
                     <h2 class="font-serif text-lg font-semibold text-ink">Change Password</h2>
@@ -100,4 +100,17 @@
             </form>
         </div>
     </div>
+
+    <style>
+        .admin-profile-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        @media (min-width: 1024px) {
+            .admin-profile-grid {
+                grid-template-columns: 7fr 5fr;
+            }
+        }
+    </style>
 @endsection
