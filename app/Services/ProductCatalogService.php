@@ -21,7 +21,7 @@ class ProductCatalogService
             return null;
         }
 
-        return $product->variants()
+        return $product->productVariants()
             ->where('is_published', true)
             ->get()
             ->first(function (ProductVariant $variant) use ($target): bool {
