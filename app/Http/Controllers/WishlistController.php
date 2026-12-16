@@ -41,7 +41,7 @@ class WishlistController extends Controller
         ]);
 
         if ($request->expectsJson()) {
-            return response()->json(['status' => true, 'message' => 'Added to wishlist']);
+            return response()->json(['status' => 'success', 'message' => 'Added to wishlist']);
         }
 
         return back()->with('success', 'Added to wishlist.');
@@ -58,7 +58,7 @@ class WishlistController extends Controller
         $query->delete();
 
         if ($request->expectsJson()) {
-            return response()->json(['status' => true, 'message' => 'Removed from wishlist']);
+            return response()->json(['status' => 'success', 'message' => 'Removed from wishlist']);
         }
 
         return back()->with('success', 'Removed from wishlist.');

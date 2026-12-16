@@ -139,10 +139,55 @@
         }
         #tsbCartPage .cart-body .quantity-input,
         #tsbCartPage .cart-body .quantity {
-            border: 1px solid rgba(120, 5, 31, 0.25) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            height: 40px !important;
+            padding: 0 6px !important;
+            gap: 4px !important;
+            border: 1px solid rgba(120, 5, 31, 0.24) !important;
             border-radius: 999px !important;
             background: #FFF5F3 !important;
             overflow: hidden !important;
+        }
+        #tsbCartPage .cart-body .quantity-input button,
+        #tsbCartPage .cart-body .quantity button,
+        #tsbCartPage .cart-body .qtyButton {
+            width: 30px !important;
+            height: 30px !important;
+            border-radius: 999px !important;
+            border: none !important;
+            background: #FFFFFF !important;
+            color: #590018 !important;
+            font-size: 15px !important;
+            font-weight: 600 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            transition: background-color 0.18s ease, color 0.18s ease !important;
+        }
+        #tsbCartPage .cart-body .quantity-input button:hover:not(:disabled),
+        #tsbCartPage .cart-body .quantity button:hover:not(:disabled),
+        #tsbCartPage .cart-body .qtyButton:hover:not(:disabled) {
+            background: #78051F !important;
+            color: #FFFFFF !important;
+        }
+        #tsbCartPage .cart-body .quantity-input input,
+        #tsbCartPage .cart-body .quantity input,
+        #tsbCartPage .cart-body .quantity-field {
+            width: 40px !important;
+            height: 100% !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            text-align: center !important;
+            font-size: 0.95rem !important;
+            font-weight: 600 !important;
+            color: #23181C !important;
+            padding: 0 !important;
+            margin: 0 !important;
         }
         #tsbCartPage .cart-body .total-price-text {
             font-size: 1.12rem !important;

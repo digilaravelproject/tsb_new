@@ -313,14 +313,17 @@
         }
 
         $.post(`{{ route('wishlist.add', '') }}/${productId}`, data).done((response) => {
-            if (response.status === 'success') {
+            const isOk = response.status === 'success' || response.status === true;
+            if (isOk) {
                 getWishlistData();
                 getWishlistTotal();
                 $.each(products, function(i, product) {
-                    $(product).toggleClass('active');
+                    const $el = $(product);
+                    $el.addClass('active');
+                    $el.find('i').removeClass('lar').addClass('las');
                 });
             }
-            notify(response.status, response.message);
+            notify(isOk ? 'success' : 'error', response.message || 'Added to wishlist');
         });
 
     }
