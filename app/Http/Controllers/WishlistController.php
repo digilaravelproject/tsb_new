@@ -88,8 +88,19 @@ class WishlistController extends Controller
         $wishlist = $query->latest()->get()->filter(fn ($w) => $w->product !== null);
         $wishlistCount = $wishlist->count();
 
+        $cartQuery = \App\Models\Cart::with('productVariant');
+        if (auth()->check()) {
+            $cartQuery->where('user_id', auth()->id());
+        } else {
+            $cartQuery->where('session_id', session()->getId());
+        }
+        $cartVariantImages = $cartQuery->get()
+            ->filter(fn ($c) => $c->productVariant && ! empty($c->productVariant->image))
+            ->mapWithKeys(fn ($c) => [$c->product_id => asset($c->productVariant->image)])
+            ->all();
+
         return response(
-            view('templates.basic.partials.wishlist', compact('wishlist', 'wishlistCount'))->render()
+            view('templates.basic.partials.wishlist', compact('wishlist', 'wishlistCount', 'cartVariantImages'))->render()
         );
     }
 

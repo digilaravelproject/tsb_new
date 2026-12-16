@@ -2,11 +2,14 @@
     @forelse ($wishlist as $wishlistitem)
         @php
             $wProduct = $wishlistitem->product;
+            $wThumb = ($wProduct && !empty($cartVariantImages[$wProduct->id]))
+                ? $cartVariantImages[$wProduct->id]
+                : ($wProduct?->mainImage(true) ?? asset('assets/images/default.png'));
         @endphp
         @if ($wProduct)
             <div class="d-flex gap-3 p-3 rounded-3 align-items-center" style="background: #FFFAF8; border: 1px solid #EAD8D4;">
                 <a href="{{ $wProduct->link() }}" class="d-block flex-shrink-0" style="width: 68px; height: 84px; border-radius: 10px; overflow: hidden; background: #FFF5F3; border: 1px solid #EAD8D4;">
-                    <img src="{{ $wProduct->mainImage(true) }}" alt="{{ __($wProduct->name) }}" class="w-100 h-100 object-fit-cover">
+                    <img src="{{ $wThumb }}" alt="{{ __($wProduct->name) }}" class="w-100 h-100 object-fit-cover">
                 </a>
 
                 <div class="flex-grow-1" style="min-width: 0;">
