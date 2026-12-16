@@ -79,9 +79,12 @@
                     </select>
                 </div>
 
-                <div id="banner-size-hint" class="rounded-xl bg-gold-soft/75 border border-gold/30 px-3.5 py-2.5 text-xs text-ink">
-                    <strong>Recommended Size (Exact Card Fit):</strong><br>
-                    <span id="banner-size-text" class="text-ink-muted">Desktop: 1600 &times; 750 px &nbsp;|&nbsp; Mobile: 800 &times; 1040 px</span>
+                <div id="banner-size-hint" class="rounded-xl bg-gold-soft/75 border border-gold/30 px-3.5 py-2.5 text-xs text-ink leading-relaxed">
+                    <strong>Recommended Image Size (Desktop &amp; Mobile):</strong>
+                    <div id="banner-size-text" class="text-ink-muted mt-1 space-y-0.5">
+                        <div><strong>Desktop:</strong> 1584 &times; 800 px (Width: 100%, Height: 560–780px)</div>
+                        <div><strong>Mobile:</strong> 800 &times; 1129 px (Width: 100%, Height: 500–520px)</div>
+                    </div>
                 </div>
 
                 <div>
@@ -130,10 +133,10 @@
             const widthInput = document.getElementById('banner-width-input');
             const heightInput = document.getElementById('banner-height-input');
             const sizes = {
-                home_hero: 'Desktop: 1600 × 750 px (Full-width Hero)  |  Mobile: 800 × 1040 px (Portrait)',
-                home_offer: 'Desktop: 1024 × 400 px (Full-width Strip, Height: 400px)  |  Mobile: 800 × 274 px',
-                lgbtq_hero: 'Desktop: 1600 × 900 px  |  Mobile: 800 × 1040 px',
-                auth_page: 'Desktop (60% Left Split): 1200 × 1400 px (Portrait)  |  Mobile (Full BG): 800 × 1200 px'
+                home_hero: '<div><strong>Desktop:</strong> 1584 &times; 800 px (Width: 100%, Height: 560–780px)</div><div><strong>Mobile:</strong> 800 &times; 1129 px (Width: 100%, Height: 500–520px)</div>',
+                home_offer: '<div><strong>Desktop:</strong> 1024 &times; 400 px (Width: 100%, Height: 400px)</div><div><strong>Mobile:</strong> 800 &times; 274 px (Width: 100%, Height: 274px)</div>',
+                lgbtq_hero: '<div><strong>Desktop:</strong> 1600 &times; 900 px (Width: 100%)</div><div><strong>Mobile:</strong> 800 &times; 1040 px (Width: 100%)</div>',
+                auth_page: '<div><strong>Desktop (60% Split):</strong> 1200 &times; 1400 px (Portrait)</div><div><strong>Mobile (Full BG):</strong> 800 &times; 1200 px</div>'
             };
             const defaults = {
                 home_hero: { width: '100%', height: '' },
@@ -144,7 +147,7 @@
             function syncPlacementDefaults() {
                 if (!select) return;
                 if (hint) {
-                    hint.textContent = sizes[select.value] || sizes.home_hero;
+                    hint.innerHTML = sizes[select.value] || sizes.home_hero;
                 }
                 const def = defaults[select.value] || defaults.home_hero;
                 if (widthInput) widthInput.value = def.width;
