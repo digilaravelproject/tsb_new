@@ -40,7 +40,7 @@
                         @endif
                     @endfor
                 </div>
-                <a href="#collapse-reviews" class="rating-count-link text-decoration-none" onclick="$('#collapse-reviews').collapse('show');">
+                <a href="#reviewsSectionCol" class="rating-count-link text-decoration-none" onclick="const el = document.getElementById('reviewsSectionCol'); if (el) { event.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }">
                     <span class="fw-semibold text-dark">{{ $avgRating }}</span>
                     <span class="text-muted">({{ $reviewsCount }} {{ $reviewsCount == 1 ? __('review') : __('reviews') }})</span>
                 </a>
@@ -267,19 +267,20 @@
         });
 
         // High-Converting Buy Now Handler
-        $(document).on('click', '.buyNowBtn', function(e) {
+        $(document).off('click.tsbBuyNow', '.buyNowBtn').on('click.tsbBuyNow', '.buyNowBtn', function(e) {
             e.preventDefault();
             let $btn = $(this);
             let productType = $btn.data('product_type');
             let productId = $btn.data('id');
-            let attributeValues = $btn.parents('.product-details').find('.attributeBtn.active').map((i, element) => $(element).data('attribute').id).toArray();
+            let $productScope = $btn.parents('.product-details').length ? $btn.parents('.product-details') : $('.product-details').first();
+            let attributeValues = $productScope.find('.attributeBtn.active').map((i, element) => $(element).data('attribute').id).toArray();
 
             if (productType == 2 && attributeValues.length < 1) {
                 notify('error', '@lang("Please select product options first")');
                 return false;
             }
 
-            let quantity = $btn.parents('.product-details').find('[name=quantity]').val() || 1;
+            let quantity = $productScope.find('[name=quantity]').val() || 1;
             let origHtml = $btn.html();
             $btn.prop('disabled', true).html('<i class="las la-spinner la-spin me-1"></i> @lang("Processing...")');
 

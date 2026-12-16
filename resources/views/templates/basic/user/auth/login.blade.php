@@ -128,10 +128,10 @@
 
                         <div class="d-flex justify-content-between align-items-center mb-3 small">
                             <label class="d-inline-flex align-items-center gap-2 text-muted m-0" style="cursor:pointer;">
-                                <input class="form-check-input m-0" type="checkbox" name="remember">
+                                <input class="form-check-input m-0" type="checkbox" name="remember" style="width: 18px; height: 18px; min-width: 18px; cursor: pointer;">
                                 <span>@lang('Remember Me')</span>
                             </label>
-                            <a href="{{ route('user.password.request') }}" class="tsb-split-link">@lang('Forgot Password?')</a>
+                            <a href="{{ route('user.password.request') }}" class="tsb-split-link py-2">@lang('Forgot Password?')</a>
                         </div>
 
                         <button type="submit" class="btn tsb-split-btn w-100">

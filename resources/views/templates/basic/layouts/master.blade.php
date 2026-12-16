@@ -7,12 +7,11 @@
     </main>
 
     <style>
-        @media (min-width: 768px) {
-            #cart-sidebar-area.site-sidebar {
-                width: 430px !important;
-                max-width: 92vw !important;
-                padding: 0 !important;
-            }
+        #cart-sidebar-area.site-sidebar {
+            width: 430px !important;
+            max-width: 100vw !important;
+            padding: 0 !important;
+            background: #FFFAF8 !important;
         }
         #cart-sidebar-area:not(.active):not(.show) #tsbYouMightLikePanel {
             display: none !important;
@@ -23,7 +22,7 @@
             <div class="d-flex align-items-baseline gap-2">
                 <h5 class="cart-sidebar-area__title mb-0" style="font-size: 17px; font-weight: 600; color: #ffffff; font-family: inherit;">@lang('Shopping Cart')</h5>
             </div>
-            <button type="button" class="sidebar-close-btn" aria-label="@lang('Close shopping cart')" style="position: static !important; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.15); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer;">
+            <button type="button" class="sidebar-close-btn" aria-label="@lang('Close shopping cart')" style="position: static !important; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.15); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer;">
                 <i class="las la-times"></i>
             </button>
         </div>
@@ -37,12 +36,11 @@
 
     @if (gs('product_wishlist'))
         <style>
-            @media (min-width: 768px) {
-                #wish-sidebar-area.site-sidebar {
-                    width: 430px !important;
-                    max-width: 92vw !important;
-                    padding: 0 !important;
-                }
+            #wish-sidebar-area.site-sidebar {
+                width: 430px !important;
+                max-width: 100vw !important;
+                padding: 0 !important;
+                background: #FFFAF8 !important;
             }
         </style>
         <div class="site-sidebar cart-sidebar-area wishlist-sidebar" id="wish-sidebar-area">
@@ -51,7 +49,7 @@
                     <h5 class="cart-sidebar-area__title mb-0" style="font-size: 17px; font-weight: 600; color: #ffffff; font-family: inherit;">@lang('My Wishlist')</h5>
                     <a href="{{ route('wishlist.page') }}" style="font-size: 11px; color: #ffffff; background: rgba(255,255,255,0.16); padding: 3px 10px; border-radius: 999px; text-decoration: none; font-weight: 500;">@lang('View All')</a>
                 </div>
-                <button type="button" class="sidebar-close-btn" aria-label="@lang('Close shopping cart')" style="position: static !important; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.15); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer;">
+                <button type="button" class="sidebar-close-btn" aria-label="@lang('Close shopping cart')" style="position: static !important; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.15); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer;">
                     <i class="las la-times"></i>
                 </button>
             </div>

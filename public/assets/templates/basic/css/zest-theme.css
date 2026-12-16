@@ -313,9 +313,6 @@ p, span, a, input, button, select, textarea, label, li, small,
   display: block;
   text-align: center;
 }
-  will-change: transform, opacity;
-  transition: opacity 0.2s ease;
-}
 
 .banner-logo__content-wrapper {
   position: absolute;

@@ -28,7 +28,7 @@
 
 @push('style')
     <style>
-        body { padding-bottom: 0 !important; background: #ffffff !important; }
+        body { padding-bottom: 0 !important; background: #FFFAF8 !important; }
         .tsb-auth-split-shell {
             display: flex;
             min-height: 100vh;
@@ -54,7 +54,7 @@
             flex: 0 0 40%;
             max-width: 40%;
             min-height: 100vh;
-            background: #ffffff;
+            background: #FFFAF8;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -68,14 +68,14 @@
         .tsb-split-title { font-family: var(--font-serif, 'Cormorant', Georgia, serif); font-size: 2.15rem; font-weight: 500; color: #1a1214; letter-spacing: 0.01em; }
         .tsb-split-subtitle { font-size: 0.85rem; color: #6e6366; }
         .tsb-split-label { display: block; font-size: 0.78rem; font-weight: 600; color: #3a2e32; margin-bottom: 0.35rem; }
-        .tsb-split-input { border-radius: 2px !important; border: 1px solid #d5cdd0 !important; padding: 0.72rem 0.9rem !important; font-size: 0.92rem !important; background: #ffffff !important; color: #1a1214 !important; box-shadow: none !important; }
+        .tsb-split-input { border-radius: 2px !important; border: 1px solid #d5cdd0 !important; padding: 0.72rem 0.9rem !important; font-size: 0.92rem !important; background: #FFFAF8 !important; color: #1a1214 !important; box-shadow: none !important; }
         .tsb-split-input:focus { border-color: #690624 !important; box-shadow: 0 0 0 2px rgba(105, 6, 36, 0.08) !important; }
         .tsb-split-btn { background-color: #690624 !important; border-color: #690624 !important; color: #ffffff !important; border-radius: 2px !important; height: 46px; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.04em; transition: background-color 0.2s ease; }
         .tsb-split-btn:hover { background-color: #4d041a !important; border-color: #4d041a !important; color: #ffffff !important; }
         .tsb-split-link { color: #1a1214; text-decoration: underline; text-underline-offset: 3px; }
         .tsb-split-link:hover { color: #690624; }
         .tsb-split-tabs { background: #f8f5f6; border: 1px solid #e6dfe1; border-radius: 2px; padding: 3px; }
-        .tsb-split-tabs .nav-link { border-radius: 2px; font-size: 0.8rem; font-weight: 600; color: #6e6366; padding: 0.45rem 0.75rem; }
+        .tsb-split-tabs .nav-link { border-radius: 2px; font-size: 0.8rem; font-weight: 600; color: #6e6366; padding: 0.45rem 0.75rem; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
         .tsb-split-tabs .nav-link.active { background: #690624; color: #ffffff; }
 
         /* Mobile (< 992px): Full-screen banner behind floating auth card */
@@ -103,7 +103,7 @@
                 padding: 1.5rem 1rem;
             }
             .tsb-split-card {
-                background: rgba(255, 255, 255, 0.96);
+                background: rgba(255, 250, 248, 0.97);
                 backdrop-filter: blur(8px);
                 -webkit-backdrop-filter: blur(8px);
                 padding: 2rem 1.5rem;

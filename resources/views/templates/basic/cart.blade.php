@@ -13,6 +13,8 @@
             background: linear-gradient(135deg, #78051F 0%, #590018 100%) !important;
             color: #FFFFFF !important;
             display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 8px !important;
             align-items: center !important;
             justify-content: space-between !important;
             font-size: 0.78rem !important;
@@ -110,8 +112,8 @@
             position: static !important;
         }
         #tsbCartPage .cart-body .cart-item-action button {
-            width: 34px !important;
-            height: 34px !important;
+            width: 40px !important;
+            height: 40px !important;
             border-radius: 999px !important;
             border: 1px solid #EAD8D4 !important;
             background: #FFF5F3 !important;
@@ -141,7 +143,7 @@
         #tsbCartPage .cart-body .quantity {
             display: inline-flex !important;
             align-items: center !important;
-            height: 40px !important;
+            height: 44px !important;
             padding: 0 6px !important;
             gap: 4px !important;
             border: 1px solid rgba(120, 5, 31, 0.24) !important;
@@ -152,11 +154,11 @@
         #tsbCartPage .cart-body .quantity-input button,
         #tsbCartPage .cart-body .quantity button,
         #tsbCartPage .cart-body .qtyButton {
-            width: 30px !important;
-            height: 30px !important;
+            width: 32px !important;
+            height: 32px !important;
             border-radius: 999px !important;
             border: none !important;
-            background: #FFFFFF !important;
+            background: #FFFAF8 !important;
             color: #590018 !important;
             font-size: 15px !important;
             font-weight: 600 !important;
@@ -234,6 +236,7 @@
         }
         #tsbCartPage .tsb-cart-summary-card .apply-coupon-code input {
             flex: 1 !important;
+            min-width: 0 !important;
             border-radius: 999px !important;
             border: 1px solid #DEC8C3 !important;
             padding: 10px 16px !important;
@@ -242,6 +245,7 @@
             color: #23181C !important;
         }
         #tsbCartPage .tsb-cart-summary-card .apply-coupon-code button {
+            min-height: 44px !important;
             border-radius: 999px !important;
             background: #78051F !important;
             color: #FFFFFF !important;
@@ -350,7 +354,7 @@
             font-size: 1rem !important;
         }
         #tsbCartPage .tsb-empty-cart-card {
-            background: #FFFFFF !important;
+            background: #FFFAF8 !important;
             border: 1px solid #EAD8D4 !important;
             border-radius: 18px !important;
             padding: 64px 24px !important;

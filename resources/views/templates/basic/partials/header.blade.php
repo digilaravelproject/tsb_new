@@ -108,7 +108,7 @@
                         <div class="dropdown-menu dropdown-menu-end tsb-mobile-search-pop shadow-lg border-0 p-2">
                             <form action="{{ route('product.all') }}" method="GET" class="d-flex align-items-center">
                                 <input type="text" name="search" class="form-control form-control-sm" placeholder="Search intimates..." value="{{ request()->search }}" required>
-                                <button type="submit" class="btn btn-dark btn-sm ms-2 px-3"><i class="las la-search"></i></button>
+                                <button type="submit" class="btn btn-sm ms-2 px-3 tsb-mobile-search-submit"><i class="las la-search"></i></button>
                             </form>
                         </div>
                     </div>

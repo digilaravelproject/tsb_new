@@ -87,9 +87,14 @@
     <style>
         .tsb-pw-toggle {
             position: absolute;
-            right: 12px;
+            right: 4px;
             top: 50%;
             transform: translateY(-50%);
+            min-width: 44px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             background: transparent;
             border: none;
             color: var(--tsb-muted);

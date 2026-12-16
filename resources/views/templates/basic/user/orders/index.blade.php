@@ -25,7 +25,7 @@
 
     {{-- Orders List Card --}}
     <div class="tsb-card">
-        <div class="table-responsive">
+        <div class="table-responsive d-none d-md-block">
             <table class="tsb-table">
                 <thead>
                     <tr>
@@ -90,6 +90,58 @@
                 </tbody>
             </table>
         </div>
+
+        <div class="d-md-none tsb-mobile-orders">
+            @forelse ($orders as $o)
+                @php
+                    $itemCount = $o->items?->sum('quantity') ?? ($o->orderDetail?->sum('quantity') ?? 0);
+                    $payStatus = strtolower((string) ($o->payment_status ?? 'pending'));
+                    $payBadgeClass = match ($payStatus) {
+                        'paid', 'success', 'completed' => 'tsb-badge--success',
+                        'failed', 'refunded' => 'tsb-badge--danger',
+                        default => 'tsb-badge--warning',
+                    };
+                    $ordStatus = strtolower((string) ($o->order_status ?? 'pending'));
+                    $ordBadgeClass = match ($ordStatus) {
+                        'delivered', 'completed' => 'tsb-badge--success',
+                        'dispatched', 'shipped' => 'tsb-badge--info',
+                        'processing' => 'tsb-badge--gold',
+                        'cancelled', 'canceled' => 'tsb-badge--danger',
+                        default => 'tsb-badge--neutral',
+                    };
+                    $detailsUrl = Route::has('orders.details') ? route('orders.details', $o->order_number) : '#';
+                @endphp
+                <div class="tsb-mobile-order-card">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <div>
+                            <div class="fw-semibold" style="color: var(--tsb-maroon);">#{{ $o->order_number }}</div>
+                            <div class="small text-muted">
+                                {{ $o->created_at ? $o->created_at->format('d M, Y') : '—' }} &middot; {{ $itemCount }} {{ Str::plural(__('item'), $itemCount) }}
+                            </div>
+                        </div>
+                        <div class="fw-semibold text-end" style="color: var(--tsb-ink);">{{ showAmount($o->total_amount ?? 0) }}</div>
+                    </div>
+                    @if (!empty($o->tracking_number))
+                        <div class="small text-muted mb-2">
+                            <i class="las la-truck"></i> {{ $o->courier_name ?? __('Tracking') }}: {{ $o->tracking_number }}
+                        </div>
+                    @endif
+                    <div class="d-flex flex-wrap gap-2 mb-3 mt-2">
+                        <span class="tsb-badge {{ $payBadgeClass }}">{{ ucfirst($payStatus) }}</span>
+                        <span class="tsb-badge {{ $ordBadgeClass }}">{{ ucfirst($ordStatus) }}</span>
+                    </div>
+                    <a href="{{ $detailsUrl }}" class="tsb-btn-outline w-100">
+                        @lang('View Details')
+                    </a>
+                </div>
+            @empty
+                <div class="text-center py-5 px-3 text-muted">
+                    <i class="las la-box-open d-block mb-2" style="font-size: 2.2rem; color: var(--tsb-gold);"></i>
+                    <div class="mb-2">@lang('No orders found in this category.')</div>
+                    <a href="{{ route('home') }}" class="tsb-btn-primary mt-2">@lang('Explore Boutique')</a>
+                </div>
+            @endforelse
+        </div>
     </div>
 
     @if (method_exists($orders, 'hasPages') && $orders->hasPages())
@@ -110,12 +162,14 @@
         .tsb-pill {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
+            min-height: 44px;
             padding: 0.5rem 1.15rem;
             border-radius: 999px;
             font-size: 0.875rem;
             font-weight: 500;
             color: var(--tsb-muted);
-            background: #FFFFFF;
+            background: #FFFAF8;
             border: 1px solid var(--tsb-border);
             text-decoration: none;
             transition: all 0.2s ease;
@@ -132,6 +186,15 @@
             border-color: var(--tsb-maroon);
             color: #FFFFFF;
             box-shadow: 0 6px 16px rgba(89, 0, 24, 0.18);
+        }
+
+        .tsb-mobile-order-card {
+            padding: 1rem 1.15rem;
+            border-bottom: 1px solid rgba(120, 5, 31, 0.08);
+        }
+
+        .tsb-mobile-order-card:last-child {
+            border-bottom: none;
         }
     </style>
 @endpush

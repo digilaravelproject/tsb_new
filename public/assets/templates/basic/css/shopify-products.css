@@ -10,11 +10,11 @@
   --color-accent: #D4A13E;     /* Metallic Gold – Accent (Icons, borders) */
   --color-highlight: #F2BD50;  /* Bright Gold – Highlight */
   --color-bg-main: #FFF5F3;    /* Soft Blush – Background (Main website background) */
-  --color-bg-light: #FFFAF5;   /* Ivory White – Background (Light sections & cards) */
+  --color-bg-light: #FFFAF8;   /* Ivory White – Background (Light sections & cards) */
 
   /* Typography – Raw tokens from sinderella.in (Peek Engine) */
-  --font-cormorant: Cormorant, serif;
-  --font-m-body-font: M-Body-Font, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-cormorant: 'Cormorant', Georgia, serif;
+  --font-m-body-font: 'M-Body-Font', 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --text-14: 14px;
   --text-15: 15px;
   --text-16: 16px;
@@ -25,14 +25,14 @@
   --body-font: var(--font-m-body-font);
 
   --tsb-bg-dominant: #FFF5F3;          /* Soft Blush */
-  --tsb-bg-card: #FFFAF5;              /* Ivory White */
+  --tsb-bg-card: #FFFAF8;              /* Ivory White */
   --tsb-bg-thumb: #FFFFFF;             /* Crisp photo canvas */
   
   --tsb-primary-plum: #78051F;         /* Deep Burgundy */
   --tsb-primary-dark: #590018;         /* Wine Maroon */
   
   --tsb-blush-accent: #E84A74;         /* Silk Rose */
-  --tsb-blush-light: #FFFAF5;          /* Petal Pink tint */
+  --tsb-blush-light: #FFFAF8;          /* Petal Pink tint */
   --tsb-blush-border: #F3E5E0;         /* Soft warm ivory divider */
   
   --tsb-gold-accent: #D4A13E;          /* Metallic Gold */
@@ -798,7 +798,7 @@
   background: rgba(35, 24, 28, 0.5) !important;
   backdrop-filter: blur(3px) !important;
   -webkit-backdrop-filter: blur(3px) !important;
-  z-index: 9990 !important;
+  z-index: 100000 !important;
   opacity: 0 !important;
   visibility: hidden !important;
   transition: opacity 0.3s ease, visibility 0.3s ease !important;
@@ -818,7 +818,7 @@
   width: 360px !important;
   max-width: 88vw !important;
   height: 100vh !important;
-  z-index: 9999 !important;
+  z-index: 100001 !important;
   background: #ffffff !important;
   box-shadow: 4px 0 28px rgba(122, 28, 60, 0.16) !important;
   transform: translateX(-100%) !important;
@@ -861,6 +861,8 @@
   font-size: 20px !important;
   color: var(--tsb-primary-plum) !important;
   cursor: pointer !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
   padding: 4px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -1431,8 +1433,10 @@
 }
 
 .shopify-action-btn {
-  width: 28px !important;
-  height: 28px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  width: 36px !important;
+  height: 36px !important;
   border-radius: 50% !important;
   background: rgba(255, 255, 255, 0.9) !important;
   border: none !important;
@@ -2126,14 +2130,18 @@
    -------------------------------------------------------------------------- */
 .shopify-mobile-floating-bar {
   position: fixed !important;
-  bottom: 84px !important; /* Positioned right above the 60px mobile capsule dock */
+  bottom: 16px !important;
   left: 50% !important;
   transform: translateX(-50%) translateY(120px) !important;
   z-index: 1045 !important;
   opacity: 0 !important;
   visibility: hidden !important;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, visibility 0.3s ease !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, visibility 0.3s ease, bottom 0.3s ease !important;
   pointer-events: none !important;
+}
+
+body.tsb-dock-visible .shopify-mobile-floating-bar {
+  bottom: 78px !important;
 }
 
 .shopify-mobile-floating-bar.visible {
@@ -2158,7 +2166,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, var(--tsb-primary-plum) 0%, #581028 100%);
+  background: linear-gradient(135deg, #78051F 0%, #590018 100%);
   color: #ffffff !important;
   border: 1.5px solid rgba(255, 255, 255, 0.3);
   box-shadow: 0 10px 28px rgba(122, 28, 60, 0.45), 0 3px 8px rgba(0, 0, 0, 0.15);
@@ -2386,6 +2394,18 @@
   position: relative !important;
   display: inline-block !important;
   min-width: 195px !important;
+}
+
+@media (max-width: 575.98px) {
+  .zest-custom-dropdown,
+  .zest-dropdown-menu {
+    min-width: 155px !important;
+  }
+  .zest-dropdown-trigger {
+    padding: 7px 10px !important;
+    font-size: 12.5px !important;
+    gap: 8px !important;
+  }
 }
 
 .zest-dropdown-trigger {
@@ -2931,8 +2951,8 @@ input[type="number"] {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-width: 36px !important;
-  height: 36px !important;
+  min-width: 42px !important;
+  height: 42px !important;
   padding: 0 10px !important;
   font-size: 13px !important;
   font-weight: 500 !important;

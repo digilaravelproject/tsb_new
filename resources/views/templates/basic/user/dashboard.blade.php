@@ -166,7 +166,7 @@
             </a>
         </div>
 
-        <div class="table-responsive">
+        <div class="table-responsive d-none d-md-block">
             <table class="tsb-table">
                 <thead>
                     <tr>
@@ -220,6 +220,49 @@
                 </tbody>
             </table>
         </div>
+
+        <div class="d-md-none tsb-mobile-orders">
+            @forelse ($recentOrders as $o)
+                @php
+                    $payStatus = strtolower((string) ($o->payment_status ?? 'pending'));
+                    $payBadgeClass = match ($payStatus) {
+                        'paid', 'success', 'completed' => 'tsb-badge--success',
+                        'failed', 'refunded' => 'tsb-badge--danger',
+                        default => 'tsb-badge--warning',
+                    };
+                    $ordStatus = strtolower((string) ($o->order_status ?? 'pending'));
+                    $ordBadgeClass = match ($ordStatus) {
+                        'delivered', 'completed' => 'tsb-badge--success',
+                        'dispatched', 'shipped' => 'tsb-badge--info',
+                        'processing' => 'tsb-badge--gold',
+                        'cancelled', 'canceled' => 'tsb-badge--danger',
+                        default => 'tsb-badge--neutral',
+                    };
+                    $detailsUrl = Route::has('orders.details') ? route('orders.details', $o->order_number) : '#';
+                @endphp
+                <div class="tsb-mobile-order-card">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <div class="fw-semibold" style="color: var(--tsb-maroon);">#{{ $o->order_number }}</div>
+                            <div class="small text-muted">{{ $o->created_at ? $o->created_at->format('d M, Y') : '—' }}</div>
+                        </div>
+                        <div class="fw-semibold text-end" style="color: var(--tsb-ink);">{{ showAmount($o->total_amount ?? 0) }}</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="tsb-badge {{ $payBadgeClass }}">{{ ucfirst($payStatus) }}</span>
+                        <span class="tsb-badge {{ $ordBadgeClass }}">{{ ucfirst($ordStatus) }}</span>
+                    </div>
+                    <a href="{{ $detailsUrl }}" class="tsb-btn-outline w-100">
+                        @lang('View Details')
+                    </a>
+                </div>
+            @empty
+                <div class="text-center py-5 px-3 text-muted">
+                    <i class="las la-shopping-bag d-block mb-2" style="font-size: 2rem; color: var(--tsb-gold);"></i>
+                    @lang('You have not placed any orders yet.')
+                </div>
+            @endforelse
+        </div>
     </div>
 @endsection
 
@@ -229,7 +272,7 @@
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            background: #FFFFFF;
+            background: #FFFAF8;
             border: 1px solid var(--tsb-border);
             border-radius: 14px;
             padding: 1.15rem 1rem;
@@ -274,6 +317,15 @@
             font-size: 0.8rem;
             font-weight: 500;
             color: var(--tsb-muted);
+        }
+
+        .tsb-mobile-order-card {
+            padding: 1rem 1.15rem;
+            border-bottom: 1px solid rgba(120, 5, 31, 0.08);
+        }
+
+        .tsb-mobile-order-card:last-child {
+            border-bottom: none;
         }
     </style>
 @endpush

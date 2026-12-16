@@ -113,7 +113,7 @@
             <span class="text-muted small">{{ $orderItems->sum('quantity') }} {{ Str::plural(__('item'), $orderItems->sum('quantity')) }}</span>
         </div>
         <div class="table-responsive">
-            <table class="tsb-table">
+            <table class="tsb-table tsb-order-items-table">
                 <thead>
                     <tr>
                         <th>@lang('Product')</th>
@@ -134,19 +134,19 @@
                             $variantDetails = is_array($item->variant_details ?? null) ? $item->variant_details : [];
                         @endphp
                         <tr>
-                            <td>
-                                <div class="d-flex align-items-center gap-3">
+                            <td class="tsb-order-item-product">
+                                <div class="d-flex align-items-start align-items-sm-center gap-3">
                                     <img src="{{ $mainImage }}" alt="{{ $productName }}" class="tsb-order-thumb">
-                                    <div>
-                                        <div class="fw-semibold" style="color: var(--tsb-ink);">{{ $productName }}</div>
+                                    <div class="min-w-0 flex-grow-1">
+                                        <div class="fw-semibold text-break" style="color: var(--tsb-ink);">{{ $productName }}</div>
                                         @if (!empty($variantDetails))
-                                            <div class="small text-muted">
+                                            <div class="small text-muted text-break">
                                                 @foreach ($variantDetails as $vKey => $vVal)
                                                     <span class="me-2">{{ ucfirst((string) $vKey) }}: {{ is_array($vVal) ? implode(', ', $vVal) : $vVal }}</span>
                                                 @endforeach
                                             </div>
                                         @elseif (@$item->productVariant?->name)
-                                            <div class="small text-muted">{{ $item->productVariant->name }}</div>
+                                            <div class="small text-muted text-break">{{ $item->productVariant->name }}</div>
                                         @endif
                                         @if (!empty($item->sku))
                                             <div class="small text-muted">@lang('SKU'): {{ $item->sku }}</div>
@@ -154,9 +154,9 @@
                                     </div>
                                 </div>
                             </td>
-                            <td>{{ showAmount($unitPrice) }}</td>
-                            <td>{{ $item->quantity }}</td>
-                            <td class="text-end fw-semibold">{{ showAmount($lineTotal) }}</td>
+                            <td data-label="@lang('Price')">{{ showAmount($unitPrice) }}</td>
+                            <td data-label="@lang('Qty')">{{ $item->quantity }}</td>
+                            <td class="text-end fw-semibold" data-label="@lang('Total')">{{ showAmount($lineTotal) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -361,6 +361,48 @@
         .tsb-timeline-step.is-done .tsb-timeline-label {
             color: var(--tsb-maroon);
             font-weight: 600;
+        }
+
+        @media (max-width: 767.98px) {
+            .tsb-order-items-table thead {
+                display: none;
+            }
+
+            .tsb-order-items-table tbody tr {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.75rem 0.5rem;
+                padding: 1rem 1.15rem;
+                border-bottom: 1px solid rgba(120, 5, 31, 0.08);
+            }
+
+            .tsb-order-items-table tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            .tsb-order-items-table td {
+                padding: 0;
+                border-bottom: none;
+            }
+
+            .tsb-order-items-table td.tsb-order-item-product {
+                grid-column: 1 / -1;
+            }
+
+            .tsb-order-items-table td[data-label]::before {
+                content: attr(data-label);
+                display: block;
+                font-size: 0.7rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--tsb-muted);
+                margin-bottom: 0.15rem;
+            }
+
+            .tsb-order-items-table td.text-end {
+                text-align: right !important;
+            }
         }
 
         @media (max-width: 575.98px) {

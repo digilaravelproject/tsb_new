@@ -32,6 +32,7 @@
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
             </svg>
         </span>
+        <span class="tsb-dock-badge wishlist-count d-none">0</span>
         <span class="sind-dock-label">Likes</span>
     </a>
 
@@ -43,6 +44,7 @@
                 <path d="M16 10a4 4 0 0 1-8 0"/>
             </svg>
         </span>
+        <span class="tsb-dock-badge cart-count cartItemCount d-none">0</span>
         <span class="sind-dock-label">Bag</span>
     </a>
 
@@ -72,7 +74,7 @@
 <!-- ==========================================================================
      REDESIGNED HIGH-END MOBILE DRAWER MENU (HUMAN CRAFTED)
      ========================================================================== -->
-<div class="site-sidebar mobile-menu sidebar-nav d-lg-none tsb-mobile-drawer">
+<div class="site-sidebar mobile-menu sidebar-nav d-xl-none tsb-mobile-drawer">
     
     <!-- Drawer Header with Brand Logo & Close Icon -->
     <div class="tsb-drawer-header">
@@ -308,6 +310,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const stickyCta = document.getElementById("mobileStickyCta");
             if (stickyCta && stickyCta.classList.contains("show")) {
                 mobileDock.classList.remove("dock-visible");
+                document.body.classList.remove("tsb-dock-visible");
                 lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;
                 ticking = false;
                 return;
@@ -316,12 +319,15 @@ document.addEventListener("DOMContentLoaded", function () {
             // Near top (under 90px) -> always hidden so hero image isn't covered
             if (currentScrollY <= 90) {
                 mobileDock.classList.remove("dock-visible");
+                document.body.classList.remove("tsb-dock-visible");
             } else if (currentScrollY > lastScrollY + 8) {
                 // Scrolling down -> hide dock
                 mobileDock.classList.remove("dock-visible");
+                document.body.classList.remove("tsb-dock-visible");
             } else if (currentScrollY < lastScrollY - 8) {
                 // Scrolling up -> show dock
                 mobileDock.classList.add("dock-visible");
+                document.body.classList.add("tsb-dock-visible");
             }
 
             lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;

@@ -412,12 +412,9 @@
                                 <p class="text-center text-muted py-3 mb-0">@lang('No reviews yet. Be the first to review this product!')</p>
                             @endif
                         </div>
-                    </div>
-                            </div>
 
-                            {{-- Live Database Reviews Container --}}
-                            <div class="review-area"></div>
-                        </div>
+                        {{-- Live Database Reviews Container --}}
+                        <div class="review-area"></div>
                     </div>
                 @endif
 
@@ -520,17 +517,22 @@
 
     {{-- Mobile Sticky Bottom Action Bar --}}
     <div class="mobile-sticky-cta d-lg-none" id="mobileStickyCta">
-        <div class="container-fluid px-3 py-2 d-flex align-items-center justify-content-between gap-2">
-            <div class="d-flex align-items-center gap-2 overflow-hidden flex-grow-1">
-                <img src="{{ $images->first()?->full_url ?? asset('assets/images/default.png') }}" alt="{{ $product->name }}" class="sticky-cta-thumb">
-                <div class="text-truncate">
-                    <div class="sticky-cta-title text-truncate">{{ $product->name }}</div>
-                    <div class="sticky-cta-price">@php echo $product->formattedPrice(); @endphp</div>
+        <div class="mobile-sticky-cta-inner">
+            <div class="mobile-sticky-info">
+                <img src="{{ $images->first()?->full_url ?? asset('assets/images/default.png') }}" alt="{{ __($product->name) }}" class="sticky-cta-thumb">
+                <div class="mobile-sticky-meta">
+                    <div class="sticky-cta-title text-truncate">{{ __($product->name) }}</div>
+                    <div class="sticky-cta-price" id="mobileStickyPrice">@php echo $product->formattedPrice(); @endphp</div>
                 </div>
             </div>
-            <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm sinderella-btn-cart sticky-buy-trigger addToCart" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled(!$product->salePrice())>
-                    <i class="las la-shopping-bag me-1"></i> @lang('Add to Cart')
+            <div class="mobile-sticky-actions">
+                <input type="hidden" name="quantity" id="mobileStickyQtyInput" value="1">
+                <button type="button" id="mobileStickyAddBtn" class="btn sticky-add-btn addToCart" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled(!$product->salePrice())>
+                    <i class="las la-shopping-bag"></i>
+                    <span>@lang('Add to Cart')</span>
+                </button>
+                <button type="button" id="mobileStickyBuyBtn" class="btn sticky-buy-btn buyNowBtn" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled(!$product->salePrice())>
+                    @lang('Buy Now')
                 </button>
             </div>
         </div>
@@ -828,6 +830,10 @@
             if (stickyAddBtn) {
                 stickyAddBtn.setAttribute('data-variant_id', selectedVal);
             }
+            const mobileAddBtn = document.getElementById('mobileStickyAddBtn');
+            const mobileBuyBtn = document.getElementById('mobileStickyBuyBtn');
+            if (mobileAddBtn) mobileAddBtn.setAttribute('data-variant_id', selectedVal);
+            if (mobileBuyBtn) mobileBuyBtn.setAttribute('data-variant_id', selectedVal);
             dd.classList.remove('is-open');
             const trigger = dd.querySelector('.tsb-custom-select-trigger');
             if (trigger) trigger.setAttribute('aria-expanded', 'false');
@@ -847,15 +853,50 @@
             }
         });
         function tsbStickyQty(delta) {
-            const mainQty = document.querySelector('input[name="quantity"]');
+            const mainQty = document.querySelector('.product-details input[name="quantity"]');
             const stickyQtyInput = document.getElementById('tsbStickyQtyInput');
+            const mobileQtyInput = document.getElementById('mobileStickyQtyInput');
             const disp = document.getElementById('tsbStickyQtyVal');
-            let val = parseInt(disp.textContent || '1', 10) + delta;
-            if (val < 1) val = 1;
-            disp.textContent = val;
-            if (mainQty) mainQty.value = val;
+            let current = parseInt((mainQty ? mainQty.value : (disp ? disp.textContent : '1')) || '1', 10);
+            if (isNaN(current)) current = 1;
+            let val = Math.max(1, current + delta);
+            if (disp) disp.textContent = val;
             if (stickyQtyInput) stickyQtyInput.value = val;
+            if (mobileQtyInput) mobileQtyInput.value = val;
+            if (mainQty) {
+                mainQty.value = val;
+                const qtyWrap = mainQty.closest('.quantity, .product-quantity-input, .quantity-input');
+                const minusBtn = qtyWrap ? qtyWrap.querySelector('.minus') : null;
+                if (minusBtn) minusBtn.disabled = val <= 1;
+            }
         }
+        function tsbSyncQtyFromMain() {
+            const mainQty = document.querySelector('.product-details input[name="quantity"]');
+            if (!mainQty) return;
+            let val = parseInt(mainQty.value || '1', 10);
+            if (isNaN(val) || val < 1) val = 1;
+            const disp = document.getElementById('tsbStickyQtyVal');
+            const stickyQtyInput = document.getElementById('tsbStickyQtyInput');
+            const mobileQtyInput = document.getElementById('mobileStickyQtyInput');
+            if (disp) disp.textContent = val;
+            if (stickyQtyInput) stickyQtyInput.value = val;
+            if (mobileQtyInput) mobileQtyInput.value = val;
+        }
+        document.addEventListener('input', function(e) {
+            if (e.target && e.target.matches('.product-details input[name="quantity"]')) {
+                tsbSyncQtyFromMain();
+            }
+        });
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.matches('.product-details input[name="quantity"]')) {
+                tsbSyncQtyFromMain();
+            }
+        });
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.closest('.product-details .qtyButton, .product-details .plus, .product-details .minus')) {
+                setTimeout(tsbSyncQtyFromMain, 0);
+            }
+        });
         window.addEventListener('scroll', function() {
             const bar = document.getElementById('tsbDesktopStickyBar');
             if (!bar) return;
@@ -1059,12 +1100,24 @@
         // 4. Mobile Sticky CTA Bar scroll detection
         $(window).on('scroll', function() {
             let $mainCta = $('.sinderella-btn-cart:first');
-            if ($mainCta.length) {
+            let $stickyCta = $('#mobileStickyCta');
+            let $mobileDock = $('.sind-mobile-dock');
+            if ($mainCta.length && $stickyCta.length) {
                 let rect = $mainCta[0].getBoundingClientRect();
                 if (rect.bottom < 0) {
-                    $('#mobileStickyCta').addClass('show');
+                    $stickyCta.addClass('show');
+                    $mobileDock.css({
+                        transform: 'translateY(100%)',
+                        opacity: '0',
+                        pointerEvents: 'none'
+                    });
                 } else {
-                    $('#mobileStickyCta').removeClass('show');
+                    $stickyCta.removeClass('show');
+                    $mobileDock.css({
+                        transform: '',
+                        opacity: '',
+                        pointerEvents: ''
+                    });
                 }
             }
         });

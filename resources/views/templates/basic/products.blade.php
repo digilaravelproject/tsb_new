@@ -401,7 +401,7 @@
                 <div class="shopify-products-container w-100 position-relative">
                     {{-- Zest Top Action Bar: [X] products on left, Sort on right --}}
                     <div class="zest-products-toolbar d-flex align-items-center justify-content-between mb-4">
-                        <div class="zest-products-count">
+                        <div class="zest-products-count d-none d-lg-block">
                             <span class="totalProducts">{{ $products->total() }}</span> @lang('products')
                         </div>
                         <div class="zest-products-sort d-flex align-items-center">
@@ -495,7 +495,7 @@
     <div class="shopify-mobile-floating-bar d-lg-none" id="mobileFloatingFilterBar">
         <button type="button" class="shopify-floating-filter-btn filter-in" aria-label="@lang('Open Filters')">
             <i class="las la-sliders-h"></i>
-            <span>@lang('Filter & Sort')</span>
+            <span>@lang('Filters')</span>
             <span class="shopify-filter-badge totalActiveFiltersCount" style="display: none;">0</span>
         </button>
     </div>
@@ -611,7 +611,7 @@
                     $('#mobileFloatingFilterBar').removeClass('visible');
                     return;
                 }
-                var toolbar = $('.shopify-toolbar');
+                var toolbar = $('.shopify-mobile-toolbar, .zest-products-toolbar').filter(':visible').first();
                 if (toolbar.length) {
                     var triggerPoint = toolbar.offset().top + toolbar.outerHeight() - 50;
                     if ($(window).scrollTop() > triggerPoint) {

@@ -82,15 +82,15 @@
                 <span>@lang('Use code:') <strong class="font-monospace">{{ $promoCouponCode }}</strong></span>
             </div>
             <button type="button"
-                    class="btn btn-sm py-0 px-2 fw-semibold"
-                    style="background: #5c0f1b; color: #fff; font-size: 11px; border-radius: 4px;"
+                    class="btn btn-sm fw-semibold"
+                    style="background: #5c0f1b; color: #fff; font-size: 11px; border-radius: 4px; min-height: 32px; padding: 4px 12px;"
                     onclick="(function(btn){navigator.clipboard?.writeText(@js($promoCouponCode)); const orig=btn.textContent; btn.textContent='Copied!'; setTimeout(()=>btn.textContent=orig, 1500);})(this)">
                 @lang('Copy')
             </button>
         </div>
     @endif
 
-    <div class="flex-grow-1 overflow-auto px-3" style="min-height: 0; max-height: calc(100vh - 280px);">
+    <div class="flex-grow-1 overflow-auto px-3" style="flex: 1 1 auto; min-height: 0;">
         @forelse ($items as $item)
             @php
                 $product = $item->product;
@@ -110,11 +110,11 @@
                     <div class="fw-bold text-dark mt-1" style="font-size: 13px;">{{ showAmount($item->lineTotal()) }}</div>
                     <div class="d-flex align-items-center gap-3 mt-2">
                         <div class="d-inline-flex align-items-center border rounded-2">
-                            <button type="button" class="btn btn-sm px-2 py-0 border-0 tsb-qty-btn" data-id="{{ $item->id }}" data-qty="{{ max(1, $item->quantity - 1) }}" {{ $item->quantity <= 1 ? 'disabled' : '' }}>−</button>
+                            <button type="button" class="btn btn-sm px-2 py-0 border-0 tsb-qty-btn" style="min-width: 34px; min-height: 36px;" data-id="{{ $item->id }}" data-qty="{{ max(1, $item->quantity - 1) }}" {{ $item->quantity <= 1 ? 'disabled' : '' }}>−</button>
                             <span class="px-2 small fw-semibold">{{ $item->quantity }}</span>
-                            <button type="button" class="btn btn-sm px-2 py-0 border-0 tsb-qty-btn" data-id="{{ $item->id }}" data-qty="{{ $item->quantity + 1 }}">+</button>
+                            <button type="button" class="btn btn-sm px-2 py-0 border-0 tsb-qty-btn" style="min-width: 34px; min-height: 36px;" data-id="{{ $item->id }}" data-qty="{{ $item->quantity + 1 }}">+</button>
                         </div>
-                        <button type="button" class="btn btn-sm text-white tsb-remove-btn ms-auto" data-id="{{ $item->id }}" title="Remove" style="background: #dc2626; border-radius: 6px; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 0;">
+                        <button type="button" class="btn btn-sm text-white tsb-remove-btn ms-auto" data-id="{{ $item->id }}" title="Remove" style="background: #dc2626; border-radius: 6px; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0;">
                             <i class="las la-trash-alt" style="font-size: 14px;"></i>
                         </button>
                     </div>
@@ -128,7 +128,7 @@
         @endforelse
 
         @if ($upsellEnabled && isset($upsells) && $upsells->isNotEmpty())
-            <div class="tsb-you-might-like-panel d-none d-lg-flex flex-column" id="tsbYouMightLikePanel" style="position: fixed; right: 430px; top: 64px; bottom: 0; width: 220px; background: #ffffff; border-right: 1px solid rgba(0,0,0,0.08); border-top-left-radius: 10px; box-shadow: -8px 0 24px rgba(0,0,0,0.08); z-index: 1045; padding: 16px 14px; overflow-y: auto;">
+            <div class="tsb-you-might-like-panel d-none d-lg-flex flex-column" id="tsbYouMightLikePanel" style="position: fixed; right: 430px; top: 64px; bottom: 0; width: 220px; background: #FFFAF8; border-right: 1px solid rgba(0,0,0,0.08); border-top-left-radius: 10px; box-shadow: -8px 0 24px rgba(0,0,0,0.08); z-index: 1045; padding: 16px 14px; overflow-y: auto;">
                 <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
                     <span class="fw-semibold text-dark" style="font-size: 14px;">{{ $upsellTitle ?: __('You might like') }}</span>
                     <button type="button" onclick="document.getElementById('tsbYouMightLikePanel').style.display='none'" style="background: none; border: none; font-size: 16px; color: #52525b; cursor: pointer; padding: 0;">✕</button>
@@ -154,7 +154,7 @@
     </div>
 
     @if ($items->isNotEmpty())
-        <div class="pt-3 px-3 pb-3 border-top mt-auto bg-white">
+        <div class="pt-3 px-3 pb-3 border-top mt-auto" style="background: #FFFAF8;">
             @if ($discount > 0)
                 <div class="d-flex justify-content-between small text-success fw-semibold mb-1">
                     <span>Offer / Coupon Savings</span>

@@ -50,6 +50,12 @@
             padding: 26px;
         }
 
+        @media (max-width: 575px) {
+            .tsb-card {
+                padding: 18px 16px;
+            }
+        }
+
         .tsb-card + .tsb-card {
             margin-top: 22px;
         }
@@ -165,9 +171,11 @@
             border-radius: 999px;
         }
 
-        .tsb-summary-sticky {
-            position: sticky;
-            top: 24px;
+        @media (min-width: 992px) {
+            .tsb-summary-sticky {
+                position: sticky;
+                top: 24px;
+            }
         }
 
         .tsb-item-row {
@@ -195,6 +203,14 @@
             display: flex;
             gap: 8px;
             margin: 16px 0;
+        }
+
+        #couponCodeInput {
+            min-width: 0;
+        }
+
+        #applyCouponBtn {
+            min-height: 44px;
         }
 
         .tsb-btn-outline {
@@ -291,7 +307,7 @@
             border: 1.5px solid rgba(120, 5, 31, 0.16);
             border-radius: 12px;
             padding: 14px;
-            background: #ffffff;
+            background: #FFF5F3;
             cursor: pointer;
             transition: all 0.2s ease;
             display: flex;
@@ -301,12 +317,12 @@
 
         .tsb-saved-addr-card:hover {
             border-color: #78051F;
-            background: #FFF5F3;
+            background: #FDF2F4;
         }
 
         .tsb-saved-addr-card.is-selected {
             border-color: #78051F;
-            background: #FFF5F3;
+            background: #FDF2F4;
             box-shadow: 0 4px 16px rgba(120, 5, 31, 0.1);
         }
 

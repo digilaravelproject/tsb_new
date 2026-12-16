@@ -120,6 +120,47 @@
             });
         }
 
+        function findMatchingVariant(attrIds) {
+            if (!allVariants || !allVariants.length) return null;
+            const target = attrIds.map(String).sort().join(',');
+            return allVariants.find(v => {
+                if (!Array.isArray(v.attribute_values)) return false;
+                return v.attribute_values.map(String).sort().join(',') === target;
+            }) || null;
+        }
+
+        function syncStickyBars(variantId, isDisabled, formattedPrice) {
+            const $stickyAddBtn = $('#tsbStickyAddBtn');
+            if ($stickyAddBtn.length) {
+                if (variantId) {
+                    $stickyAddBtn.attr('data-variant_id', variantId);
+                }
+                $stickyAddBtn.prop('disabled', !!isDisabled);
+            }
+
+            const $stickyDd = $('#tsbStickyVariantDropdown');
+            if ($stickyDd.length && variantId) {
+                const $opt = $stickyDd.find(`.tsb-custom-option[data-value="${variantId}"]`);
+                if ($opt.length) {
+                    $stickyDd.find('.tsb-custom-option').removeClass('is-selected').attr('aria-selected', 'false');
+                    $opt.addClass('is-selected').attr('aria-selected', 'true');
+                    $('#tsbStickySelectedLabel').text($opt.attr('data-label') || '');
+                }
+            }
+
+            const $mobileBtns = $('#mobileStickyAddBtn, #mobileStickyBuyBtn');
+            if ($mobileBtns.length) {
+                if (variantId) {
+                    $mobileBtns.attr('data-variant_id', variantId);
+                }
+                $mobileBtns.prop('disabled', !!isDisabled);
+            }
+
+            if (formattedPrice) {
+                $('#mobileStickyPrice').html(formattedPrice);
+            }
+        }
+
         function attributeClickHandler(e) {
             const button = $(e.currentTarget);
 
@@ -156,12 +197,16 @@
                     attributes.push($(attr).data('attribute').id.toString());
                 });
 
+                const matchedVariant = findMatchingVariant(attributeArray);
+                const matchedVariantId = matchedVariant ? matchedVariant.id : null;
+
                 checkStockAvailability(attributes)
                     .done((response) => {
-                        if (response.status == 'error') {
+                        if (response.status == 'error' || response.status === false) {
                             addToCartButton.attr('disabled', true);
                             setStockBadge(true, 0);
                             setSku(response.sku ?? 'Not Available');
+                            syncStickyBars(response.variant_id || matchedVariantId, true, null);
                         } else {
                             setProductPrice(response.formatted_price);
 
@@ -181,6 +226,12 @@
                                 setStockBadge(response.track_inventory, response.stock_quantity, response.show_stock);
                                 addToCartButton.attr('disabled', response.price == null);
                             }
+
+                            syncStickyBars(
+                                response.variant_id || matchedVariantId,
+                                addToCartButton.prop('disabled'),
+                                response.formatted_price
+                            );
                         }
                         $('#productPrice').css('opacity', '1');
                     })

@@ -7339,7 +7339,9 @@ thead.sliding-header td {
 
 @media (max-width: 991px) {
   .site-sidebar {
-    height: calc(100dvh - var(--h-height)) !important;
+    height: 100dvh !important;
+    max-width: 100vw !important;
+    background: #FFFAF8 !important;
   }
 
   .modal {

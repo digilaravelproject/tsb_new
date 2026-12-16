@@ -6,7 +6,7 @@
             @if ($wishlists->count() > 1)
                 <div class="d-flex flex-wrap align-items-center gap-2 justify-content-between mb-4">
                     <h4 class="mb-0">@lang('Wishlist Product')</h4>
-                    <button class="btn btn-outline--light removeAllBtn" data-bs-toggle="modal" data-bs-target="#deleteModal"> <i class="las la-trash-alt"></i> @lang('Remove All')</button>
+                    <button class="btn removeAllBtn" style="min-height: 40px; border-radius: 999px; border: 1.5px solid #78051F; color: #78051F; background: transparent; padding: 8px 20px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#deleteModal"> <i class="las la-trash-alt"></i> @lang('Remove All')</button>
                 </div>
             @endif
             <div class="row gy-3 gx-3 wishlist-row">
@@ -21,7 +21,7 @@
                         </div>
                         <h6>@lang('Your wishlit is empty')</h6>
 
-                        <a href="{{route('home')}}" class="btn btn-outline--light">@lang('Browse Products')</a>
+                        <a href="{{route('home')}}" class="btn" style="min-height: 40px; border-radius: 999px; background: #78051F; color: #ffffff; padding: 10px 24px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;">@lang('Browse Products')</a>
                     </div>
                 @endforelse
             </div>
@@ -33,16 +33,14 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">@lang('Confirmation Alert!')</h5>
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                        <i class="las la-times"></i>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <p class="question">@lang('Are you sure to remove all product from wishlist?')</p>
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn--dark btn--sm" data-bs-dismiss="modal" type="button">@lang('No')</button>
-                    <button class="btn btn--base btn--sm removeWishlist" data-bs-dismiss="modal" data-id="0" data-page="1" type="submit">@lang('Yes')</button>
+                    <button class="btn btn-sm removeWishlist" style="min-height: 40px; border-radius: 999px; background: #78051F; color: #ffffff; padding: 8px 20px; font-weight: 600;" data-bs-dismiss="modal" data-id="0" data-page="1" type="submit">@lang('Yes')</button>
                 </div>
             </div>
         </div>

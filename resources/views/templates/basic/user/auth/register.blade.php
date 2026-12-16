@@ -34,12 +34,12 @@
         <form action="{{ route('user.register') }}" method="POST">
             @csrf
             <div class="row g-2 mb-3">
-                <div class="col-6">
+                <div class="col-12 col-sm-6">
                     <label class="tsb-split-label" for="firstname">@lang('First Name')</label>
                     <input id="firstname" type="text" class="form-control tsb-split-input" name="firstname"
                            value="{{ old('firstname') }}" placeholder="@lang('First name')" required>
                 </div>
-                <div class="col-6">
+                <div class="col-12 col-sm-6">
                     <label class="tsb-split-label" for="lastname">@lang('Last Name')</label>
                     <input id="lastname" type="text" class="form-control tsb-split-input" name="lastname"
                            value="{{ old('lastname') }}" placeholder="@lang('Last name')" required>

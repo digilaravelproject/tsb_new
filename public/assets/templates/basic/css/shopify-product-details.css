@@ -1127,32 +1127,11 @@ del.regular-price {
   background: rgba(120, 5, 31, 0.06) !important;
   color: var(--tsb-primary-plum, #78051F) !important;
 }
-  background: #FFF5F3 !important;
-  color: var(--tsb-primary-plum) !important;
-  transform: translateY(-1px) !important;
-}
 
 .sinderella-btn-wishlist.active {
   background: var(--tsb-primary-plum) !important;
   border-color: var(--tsb-primary-plum) !important;
   color: #FFFFFF !important;
-}
-  border-radius: 6px;
-  border: 1.5px solid var(--tsb-border-clean);
-  background: #FFFFFF;
-  color: var(--tsb-primary-plum);
-  font-size: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-}
-
-.sinderella-btn-wishlist:hover,
-.sinderella-btn-wishlist.active {
-  background: #FFF5F3;
-  border-color: var(--tsb-primary-plum);
-  color: var(--tsb-primary-plum);
 }
 
 /* 8. Pincode Card */
@@ -1207,38 +1186,6 @@ del.regular-price {
   .sinderella-trust-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-}
-
-.trust-badge-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #FFFFFF;
-  border: 1px solid var(--tsb-border-subtle);
-  border-radius: 6px;
-  padding: 10px 12px;
-}
-
-.trust-badge-item i {
-  font-size: 24px;
-  color: var(--tsb-primary-plum);
-  flex-shrink: 0;
-}
-
-.trust-badge-item div {
-  display: flex;
-  flex-direction: column;
-}
-
-.trust-badge-item strong {
-  font-size: 12px;
-  color: var(--tsb-text-heading);
-  line-height: 1.2;
-}
-
-.trust-badge-item span {
-  font-size: 11px;
-  color: var(--tsb-text-muted);
 }
 
 /* 10. Boutique Special Promotional Banner */
@@ -1365,38 +1312,118 @@ del.regular-price {
   left: 0;
   right: 0;
   background: #FFFFFF;
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
-  z-index: 1040;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+  z-index: 100002 !important;
   transform: translateY(100%);
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   border-top: 1px solid var(--tsb-border-subtle);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .mobile-sticky-cta.show {
   transform: translateY(0);
+  z-index: 100002 !important;
+}
+
+.mobile-sticky-cta-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.mobile-sticky-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .sticky-cta-thumb {
-  width: 42px;
-  height: 42px;
-  border-radius: 4px;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
   object-fit: cover;
   border: 1px solid var(--tsb-border-subtle);
   flex-shrink: 0;
 }
 
+.mobile-sticky-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .sticky-cta-title {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--tsb-text-heading);
-  line-height: 1.2;
-  max-width: 170px;
+  line-height: 1.25;
 }
 
 .sticky-cta-price {
   font-size: 13px;
   font-weight: 700;
   color: var(--tsb-primary-plum);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.sticky-cta-price del {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--tsb-text-muted);
+  margin-left: 4px;
+}
+
+.mobile-sticky-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.sticky-add-btn {
+  background: #78051F !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 6px !important;
+  min-height: 44px !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+}
+
+.sticky-buy-btn {
+  background: #181818 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 6px !important;
+  min-height: 44px !important;
+  padding: 0 12px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+}
+
+.sticky-add-btn:disabled,
+.sticky-buy-btn:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
 }
 
 /* ==========================================================================
@@ -1407,6 +1434,7 @@ del.regular-price {
 @media (max-width: 991px) {
   .shopify-product-details-page {
     padding-top: 14px !important;
+    padding-bottom: 84px !important;
   }
 
   .product-details-content {
@@ -1470,7 +1498,7 @@ del.regular-price {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
-    justify-content: center !important;
+    justify-content: flex-start !important;
     gap: 10px !important;
   }
 
@@ -1501,7 +1529,7 @@ del.regular-price {
   }
 
   .mobile-sticky-cta.show {
-    z-index: 1060 !important;
+    z-index: 100002 !important;
   }
 
   /* Completely disable xzoom lens & preview box on mobile & tablets */
@@ -1524,7 +1552,7 @@ del.regular-price {
 @media (max-width: 767px) {
   .shopify-product-details-page {
     padding-top: 10px !important;
-    padding-bottom: 75px !important;
+    padding-bottom: 84px !important;
   }
 
   .shopify-product-details-page .container {
@@ -1596,15 +1624,24 @@ del.regular-price {
   }
 
   .sinderella-variant-btn .color-attribute {
-    width: 30px !important;
-    height: 30px !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
   }
 
   .attributeBtn {
     min-width: 44px !important;
-    height: 36px !important;
+    min-height: 44px !important;
+    height: auto !important;
     font-size: 13px !important;
     padding: 0 10px !important;
+  }
+
+  .sinderella-variant-btn .text-attribute {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 0 12px !important;
   }
 
   /* Purchase Action Block */
@@ -1684,6 +1721,8 @@ del.regular-price {
 
   .delivery-card-header {
     margin-bottom: 8px !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
   }
 
   .delivery-card-header .delivery-title {
@@ -1696,17 +1735,20 @@ del.regular-price {
   }
 
   .delivery-input-wrap {
-    height: 40px !important;
+    min-height: 44px !important;
+    height: auto !important;
   }
 
   .delivery-input {
     font-size: 12.5px !important;
     padding: 0 10px !important;
+    min-height: 44px !important;
   }
 
   .delivery-btn {
     padding: 0 16px !important;
     font-size: 12px !important;
+    min-height: 44px !important;
   }
 
   /* Social Share Bar */
@@ -1845,27 +1887,20 @@ del.regular-price {
 
   /* Mobile Sticky Bottom CTA */
   .mobile-sticky-cta {
-    padding-bottom: env(safe-area-inset-bottom, 8px) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
   }
 
   .sticky-cta-thumb {
-    width: 38px !important;
-    height: 38px !important;
+    width: 44px !important;
+    height: 44px !important;
   }
 
   .sticky-cta-title {
-    font-size: 11.5px !important;
-    max-width: 120px !important;
+    font-size: 12px !important;
   }
 
   .sticky-cta-price {
-    font-size: 12px !important;
-  }
-
-  .sticky-buy-trigger {
-    font-size: 12px !important;
-    padding: 6px 12px !important;
-    height: 36px !important;
+    font-size: 12.5px !important;
   }
 }
 
@@ -1903,8 +1938,8 @@ del.regular-price {
   }
 
   .sinderella-btn-wishlist {
-    width: 42px !important;
-    height: 42px !important;
+    width: 44px !important;
+    height: 44px !important;
   }
 
   .sinderella-btn-buynow {
@@ -1919,5 +1954,27 @@ del.regular-price {
 
   .trust-badge-item .trust-label {
     font-size: 9px !important;
+  }
+}
+
+/* Extra-Small Screens (320px - 375px) */
+@media (max-width: 375px) {
+  .mobile-sticky-cta-inner {
+    padding: 8px 10px !important;
+    gap: 8px !important;
+  }
+
+  .sticky-cta-price {
+    font-size: 11.5px !important;
+  }
+
+  .sticky-add-btn {
+    padding: 0 8px !important;
+    font-size: 11.5px !important;
+  }
+
+  .sticky-buy-btn {
+    padding: 0 10px !important;
+    font-size: 11.5px !important;
   }
 }

@@ -486,6 +486,36 @@ main,
   }
 }
 
+@media (max-width: 575.98px) {
+  .tsb-header-logo-img {
+    height: 42px !important;
+    max-height: 46px !important;
+    max-width: 170px !important;
+  }
+}
+
+/* Mobile Search Popover */
+.tsb-mobile-search-pop {
+  min-width: 280px !important;
+  max-width: calc(100vw - 24px) !important;
+  background: #FFFAF8 !important;
+  border: 1px solid #EAD8D4 !important;
+  border-radius: 14px !important;
+}
+
+.tsb-mobile-search-submit {
+  background-color: #78051F !important;
+  border-color: #78051F !important;
+  color: #ffffff !important;
+  min-width: 38px;
+  min-height: 34px;
+}
+
+.tsb-mobile-search-submit:hover {
+  background-color: #590018 !important;
+  border-color: #590018 !important;
+}
+
 .tsb-footer-logo {
   height: 110px !important;
   max-height: 125px !important;
@@ -1058,8 +1088,9 @@ main,
   }
   .tsb-brand-caption { display: none !important; }
   .tsb-col-right { flex: 0 0 auto; gap: 4px !important; }
-  .tsb-icon-action { font-size: 18px !important; padding: 5px !important; }
-  .tsb-bag-button { padding: 5px 9px !important; gap: 4px !important; }
+  .tsb-fries-btn { min-width: 44px !important; min-height: 44px !important; align-items: center !important; }
+  .tsb-icon-action { font-size: 18px !important; padding: 6px !important; min-width: 44px !important; min-height: 44px !important; justify-content: center !important; }
+  .tsb-bag-button { padding: 6px 10px !important; gap: 4px !important; min-width: 44px !important; min-height: 44px !important; justify-content: center !important; }
   .tsb-bag-icon { font-size: 15px !important; }
   .tsb-bag-counter { min-width: 14px !important; height: 14px !important; font-size: 8px !important; }
 
@@ -1126,6 +1157,25 @@ main,
     font-weight: 500 !important;
     letter-spacing: 0.01em !important;
     color: inherit !important;
+    line-height: 1 !important;
+  }
+
+  .tsb-dock-badge {
+    position: absolute !important;
+    top: 2px !important;
+    right: 12px !important;
+    background-color: var(--tsb-primary-plum, #78051F) !important;
+    color: #ffffff !important;
+    font-family: var(--font-m-body-font) !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    min-width: 15px !important;
+    height: 15px !important;
+    padding: 0 4px !important;
+    border-radius: 999px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     line-height: 1 !important;
   }
 
@@ -3050,10 +3100,10 @@ body.tsb-drawer-open {
     height: 36px !important;
   }
   .must-prev {
-    left: -10px !important;
+    left: 4px !important;
   }
   .must-next {
-    right: -10px !important;
+    right: 4px !important;
   }
   .tsb-wish-btn {
     opacity: 1 !important;

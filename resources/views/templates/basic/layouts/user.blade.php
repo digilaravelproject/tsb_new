@@ -68,7 +68,7 @@
         }
 
         .tsb-account-shell {
-            background: linear-gradient(180deg, var(--tsb-blush) 0%, #FFFFFF 36%, var(--tsb-blush) 100%);
+            background: #FFF5F3;
             min-height: 75vh;
             font-family: 'Jost', -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--tsb-ink);
@@ -95,7 +95,7 @@
         }
 
         .tsb-account-sidebar {
-            background: #FFFFFF;
+            background: #FFFAF8;
             border: 1px solid var(--tsb-border);
             border-radius: 16px;
             box-shadow: var(--tsb-shadow);
@@ -252,7 +252,7 @@
         }
 
         .tsb-card {
-            background: #FFFFFF;
+            background: #FFFAF8;
             border: 1px solid var(--tsb-border);
             border-radius: 16px;
             box-shadow: var(--tsb-shadow);
@@ -262,7 +262,7 @@
         .tsb-card-header {
             padding: 1.25rem 1.5rem;
             border-bottom: 1px solid var(--tsb-border);
-            background: linear-gradient(180deg, #FFFFFF 0%, var(--tsb-ivory) 100%);
+            background: linear-gradient(180deg, #FFFAF8 0%, var(--tsb-ivory) 100%);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -286,6 +286,7 @@
             color: #FFFFFF;
             border: 1px solid var(--tsb-maroon);
             border-radius: 10px;
+            min-height: 44px;
             padding: 0.65rem 1.35rem;
             font-size: 0.9rem;
             font-weight: 500;
@@ -307,10 +308,11 @@
         }
 
         .tsb-btn-outline {
-            background: #FFFFFF;
+            background: #FFFAF8;
             color: var(--tsb-burgundy);
             border: 1px solid rgba(120, 5, 31, 0.28);
             border-radius: 10px;
+            min-height: 44px;
             padding: 0.55rem 1.15rem;
             font-size: 0.875rem;
             font-weight: 500;
@@ -334,6 +336,7 @@
             color: var(--tsb-maroon);
             border: 1px solid rgba(212, 161, 62, 0.55);
             border-radius: 10px;
+            min-height: 44px;
             padding: 0.5rem 1rem;
             font-size: 0.84rem;
             font-weight: 600;
@@ -353,7 +356,7 @@
 
         .tsb-input {
             width: 100%;
-            background: #FFFFFF;
+            background: #FFFAF8;
             border: 1px solid rgba(120, 5, 31, 0.2);
             border-radius: 10px;
             padding: 0.7rem 0.95rem;

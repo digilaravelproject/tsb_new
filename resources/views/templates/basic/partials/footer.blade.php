@@ -91,7 +91,7 @@
     .tsb-v2-footer {
         background-color: #080808;
         color: #d4d4d4;
-        font-family: inherit;
+        font-family: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         font-size: 14px;
         line-height: 1.6;
         padding: 0;
@@ -150,7 +150,7 @@
 
     .tsb-v2-brand-name {
         color: #ffffff;
-        font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+        font-family: 'Cormorant', 'Cormorant Garamond', Georgia, serif;
         font-size: 26px;
         font-weight: 600;
         letter-spacing: 0.14em;
@@ -239,7 +239,7 @@
     }
 
     .tsb-v2-newsletter-btn {
-        background-color: #c81e2b;
+        background-color: #78051F;
         color: #ffffff;
         border: none;
         border-radius: 6px;
@@ -252,7 +252,7 @@
     }
 
     .tsb-v2-newsletter-btn:hover {
-        background-color: #a81823;
+        background-color: #590018;
     }
 
     .tsb-v2-newsletter-note {
@@ -405,6 +405,9 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 32px;
         }
+        .tsb-v2-footer-bottom {
+            padding-bottom: 84px;
+        }
     }
 
     @media (max-width: 767px) {
@@ -469,7 +472,7 @@
         }
     }
     .scrollToTop {
-        background-color: #7a1c24 !important;
+        background-color: #78051F !important;
         color: #ffffff !important;
         border: 1px solid rgba(255, 255, 255, 0.18) !important;
         border-radius: 8px !important;
@@ -478,7 +481,7 @@
     }
 
     .scrollToTop:hover {
-        background-color: #9b242e !important;
+        background-color: #590018 !important;
         color: #ffffff !important;
         transform: translateY(-2px);
     }

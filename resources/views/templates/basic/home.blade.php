@@ -879,7 +879,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Sticky header detection
-    const header = document.querySelector('.sind-header');
+    const header = document.querySelector('.tsb-header');
     function checkStickyHeader() {
         if (!header) return;
         const scrollY = window.scrollY || window.pageYOffset;

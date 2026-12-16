@@ -27,12 +27,20 @@
 @media screen and (max-width: 575px) {
 
 	.order-track-form-group{
+		flex-wrap: wrap;
 		gap: 12px;
 	}
 
-	.order-track-form-group input,
-	.order-track-form-group button{
-		height: 42px;
+	.order-track-form-group input {
+		min-width: 0;
+		min-height: 44px;
+		height: 44px;
+		padding-inline: 16px;
+	}
+
+	.order-track-form-group button {
+		min-height: 44px;
+		height: 44px;
 		padding-inline: 16px;
 	}
 }
@@ -141,12 +149,18 @@
 }
 
 @media (max-width: 424px) {
+	.order-track-form-group button {
+		min-height: 44px;
+		width: 100%;
+	}
+
 	.order-track-item {
 		--circle-wh: 36px;
 	}
 
 	.order-track-item .title {
-		font-size: 0.75rem;
+		font-size: 0.7rem;
+		line-height: 1.25;
 		font-weight: 400;
 	}
 }
