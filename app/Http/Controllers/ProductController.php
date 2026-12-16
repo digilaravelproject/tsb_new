@@ -182,6 +182,10 @@ class ProductController extends Controller
 
     public function stockByVariant(Request $request, string $slug): JsonResponse
     {
+        if (! $request->filled('attribute_values') && $request->filled('variant')) {
+            $request->merge(['attribute_values' => (array) $request->input('variant')]);
+        }
+
         $validated = $request->validate([
             'attribute_values' => ['nullable', 'array'],
             'attribute_values.*' => ['integer'],

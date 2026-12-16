@@ -90,7 +90,7 @@
 
         function checkStockAvailability(attributeArray) {
             return $.get(checkStockUrl, {
-                variant: attributeArray.sort()
+                attribute_values: attributeArray.sort()
             });
         }
 
