@@ -1173,28 +1173,29 @@
         });
 
         // 4. Mobile Sticky CTA Bar scroll detection
-        $(window).on('scroll', function() {
-            let $mainCta = $('.sinderella-btn-cart:first');
+        function updateMobileStickyCta() {
+            let $mainCta = $('.sinderella-btn-cart:visible').first();
             let $stickyCta = $('#mobileStickyCta');
             let $mobileDock = $('.sind-mobile-dock');
-            if ($mainCta.length && $stickyCta.length) {
-                let rect = $mainCta[0].getBoundingClientRect();
-                if (rect.bottom < 0) {
-                    $stickyCta.addClass('show');
-                    $mobileDock.css({
-                        transform: 'translateY(100%)',
-                        opacity: '0',
-                        pointerEvents: 'none'
-                    });
-                } else {
-                    $stickyCta.removeClass('show');
-                    $mobileDock.css({
-                        transform: '',
-                        opacity: '',
-                        pointerEvents: ''
-                    });
-                }
+            if (!$stickyCta.length) return;
+            let pastMainCta = $mainCta.length ? ($mainCta[0].getBoundingClientRect().bottom < 0) : false;
+            if (window.scrollY > 420 || pastMainCta) {
+                $stickyCta.addClass('show');
+                $mobileDock.css({
+                    transform: 'translateY(100%)',
+                    opacity: '0',
+                    pointerEvents: 'none'
+                });
+            } else {
+                $stickyCta.removeClass('show');
+                $mobileDock.css({
+                    transform: '',
+                    opacity: '',
+                    pointerEvents: ''
+                });
             }
-        });
+        }
+        $(window).on('scroll resize', updateMobileStickyCta);
+        $(document).ready(updateMobileStickyCta);
     </script>
 @endpush

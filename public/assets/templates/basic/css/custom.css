@@ -488,9 +488,9 @@ main,
 
 @media (max-width: 575.98px) {
   .tsb-header-logo-img {
-    height: 50px !important;
-    max-height: 54px !important;
-    max-width: 215px !important;
+    height: 58px !important;
+    max-height: 60px !important;
+    max-width: 240px !important;
   }
 }
 
@@ -1104,11 +1104,12 @@ main,
     text-overflow: ellipsis;
   }
   .tsb-brand-caption { display: none !important; }
-  .tsb-col-right { flex: 0 0 auto; gap: 4px !important; }
-  .tsb-fries-btn { min-width: 44px !important; min-height: 44px !important; align-items: center !important; }
-  .tsb-icon-action { font-size: 18px !important; padding: 6px !important; min-width: 44px !important; min-height: 44px !important; justify-content: center !important; }
-  .tsb-bag-button { padding: 6px 10px !important; gap: 4px !important; min-width: 44px !important; min-height: 44px !important; justify-content: center !important; }
-  .tsb-bag-icon { font-size: 15px !important; }
+  .tsb-col-right { flex: 0 0 auto; gap: 8px !important; align-items: center !important; }
+  .tsb-fries-btn { min-width: 40px !important; min-height: 40px !important; align-items: center !important; }
+  .tsb-icon-action { font-size: 20px !important; padding: 0 !important; width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; line-height: 1 !important; border-radius: 999px !important; }
+  .tsb-icon-action i, .tsb-icon-action svg { display: block !important; margin: 0 !important; }
+  .tsb-bag-button { padding: 0 !important; gap: 0 !important; width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; border-radius: 999px !important; }
+  .tsb-bag-icon { width: 18px !important; height: 18px !important; display: block !important; }
   .tsb-bag-counter { min-width: 14px !important; height: 14px !important; font-size: 8px !important; }
 
   /* 21st.dev Style Floating Capsule Mobile Bottom Navigation Dock (Smart Scroll Direction) */

@@ -1576,7 +1576,7 @@ del.regular-price {
 @media (max-width: 767px) {
   .shopify-product-details-page {
     padding-top: 10px !important;
-    padding-bottom: 84px !important;
+    padding-bottom: 24px !important;
   }
 
   .shopify-product-details-page .container {
