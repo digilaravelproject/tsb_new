@@ -87,15 +87,24 @@
     @include('Template::partials.footer')
 
     @guest
-        <div class="modal custom--modal fade" id="loginModal" tabindex="-1" role="dialog">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content">
-                    <div class="modal-body">
-                        <button type="button" class="close modal-close-btn" data-bs-dismiss="modal" aria-label="Close">
-                            <i class="las la-times"></i>
-                        </button>
+        <div class="modal custom--modal fade" id="loginModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered tsb-split-login-dialog" role="document">
+                <div class="modal-content tsb-split-login-content">
+                    <div class="tsb-split-login-grid">
+                        <div class="tsb-login-brand-pane">
+                            <div class="tsb-login-brand-inner">
+                                <img src="{{ siteLogo() }}" alt="{{ gs('site_name') }}" class="tsb-login-brand-logo">
+                                <h3 class="tsb-login-brand-headline">@lang('Login now to avail best offers!')</h3>
+                                <p class="tsb-login-brand-sub">@lang('Discreet packaging, VIP member pricing & instant order tracking.')</p>
+                            </div>
+                        </div>
+                        <div class="tsb-login-form-pane modal-body">
+                            <button type="button" class="close modal-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                                <i class="las la-times"></i>
+                            </button>
 
-                        @include('Template::partials.login')
+                            @include('Template::partials.login')
+                        </div>
                     </div>
                 </div>
             </div>
