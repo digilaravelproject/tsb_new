@@ -103,7 +103,7 @@
                     <!-- Mobile Search Trigger -->
                     <div class="dropdown d-md-none">
                         <button type="button" class="tsb-icon-action" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Search">
-                            <i class="las la-search"></i>
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                         </button>
                         <div class="dropdown-menu dropdown-menu-end tsb-mobile-search-pop shadow-lg border-0 p-2">
                             <form action="{{ route('product.all') }}" method="GET" class="d-flex align-items-center">
