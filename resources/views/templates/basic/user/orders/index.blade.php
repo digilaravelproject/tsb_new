@@ -1,57 +1,137 @@
 @extends('Template::layouts.user')
 
 @section('panel')
-    <div class="mb-4 nav--links flex-wrap flex-md-nowrap">
-        <a href="{{ route('user.orders.all') }}" class="nav--link {{ menuActive('user.orders.all') }}">@lang('All Orders')</a>
-        <a href="{{ route('user.orders.pending') }}" class="nav--link {{ menuActive('user.orders.pending') }}">@lang('Pending')</a>
-        <a href="{{ route('user.orders.processing') }}" class="nav--link {{ menuActive('user.orders.processing') }}">@lang('Processing')</a>
-        <a href="{{ route('user.orders.dispatched') }}" class="nav--link {{ menuActive('user.orders.dispatched') }}">@lang('Dispatched')</a>
-        <a href="{{ route('user.orders.completed') }}" class="nav--link {{ menuActive('user.orders.completed') }}">@lang('Completed')</a>
-        <a href="{{ route('user.orders.canceled') }}" class="nav--link {{ menuActive('user.orders.canceled') }}">@lang('Cancelled')</a>
+    {{-- Status Filter Pills --}}
+    <div class="tsb-filter-pills mb-4">
+        <a href="{{ route('user.orders.all') }}" class="tsb-pill {{ request()->routeIs('user.orders.all') ? 'active' : '' }}">
+            @lang('All')
+        </a>
+        <a href="{{ route('user.orders.pending') }}" class="tsb-pill {{ request()->routeIs('user.orders.pending') ? 'active' : '' }}">
+            @lang('Pending')
+        </a>
+        <a href="{{ route('user.orders.processing') }}" class="tsb-pill {{ request()->routeIs('user.orders.processing') ? 'active' : '' }}">
+            @lang('Processing')
+        </a>
+        <a href="{{ route('user.orders.dispatched') }}" class="tsb-pill {{ request()->routeIs('user.orders.dispatched') ? 'active' : '' }}">
+            @lang('Dispatched')
+        </a>
+        <a href="{{ route('user.orders.completed') }}" class="tsb-pill {{ request()->routeIs('user.orders.completed') ? 'active' : '' }}">
+            @lang('Delivered')
+        </a>
+        <a href="{{ route('user.orders.canceled') }}" class="tsb-pill {{ request()->routeIs('user.orders.canceled') ? 'active' : '' }}">
+            @lang('Canceled')
+        </a>
     </div>
 
-    @include('Template::user.orders.orders_table')
+    {{-- Orders List Card --}}
+    <div class="tsb-card">
+        <div class="table-responsive">
+            <table class="tsb-table">
+                <thead>
+                    <tr>
+                        <th>@lang('Order #')</th>
+                        <th>@lang('Date')</th>
+                        <th>@lang('Items')</th>
+                        <th>@lang('Total')</th>
+                        <th>@lang('Payment')</th>
+                        <th>@lang('Status')</th>
+                        <th class="text-end">@lang('Action')</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($orders as $o)
+                        @php
+                            $itemCount = $o->items?->sum('quantity') ?? ($o->orderDetail?->sum('quantity') ?? 0);
+                            $payStatus = strtolower((string) ($o->payment_status ?? 'pending'));
+                            $payBadgeClass = match ($payStatus) {
+                                'paid', 'success', 'completed' => 'tsb-badge--success',
+                                'failed', 'refunded' => 'tsb-badge--danger',
+                                default => 'tsb-badge--warning',
+                            };
+                            $ordStatus = strtolower((string) ($o->order_status ?? 'pending'));
+                            $ordBadgeClass = match ($ordStatus) {
+                                'delivered', 'completed' => 'tsb-badge--success',
+                                'dispatched', 'shipped' => 'tsb-badge--info',
+                                'processing' => 'tsb-badge--gold',
+                                'cancelled', 'canceled' => 'tsb-badge--danger',
+                                default => 'tsb-badge--neutral',
+                            };
+                            $detailsUrl = Route::has('orders.details') ? route('orders.details', $o->order_number) : '#';
+                        @endphp
+                        <tr>
+                            <td>
+                                <div class="fw-semibold" style="color: var(--tsb-maroon);">#{{ $o->order_number }}</div>
+                                @if (!empty($o->tracking_number))
+                                    <div class="small text-muted">
+                                        <i class="las la-truck"></i> {{ $o->courier_name ?? __('Tracking') }}: {{ $o->tracking_number }}
+                                    </div>
+                                @endif
+                            </td>
+                            <td class="text-muted">{{ $o->created_at ? $o->created_at->format('d M, Y') : '—' }}</td>
+                            <td>{{ $itemCount }} {{ Str::plural(__('item'), $itemCount) }}</td>
+                            <td class="fw-semibold">{{ showAmount($o->total_amount ?? 0) }}</td>
+                            <td><span class="tsb-badge {{ $payBadgeClass }}">{{ ucfirst($payStatus) }}</span></td>
+                            <td><span class="tsb-badge {{ $ordBadgeClass }}">{{ ucfirst($ordStatus) }}</span></td>
+                            <td class="text-end">
+                                <a href="{{ $detailsUrl }}" class="tsb-btn-outline py-1 px-3">
+                                    @lang('View Details')
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="las la-box-open d-block mb-2" style="font-size: 2.2rem; color: var(--tsb-gold);"></i>
+                                <div class="mb-2">@lang('No orders found in this category.')</div>
+                                <a href="{{ route('home') }}" class="tsb-btn-primary mt-2">@lang('Explore Boutique')</a>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 
-    @if ($orders->hasPages())
-        <div class="mt-4">
-            {{ paginateLinks($orders) }}
+    @if (method_exists($orders, 'hasPages') && $orders->hasPages())
+        <div class="mt-4 d-flex justify-content-center">
+            {{ function_exists('paginateLinks') ? paginateLinks($orders) : $orders->links() }}
         </div>
     @endif
 @endsection
 
 @push('style')
     <style>
-        .nav--links {
+        .tsb-filter-pills {
             display: flex;
-            gap: .5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
         }
 
-        .nav--link {
-            padding: .5rem 1rem;
-            border-radius: 0.325rem;
-            color: #545454;
-            border: 1px solid hsl(var(--border));
-            flex-shrink: 0;
+        .tsb-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1.15rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--tsb-muted);
+            background: #FFFFFF;
+            border: 1px solid var(--tsb-border);
+            text-decoration: none;
+            transition: all 0.2s ease;
         }
 
-        .nav--link.active {
-            background-color: hsl(var(--base));
-            border-color: hsl(var(--base));
-            color: hsl(var(--white));
+        .tsb-pill:hover {
+            border-color: var(--tsb-burgundy);
+            color: var(--tsb-burgundy);
+            background: var(--tsb-blush);
         }
 
-        @media(max-width: 575px) {
-            .nav--link {
-                flex-shrink: 1;
-                flex-grow: 1;
-                flex-basis: calc(50% - .5rem);
-            }
-        }
-
-        @media(max-width: 480px) {
-            .nav--link {
-                padding: .25rem 1rem;
-            }
+        .tsb-pill.active {
+            background: linear-gradient(135deg, var(--tsb-burgundy) 0%, var(--tsb-maroon) 100%);
+            border-color: var(--tsb-maroon);
+            color: #FFFFFF;
+            box-shadow: 0 6px 16px rgba(89, 0, 24, 0.18);
         }
     </style>
 @endpush

@@ -262,6 +262,75 @@
             color: #D4A13E;
             font-size: 1rem;
         }
+
+        .tsb-saved-addresses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .tsb-saved-addr-card {
+            border: 1.5px solid rgba(120, 5, 31, 0.16);
+            border-radius: 12px;
+            padding: 14px;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .tsb-saved-addr-card:hover {
+            border-color: #78051F;
+            background: #FFF5F3;
+        }
+
+        .tsb-saved-addr-card.is-selected {
+            border-color: #78051F;
+            background: #FFF5F3;
+            box-shadow: 0 4px 16px rgba(120, 5, 31, 0.1);
+        }
+
+        .tsb-new-addr-card {
+            border-style: dashed;
+            align-items: center;
+            justify-content: center;
+            min-height: 110px;
+        }
+
+        .tsb-addr-label-badge {
+            display: inline-block;
+            background: rgba(120, 5, 31, 0.08);
+            color: #78051F;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .tsb-save-address-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #FFF5F3;
+            border: 1px solid rgba(120, 5, 31, 0.18);
+            color: #590018;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .tsb-save-address-pill input[type="checkbox"] {
+            accent-color: #78051F;
+            width: 16px;
+            height: 16px;
+        }
     </style>
 @endpush
 
@@ -309,6 +378,56 @@
                                 <span>@lang('Contact & Delivery Details')</span>
                             </h2>
 
+                            @auth
+                                @if (isset($savedAddresses) && $savedAddresses->isNotEmpty())
+                                    @php
+                                        $activeAddressId = ($savedAddresses->firstWhere('is_default', true) ?? $savedAddresses->first())->id;
+                                    @endphp
+                                    <div class="mb-4">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <span class="tsb-label mb-0">@lang('Saved Addresses')</span>
+                                            <span class="small text-muted">@lang('Click to auto-fill delivery details')</span>
+                                        </div>
+                                        <div class="tsb-saved-addresses-grid" id="savedAddressesGrid">
+                                            @foreach ($savedAddresses as $savedAddress)
+                                                <button type="button"
+                                                        class="tsb-saved-addr-card text-start {{ $savedAddress->id === $activeAddressId ? 'is-selected' : '' }}"
+                                                        data-address-id="{{ $savedAddress->id }}"
+                                                        data-name="{{ $savedAddress->name }}"
+                                                        data-mobile="{{ $savedAddress->phone }}"
+                                                        data-email="{{ $savedAddress->email ?? auth()->user()->email ?? '' }}"
+                                                        data-address="{{ $savedAddress->address }}"
+                                                        data-city="{{ $savedAddress->city }}"
+                                                        data-state="{{ $savedAddress->state }}"
+                                                        data-zip="{{ $savedAddress->zip }}">
+                                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                                        <span class="tsb-addr-label-badge">{{ $savedAddress->label ?: __('Address') }}</span>
+                                                        @if ($savedAddress->is_default)
+                                                            <span class="tsb-badge-gold">@lang('Default')</span>
+                                                        @endif
+                                                    </div>
+                                                    <div class="fw-semibold" style="color: #590018; font-size: 0.92rem;">{{ $savedAddress->name }}</div>
+                                                    <div class="small text-muted mt-1" style="line-height: 1.35;">
+                                                        {{ $savedAddress->address }}, {{ $savedAddress->city }}, {{ $savedAddress->state }} - {{ $savedAddress->zip }}
+                                                    </div>
+                                                    <div class="small mt-1" style="color: #78051F;">
+                                                        <i class="las la-phone"></i> {{ $savedAddress->phone }}
+                                                    </div>
+                                                </button>
+                                            @endforeach
+
+                                            <button type="button" class="tsb-saved-addr-card tsb-new-addr-card text-center" id="useNewAddressBtn">
+                                                <div class="fw-semibold" style="color: #78051F;">
+                                                    <i class="las la-plus-circle fs-5 d-block mb-1"></i>
+                                                    @lang('+ Use New Address')
+                                                </div>
+                                                <div class="small text-muted mt-1">@lang('Enter a different delivery address')</div>
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endif
+                            @endauth
+
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label for="checkoutName" class="tsb-label">@lang('Full Name') <span class="text-danger">*</span></label>
@@ -352,6 +471,16 @@
                                            value="{{ old('zip', $prefill['zip']) }}" placeholder="@lang('6-digit Pincode')" required>
                                 </div>
                             </div>
+
+                            @auth
+                                <div class="mt-3 pt-2">
+                                    <label class="tsb-save-address-pill" for="saveAddressCheckbox">
+                                        <input type="checkbox" id="saveAddressCheckbox" name="save_address" value="1"
+                                               {{ (!isset($savedAddresses) || $savedAddresses->isEmpty()) ? 'checked' : '' }}>
+                                        <span>@lang('Save this address to my account')</span>
+                                    </label>
+                                </div>
+                            @endauth
                         </div>
 
                         @if ($shippingMethods->isNotEmpty())
@@ -607,6 +736,44 @@
                     refreshTotalsUI();
                 }
             }
+
+            // Saved Address Selection
+            const savedAddrCards = document.querySelectorAll('.tsb-saved-addr-card[data-address-id]');
+            const useNewAddressBtn = document.getElementById('useNewAddressBtn');
+            const shippingInputs = {
+                name: document.getElementById('checkoutName'),
+                mobile: document.getElementById('checkoutMobile'),
+                email: document.getElementById('checkoutEmail'),
+                address: document.getElementById('checkoutAddress'),
+                city: document.getElementById('checkoutCity'),
+                state: document.getElementById('checkoutState'),
+                zip: document.getElementById('checkoutZip'),
+            };
+
+            savedAddrCards.forEach((card) => {
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.tsb-saved-addr-card').forEach(c => c.classList.remove('is-selected'));
+                    card.classList.add('is-selected');
+
+                    if (shippingInputs.name) shippingInputs.name.value = card.dataset.name || '';
+                    if (shippingInputs.mobile) shippingInputs.mobile.value = card.dataset.mobile || '';
+                    if (shippingInputs.email) shippingInputs.email.value = card.dataset.email || '';
+                    if (shippingInputs.address) shippingInputs.address.value = card.dataset.address || '';
+                    if (shippingInputs.city) shippingInputs.city.value = card.dataset.city || '';
+                    if (shippingInputs.state) shippingInputs.state.value = card.dataset.state || '';
+                    if (shippingInputs.zip) shippingInputs.zip.value = card.dataset.zip || '';
+                });
+            });
+
+            useNewAddressBtn?.addEventListener('click', () => {
+                document.querySelectorAll('.tsb-saved-addr-card').forEach(c => c.classList.remove('is-selected'));
+                useNewAddressBtn.classList.add('is-selected');
+
+                Object.values(shippingInputs).forEach((el) => {
+                    if (el) el.value = '';
+                });
+                shippingInputs.name?.focus();
+            });
 
             // Radio card active styling
             document.querySelectorAll('input[name="payment_method"]').forEach((radio) => {

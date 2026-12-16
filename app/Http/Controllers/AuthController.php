@@ -7,6 +7,7 @@ use App\Mail\PasswordResetMail;
 use App\Models\Order;
 use App\Models\Setting;
 use App\Models\User;
+use App\Models\UserAddress;
 use App\Services\SmsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -321,12 +323,32 @@ class AuthController extends Controller
     public function dashboard(): View
     {
         $user = auth()->user();
-        $orders = Order::where('user_id', $user->id)->latest()->take(10)->get();
+        $baseQuery = Order::where('user_id', $user->id);
+
+        $order = [
+            'total' => (clone $baseQuery)->count(),
+            'pending' => (clone $baseQuery)->where('order_status', 'pending')->count(),
+            'processing' => (clone $baseQuery)->where('order_status', 'processing')->count(),
+            'dispatched' => (clone $baseQuery)->where('order_status', 'dispatched')->count(),
+            'delivered' => (clone $baseQuery)->where('order_status', 'delivered')->count(),
+            'canceled' => (clone $baseQuery)->whereIn('order_status', ['cancelled', 'canceled'])->count(),
+        ];
+
+        $recentOrders = Order::where('user_id', $user->id)
+            ->with('items')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $addresses = $user->addresses()->get();
 
         return view('templates.basic.user.dashboard', [
             'pageTitle' => 'My Account',
             'user' => $user,
-            'orders' => $orders,
+            'order' => $order,
+            'recentOrders' => $recentOrders,
+            'latestOrders' => $recentOrders,
+            'addresses' => $addresses,
         ]);
     }
 
@@ -373,11 +395,111 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:20'],
+            'email' => ['nullable', 'email', 'max:150', Rule::unique('users')->ignore($user->id)],
         ]);
 
         $user->update($validated);
 
         return back()->with('success', 'Profile updated.');
+    }
+
+    public function shippingAddresses(): View
+    {
+        $user = auth()->user();
+        $addresses = $user->addresses()->get();
+
+        return view('templates.basic.user.shipping_address', [
+            'pageTitle' => 'Saved Addresses',
+            'user' => $user,
+            'addresses' => $addresses,
+        ]);
+    }
+
+    public function saveShippingAddress(Request $request, ?int $id = null): RedirectResponse
+    {
+        $user = auth()->user();
+
+        $validated = $request->validate([
+            'label' => ['nullable', 'string', 'max:50'],
+            'name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:20'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'address' => ['required', 'string', 'max:500'],
+            'city' => ['required', 'string', 'max:100'],
+            'state' => ['required', 'string', 'max:100'],
+            'zip' => ['required', 'string', 'max:20'],
+            'country' => ['nullable', 'string', 'max:80'],
+            'is_default' => ['nullable', 'boolean'],
+        ]);
+
+        $hasExisting = $user->addresses()->exists();
+        $isDefault = $request->boolean('is_default') || ! $hasExisting;
+
+        $addressRecord = $id
+            ? $user->addresses()->findOrFail($id)
+            : new UserAddress(['user_id' => $user->id]);
+
+        if ($isDefault) {
+            $user->addresses()
+                ->when($addressRecord->exists, fn ($q) => $q->where('id', '!=', $addressRecord->id))
+                ->update(['is_default' => false]);
+        }
+
+        $addressRecord->fill([
+            'label' => ! empty($validated['label']) ? $validated['label'] : 'Home',
+            'name' => $validated['name'],
+            'phone' => $validated['phone'],
+            'email' => $validated['email'] ?? null,
+            'address' => $validated['address'],
+            'city' => $validated['city'],
+            'state' => $validated['state'],
+            'zip' => $validated['zip'],
+            'country' => ! empty($validated['country']) ? $validated['country'] : 'India',
+            'is_default' => $isDefault,
+        ]);
+        $addressRecord->user_id = $user->id;
+        $addressRecord->save();
+
+        if ($isDefault) {
+            $user->update([
+                'default_shipping_address' => [
+                    'name' => $addressRecord->name,
+                    'mobile' => $addressRecord->phone,
+                    'email' => $addressRecord->email,
+                    'address' => $addressRecord->address,
+                    'city' => $addressRecord->city,
+                    'state' => $addressRecord->state,
+                    'zip' => $addressRecord->zip,
+                    'country' => $addressRecord->country,
+                ],
+            ]);
+        }
+
+        return back()->with('success', $id ? 'Address updated successfully.' : 'Address saved successfully.');
+    }
+
+    public function setDefaultShippingAddress(int $id): RedirectResponse
+    {
+        $user = auth()->user();
+        $address = $user->addresses()->findOrFail($id);
+
+        $user->addresses()->where('id', '!=', $address->id)->update(['is_default' => false]);
+        $address->update(['is_default' => true]);
+
+        $user->update([
+            'default_shipping_address' => [
+                'name' => $address->name,
+                'mobile' => $address->phone,
+                'email' => $address->email,
+                'address' => $address->address,
+                'city' => $address->city,
+                'state' => $address->state,
+                'zip' => $address->zip,
+                'country' => $address->country,
+            ],
+        ]);
+
+        return back()->with('success', 'Default shipping address updated.');
     }
 
     public function changePassword(): View
@@ -397,9 +519,38 @@ class AuthController extends Controller
         return back()->with('success', 'Password changed successfully.');
     }
 
-    public function deleteShippingAddress(): RedirectResponse
+    public function deleteShippingAddress(?int $id = null): RedirectResponse
     {
-        auth()->user()->update(['default_shipping_address' => null]);
+        $user = auth()->user();
+
+        if ($id !== null) {
+            $address = $user->addresses()->findOrFail($id);
+            $wasDefault = $address->is_default;
+            $address->delete();
+
+            if ($wasDefault) {
+                $nextDefault = $user->addresses()->first();
+                if ($nextDefault) {
+                    $nextDefault->update(['is_default' => true]);
+                    $user->update([
+                        'default_shipping_address' => [
+                            'name' => $nextDefault->name,
+                            'mobile' => $nextDefault->phone,
+                            'email' => $nextDefault->email,
+                            'address' => $nextDefault->address,
+                            'city' => $nextDefault->city,
+                            'state' => $nextDefault->state,
+                            'zip' => $nextDefault->zip,
+                            'country' => $nextDefault->country,
+                        ],
+                    ]);
+                } else {
+                    $user->update(['default_shipping_address' => null]);
+                }
+            }
+        } else {
+            $user->update(['default_shipping_address' => null]);
+        }
 
         return back()->with('success', 'Shipping address removed.');
     }

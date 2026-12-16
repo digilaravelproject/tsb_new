@@ -7,6 +7,7 @@ use App\Models\OrderItem;
 use App\Models\PaymentLog;
 use App\Models\Setting;
 use App\Models\ShippingMethod;
+use App\Models\UserAddress;
 use App\Services\CartService;
 use App\Services\GoKwikService;
 use App\Services\RazorpayService;
@@ -54,14 +55,27 @@ class CheckoutController extends Controller
         $codEnabled = filter_var($codSetting, FILTER_VALIDATE_BOOLEAN);
 
         $user = auth()->user();
+        $savedAddresses = auth()->check() ? $user->addresses()->get() : collect();
         $savedAddr = session('checkout_shipping_address', []);
-        if (empty($savedAddr) && $user && ! empty($user->default_shipping_address)) {
+        if (empty($savedAddr) && $savedAddresses->isNotEmpty()) {
+            $defaultAddr = $savedAddresses->firstWhere('is_default', true) ?? $savedAddresses->first();
+            $savedAddr = [
+                'name' => $defaultAddr->name,
+                'mobile' => $defaultAddr->phone,
+                'email' => $defaultAddr->email ?? $user?->email ?? '',
+                'address' => $defaultAddr->address,
+                'city' => $defaultAddr->city,
+                'state' => $defaultAddr->state,
+                'zip' => $defaultAddr->zip,
+                'country' => $defaultAddr->country ?? 'India',
+            ];
+        } elseif (empty($savedAddr) && $user && ! empty($user->default_shipping_address)) {
             $savedAddr = is_array($user->default_shipping_address)
                 ? $user->default_shipping_address
                 : (array) $user->default_shipping_address;
         }
 
-        $prefillName = trim(($savedAddr['firstname'] ?? '') . ' ' . ($savedAddr['lastname'] ?? ''));
+        $prefillName = trim((string) ($savedAddr['name'] ?? (($savedAddr['firstname'] ?? '') . ' ' . ($savedAddr['lastname'] ?? ''))));
         if ($prefillName === '' && $user) {
             $prefillName = trim((string) ($user->name ?? (($user->firstname ?? '') . ' ' . ($user->lastname ?? ''))));
         }
@@ -81,9 +95,10 @@ class CheckoutController extends Controller
             'razorpayEnabled' => $razorpayEnabled,
             'codEnabled' => $codEnabled,
             'idempotencyKey' => (string) Str::uuid(),
+            'savedAddresses' => $savedAddresses,
             'prefill' => [
                 'name' => $prefillName,
-                'mobile' => $savedAddr['mobile'] ?? $user?->mobile ?? '',
+                'mobile' => $savedAddr['mobile'] ?? $savedAddr['phone'] ?? $user?->mobile ?? $user?->phone ?? '',
                 'email' => $savedAddr['email'] ?? $user?->email ?? '',
                 'address' => $savedAddr['address'] ?? '',
                 'city' => $savedAddr['city'] ?? '',
@@ -336,6 +351,44 @@ class CheckoutController extends Controller
 
             return $order;
         });
+
+        if (auth()->check()) {
+            $user = auth()->user();
+            $hasSavedAddresses = $user->addresses()->exists();
+            if ($request->boolean('save_address') || ! $hasSavedAddresses) {
+                $fullName = trim((string) ($addr['name'] ?? (($addr['firstname'] ?? '') . ' ' . ($addr['lastname'] ?? ''))));
+                $addressText = trim((string) ($addr['address'] ?? ''));
+                $zipText = trim((string) ($addr['zip'] ?? ''));
+
+                $existingAddress = $user->addresses()
+                    ->where('address', $addressText)
+                    ->where('zip', $zipText)
+                    ->first();
+
+                $addressPayload = [
+                    'label' => $existingAddress?->label ?: 'Home',
+                    'name' => $fullName !== '' ? $fullName : ($user->name ?? 'Customer'),
+                    'phone' => (string) ($addr['mobile'] ?? $user->phone ?? ''),
+                    'email' => $addr['email'] ?? $user->email,
+                    'address' => $addressText,
+                    'city' => (string) ($addr['city'] ?? ''),
+                    'state' => (string) ($addr['state'] ?? ''),
+                    'zip' => $zipText,
+                    'country' => (string) ($addr['country'] ?? 'India'),
+                    'is_default' => $existingAddress ? $existingAddress->is_default : ! $hasSavedAddresses,
+                ];
+
+                if ($existingAddress) {
+                    $existingAddress->update($addressPayload);
+                } else {
+                    $user->addresses()->create($addressPayload);
+                }
+
+                if (! $hasSavedAddresses) {
+                    $user->update(['default_shipping_address' => $addr]);
+                }
+            }
+        }
 
         if ($paymentMethod === 'razorpay') {
             $razorpayData = $this->razorpayService->createOrder($order);

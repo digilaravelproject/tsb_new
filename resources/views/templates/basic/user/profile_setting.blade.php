@@ -1,130 +1,68 @@
 @extends('Template::layouts.user')
 
 @section('panel')
-        <div class="row gy-4">
-            <div class="col-12">
-                <div class="card custom--card">
-                    <div class="card-body">
-                        <div class="user-profile">
-                            <div class="thumb">
-                                <img id="imagePreview" src="{{ getImage(null) }}" data-src="{{ getAvatar(getFilePath('userProfile') . '/' . $user->image) }}" class="lazyload" alt="@lang('user')">
-                                <label for="file-input" class="file-input-btn">
-                                    <i class="la la-edit"></i>
-                                </label>
-                            </div>
-                            <div class="user-profile-content">
-                                <h6 class="title">{{ $user->fullname }}</h6>
-                                <p class="d-flex align-items-center gap-2 mb-0">
-                                    <span><i class="las la-user-alt"></i></span>
-                                    <span> {{ $user->username }}</span>
-                                </p>
-                                <ul class="user-profile__info">
-                                    @if ($user->email)
-                                        <li>
-                                            <span class="icon"><i class="las la-envelope"></i></span>
-                                            <span class="text">{{ $user->email }}</span>
-                                        </li>
-                                    @endif
+    @php
+        $currentUser = $user ?? auth()->user();
+        $displayName = old('name', $currentUser?->name ?? trim(($currentUser?->firstname ?? '') . ' ' . ($currentUser?->lastname ?? '')));
+        $displayPhone = old('phone', $currentUser?->phone ?? ($currentUser?->mobile ?? ''));
+        $displayEmail = old('email', $currentUser?->email ?? '');
+    @endphp
 
-                                    @if ($user->mobileNumber)
-                                        <li>
-                                            <span class="icon"><i class="las la-phone"></i></span>
-                                            <span class="text">{{ $user->mobileNumber }}</span>
-                                        </li>
-                                    @endif
-
-                                    @if (@$user->country_name)
-                                        <li>
-                                            <span class="icon"><i class="las la-globe"></i></span>
-                                            <span class="text">{{ @$user->country_name }}</span>
-                                        </li>
-                                    @endif
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12">
-                <div class="card custom--card">
-                    <div class="card-body">
-                        <h5 class="title mb-3">@lang('Update Your Profile')</h5>
-                        <form action="" method="post" enctype="multipart/form-data" class="user-profile-form row">
-                            @csrf
-                            <input type='file' class="d-none" name="image" id="file-input" accept=".png, .jpg, .jpeg" />
-
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>@lang('First Name')</label>
-                                    <input class="form--control" type="text" name="firstname" value="{{ $user->firstname }}" placeholder="@lang('Last Name')" required>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>@lang('Last Name')</label>
-                                    <input class="form--control" type="text" name="lastname" value="{{ $user->lastname }}" placeholder="@lang('Last Name')" required>
-                                </div>
-                            </div>
-
-                            <!--<div class="col-md-6">-->
-                            <!--    <div class="form-group">-->
-                            <!--        <label>@lang('State')</label>-->
-                            <!--        <input class="form--control" type="text" name="state" value="{{ @$user->state }}" placeholder="@lang('State')">-->
-                            <!--    </div>-->
-                            <!--</div>-->
-
-                            <!--<div class="col-md-6">-->
-                            <!--    <div class="form-group">-->
-                            <!--        <label>@lang('City')</label>-->
-                            <!--        <input class="form--control" type="text" name="city" value="{{ @$user->city }}" placeholder="@lang('City')">-->
-                            <!--    </div>-->
-                            <!--</div>-->
-
-                            <!--<div class="col-md-6">-->
-                            <!--    <div class="form-group">-->
-                            <!--        <label>@lang('Zip')</label>-->
-                            <!--        <input class="form--control" type="text" name="zip" value="{{ @$user->zip }}" placeholder="@lang('Zip')">-->
-                            <!--    </div>-->
-                            <!--</div>-->
-                            <!--<div class="col-md-6">-->
-                            <!--    <div class="form-group">-->
-                            <!--        <label>@lang('Address')</label>-->
-                            <!--        <textarea class="form--control" name="address" rows="3">{{ @$user->address }}</textarea>-->
-                            <!--    </div>-->
-                            <!--</div>-->
-
-                            <div class="col-lg-12">
-                                <button type="submit" class="btn btn--base h-45 w-100">@lang('Update Profile')</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+    <div class="tsb-card">
+        <div class="tsb-card-header">
+            <div>
+                <h2 class="tsb-card-title">@lang('Personal Information')</h2>
+                <p class="mb-0 text-muted small">@lang('Keep your contact details up to date for order notifications and concierge support.')</p>
             </div>
         </div>
+
+        <div class="tsb-card-body">
+            <form action="{{ route('user.data.submit') }}" method="POST" class="row g-4">
+                @csrf
+
+                <div class="col-md-6">
+                    <label class="tsb-label" for="profile_name">@lang('Full Name')</label>
+                    <input
+                        type="text"
+                        id="profile_name"
+                        name="name"
+                        class="tsb-input"
+                        value="{{ $displayName }}"
+                        placeholder="@lang('Enter your full name')"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <label class="tsb-label" for="profile_phone">@lang('Mobile Number')</label>
+                    <input
+                        type="text"
+                        id="profile_phone"
+                        name="phone"
+                        class="tsb-input"
+                        value="{{ $displayPhone }}"
+                        placeholder="@lang('Enter your mobile number')"
+                    >
+                </div>
+
+                <div class="col-12">
+                    <label class="tsb-label" for="profile_email">@lang('Email Address')</label>
+                    <input
+                        type="email"
+                        id="profile_email"
+                        name="email"
+                        class="tsb-input"
+                        value="{{ $displayEmail }}"
+                        placeholder="@lang('Enter your email address')"
+                    >
+                </div>
+
+                <div class="col-12 d-flex justify-content-end pt-2">
+                    <button type="submit" class="tsb-btn-primary">
+                        <i class="las la-save"></i> @lang('Save Changes')
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
-
-@push('script')
-    <script>
-        'use strict';
-        (function($) {
-            $('select[name=country]').val("{{ @$user->address->country }}");
-
-            $("#file-input").on('change', function() {
-                readURL(this);
-            });
-
-            function readURL(input) {
-                if (input.files && input.files[0]) {
-                    var reader = new FileReader();
-                    reader.onload = function(e) {
-                        $('#imagePreview').attr('src', e.target.result);
-                        $('#imagePreview').hide();
-                        $('#imagePreview').fadeIn(650);
-                    }
-                    reader.readAsDataURL(input.files[0]);
-                }
-            }
-        })(jQuery)
-    </script>
-@endpush

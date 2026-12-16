@@ -34,13 +34,9 @@
                 </button>
             @endif
 
-            @auth
-                <a href="{{ route('checkout.shipping.info') }}" class="btn btn--base h-45">
-                    @lang('Continue To Next') <i class="las la-angle-right"></i>
-                </a>
-            @else
-                <button class="btn btn--base h-45 login-trigger" data-bs-toggle="modal" data-bs-target="@if (gs('guest_checkout')) #loginAndGuestModal @else #loginModal @endif">@lang('Continue To Next') <i class="las la-angle-right"></i></button>
-            @endauth
+            <a href="{{ route('checkout.index') }}" class="btn btn--base h-45 px-4">
+                @lang('Proceed to Checkout') <i class="las la-angle-right"></i>
+            </a>
         </div>
     @endif
 @endsection

@@ -130,8 +130,10 @@ Route::controller(AuthController::class)->group(function () {
         Route::post('/profile-setting', 'updateProfile')->name('data.submit');
         Route::get('/change-password', 'changePassword')->name('change.password');
         Route::post('/change-password', 'updatePassword')->name('change.password.submit');
+        Route::get('/addresses', 'shippingAddresses')->name('addresses');
         Route::post('/shipping-address/store/{id?}', 'saveShippingAddress')->name('shipping.address.store');
-        Route::post('/shipping-address/delete', 'deleteShippingAddress')->name('shipping.address.delete');
+        Route::post('/shipping-address/default/{id}', 'setDefaultShippingAddress')->name('shipping.address.default');
+        Route::post('/shipping-address/delete/{id?}', 'deleteShippingAddress')->name('shipping.address.delete');
         Route::get('/notification/read/{id?}', 'notificationRead')->name('notification.read');
     });
 });
