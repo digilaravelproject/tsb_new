@@ -27,6 +27,15 @@
                     </div>
                 </button>
 
+                <button type="button" data-settings-tab="smart_cart" onclick="switchSettingsTab('smart_cart')"
+                        class="settings-tab-btn w-full text-left px-3.5 py-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3">
+                    <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
+                    <div>
+                        <p class="text-sm font-semibold leading-tight">Smart Cart &amp; Offers</p>
+                        <p class="text-xs text-ink-muted mt-0.5">BOGO, coupons &amp; free shipping</p>
+                    </div>
+                </button>
+
                 <button type="button" data-settings-tab="razorpay" onclick="switchSettingsTab('razorpay')"
                         class="settings-tab-btn w-full text-left px-3.5 py-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3">
                     <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
@@ -457,71 +466,6 @@
                             </div>
                         </div>
 
-                        {{-- Cart Drawer & Offers --}}
-                        <div class="rounded-xl border border-border-subtle bg-canvas/40 p-4 space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <h3 class="text-sm font-semibold text-ink">Cart Drawer &amp; Offers (Smart Cart)</h3>
-                                    <p class="text-xs text-ink-muted">Configure offer type, Buy X Get Y Free progress bar, coupon promo, free shipping threshold, and upsell carousel.</p>
-                                </div>
-                                <label class="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
-                                    <input type="hidden" name="smart_cart_enabled" value="0">
-                                    <input type="checkbox" name="smart_cart_enabled" value="1" @checked(filter_var($settings['smart_cart_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
-                                    Enable Smart Cart Drawer
-                                </label>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <label class="flex items-center gap-2 text-xs font-medium text-ink md:col-span-3 cursor-pointer">
-                                    <input type="hidden" name="smart_cart_bogo_enabled" value="0">
-                                    <input type="checkbox" name="smart_cart_bogo_enabled" value="1" @checked(filter_var($settings['smart_cart_bogo_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
-                                    Enable "Pick Any X, Get Y Free" Offer (Cheapest item(s) free automatically)
-                                </label>
-
-                                <div>
-                                    <label for="smart_cart_offer_type" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Offer Type</label>
-                                    @php $offerType = old('smart_cart_offer_type', $settings['smart_cart_offer_type'] ?? 'bogo'); @endphp
-                                    <select id="smart_cart_offer_type" name="smart_cart_offer_type" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
-                                        <option value="bogo" @selected($offerType === 'bogo')>Buy X Get Y Free (BOGO)</option>
-                                        <option value="free_gift_threshold" @selected($offerType === 'free_gift_threshold')>Free Gift Above Threshold</option>
-                                        <option value="coupon_promo" @selected($offerType === 'coupon_promo')>Coupon Promo Banner</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="smart_cart_bogo_buy_qty" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Total Items to Pick (X)</label>
-                                    <input id="smart_cart_bogo_buy_qty" type="number" min="2" max="20" name="smart_cart_bogo_buy_qty" value="{{ old('smart_cart_bogo_buy_qty', $settings['smart_cart_bogo_buy_qty'] ?? 3) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
-                                </div>
-                                <div>
-                                    <label for="smart_cart_bogo_free_qty" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Free Items Count (Y)</label>
-                                    <input id="smart_cart_bogo_free_qty" type="number" min="1" max="10" name="smart_cart_bogo_free_qty" value="{{ old('smart_cart_bogo_free_qty', $settings['smart_cart_bogo_free_qty'] ?? 1) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
-                                </div>
-                                <div>
-                                    <label for="smart_cart_offer_badge" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Offer Badge Text</label>
-                                    <input id="smart_cart_offer_badge" type="text" name="smart_cart_offer_badge" value="{{ old('smart_cart_offer_badge', $settings['smart_cart_offer_badge'] ?? 'PICK ANY 3 · 1 FREE') }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
-                                </div>
-                                <div>
-                                    <label for="smart_cart_coupon_code" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Promo Coupon Code</label>
-                                    <input id="smart_cart_coupon_code" type="text" name="smart_cart_coupon_code" value="{{ old('smart_cart_coupon_code', $settings['smart_cart_coupon_code'] ?? '') }}" placeholder="e.g. LUXE10" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm font-mono uppercase text-ink">
-                                </div>
-                                <div>
-                                    <label for="free_shipping_threshold" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Free Shipping Threshold (&#8377;)</label>
-                                    <input id="free_shipping_threshold" type="number" min="0" step="1" name="free_shipping_threshold" value="{{ old('free_shipping_threshold', $settings['free_shipping_threshold'] ?? 999) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-                                <label class="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
-                                    <input type="hidden" name="smart_cart_upsell_enabled" value="0">
-                                    <input type="checkbox" name="smart_cart_upsell_enabled" value="1" @checked(filter_var($settings['smart_cart_upsell_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN)) class="rounded border-border-subtle text-plum">
-                                    Show Upsell Product Carousel in Smart Cart
-                                </label>
-                                <div>
-                                    <label for="smart_cart_upsell_title" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Upsell Section Title</label>
-                                    <input id="smart_cart_upsell_title" type="text" name="smart_cart_upsell_title" value="{{ old('smart_cart_upsell_title', $settings['smart_cart_upsell_title'] ?? 'Pick any 3 — the 3rd one is FREE') }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink">
-                                </div>
-                            </div>
-                        </div>
-
                         {{-- Copyable Endpoints for GoKwik Dashboard --}}
                         <div class="pt-2 border-t border-border-subtle space-y-2">
                             <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Your Store Callback &amp; Webhook URLs (Paste in GoKwik Dashboard)</p>
@@ -542,6 +486,75 @@
                                     <span class="block text-[10px] font-sans font-semibold uppercase text-ink-muted">Cart Details API (GET)</span>
                                     <span class="select-all text-ink break-all">{{ url('/api/gokwik/cart/{cart_token}') }}</span>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Panel 6: Smart Cart & Offers --}}
+                <div id="tab-panel-smart_cart" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)]">
+                    <div class="px-6 py-4 border-b border-border-subtle flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-serif text-lg font-semibold text-ink">Smart Cart &amp; Offers</h2>
+                            <p class="text-xs text-ink-muted mt-0.5">Configure cart drawer offers, Buy X Get Y Free progress bar, coupon promo, free shipping threshold, and upsell carousel.</p>
+                        </div>
+                        <label class="flex items-center gap-2.5 text-xs font-medium text-ink cursor-pointer">
+                            <input type="hidden" name="smart_cart_enabled" value="0">
+                            <input type="checkbox" name="smart_cart_enabled" value="1" @checked(filter_var($settings['smart_cart_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN))>
+                            <span>Enable Smart Cart Drawer</span>
+                        </label>
+                    </div>
+                    <div class="p-6 space-y-5">
+                        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer">
+                            <input type="hidden" name="smart_cart_bogo_enabled" value="0">
+                            <input type="checkbox" name="smart_cart_bogo_enabled" value="1" @checked(filter_var($settings['smart_cart_bogo_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN))>
+                            <div>
+                                <p class="text-sm font-medium text-ink">Enable "Pick Any X, Get Y Free" Offer Bar</p>
+                                <p class="text-xs text-ink-muted">Automatically discounts cheapest item(s) when customer hits the item count.</p>
+                            </div>
+                        </label>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label for="smart_cart_offer_type" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Offer Type</label>
+                                @php $offerType = old('smart_cart_offer_type', $settings['smart_cart_offer_type'] ?? 'bogo'); @endphp
+                                <select id="smart_cart_offer_type" name="smart_cart_offer_type" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2.5 text-sm text-ink">
+                                    <option value="bogo" @selected($offerType === 'bogo')>Buy X Get Y Free (BOGO)</option>
+                                    <option value="free_gift_threshold" @selected($offerType === 'free_gift_threshold')>Free Gift Above Threshold</option>
+                                    <option value="coupon_promo" @selected($offerType === 'coupon_promo')>Coupon Promo Banner</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="smart_cart_bogo_buy_qty" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Total Items to Pick (X)</label>
+                                <input id="smart_cart_bogo_buy_qty" type="number" min="2" max="20" name="smart_cart_bogo_buy_qty" value="{{ old('smart_cart_bogo_buy_qty', $settings['smart_cart_bogo_buy_qty'] ?? 3) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2.5 text-sm text-ink">
+                            </div>
+                            <div>
+                                <label for="smart_cart_bogo_free_qty" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Free Items Count (Y)</label>
+                                <input id="smart_cart_bogo_free_qty" type="number" min="1" max="10" name="smart_cart_bogo_free_qty" value="{{ old('smart_cart_bogo_free_qty', $settings['smart_cart_bogo_free_qty'] ?? 1) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2.5 text-sm text-ink">
+                            </div>
+                            <div>
+                                <label for="smart_cart_offer_badge" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Offer Badge Text</label>
+                                <input id="smart_cart_offer_badge" type="text" name="smart_cart_offer_badge" value="{{ old('smart_cart_offer_badge', $settings['smart_cart_offer_badge'] ?? 'PICK ANY 3 · 1 FREE') }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2.5 text-sm text-ink">
+                            </div>
+                            <div>
+                                <label for="smart_cart_coupon_code" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Promo Coupon Code</label>
+                                <input id="smart_cart_coupon_code" type="text" name="smart_cart_coupon_code" value="{{ old('smart_cart_coupon_code', $settings['smart_cart_coupon_code'] ?? '') }}" placeholder="e.g. LUXE10" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2.5 text-sm font-mono uppercase text-ink">
+                            </div>
+                            <div>
+                                <label for="free_shipping_threshold" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Free Shipping Threshold (&#8377;)</label>
+                                <input id="free_shipping_threshold" type="number" min="0" step="1" name="free_shipping_threshold" value="{{ old('free_shipping_threshold', $settings['free_shipping_threshold'] ?? 999) }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2.5 text-sm text-ink">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end pt-2 border-t border-border-subtle">
+                            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer">
+                                <input type="hidden" name="smart_cart_upsell_enabled" value="0">
+                                <input type="checkbox" name="smart_cart_upsell_enabled" value="1" @checked(filter_var($settings['smart_cart_upsell_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN))>
+                                <span class="text-xs font-medium text-ink">Show Upsell Product Carousel in Smart Cart</span>
+                            </label>
+                            <div>
+                                <label for="smart_cart_upsell_title" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Upsell Section Title</label>
+                                <input id="smart_cart_upsell_title" type="text" name="smart_cart_upsell_title" value="{{ old('smart_cart_upsell_title', $settings['smart_cart_upsell_title'] ?? 'Pick any 3 — the 3rd one is FREE') }}" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2.5 text-sm text-ink">
                             </div>
                         </div>
                     </div>
