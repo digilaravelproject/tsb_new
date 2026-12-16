@@ -92,6 +92,36 @@ h1, h2, h3, h4, h5, h6,
 .product-card,
 .product-card .title,
 .product-card .title a,
+/* Global Thin Luxury Scrollbar */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 5, 31, 0.35) #FFFAF8;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: #FFFAF8;
+}
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: rgba(120, 5, 31, 0.32);
+  border-radius: 999px;
+}
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover {
+  background: #78051F;
+}
+html::-webkit-scrollbar-button,
+body::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 .product-card .product-content .title,
 .product-card .product-content .title a,
 .shopify-card-title,
