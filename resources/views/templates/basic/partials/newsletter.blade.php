@@ -34,10 +34,11 @@
                     $.post("{{ route('subscribe') }}", data,
                         function(response) {
                             $('.subscribe-btn').removeAttr('disabled');
-                            if (response.status) {
+                            const isOk = response.status === 'success' || response.status === true;
+                            if (isOk) {
                                 notify('success', response.message);
                             } else {
-                                notify('error', response.message);
+                                notify('error', response.message || 'Subscription failed.');
                             }
 
                             $('[name=email]').val('');

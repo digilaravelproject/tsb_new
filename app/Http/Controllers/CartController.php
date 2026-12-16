@@ -81,7 +81,7 @@ class CartController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'status' => true,
+                'status' => 'success',
                 'message' => 'Added to cart',
                 'cart_item_id' => $cart->id,
                 'count' => $summary['count'],
@@ -106,9 +106,10 @@ class CartController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'status' => true,
+                'status' => 'success',
                 'message' => 'Cart updated',
                 'count' => $summary['count'],
+                'cartItemCount' => $summary['count'],
                 'subtotal' => $summary['subtotal'],
                 'discount' => $summary['discount'],
                 'total' => $summary['total'],
@@ -178,6 +179,10 @@ class CartController extends Controller
 
     public function applyCoupon(Request $request): JsonResponse|RedirectResponse
     {
+        if (! $request->filled('coupon_code') && $request->filled('code')) {
+            $request->merge(['coupon_code' => $request->input('code')]);
+        }
+
         $validated = $request->validate([
             'coupon_code' => ['required', 'string', 'max:50'],
         ]);
@@ -187,8 +192,10 @@ class CartController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'status' => true,
+                'status' => 'success',
                 'message' => "Coupon {$coupon->code} applied!",
+                'coupon_code' => $coupon->code,
+                'amount' => $summary['discount'],
                 'discount' => $summary['discount'],
                 'total' => $summary['total'],
             ]);

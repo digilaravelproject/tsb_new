@@ -202,22 +202,24 @@
 
         $.post(`{{ route('cart.update', '') }}/${cartItem.data().id}`, data,
             function(response) {
-                if (response.status === 'error') {
-                    cartItem.find('[name=quantity]').val(response.quantity);
-                    notify('error', response.message);
+                if (response.status === 'error' || response.status === false) {
+                    if (response.quantity !== undefined) {
+                        cartItem.find('[name=quantity]').val(response.quantity);
+                    }
+                    notify('error', response.message || 'Could not update quantity.');
                 } else {
-
                     cartItem.find('.totalPrice').text(absoluteValue(quantity * unitPrice));
 
                     let priceArray = $('.cartItem .totalPrice').map((i, element) => $(element).text()).get();
                     var subtotal = priceArray.reduce((acc, element) => acc + Number(element), 0);
 
-
                     $('.cartSubtotal').text(absoluteValue(subtotal));
 
                     var finalAmount = subtotal - absoluteValue($('#couponAmount').text());
-
                     $('#finalTotal').text(absoluteValue(finalAmount));
+                    if (response.cartItemCount !== undefined || response.count !== undefined) {
+                        setCartCount(response.cartItemCount ?? response.count);
+                    }
 
                     if (quantity > 1) {
                         cartItem.find('.qtyButton.minus').removeAttr('disabled');
@@ -226,7 +228,12 @@
                     }
                 }
             }
-        );
+        ).fail(function(xhr) {
+            const msg = xhr.responseJSON?.message
+                || (xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors).flat()[0] : null)
+                || 'Failed to update cart quantity.';
+            notify('error', msg);
+        });
     }
 
     const quantityButtonClickHandler = function() {
@@ -265,20 +272,26 @@
         }
 
         $.post("{{ route('cart.coupon.apply') }}", data).done((response) => {
-            notify(response.status, response.message);
-            if (response.status == 'success') {
-                let couponAmount = response.amount;
+            const isOk = response.status === 'success' || response.status === true;
+            notify(isOk ? 'success' : 'error', response.message || 'Coupon update');
+            if (isOk) {
+                let couponAmount = Number(response.amount ?? response.discount ?? 0);
                 if (couponAmount > subtotal) {
                     couponAmount = subtotal;
                 }
 
                 $('#couponAmount').text(couponAmount);
-                $('.couponCode').text(response.coupon_code);
+                $('.couponCode').text(response.coupon_code || code);
                 $('#finalTotal').text(absoluteValue((subtotal - couponAmount)));
                 $('[name=coupon_code]').val('');
                 $('.couponContent').removeClass('d-none').hide().show('300');
                 $('#applyCoupon').attr('disabled', true);
             }
+        }).fail((xhr) => {
+            const msg = xhr.responseJSON?.message
+                || (xhr.responseJSON?.errors ? Object.values(xhr.responseJSON.errors).flat()[0] : null)
+                || 'Invalid or expired coupon code.';
+            notify('error', msg);
         });
     }
 
@@ -386,18 +399,21 @@
                 _token: `{{ csrf_token() }}`
             },
             success: function(response) {
-                if (response.success) {
+                const isOk = response.status === 'success' || response.status === true || Boolean(response.success);
+                if (isOk) {
                     getCompareData();
-
 
                     $.each(products, function(i, product) {
                         $(product).toggleClass('active');
                     });
 
-                    notify('success', response.success);
+                    notify('success', response.message || response.success || 'Compare list updated.');
                 } else {
-                    notify('error', response.error);
+                    notify('error', response.message || response.error || 'Could not update compare list.');
                 }
+            },
+            error: function(xhr) {
+                notify('error', xhr.responseJSON?.message || 'Failed to update compare list.');
             }
         });
     }
@@ -561,7 +577,8 @@
             url: "{{ route('product.compare.wishlist.cart.data') }}",
             dataType: "JSON",
             success: function(response) {
-                if (response.status) {
+                const isOk = response.status === 'success' || response.status === true;
+                if (isOk && response.data) {
                     let data = response.data;
 
                     if (data.compare_products > 0) {

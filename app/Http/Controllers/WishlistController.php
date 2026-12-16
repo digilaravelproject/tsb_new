@@ -104,27 +104,59 @@ class WishlistController extends Controller
         );
     }
 
-    public function compareAdd(Request $request, int $productId): JsonResponse
+    public function compareAdd(Request $request, ?int $productId = null): JsonResponse
     {
-        $compare = session()->get('compare_list', []);
-        if (! in_array($productId, $compare, true)) {
-            $compare[] = $productId;
-            session()->put('compare_list', $compare);
+        $pid = $productId ?: (int) $request->input('product_id');
+        if ($pid <= 0) {
+            return response()->json(['status' => 'error', 'message' => 'Invalid product.'], 422);
         }
 
-        return response()->json(['status' => true, 'count' => count($compare)]);
+        $compare = session()->get('compare_list', []);
+        if (! in_array($pid, $compare, true)) {
+            $compare[] = $pid;
+            session()->put('compare_list', $compare);
+            $message = 'Added to compare list.';
+        } else {
+            $compare = array_values(array_diff($compare, [$pid]));
+            session()->put('compare_list', $compare);
+            $message = 'Removed from compare list.';
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => $message,
+            'count' => count($compare),
+            'total' => count($compare),
+        ]);
     }
 
     public function compareCount(): JsonResponse
     {
-        return response()->json(['count' => count(session()->get('compare_list', []))]);
+        $count = count(session()->get('compare_list', []));
+
+        return response()->json(['count' => $count, 'total' => $count]);
     }
 
     public function compareWishlistCartData(): JsonResponse
     {
+        $wishlistQuery = Wishlist::query();
+        if (auth()->check()) {
+            $wishlistQuery->where('user_id', auth()->id());
+        } else {
+            $wishlistQuery->where('session_id', session()->getId());
+        }
+
+        $cartSummary = app(\App\Services\CartService::class)->getSummary();
+
         return response()->json([
-            'status' => true,
+            'status' => 'success',
             'compare' => session()->get('compare_list', []),
+            'data' => [
+                'compare_products' => count(session()->get('compare_list', [])),
+                'wishlist_products' => $wishlistQuery->count(),
+                'cart_subtotal' => (float) ($cartSummary['subtotal'] ?? 0),
+                'cart_products' => (int) ($cartSummary['count'] ?? 0),
+            ],
         ]);
     }
 }

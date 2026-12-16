@@ -886,7 +886,8 @@
                         body: JSON.stringify({ coupon_code: code })
                     });
                     const data = await res.json();
-                    if (!res.ok || !data.status) {
+                    const isOk = data.status === true || data.status === 'success';
+                if (!res.ok || !isOk) {
                         const errMsg = data.message || Object.values(data.errors || {})[0]?.[0] || 'Invalid coupon code.';
                         showCouponMsg(errMsg, false);
                     } else {
@@ -916,7 +917,8 @@
                         }
                     });
                     const data = await res.json();
-                    if (res.ok && data.status) {
+                    const isOk = data.status === true || data.status === 'success';
+                if (res.ok && isOk) {
                         currentDiscount = baseBogoDiscount;
                         couponInput.value = '';
                         couponAppliedBadge.classList.add('d-none');
@@ -999,7 +1001,8 @@
 
                     const data = await response.json();
 
-                    if (!response.ok || !data.status) {
+                    const isOk = data.status === true || data.status === 'success';
+                if (!response.ok || !isOk) {
                         const validationMsg = data.errors ? Object.values(data.errors)[0]?.[0] : null;
                         showError(validationMsg || data.message || 'Could not place your order. Please check your details.');
                         setButtonLoading(false);
@@ -1052,7 +1055,8 @@
                                         })
                                     });
                                     const verifyData = await verifyRes.json();
-                                    if (verifyRes.ok && verifyData.status && verifyData.redirect) {
+                                    const isVerifyOk = verifyData.status === true || verifyData.status === 'success';
+                                if (verifyRes.ok && isVerifyOk && verifyData.redirect) {
                                         window.location.href = verifyData.redirect;
                                     } else {
                                         showError(verifyData.message || 'Payment verification failed. Please contact support.');

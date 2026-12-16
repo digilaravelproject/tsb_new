@@ -426,6 +426,13 @@ class AuthController extends Controller
     {
         $user = auth()->user();
 
+        if (! $request->filled('name') && ($request->filled('firstname') || $request->filled('lastname'))) {
+            $request->merge(['name' => trim($request->input('firstname', '') . ' ' . $request->input('lastname', ''))]);
+        }
+        if (! $request->filled('phone') && $request->filled('mobile')) {
+            $request->merge(['phone' => $request->input('mobile')]);
+        }
+
         $validated = $request->validate([
             'label' => ['nullable', 'string', 'max:50'],
             'name' => ['required', 'string', 'max:120'],

@@ -289,7 +289,7 @@
                 attribute_values: attributeValues,
                 quantity: quantity
             }).done(function(response) {
-                if (response.status == 'success') {
+                if (response.status === 'success' || response.status === true) {
                     window.location.href = "{{ route('checkout.index') }}";
                 } else {
                     notify('error', response.message);
