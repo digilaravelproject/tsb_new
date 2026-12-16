@@ -6,44 +6,56 @@
         @yield('content')
     </main>
 
-    @if (!Route::is('cart.page'))
+    <style>
+        @media (min-width: 768px) {
+            #cart-sidebar-area.site-sidebar {
+                width: 430px !important;
+                max-width: 92vw !important;
+                padding: 0 !important;
+            }
+        }
+        #cart-sidebar-area:not(.active):not(.show) #tsbYouMightLikePanel {
+            display: none !important;
+        }
+    </style>
+    <div class="site-sidebar cart-sidebar-area" id="cart-sidebar-area">
+        <div class="top-content d-flex align-items-center justify-content-between px-3 py-3" style="background: #5c0f1b; color: #ffffff;">
+            <div class="d-flex align-items-baseline gap-2">
+                <h5 class="cart-sidebar-area__title mb-0" style="font-size: 17px; font-weight: 600; color: #ffffff; font-family: inherit;">@lang('Shopping Cart')</h5>
+            </div>
+            <button type="button" class="sidebar-close-btn" style="position: static !important; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.15); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer;">
+                <i class="las la-times"></i>
+            </button>
+        </div>
+        <div class="cart-products cart--products">
+            @include('Template::partials.smart_cart_drawer', [
+                'summary' => app(\App\Services\CartService::class)->getSummary(),
+                'upsells' => \App\Models\Product::published()->where('product_type', 'simple')->latest('id')->limit(6)->get(),
+            ])
+        </div>
+    </div>
+
+    @if (gs('product_wishlist'))
         <style>
             @media (min-width: 768px) {
-                #cart-sidebar-area.site-sidebar {
+                #wish-sidebar-area.site-sidebar {
                     width: 430px !important;
                     max-width: 92vw !important;
                     padding: 0 !important;
                 }
             }
-            #cart-sidebar-area:not(.active):not(.show) #tsbYouMightLikePanel {
-                display: none !important;
-            }
         </style>
-        <div class="site-sidebar cart-sidebar-area" id="cart-sidebar-area">
+        <div class="site-sidebar cart-sidebar-area wishlist-sidebar" id="wish-sidebar-area">
             <div class="top-content d-flex align-items-center justify-content-between px-3 py-3" style="background: #5c0f1b; color: #ffffff;">
-                <div class="d-flex align-items-baseline gap-2">
-                    <h5 class="cart-sidebar-area__title mb-0" style="font-size: 17px; font-weight: 600; color: #ffffff; font-family: inherit;">@lang('Shopping Cart')</h5>
+                <div class="d-flex align-items-center gap-2">
+                    <h5 class="cart-sidebar-area__title mb-0" style="font-size: 17px; font-weight: 600; color: #ffffff; font-family: inherit;">@lang('My Wishlist')</h5>
+                    <a href="{{ route('wishlist.page') }}" style="font-size: 11px; color: #ffffff; background: rgba(255,255,255,0.16); padding: 3px 10px; border-radius: 999px; text-decoration: none; font-weight: 500;">@lang('View All')</a>
                 </div>
                 <button type="button" class="sidebar-close-btn" style="position: static !important; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.15); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer;">
                     <i class="las la-times"></i>
                 </button>
             </div>
-            <div class="cart-products cart--products">
-                @include('Template::partials.smart_cart_drawer', [
-                    'summary' => app(\App\Services\CartService::class)->getSummary(),
-                    'upsells' => \App\Models\Product::published()->where('product_type', 'simple')->latest('id')->limit(6)->get(),
-                ])
-            </div>
-        </div>
-    @endif
-
-    @if (gs('product_wishlist'))
-        <div class="site-sidebar cart-sidebar-area wishlist-sidebar" id="wish-sidebar-area">
-            <button class="sidebar-close-btn"><i class="las la-times"></i></button>
-            <div class="top-content d-flex gap-2">
-                <h5 class="cart-sidebar-area__title">@lang('My Wishlist')</h5> <a href="{{ route('wishlist.page') }}" class="text-muted text-decoration-underline">@lang('Wishlist Page')</a>
-            </div>
-            <div class="cart-products wish--products"></div>
+            <div class="cart-products wish--products p-3"></div>
         </div>
     @endif
 
