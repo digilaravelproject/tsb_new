@@ -10,7 +10,6 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\ShippingMethod;
-use App\Models\UserAddress;
 use App\Services\CartService;
 use App\Services\GoKwikService;
 use App\Services\RazorpayService;
@@ -80,9 +79,9 @@ class CheckoutController extends Controller
                 : (array) $user->default_shipping_address;
         }
 
-        $prefillName = trim((string) ($savedAddr['name'] ?? (($savedAddr['firstname'] ?? '') . ' ' . ($savedAddr['lastname'] ?? ''))));
+        $prefillName = trim((string) ($savedAddr['name'] ?? (($savedAddr['firstname'] ?? '').' '.($savedAddr['lastname'] ?? ''))));
         if ($prefillName === '' && $user) {
-            $prefillName = trim((string) ($user->name ?? (($user->firstname ?? '') . ' ' . ($user->lastname ?? ''))));
+            $prefillName = trim((string) ($user->name ?? (($user->firstname ?? '').' '.($user->lastname ?? ''))));
         }
 
         return view('templates.basic.checkout', [
@@ -343,7 +342,7 @@ class CheckoutController extends Controller
                     'idempotency_key' => $idempotencyKey !== '' ? $idempotencyKey : null,
                     'user_id' => auth()->id(),
                     'session_id' => session()->getId(),
-                    'customer_name' => trim(($addr['firstname'] ?? 'Guest') . ' ' . ($addr['lastname'] ?? '')),
+                    'customer_name' => trim(($addr['firstname'] ?? 'Guest').' '.($addr['lastname'] ?? '')),
                     'customer_email' => $addr['email'] ?? auth()->user()?->email,
                     'customer_phone' => $addr['mobile'] ?? '',
                     'shipping_address' => $addr,
@@ -420,7 +419,7 @@ class CheckoutController extends Controller
             $user = auth()->user();
             $hasSavedAddresses = $user->addresses()->exists();
             if ($request->boolean('save_address') || ! $hasSavedAddresses) {
-                $fullName = trim((string) ($addr['name'] ?? (($addr['firstname'] ?? '') . ' ' . ($addr['lastname'] ?? ''))));
+                $fullName = trim((string) ($addr['name'] ?? (($addr['firstname'] ?? '').' '.($addr['lastname'] ?? ''))));
                 $addressText = trim((string) ($addr['address'] ?? ''));
                 $zipText = trim((string) ($addr['zip'] ?? ''));
 
@@ -474,6 +473,10 @@ class CheckoutController extends Controller
 
         $this->cartService->clear();
         session()->forget(['checkout_shipping_address', 'checkout_shipping_method_id']);
+
+        if ($order->is_cod) {
+            $this->autoPushToShiprocket($order);
+        }
 
         if ($order->customer_phone) {
             try {
@@ -581,6 +584,10 @@ class CheckoutController extends Controller
         $this->cartService->clear();
         session()->forget(['checkout_shipping_address', 'checkout_shipping_method_id']);
 
+        if ($order->is_cod) {
+            $this->autoPushToShiprocket($order);
+        }
+
         if ($order->customer_phone) {
             try {
                 $this->smsService->send(
@@ -680,7 +687,7 @@ class CheckoutController extends Controller
 
         $this->authorizeOrderAccess($order);
 
-        $pageTitle = 'Order Confirmed — ' . $order->order_number;
+        $pageTitle = 'Order Confirmed — '.$order->order_number;
 
         return view('templates.basic.checkout_steps.confirmation', compact('pageTitle', 'order'));
     }

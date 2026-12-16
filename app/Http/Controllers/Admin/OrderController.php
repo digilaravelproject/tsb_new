@@ -10,6 +10,7 @@ use App\Services\ShiprocketService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -61,7 +62,7 @@ class OrderController extends Controller
         $order->load(['items.product', 'shippingMethod', 'paymentLogs']);
 
         return view('admin.orders.show', [
-            'pageTitle' => 'Order #' . $order->order_number,
+            'pageTitle' => 'Order #'.$order->order_number,
             'order' => $order,
         ]);
     }
@@ -127,7 +128,37 @@ class OrderController extends Controller
 
             return back()->with('success', 'Shiprocket shipment created!');
         } catch (\Throwable $e) {
-            return back()->with('error', 'Shiprocket error: ' . $e->getMessage());
+            Log::error('Admin Shiprocket create failed', [
+                'order_id' => $order->id,
+                'order_number' => $order->order_number,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->with('error', 'Shiprocket error: '.$e->getMessage());
+        }
+    }
+
+    public function syncShiprocket(Order $order, ShiprocketService $shiprocket): RedirectResponse
+    {
+        if (! $order->courier_shipment_id) {
+            return back()->with('error', 'No Shiprocket shipment ID attached to this order.');
+        }
+
+        try {
+            $details = $shiprocket->getOrderDetails($order->courier_shipment_id);
+            if (! $details) {
+                return back()->with('error', 'Could not fetch Shiprocket shipment details. Please try again.');
+            }
+
+            return back()->with('success', 'Shiprocket tracking details synced.');
+        } catch (\Throwable $e) {
+            Log::error('Admin Shiprocket sync failed', [
+                'order_id' => $order->id,
+                'shipment_id' => $order->courier_shipment_id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->with('error', 'Shiprocket sync error: '.$e->getMessage());
         }
     }
 
@@ -153,7 +184,13 @@ class OrderController extends Controller
 
             return back()->with('success', 'Shiprocket shipment cancelled.');
         } catch (\Throwable $e) {
-            return back()->with('error', 'Shiprocket error: ' . $e->getMessage());
+            Log::error('Admin Shiprocket cancel failed', [
+                'order_id' => $order->id,
+                'courier_order_id' => $order->courier_order_id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->with('error', 'Shiprocket error: '.$e->getMessage());
         }
     }
 

@@ -64,6 +64,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
         Route::post('orders/{order}/tracking', [OrderController::class, 'updateTracking'])->name('orders.tracking');
         Route::post('orders/{order}/shiprocket', [OrderController::class, 'createShiprocket'])->name('orders.shiprocket.create');
+        Route::post('orders/{order}/shiprocket/sync', [OrderController::class, 'syncShiprocket'])->name('orders.shiprocket.sync');
         Route::post('orders/{order}/shiprocket/cancel', [OrderController::class, 'cancelShiprocket'])->name('orders.shiprocket.cancel');
 
         Route::resource('coupons', CouponController::class)->except(['show']);

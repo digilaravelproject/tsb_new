@@ -297,14 +297,24 @@
                         </div>
                     </form>
 
-                    @if ($order->courier_order_id && ! in_array($st, ['cancelled', 'delivered'], true))
-                        <form action="{{ route('admin.orders.shiprocket.cancel', $order->id) }}" method="POST" class="print:hidden" onsubmit="return confirm('Cancel Shiprocket shipment?')">
-                            @csrf
-                            <button type="submit" class="text-sm font-semibold text-rose-700 hover:underline cursor-pointer">
-                                Cancel Shiprocket Shipment
-                            </button>
-                        </form>
-                    @endif
+                    <div class="pt-2 flex flex-wrap items-center gap-4 print:hidden">
+                        @if ($order->courier_shipment_id)
+                            <form action="{{ route('admin.orders.shiprocket.sync', $order->id) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="text-sm font-semibold text-plum hover:underline cursor-pointer">
+                                    Sync Shiprocket Tracking
+                                </button>
+                            </form>
+                        @endif
+                        @if ($order->courier_order_id && ! in_array($st, ['cancelled', 'delivered'], true))
+                            <form action="{{ route('admin.orders.shiprocket.cancel', $order->id) }}" method="POST" onsubmit="return confirm('Cancel Shiprocket shipment?')">
+                                @csrf
+                                <button type="submit" class="text-sm font-semibold text-rose-700 hover:underline cursor-pointer">
+                                    Cancel Shiprocket Shipment
+                                </button>
+                            </form>
+                        @endif
+                    </div>
                 </div>
 
                 {{-- Order Summary --}}
