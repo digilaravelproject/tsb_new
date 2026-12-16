@@ -213,6 +213,18 @@
                                    placeholder="Enter Webhook Signing Secret"
                                    class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:outline-none">
                         </div>
+                        <div class="sm:col-span-2 rounded-xl border border-border-subtle bg-canvas/50 p-4 space-y-2">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted">Razorpay Webhook URL (Copy &amp; Paste in Razorpay Dashboard)</label>
+                            <div class="flex items-center gap-2">
+                                <input type="text" readonly value="{{ route('webhooks.razorpay') }}" id="razorpay_webhook_url"
+                                       class="flex-1 min-w-0 rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2 text-xs font-mono text-ink focus:outline-none">
+                                <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('razorpay_webhook_url').value); this.textContent='Copied!'; setTimeout(() => this.textContent='Copy URL', 1500);"
+                                        class="px-3.5 py-2 rounded-xl bg-plum-soft text-plum border border-plum/20 text-xs font-semibold hover:bg-plum hover:text-white transition-colors cursor-pointer shrink-0">
+                                    Copy URL
+                                </button>
+                            </div>
+                            <p class="text-xs text-ink-muted">In Razorpay Dashboard &rarr; Settings &rarr; Webhooks, add this URL, enter the same Webhook Secret above, and enable <span class="font-mono text-ink">payment.captured</span>, <span class="font-mono text-ink">order.paid</span>, and <span class="font-mono text-ink">payment.failed</span>.</p>
+                        </div>
                     </div>
                 </div>
 
@@ -249,6 +261,18 @@
                             <input id="shiprocket_webhook_token" type="text" name="shiprocket_webhook_token" value="{{ old('shiprocket_webhook_token', $settings['shiprocket_webhook_token'] ?? '') }}"
                                    placeholder="x-api-key webhook secret"
                                    class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2 rounded-xl border border-border-subtle bg-canvas/50 p-4 space-y-2">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted">Shiprocket Webhook URL (Copy &amp; Paste in Shiprocket)</label>
+                            <div class="flex items-center gap-2">
+                                <input type="text" readonly value="{{ route('webhooks.shiprocket') }}" id="shiprocket_webhook_url"
+                                       class="flex-1 min-w-0 rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2 text-xs font-mono text-ink focus:outline-none">
+                                <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('shiprocket_webhook_url').value); this.textContent='Copied!'; setTimeout(() => this.textContent='Copy URL', 1500);"
+                                        class="px-3.5 py-2 rounded-xl bg-plum-soft text-plum border border-plum/20 text-xs font-semibold hover:bg-plum hover:text-white transition-colors cursor-pointer shrink-0">
+                                    Copy URL
+                                </button>
+                            </div>
+                            <p class="text-xs text-ink-muted">Paste this URL in Shiprocket &rarr; Settings &rarr; API &rarr; Webhooks and set the same <span class="font-mono text-ink">x-api-key</span> token above.</p>
                         </div>
                         <div class="sm:col-span-2">
                             <label class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40 text-sm">
