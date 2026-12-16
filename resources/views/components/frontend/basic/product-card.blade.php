@@ -109,7 +109,7 @@
                 @endif
             </a>
 
-            {{-- Zest Theme Hover Quick Button (CHOOSE OPTIONS / ADD TO CART) --}}
+            {{-- Zest Theme Hover Quick Button (CHOOSE OPTIONS / VIEW PRODUCT) --}}
             <div class="zest-card-hover-action">
                 @if ($product->product_type == 2)
                     <a href="{{ $product->link() }}" class="zest-choose-options-btn">
@@ -117,7 +117,7 @@
                     </a>
                 @else
                     <a href="{{ $product->link() }}" class="zest-choose-options-btn">
-                        @lang('ADD TO CART')
+                        @lang('VIEW PRODUCT')
                     </a>
                 @endif
             </div>

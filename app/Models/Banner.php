@@ -15,6 +15,8 @@ class Banner extends Model
         'link',
         'desktop_image',
         'mobile_image',
+        'width',
+        'height',
         'sort_order',
         'is_active',
     ];

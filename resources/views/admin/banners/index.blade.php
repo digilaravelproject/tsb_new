@@ -20,13 +20,24 @@
                                 <p class="text-sm font-semibold text-ink truncate">{{ $banner->title ?: 'Banner #' . $banner->id }}</p>
                                 <p class="text-xs text-ink-muted uppercase tracking-wider">
                                     {{ str_replace('_', ' ', $banner->placement) }}
+                                    @if ($banner->width || $banner->height)
+                                        &middot; {{ $banner->width ?: '100%' }} &times; {{ $banner->height ?: 'auto' }}
+                                    @endif
                                     @if ($banner->mobile_image)
                                         &middot; + Mobile Image
                                     @endif
                                 </p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 shrink-0">
+                        <div class="flex items-center gap-3 shrink-0 flex-wrap justify-end">
+                            <form action="{{ route('admin.banners.update', $banner->id) }}" method="POST" class="flex items-center gap-1.5">
+                                @csrf
+                                @method('PUT')
+                                <input type="text" name="width" value="{{ $banner->width ?: '100%' }}" placeholder="Width" title="Width (e.g. 100% or 1024px)" class="w-20 rounded-lg border border-border-subtle px-2 py-1 text-xs text-ink">
+                                <span class="text-xs text-ink-muted">&times;</span>
+                                <input type="text" name="height" value="{{ $banner->height }}" placeholder="Auto" title="Height (e.g. 400px)" class="w-20 rounded-lg border border-border-subtle px-2 py-1 text-xs text-ink">
+                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-plum-soft text-plum text-xs font-semibold hover:bg-plum hover:text-white transition-colors cursor-pointer">Save</button>
+                            </form>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-medium {{ ($banner->is_active ?? true) ? 'bg-emerald-50 text-emerald-700' : 'bg-canvas text-ink-muted' }}">
                                 {{ ($banner->is_active ?? true) ? 'Active' : 'Hidden' }}
                             </span>
@@ -67,6 +78,17 @@
                     <input type="text" name="title" placeholder="e.g. Auth Editorial Banner" class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5 text-sm text-ink">
                 </div>
 
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Width</label>
+                        <input id="banner-width-input" type="text" name="width" value="100%" placeholder="e.g. 100% or 1024px" class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5 text-sm text-ink">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Height</label>
+                        <input id="banner-height-input" type="text" name="height" placeholder="e.g. 274px" class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5 text-sm text-ink">
+                    </div>
+                </div>
+
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Desktop Image</label>
                     <input type="file" name="desktop_image_file" accept="image/*" required class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum">
@@ -94,16 +116,32 @@
         (function () {
             const select = document.getElementById('banner-placement');
             const hint = document.getElementById('banner-size-text');
+            const widthInput = document.getElementById('banner-width-input');
+            const heightInput = document.getElementById('banner-height-input');
             const sizes = {
                 home_hero: 'Desktop: 1600 × 750 px (Full-width Hero)  |  Mobile: 800 × 1040 px (Portrait)',
-                home_offer: 'Desktop: 1400 × 280 px (Slim 5:1 Strip)  |  Mobile: 800 × 320 px',
+                home_offer: 'Desktop: 1024 × 400 px (Full-width Strip, Height: 400px)  |  Mobile: 800 × 274 px',
                 lgbtq_hero: 'Desktop: 1600 × 900 px  |  Mobile: 800 × 1040 px',
                 auth_page: 'Desktop (60% Left Split): 1200 × 1400 px (Portrait)  |  Mobile (Full BG): 800 × 1200 px'
             };
-            if (select && hint) {
-                select.addEventListener('change', function () {
+            const defaults = {
+                home_hero: { width: '100%', height: '' },
+                home_offer: { width: '100%', height: '400px' },
+                lgbtq_hero: { width: '100%', height: '' },
+                auth_page: { width: '100%', height: '' }
+            };
+            function syncPlacementDefaults() {
+                if (!select) return;
+                if (hint) {
                     hint.textContent = sizes[select.value] || sizes.home_hero;
-                });
+                }
+                const def = defaults[select.value] || defaults.home_hero;
+                if (widthInput) widthInput.value = def.width;
+                if (heightInput) heightInput.value = def.height;
+            }
+            if (select) {
+                select.addEventListener('change', syncPlacementDefaults);
+                syncPlacementDefaults();
             }
         })();
     </script>

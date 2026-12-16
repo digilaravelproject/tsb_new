@@ -4325,10 +4325,18 @@ body.tsb-drawer-open {
 .tsb-offer-graphic-img {
   display: block !important;
   width: 100% !important;
-  height: auto !important;
-  max-height: 280px !important;
+  height: var(--tsb-offer-height, 400px) !important;
+  max-height: none !important;
   object-fit: cover !important;
-  border-radius: 24px !important;
+  object-position: center 20% !important;
+  border-radius: 0 !important;
+}
+
+@media (max-width: 767px) {
+  .tsb-offer-graphic-img {
+    height: auto !important;
+    max-height: 274px !important;
+  }
 }
 
 .tsb-offer-editorial-card {

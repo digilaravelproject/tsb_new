@@ -527,8 +527,8 @@
      ========================================================================== -->
 @php
     $homeOfferBanner = $offerBanner ?? \App\Models\Banner::placement('home_offer')->active()->ordered()->first();
-    $fallbackOfferImg = file_exists(public_path('assets/images/offer_banner/6a5215e8262da1783764456.png'))
-        ? asset('assets/images/offer_banner/6a5215e8262da1783764456.png')
+    $fallbackOfferImg = file_exists(public_path('assets/images/offer_banner/home_offer_banner.jpg'))
+        ? asset('assets/images/offer_banner/home_offer_banner.jpg')
         : null;
 
     $offerDesktopImg = !empty($homeOfferBanner?->desktop_image)
@@ -540,17 +540,19 @@
 
     $offerHeading = $homeOfferBanner?->title ?: 'Special Offer';
     $offerBtnLink = $homeOfferBanner?->link ?: route('product.all');
+    $offerWidth = $homeOfferBanner?->width ?: '100%';
+    $offerHeight = $homeOfferBanner?->height ?: '400px';
 @endphp
 
 @if ($offerDesktopImg)
-<section class="tsb-promo-offer-section px-0" style="width: 100%; overflow: hidden; margin-top: 0 !important; padding-top: 0 !important;">
-    <div class="tsb-offer-full-graphic-banner" style="border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; width: 100%;">
+<section class="tsb-promo-offer-section px-0" style="width: 100%; overflow: hidden; margin-top: 0 !important; padding: 0 !important;">
+    <div class="tsb-offer-full-graphic-banner" style="border-radius: 0 !important; border: none !important; box-shadow: none !important; margin: 0 auto !important; width: {{ $offerWidth }}; max-width: 100%;">
         <a href="{{ $offerBtnLink }}" class="d-block w-100 position-relative tsb-offer-artwork-link">
             <picture>
                 @if ($offerMobileImg)
                     <source media="(max-width: 767px)" srcset="{{ $offerMobileImg }}">
                 @endif
-                <img src="{{ $offerDesktopImg }}" alt="{{ $offerHeading }}" class="w-100 tsb-offer-graphic-img" style="border-radius: 0 !important; display: block; min-height: 280px; max-height: 380px; object-fit: cover;">
+                <img src="{{ $offerDesktopImg }}" alt="{{ $offerHeading }}" class="w-100 tsb-offer-graphic-img" style="--tsb-offer-height: {{ $offerHeight }}; border-radius: 0 !important; display: block; width: 100%; object-fit: cover; object-position: center 20%;">
             </picture>
         </a>
     </div>

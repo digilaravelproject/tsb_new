@@ -503,32 +503,39 @@
                     const $fly = (imgSrc ? $('<img />', { src: imgSrc }) : $('<div><i class="las la-shopping-bag"></i></div>')).css({
                         position: 'fixed',
                         zIndex: 99999,
-                        top: (btnRect.top + btnRect.height / 2 - 22) + 'px',
-                        left: (btnRect.left + btnRect.width / 2 - 22) + 'px',
-                        width: '44px',
-                        height: '44px',
+                        top: (btnRect.top + btnRect.height / 2 - 34) + 'px',
+                        left: (btnRect.left + btnRect.width / 2 - 34) + 'px',
+                        width: '68px',
+                        height: '68px',
                         objectFit: 'cover',
-                        borderRadius: '8px',
-                        boxShadow: '0 8px 20px rgba(0,0,0,0.22)',
+                        borderRadius: '12px',
+                        border: '2px solid #ffffff',
+                        boxShadow: '0 12px 28px rgba(0,0,0,0.28)',
+                        opacity: 1,
                         pointerEvents: 'none',
-                        transition: 'all 0.55s cubic-bezier(0.22, 1, 0.36, 1)'
+                        transition: 'top 1.15s cubic-bezier(0.25, 0.8, 0.25, 1), left 1.15s cubic-bezier(0.25, 0.8, 0.25, 1), width 1.15s cubic-bezier(0.25, 0.8, 0.25, 1), height 1.15s cubic-bezier(0.25, 0.8, 0.25, 1), border-radius 1.15s ease, opacity 1.15s ease'
                     }).appendTo('body');
 
+                    // Force reflow so browser paints initial position before animating
+                    void $fly[0].offsetWidth;
+
                     requestAnimationFrame(() => {
-                        $fly.css({
-                            top: (bagRect.top + bagRect.height / 2 - 14) + 'px',
-                            left: (bagRect.left + bagRect.width / 2 - 14) + 'px',
-                            width: '28px',
-                            height: '28px',
-                            borderRadius: '50%',
-                            opacity: 0.2
+                        requestAnimationFrame(() => {
+                            $fly.css({
+                                top: (bagRect.top + bagRect.height / 2 - 14) + 'px',
+                                left: (bagRect.left + bagRect.width / 2 - 14) + 'px',
+                                width: '28px',
+                                height: '28px',
+                                borderRadius: '50%',
+                                opacity: 0.75
+                            });
                         });
                     });
 
                     setTimeout(() => {
                         $fly.remove();
                         $targetBag.first().trigger('click');
-                    }, 560);
+                    }, 1150);
                 } else {
                     $('.cart-button').first().trigger('click');
                 }

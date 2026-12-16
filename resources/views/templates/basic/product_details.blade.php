@@ -607,18 +607,103 @@
             font-weight: 600;
             color: #18181b;
         }
-        .tsb-sticky-variant-select {
+        .tsb-custom-select {
+            position: relative;
+            min-width: 220px;
+            max-width: 270px;
+            user-select: none;
+        }
+        .tsb-custom-select-trigger {
+            width: 100%;
+            height: 38px;
             background: #ffffff;
-            border: 1px solid rgba(0, 0, 0, 0.14);
+            border: 1px solid rgba(92, 15, 27, 0.24);
             border-radius: 6px;
             padding: 0 12px;
-            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
             font-size: 13px;
             font-weight: 500;
             color: #18181b;
-            max-width: 220px;
             cursor: pointer;
-            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .tsb-custom-select-trigger:hover,
+        .tsb-custom-select.is-open .tsb-custom-select-trigger {
+            border-color: #5c0f1b;
+            box-shadow: 0 0 0 3px rgba(92, 15, 27, 0.08);
+        }
+        .tsb-custom-select-label {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .tsb-custom-select-arrow {
+            font-size: 13px;
+            color: #5c0f1b;
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }
+        .tsb-custom-select.is-open .tsb-custom-select-arrow {
+            transform: rotate(180deg);
+        }
+        .tsb-custom-select-menu {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 0;
+            min-width: 100%;
+            width: max-content;
+            max-width: 320px;
+            max-height: 240px;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1px solid rgba(92, 15, 27, 0.16);
+            border-radius: 10px;
+            box-shadow: 0 14px 34px rgba(24, 24, 27, 0.14), 0 4px 12px rgba(92, 15, 27, 0.08);
+            padding: 6px;
+            z-index: 1050;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+        }
+        .tsb-custom-select.is-open .tsb-custom-select-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .tsb-custom-option {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-radius: 7px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #18181b;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .tsb-custom-option:hover {
+            background: #fdf4f3;
+            color: #5c0f1b;
+        }
+        .tsb-custom-option.is-selected {
+            background: #5c0f1b;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .tsb-custom-option-price {
+            font-size: 12.5px;
+            opacity: 0.9;
+            white-space: nowrap;
         }
         .tsb-sticky-qty {
             display: inline-flex;
@@ -668,16 +753,36 @@
             </div>
             <div class="tsb-sticky-right">
                 @if ($product->productVariants && $product->productVariants->count() > 0)
-                    <select class="tsb-sticky-variant-select" id="tsbStickyVariantSelect" onchange="tsbStickyVariantChange(this)">
-                        @foreach ($product->productVariants as $variant)
-                            @php
-                                $vPrice = $variant->sale_price ?: ($variant->regular_price ?: $product->salePrice());
-                            @endphp
-                            <option value="{{ $variant->id }}" data-price="{{ showAmount($vPrice, currencyFormat: false) }}">
-                                {{ __($variant->name) }} - {{ gs('cur_sym') }}{{ showAmount($vPrice, currencyFormat: false) }}
-                            </option>
-                        @endforeach
-                    </select>
+                    @php
+                        $firstStickyVariant = $product->productVariants->first();
+                        $firstStickyPrice = $firstStickyVariant->sale_price ?: ($firstStickyVariant->regular_price ?: $product->salePrice());
+                    @endphp
+                    <div class="tsb-custom-select" id="tsbStickyVariantDropdown">
+                        <button type="button" class="tsb-custom-select-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="tsbToggleStickyDropdown(event)">
+                            <span class="tsb-custom-select-label" id="tsbStickySelectedLabel">
+                                {{ __($firstStickyVariant->name) }} &middot; {{ gs('cur_sym') }}{{ showAmount($firstStickyPrice, currencyFormat: false) }}
+                            </span>
+                            <i class="las la-angle-up tsb-custom-select-arrow"></i>
+                        </button>
+                        <div class="tsb-custom-select-menu" role="listbox">
+                            @foreach ($product->productVariants as $idx => $variant)
+                                @php
+                                    $vPrice = $variant->sale_price ?: ($variant->regular_price ?: $product->salePrice());
+                                    $vPriceFormatted = gs('cur_sym') . showAmount($vPrice, currencyFormat: false);
+                                @endphp
+                                <button type="button"
+                                        class="tsb-custom-option {{ $idx === 0 ? 'is-selected' : '' }}"
+                                        role="option"
+                                        aria-selected="{{ $idx === 0 ? 'true' : 'false' }}"
+                                        data-value="{{ $variant->id }}"
+                                        data-label="{{ __($variant->name) }} · {{ $vPriceFormatted }}"
+                                        onclick="tsbSelectStickyVariant(this)">
+                                    <span>{{ __($variant->name) }}</span>
+                                    <span class="tsb-custom-option-price">{{ $vPriceFormatted }}</span>
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
                 @else
                     <div class="tsb-sticky-price-pill">@php echo $product->formattedPrice(); @endphp</div>
                 @endif
@@ -694,13 +799,47 @@
     </div>
 
     <script>
-        function tsbStickyVariantChange(sel) {
-            const variantId = sel.value;
+        function tsbToggleStickyDropdown(e) {
+            e.stopPropagation();
+            const dd = document.getElementById('tsbStickyVariantDropdown');
+            if (!dd) return;
+            const isOpen = dd.classList.toggle('is-open');
+            const trigger = dd.querySelector('.tsb-custom-select-trigger');
+            if (trigger) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+        function tsbSelectStickyVariant(btn) {
+            const dd = document.getElementById('tsbStickyVariantDropdown');
+            const label = document.getElementById('tsbStickySelectedLabel');
+            if (!dd || !btn) return;
+            dd.querySelectorAll('.tsb-custom-option').forEach(opt => {
+                opt.classList.remove('is-selected');
+                opt.setAttribute('aria-selected', 'false');
+            });
+            btn.classList.add('is-selected');
+            btn.setAttribute('aria-selected', 'true');
+            if (label) label.textContent = btn.getAttribute('data-label') || '';
             const mainVariantInput = document.querySelector('input[name="variant_id"]');
             if (mainVariantInput) {
-                mainVariantInput.value = variantId;
+                mainVariantInput.value = btn.getAttribute('data-value') || '';
             }
+            dd.classList.remove('is-open');
+            const trigger = dd.querySelector('.tsb-custom-select-trigger');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
         }
+        document.addEventListener('click', function(e) {
+            const dd = document.getElementById('tsbStickyVariantDropdown');
+            if (dd && !dd.contains(e.target)) {
+                dd.classList.remove('is-open');
+                const trigger = dd.querySelector('.tsb-custom-select-trigger');
+                if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const dd = document.getElementById('tsbStickyVariantDropdown');
+                if (dd) dd.classList.remove('is-open');
+            }
+        });
         function tsbStickyQty(delta) {
             const mainQty = document.querySelector('input[name="quantity"]');
             const disp = document.getElementById('tsbStickyQtyVal');

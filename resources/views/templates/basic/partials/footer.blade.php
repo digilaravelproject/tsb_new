@@ -148,6 +148,22 @@
         display: block;
     }
 
+    .tsb-v2-brand-name {
+        color: #ffffff;
+        font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        line-height: 1.2;
+        display: inline-block;
+        transition: opacity 0.2s ease;
+    }
+
+    .tsb-v2-brand-name:hover {
+        opacity: 0.85;
+    }
+
     .tsb-v2-top-call {
         display: inline-flex;
         align-items: center;
@@ -484,11 +500,8 @@
                 <a href="https://wa.me/918454882266" target="_blank" title="WhatsApp" rel="noopener"><i class="lab la-whatsapp"></i></a>
             </div>
 
-            <a href="{{ route('home') }}" class="d-inline-block">
-                <img src="{{ siteLogo('dark') }}?v={{ time() }}"
-                     alt="{{ gs('site_name') }}"
-                     class="tsb-v2-brand-logo"
-                     onerror="this.onerror=null;this.src='{{ siteLogo() }}';">
+            <a href="{{ route('home') }}" class="d-inline-block text-decoration-none">
+                <span class="tsb-v2-brand-name">{{ gs('site_name') }}</span>
             </a>
 
             <a href="tel:+919987931020" class="tsb-v2-top-call">

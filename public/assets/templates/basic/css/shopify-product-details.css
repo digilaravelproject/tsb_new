@@ -629,9 +629,14 @@ del.regular-price {
 }
 
 .sinderella-btn-buynow {
+  position: relative !important;
+  overflow: hidden !important;
   height: 48px !important;
   border-radius: 999px !important;
-  background: #181818 !important;
+  background-color: #181818 !important;
+  background-image: linear-gradient(to right, #78051F 0%, #590018 50%, #181818 50%, #181818 100%) !important;
+  background-size: 200% 100% !important;
+  background-position: 100% 0 !important;
   color: #FFFFFF !important;
   font-weight: 700 !important;
   font-size: 14px !important;
@@ -640,7 +645,7 @@ del.regular-price {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: background-position 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
 }
 
@@ -650,11 +655,11 @@ del.regular-price {
 }
 
 .sinderella-btn-buynow:hover {
-  background: #000000 !important;
-  border-color: #D4A13E !important;
+  background-position: 0% 0 !important;
+  border-color: #78051F !important;
   color: #FFFFFF !important;
   transform: translateY(-2px) !important;
-  box-shadow: 0 8px 22px rgba(212, 161, 62, 0.25) !important;
+  box-shadow: 0 8px 24px rgba(120, 5, 31, 0.38) !important;
 }
 
 .sinderella-btn-buynow:active {

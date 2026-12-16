@@ -155,7 +155,7 @@
 
                 {{-- Direct Buy Now button (Fast Checkout) --}}
                 <button type="button" class="btn sinderella-btn-buynow w-100 buyNowBtn" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled(!$product->salePrice())>
-                    <i class="las la-bolt me-1"></i> @lang('Buy Now • Instant Checkout')
+                    @lang('Buy It Now')
                 </button>
             </div>
 
@@ -290,7 +290,7 @@
                 quantity: quantity
             }).done(function(response) {
                 if (response.status == 'success') {
-                    window.location.href = "{{ route('cart.page') }}";
+                    window.location.href = "{{ route('checkout.index') }}";
                 } else {
                     notify('error', response.message);
                     $btn.prop('disabled', false).html(origHtml);

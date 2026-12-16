@@ -28,6 +28,8 @@ class BannerController extends Controller
             'link' => ['nullable', 'string', 'max:255'],
             'desktop_image_file' => ['nullable', 'image', 'max:5120'],
             'mobile_image_file' => ['nullable', 'image', 'max:5120'],
+            'width' => ['nullable', 'string', 'max:32'],
+            'height' => ['nullable', 'string', 'max:32'],
             'sort_order' => ['nullable', 'integer'],
         ]);
 
@@ -44,6 +46,11 @@ class BannerController extends Controller
         unset($validated['desktop_image_file'], $validated['mobile_image_file']);
 
         $validated['desktop_image'] = $validated['desktop_image'] ?? 'assets/images/TSB-Banner1.jpg';
+        $validated['width'] = $this->normalizeDimension($validated['width'] ?? null, '100%');
+        $validated['height'] = $this->normalizeDimension(
+            $validated['height'] ?? null,
+            $validated['placement'] === 'home_offer' ? '400px' : null
+        );
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
         $validated['is_active'] = $request->boolean('is_active', true);
 
@@ -52,10 +59,42 @@ class BannerController extends Controller
         return back()->with('success', 'Banner uploaded successfully.');
     }
 
+    public function update(Request $request, Banner $banner): RedirectResponse
+    {
+        $validated = $request->validate([
+            'width' => ['nullable', 'string', 'max:32'],
+            'height' => ['nullable', 'string', 'max:32'],
+        ]);
+
+        $banner->update([
+            'width' => $this->normalizeDimension($validated['width'] ?? null, '100%'),
+            'height' => $this->normalizeDimension(
+                $validated['height'] ?? null,
+                $banner->placement === 'home_offer' ? '400px' : null
+            ),
+        ]);
+
+        return back()->with('success', 'Banner dimensions updated.');
+    }
+
     public function destroy(Banner $banner): RedirectResponse
     {
         $banner->delete();
 
         return back()->with('success', 'Banner deleted.');
+    }
+
+    private function normalizeDimension(?string $value, ?string $default = null): ?string
+    {
+        $trimmed = trim((string) $value);
+        if ($trimmed === '') {
+            return $default;
+        }
+
+        if (is_numeric($trimmed)) {
+            return $trimmed . 'px';
+        }
+
+        return preg_match('/^\d+(\.\d+)?(px|%|vw|vh|rem|em)$/', $trimmed) ? $trimmed : $default;
     }
 }
