@@ -10,7 +10,7 @@
     --font-serif: "Cormorant", Georgia, "Times New Roman", serif;
 
     --color-canvas: #FFF5F3;
-    --color-surface: #FFFFFF;
+    --color-surface: #FFFAF8;
     --color-ink: #23181C;
     --color-ink-muted: #6E5A60;
     --color-border-subtle: #EAD8D4;
@@ -35,10 +35,14 @@
     body.admin-body input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
     body.admin-body select,
     body.admin-body textarea {
-        background-color: #FFFFFF;
+        background-color: #FFFAF8;
         border-color: #DEC8C3;
         color: var(--color-ink);
         font-size: 14px;
+    }
+
+    body.admin-body .bg-white {
+        background-color: #FFFAF8 !important;
     }
 
     body.admin-body input::placeholder,
