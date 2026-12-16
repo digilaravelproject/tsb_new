@@ -9,13 +9,14 @@ use App\Models\OrderItem;
 use App\Models\PaymentLog;
 use App\Models\Product;
 use App\Models\ProductVariant;
-use App\Models\ShippingMethod;
 use App\Models\Setting;
+use App\Models\ShippingMethod;
 use App\Models\User;
 use App\Services\CartService;
 use App\Services\GoKwikService;
 use App\Services\ShiprocketService;
 use App\Services\SmsService;
+use App\Services\WishlistService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -88,16 +89,22 @@ class GoKwikController extends Controller
         $email = filter_var($emailInput, FILTER_VALIDATE_EMAIL)
             ? $emailInput
             : "user_{$phone}@thesecretboutique.in";
-        $name = trim((string) $request->input('name', '')) ?: 'Customer ' . substr($phone, -4);
+        $name = trim((string) $request->input('name', '')) ?: 'Customer '.substr($phone, -4);
 
-        $user = User::where('phone', $phone)->orWhere('email', $email)->first();
-        if (! $user) {
-            $user = User::create([
-                'name' => $name,
-                'email' => $email,
-                'phone' => $phone,
-                'password' => Hash::make(Str::random(24)),
-            ]);
+        try {
+            $user = User::where('phone', $phone)->orWhere('email', $email)->first();
+            if (! $user) {
+                $user = User::create([
+                    'name' => $name,
+                    'email' => $email,
+                    'phone' => $phone,
+                    'password' => Hash::make(Str::random(24)),
+                ]);
+            }
+        } catch (\Throwable $e) {
+            Log::error('GoKwik userCreate failed', ['phone' => $phone, 'error' => $e->getMessage()]);
+
+            return response()->json(['isSuccess' => false, 'error' => 'Could not create customer account.'], 500);
         }
 
         return response()->json([
@@ -143,20 +150,28 @@ class GoKwikController extends Controller
      */
     public function sessionLogin(Request $request): JsonResponse
     {
-        $token = (string) $request->input('merchantAuthToken', '');
-        $user = $token !== '' ? $this->goKwikService->verifyMerchantAuthToken($token) : null;
+        $validated = $request->validate([
+            'merchantAuthToken' => ['required', 'string'],
+        ]);
+
+        $user = $this->goKwikService->verifyMerchantAuthToken($validated['merchantAuthToken']);
 
         if (! $user) {
             return response()->json(['status' => false, 'message' => 'Invalid merchant auth token.'], 401);
         }
 
-        $oldSessionId = $request->session()->getId();
-        Auth::login($user, true);
-        $request->session()->regenerate();
+        try {
+            $oldSessionId = $request->session()->getId();
+            Auth::login($user, true);
+            $request->session()->regenerate();
 
-        Cart::where('session_id', $oldSessionId)
-            ->whereNull('user_id')
-            ->update(['user_id' => $user->id, 'session_id' => $request->session()->getId()]);
+            $this->cartService->mergeGuestCart($oldSessionId, $user->id);
+            app(WishlistService::class)->mergeGuestWishlist($oldSessionId, $user->id);
+        } catch (\Throwable $e) {
+            Log::error('GoKwik sessionLogin failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
+
+            return response()->json(['status' => false, 'message' => 'Login session failed.'], 500);
+        }
 
         return response()->json([
             'status' => true,
@@ -193,7 +208,7 @@ class GoKwikController extends Controller
             return response()->json(['status' => false, 'message' => 'Payment gateway secret is not configured.'], 403);
         }
 
-        $base = ($validated['merchant_order_id'] ?? '') . '|' . ($validated['payment_id'] ?? $validated['gokwik_order_id'] ?? '');
+        $base = ($validated['merchant_order_id'] ?? '').'|'.($validated['payment_id'] ?? $validated['gokwik_order_id'] ?? '');
         if (! hash_equals(hash_hmac('sha256', $base, $secret), $validated['signature'])) {
             return response()->json(['status' => false, 'message' => 'Invalid payment signature.'], 422);
         }
@@ -236,7 +251,7 @@ class GoKwikController extends Controller
                     'order_number' => $orderNumber,
                     'user_id' => auth()->id(),
                     'session_id' => session()->getId(),
-                    'customer_name' => trim(($addr['firstname'] ?? auth()->user()?->name ?? 'Guest') . ' ' . ($addr['lastname'] ?? '')),
+                    'customer_name' => trim(($addr['firstname'] ?? auth()->user()?->name ?? 'Guest').' '.($addr['lastname'] ?? '')),
                     'customer_email' => $addr['email'] ?? auth()->user()?->email,
                     'customer_phone' => (string) ($addr['mobile'] ?? $addr['phone'] ?? auth()->user()?->phone ?? ''),
                     'shipping_address' => array_merge(['country' => 'India'], $addr),
@@ -305,6 +320,13 @@ class GoKwikController extends Controller
             });
         } catch (\RuntimeException $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage()], 422);
+        } catch (\Throwable $e) {
+            Log::error('GoKwik verifyPayment failed', [
+                'merchant_order_id' => $validated['merchant_order_id'],
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json(['status' => false, 'message' => 'Could not verify GoKwik payment.'], 500);
         }
 
         $this->cartService->clear();

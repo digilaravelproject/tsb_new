@@ -9,6 +9,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class SettingController extends Controller
@@ -116,7 +118,10 @@ class SettingController extends Controller
             'gokwik_api_url' => ['nullable', 'url', 'max:255'],
             'gokwik_checkout_js_url' => ['nullable', 'url', 'max:255'],
             'kwikpass_pdp_base_url' => ['nullable', 'url', 'max:255'],
+            'shiprocket_email' => ['nullable', 'email', 'max:150'],
             'shiprocket_webhook_token' => ['nullable', 'string', 'max:255'],
+            'sms_custom_url' => ['nullable', 'url', 'max:255'],
+            'contact_email' => ['nullable', 'email', 'max:150'],
             'free_shipping_threshold' => ['nullable', 'numeric', 'min:0'],
             'smart_cart_offer_type' => ['nullable', 'in:bogo,free_gift_threshold,coupon_promo'],
             'smart_cart_bogo_buy_qty' => ['nullable', 'integer', 'min:2', 'max:20'],
@@ -126,27 +131,41 @@ class SettingController extends Controller
             'smart_cart_upsell_title' => ['nullable', 'string', 'max:150'],
         ]);
 
-        foreach ($request->except(['_token', '_method']) as $key => $value) {
-            if (! array_key_exists($key, self::$groupMap)) {
-                continue;
+        try {
+            DB::transaction(function () use ($request): void {
+                foreach ($request->except(['_token', '_method']) as $key => $value) {
+                    if (! array_key_exists($key, self::$groupMap)) {
+                        continue;
+                    }
+
+                    if (in_array($key, self::$booleanKeys, true)) {
+                        $value = filter_var($value, FILTER_VALIDATE_BOOLEAN) ? '1' : '0';
+                    }
+
+                    Setting::setValue($key, $value, self::$groupMap[$key]);
+                }
+            });
+
+            if ($request->hasAny(['shiprocket_email', 'shiprocket_password', 'shiprocket_pickup_location'])) {
+                Cache::forget('shiprocket_auth_token');
             }
 
-            if (in_array($key, self::$booleanKeys, true)) {
-                $value = filter_var($value, FILTER_VALIDATE_BOOLEAN) ? '1' : '0';
-            }
+            return back()->with('success', 'Settings updated successfully.');
+        } catch (\Throwable $e) {
+            Log::error('Admin settings update failed', ['error' => $e->getMessage()]);
 
-            Setting::setValue($key, $value, self::$groupMap[$key]);
+            return back()->with('error', 'Could not update settings. Please try again.');
         }
-
-        if ($request->hasAny(['shiprocket_email', 'shiprocket_password', 'shiprocket_pickup_location'])) {
-            Cache::forget('shiprocket_auth_token');
-        }
-
-        return back()->with('success', 'Settings updated successfully.');
     }
 
     public function testGoKwik(GoKwikService $goKwikService): JsonResponse
     {
-        return response()->json($goKwikService->testConnection());
+        try {
+            return response()->json($goKwikService->testConnection());
+        } catch (\Throwable $e) {
+            Log::error('GoKwik test connection failed', ['error' => $e->getMessage()]);
+
+            return response()->json(['status' => false, 'message' => 'Connection test failed.'], 500);
+        }
     }
 }

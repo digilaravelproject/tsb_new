@@ -22,7 +22,11 @@ class WebhookController extends Controller
 
             return response()->json(['status' => 'ok']);
         } catch (\Throwable $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
+            Log::warning('Razorpay webhook rejected or failed', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json(['status' => 'error', 'message' => 'Invalid webhook request.'], 400);
         }
     }
 
@@ -58,14 +62,26 @@ class WebhookController extends Controller
         $payload = $request->all();
 
         if (! $goKwikService->verifyWebhook($rawBody, $signature, $payload)) {
+            Log::warning('GoKwik webhook unauthorized attempt', [
+                'ip' => $request->ip(),
+            ]);
+
             return response()->json(['status' => 'unauthorized'], 401);
         }
 
-        $order = $goKwikService->handleOrderWebhook($payload);
+        try {
+            $order = $goKwikService->handleOrderWebhook($payload);
 
-        return response()->json([
-            'status' => 'ok',
-            'order_number' => $order->order_number,
-        ]);
+            return response()->json([
+                'status' => 'ok',
+                'order_number' => $order->order_number,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('GoKwik webhook processing error', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json(['status' => 'error', 'message' => 'Webhook processing failed.'], 500);
+        }
     }
 }

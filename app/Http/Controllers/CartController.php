@@ -2,15 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
 use App\Services\CartService;
+use App\Services\ProductCatalogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CartController extends Controller
 {
-    public function __construct(protected CartService $cartService) {}
+    public function __construct(
+        protected CartService $cartService,
+        protected ProductCatalogService $catalogService
+    ) {}
 
     public function index(): View
     {
@@ -43,7 +50,7 @@ class CartController extends Controller
     protected function renderPartialCart(array $summary): string
     {
         $inCartIds = ($summary['items'] ?? collect())->pluck('product_id')->filter()->all();
-        $upsells = \App\Models\Product::published()
+        $upsells = Product::published()
             ->when($inCartIds, fn ($q) => $q->whereNotIn('id', $inCartIds))
             ->where('product_type', 'simple')
             ->latest('id')
@@ -56,86 +63,142 @@ class CartController extends Controller
         ])->render();
     }
 
-    public function add(Request $request, int $productId): JsonResponse|RedirectResponse
+    public function add(Request $request, ?int $productId = null): JsonResponse|RedirectResponse
     {
+        $productId = $productId ?: (int) $request->input('product_id');
+        if ($productId <= 0) {
+            if ($request->expectsJson()) {
+                return response()->json(['status' => 'error', 'message' => 'Invalid product selected.'], 422);
+            }
+
+            return back()->with('error', 'Invalid product selected.');
+        }
+
         $validated = $request->validate([
             'product_variant_id' => ['nullable', 'integer'],
             'variant_id' => ['nullable', 'integer'],
             'attribute_values' => ['nullable', 'array'],
+            'attribute_values.*' => ['integer'],
             'quantity' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
 
         $variantId = $validated['product_variant_id'] ?? $validated['variant_id'] ?? null;
         if (! $variantId && ! empty($validated['attribute_values'])) {
-            $attrVals = array_map('intval', $validated['attribute_values']);
-            $variantId = \App\Models\ProductVariant::where('product_id', $productId)
-                ->where('is_published', true)
-                ->get()
-                ->first(fn ($v) => empty(array_diff($attrVals, array_map('intval', $v->attribute_value_ids ?? []))))
-                ?->id;
+            $product = Product::find($productId);
+            $variantId = $product
+                ? $this->catalogService->findVariantByAttributes($product, $validated['attribute_values'])?->id
+                : null;
         }
         $qty = (int) ($validated['quantity'] ?? 1);
 
-        $cart = $this->cartService->add($productId, $variantId, $qty);
-        $summary = $this->cartService->getSummary();
+        try {
+            $cart = $this->cartService->add($productId, $variantId, $qty);
+            $summary = $this->cartService->getSummary();
 
-        if ($request->expectsJson()) {
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Added to cart',
-                'cart_item_id' => $cart->id,
-                'count' => $summary['count'],
-                'cartItemCount' => $summary['count'],
-                'subtotal' => $summary['subtotal'],
-                'cartSubtotal' => $summary['subtotal'],
-                'partialCartData' => $this->renderPartialCart($summary),
-            ]);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Added to cart',
+                    'cart_item_id' => $cart->id,
+                    'count' => $summary['count'],
+                    'cartItemCount' => $summary['count'],
+                    'subtotal' => $summary['subtotal'],
+                    'cartSubtotal' => $summary['subtotal'],
+                    'partialCartData' => $this->renderPartialCart($summary),
+                ]);
+            }
+
+            return back()->with('success', 'Product added to cart.');
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('Cart add failed', ['product_id' => $productId, 'error' => $e->getMessage()]);
+
+            if ($request->expectsJson()) {
+                return response()->json(['status' => 'error', 'message' => 'Could not add product to cart.'], 422);
+            }
+
+            return back()->with('error', 'Could not add product to cart.');
         }
-
-        return back()->with('success', 'Product added to cart.');
     }
 
-    public function update(Request $request, int $id): JsonResponse|RedirectResponse
+    public function update(Request $request, ?int $id = null): JsonResponse|RedirectResponse
     {
+        $id = $id ?: (int) $request->input('id');
+        if ($id <= 0) {
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => 'Invalid cart item.'], 422)
+                : back()->with('error', 'Invalid cart item.');
+        }
+
         $validated = $request->validate([
             'quantity' => ['required', 'integer', 'min:1', 'max:50'],
         ]);
 
-        $this->cartService->updateQuantity($id, (int) $validated['quantity']);
-        $summary = $this->cartService->getSummary();
+        try {
+            $this->cartService->updateQuantity($id, (int) $validated['quantity']);
+            $summary = $this->cartService->getSummary();
 
-        if ($request->expectsJson()) {
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Cart updated',
-                'count' => $summary['count'],
-                'cartItemCount' => $summary['count'],
-                'subtotal' => $summary['subtotal'],
-                'discount' => $summary['discount'],
-                'total' => $summary['total'],
-            ]);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Cart updated',
+                    'count' => $summary['count'],
+                    'cartItemCount' => $summary['count'],
+                    'subtotal' => $summary['subtotal'],
+                    'discount' => $summary['discount'],
+                    'total' => $summary['total'],
+                ]);
+            }
+
+            return back()->with('success', 'Cart updated.');
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('Cart update failed', ['cart_id' => $id, 'error' => $e->getMessage()]);
+
+            if ($request->expectsJson()) {
+                return response()->json(['status' => 'error', 'message' => 'Could not update cart.'], 422);
+            }
+
+            return back()->with('error', 'Could not update cart.');
         }
-
-        return back()->with('success', 'Cart updated.');
     }
 
-    public function remove(Request $request, int $id): JsonResponse|RedirectResponse
+    public function remove(Request $request, ?int $id = null): JsonResponse|RedirectResponse
     {
-        $this->cartService->remove($id);
-        $summary = $this->cartService->getSummary();
-
-        if ($request->expectsJson()) {
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Item removed from cart',
-                'count' => $summary['count'],
-                'cartItemCount' => $summary['count'],
-                'subtotal' => $summary['subtotal'],
-                'total' => $summary['total'],
-            ]);
+        $id = $id ?: (int) $request->input('id');
+        if ($id <= 0) {
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => 'Invalid cart item.'], 422)
+                : back()->with('error', 'Invalid cart item.');
         }
 
-        return back()->with('success', 'Item removed from cart.');
+        try {
+            $this->cartService->remove($id);
+            $summary = $this->cartService->getSummary();
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Item removed from cart',
+                    'count' => $summary['count'],
+                    'cartItemCount' => $summary['count'],
+                    'subtotal' => $summary['subtotal'],
+                    'total' => $summary['total'],
+                ]);
+            }
+
+            return back()->with('success', 'Item removed from cart.');
+        } catch (\Throwable $e) {
+            Log::error('Cart remove failed', ['cart_id' => $id, 'error' => $e->getMessage()]);
+
+            if ($request->expectsJson()) {
+                return response()->json(['status' => 'error', 'message' => 'Could not remove item from cart.'], 422);
+            }
+
+            return back()->with('error', 'Could not remove item from cart.');
+        }
     }
 
     public function shortlist(): JsonResponse
@@ -187,21 +250,33 @@ class CartController extends Controller
             'coupon_code' => ['required', 'string', 'max:50'],
         ]);
 
-        $coupon = $this->cartService->applyCoupon($validated['coupon_code']);
-        $summary = $this->cartService->getSummary();
+        try {
+            $coupon = $this->cartService->applyCoupon($validated['coupon_code']);
+            $summary = $this->cartService->getSummary();
 
-        if ($request->expectsJson()) {
-            return response()->json([
-                'status' => 'success',
-                'message' => "Coupon {$coupon->code} applied!",
-                'coupon_code' => $coupon->code,
-                'amount' => $summary['discount'],
-                'discount' => $summary['discount'],
-                'total' => $summary['total'],
-            ]);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => "Coupon {$coupon->code} applied!",
+                    'coupon_code' => $coupon->code,
+                    'amount' => $summary['discount'],
+                    'discount' => $summary['discount'],
+                    'total' => $summary['total'],
+                ]);
+            }
+
+            return back()->with('success', "Coupon {$coupon->code} applied!");
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('Coupon apply failed', ['code' => $validated['coupon_code'], 'error' => $e->getMessage()]);
+
+            if ($request->expectsJson()) {
+                return response()->json(['status' => 'error', 'message' => 'Could not apply coupon.'], 422);
+            }
+
+            return back()->with('error', 'Could not apply coupon.');
         }
-
-        return back()->with('success', "Coupon {$coupon->code} applied!");
     }
 
     public function removeCoupon(Request $request): JsonResponse|RedirectResponse

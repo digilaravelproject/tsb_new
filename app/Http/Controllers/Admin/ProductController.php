@@ -12,15 +12,19 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductReview;
 use App\Models\ProductVariant;
+use App\Services\MediaUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProductController extends Controller
 {
+    public function __construct(protected MediaUploadService $media) {}
+
     public function index(Request $request): View
     {
         $query = Product::with(['brand', 'categories', 'productVariants'])->latest();
@@ -66,36 +70,44 @@ class ProductController extends Controller
     {
         $validated = $this->validateProduct($request);
         $validated['slug'] = $this->resolveUniqueSlug($validated['slug'] ?? null, $validated['name']);
+        $uploadedMain = null;
 
-        if ($request->hasFile('main_image_file')) {
-            $validated['main_image'] = 'storage/' . $request->file('main_image_file')->store('products', 'public');
-        }
-
-        $product = DB::transaction(function () use ($request, $validated) {
-            $product = Product::create($validated);
-            $product->categories()->sync($request->input('category_ids', []));
-            $product->attributeValues()->sync($request->input('attribute_value_ids', []));
-
-            if (! empty($product->main_image)) {
-                ProductImage::create([
-                    'product_id' => $product->id,
-                    'path' => $product->main_image,
-                    'is_main' => true,
-                    'sort_order' => 0,
-                ]);
+        try {
+            if ($request->hasFile('main_image_file')) {
+                $uploadedMain = $validated['main_image'] = $this->media->storePublicFile($request->file('main_image_file'), 'products');
             }
 
-            $this->storeGalleryImages($request, $product);
-            $this->syncVariants($request, $product);
+            $product = DB::transaction(function () use ($request, $validated) {
+                $product = Product::create($validated);
+                $product->categories()->sync($request->input('category_ids', []));
+                $product->attributeValues()->sync($request->input('attribute_value_ids', []));
 
-            return $product;
-        });
+                if (! empty($product->main_image)) {
+                    ProductImage::create([
+                        'product_id' => $product->id,
+                        'path' => $product->main_image,
+                        'is_main' => true,
+                        'sort_order' => 0,
+                    ]);
+                }
 
-        if ($request->input('after_save') === 'stay') {
-            return redirect()->route('admin.products.edit', $product->id)->with('success', 'Product created! You can now fine-tune variants.');
+                $this->storeGalleryImages($request, $product);
+                $this->syncVariants($request, $product);
+
+                return $product;
+            });
+
+            if ($request->input('after_save') === 'stay') {
+                return redirect()->route('admin.products.edit', $product->id)->with('success', 'Product created! You can now fine-tune variants.');
+            }
+
+            return redirect()->route('admin.products.index')->with('success', 'Product created successfully.');
+        } catch (\Throwable $e) {
+            $this->media->deletePublicFile($uploadedMain);
+            Log::error('Admin product store failed', ['error' => $e->getMessage()]);
+
+            return back()->withInput()->with('error', 'Could not create product. Please check your inputs.');
         }
-
-        return redirect()->route('admin.products.index')->with('success', 'Product created successfully.');
     }
 
     public function edit(Product $product): View
@@ -118,35 +130,43 @@ class ProductController extends Controller
     {
         $validated = $this->validateProduct($request, $product->id);
         $validated['slug'] = $this->resolveUniqueSlug($validated['slug'] ?? null, $validated['name'], $product->id);
+        $uploadedMain = null;
 
-        if ($request->hasFile('main_image_file')) {
-            $validated['main_image'] = 'storage/' . $request->file('main_image_file')->store('products', 'public');
-        }
-
-        DB::transaction(function () use ($request, $product, $validated) {
-            $product->update($validated);
-            $product->categories()->sync($request->input('category_ids', []));
-            $product->attributeValues()->sync($request->input('attribute_value_ids', []));
-
-            if ($request->hasFile('main_image_file') && ! empty($product->main_image)) {
-                ProductImage::where('product_id', $product->id)->update(['is_main' => false]);
-                ProductImage::create([
-                    'product_id' => $product->id,
-                    'path' => $product->main_image,
-                    'is_main' => true,
-                    'sort_order' => 0,
-                ]);
+        try {
+            if ($request->hasFile('main_image_file')) {
+                $uploadedMain = $validated['main_image'] = $this->media->storePublicFile($request->file('main_image_file'), 'products');
             }
 
-            $this->storeGalleryImages($request, $product);
-            $this->syncVariants($request, $product);
-        });
+            DB::transaction(function () use ($request, $product, $validated) {
+                $product->update($validated);
+                $product->categories()->sync($request->input('category_ids', []));
+                $product->attributeValues()->sync($request->input('attribute_value_ids', []));
 
-        if ($request->input('after_save') === 'stay') {
-            return redirect()->route('admin.products.edit', $product->id)->with('success', 'Product updated.');
+                if ($request->hasFile('main_image_file') && ! empty($product->main_image)) {
+                    ProductImage::where('product_id', $product->id)->update(['is_main' => false]);
+                    ProductImage::create([
+                        'product_id' => $product->id,
+                        'path' => $product->main_image,
+                        'is_main' => true,
+                        'sort_order' => 0,
+                    ]);
+                }
+
+                $this->storeGalleryImages($request, $product);
+                $this->syncVariants($request, $product);
+            });
+
+            if ($request->input('after_save') === 'stay') {
+                return redirect()->route('admin.products.edit', $product->id)->with('success', 'Product updated.');
+            }
+
+            return redirect()->route('admin.products.index')->with('success', 'Product updated successfully.');
+        } catch (\Throwable $e) {
+            $this->media->deletePublicFile($uploadedMain);
+            Log::error('Admin product update failed', ['product_id' => $product->id, 'error' => $e->getMessage()]);
+
+            return back()->withInput()->with('error', 'Could not update product. Please try again.');
         }
-
-        return redirect()->route('admin.products.index')->with('success', 'Product updated successfully.');
     }
 
     public function generateVariants(Request $request, Product $product): RedirectResponse
@@ -222,9 +242,9 @@ class ProductController extends Controller
 
         $copy = DB::transaction(function () use ($product) {
             $clone = $product->replicate(['slug', 'sku', 'total_sold']);
-            $clone->name = $product->name . ' (Copy)';
-            $clone->slug = Str::slug($clone->name) . '-' . Str::lower(Str::random(4));
-            $clone->sku = $product->sku ? $product->sku . '-COPY-' . strtoupper(Str::random(3)) : null;
+            $clone->name = $product->name.' (Copy)';
+            $clone->slug = Str::slug($clone->name).'-'.Str::lower(Str::random(4));
+            $clone->sku = $product->sku ? $product->sku.'-COPY-'.strtoupper(Str::random(3)) : null;
             $clone->is_published = false;
             $clone->save();
 
@@ -243,7 +263,7 @@ class ProductController extends Controller
             foreach ($product->productVariants as $variant) {
                 $vClone = $variant->replicate(['sku']);
                 $vClone->product_id = $clone->id;
-                $vClone->sku = $variant->sku ? $variant->sku . '-' . strtoupper(Str::random(3)) : null;
+                $vClone->sku = $variant->sku ? $variant->sku.'-'.strtoupper(Str::random(3)) : null;
                 $vClone->save();
             }
 
@@ -255,23 +275,43 @@ class ProductController extends Controller
 
     public function togglePublish(Product $product): RedirectResponse
     {
-        $product->update(['is_published' => ! $product->is_published]);
+        try {
+            $product->update(['is_published' => ! $product->is_published]);
 
-        return back()->with('success', $product->is_published ? 'Product published.' : 'Product moved to draft.');
+            return back()->with('success', $product->is_published ? 'Product published.' : 'Product moved to draft.');
+        } catch (\Throwable $e) {
+            Log::error('Product togglePublish failed', ['product_id' => $product->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not update product status.');
+        }
     }
 
     public function destroyImage(ProductImage $image): RedirectResponse
     {
-        $image->delete();
+        try {
+            $oldPath = $image->path;
+            $image->delete();
+            $this->media->deletePublicFile($oldPath);
 
-        return back()->with('success', 'Gallery image removed.');
+            return back()->with('success', 'Gallery image removed.');
+        } catch (\Throwable $e) {
+            Log::error('Product image delete failed', ['image_id' => $image->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not remove gallery image.');
+        }
     }
 
     public function destroy(Product $product): RedirectResponse
     {
-        $product->delete();
+        try {
+            $product->delete();
 
-        return redirect()->route('admin.products.index')->with('success', 'Product moved to trash.');
+            return redirect()->route('admin.products.index')->with('success', 'Product moved to trash.');
+        } catch (\Throwable $e) {
+            Log::error('Product soft delete failed', ['product_id' => $product->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not delete product.');
+        }
     }
 
     public function lowStock(Request $request): View
@@ -296,18 +336,32 @@ class ProductController extends Controller
 
     public function restore(int $id): RedirectResponse
     {
-        $product = Product::onlyTrashed()->findOrFail($id);
-        $product->restore();
+        try {
+            $product = Product::onlyTrashed()->findOrFail($id);
+            $product->restore();
 
-        return back()->with('success', 'Product restored successfully.');
+            return back()->with('success', 'Product restored successfully.');
+        } catch (\Throwable $e) {
+            Log::error('Product restore failed', ['product_id' => $id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not restore product.');
+        }
     }
 
     public function forceDelete(int $id): RedirectResponse
     {
-        $product = Product::onlyTrashed()->findOrFail($id);
-        $product->forceDelete();
+        try {
+            $product = Product::onlyTrashed()->with('images')->findOrFail($id);
+            $paths = $product->images->pluck('path')->push($product->main_image)->filter()->all();
+            $product->forceDelete();
+            $this->media->cleanupStoredFiles($paths);
 
-        return back()->with('success', 'Product permanently deleted.');
+            return back()->with('success', 'Product permanently deleted.');
+        } catch (\Throwable $e) {
+            Log::error('Product forceDelete failed', ['product_id' => $id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not permanently delete product.');
+        }
     }
 
     private function filteredList(Request $request, string $pageTitle, string $mode): View
@@ -434,6 +488,7 @@ class ProductController extends Controller
         $rawHeader = fgetcsv($handle);
         if (! $rawHeader) {
             fclose($handle);
+
             return back()->with('error', 'The CSV file is empty.');
         }
 
@@ -490,7 +545,7 @@ class ProductController extends Controller
                     foreach (array_filter(array_map('trim', explode(',', $assoc['categories']))) as $catName) {
                         $cat = Category::firstOrCreate(
                             ['name' => $catName],
-                            ['slug' => Str::slug($catName) . '-' . Str::lower(Str::random(3)), 'is_active' => true]
+                            ['slug' => Str::slug($catName).'-'.Str::lower(Str::random(3)), 'is_active' => true]
                         );
                         $catIds[] = $cat->id;
                     }
@@ -536,7 +591,7 @@ class ProductController extends Controller
         }
 
         $products = $query->get();
-        $filename = 'products-export-' . now()->format('Y-m-d-His') . '.csv';
+        $filename = 'products-export-'.now()->format('Y-m-d-His').'.csv';
 
         return response()->streamDownload(function () use ($products, $selected) {
             $out = fopen('php://output', 'w');
@@ -626,22 +681,9 @@ class ProductController extends Controller
 
     protected function resolveUniqueSlug(?string $rawSlug, string $name, ?int $ignoreId = null): string
     {
-        $base = Str::slug(trim((string) $rawSlug) !== '' ? $rawSlug : $name);
-        if ($base === '') {
-            $base = 'product';
-        }
+        $source = trim((string) $rawSlug) !== '' ? $rawSlug : $name;
 
-        $candidate = $base;
-        while (
-            Product::query()
-                ->where('slug', $candidate)
-                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
-                ->exists()
-        ) {
-            $candidate = $base . '-' . Str::random(4);
-        }
-
-        return $candidate;
+        return $this->media->resolveUniqueSlug(Product::class, $source, $ignoreId, true);
     }
 
     protected function validateProduct(Request $request, ?int $ignoreId = null): array
@@ -665,6 +707,10 @@ class ProductController extends Controller
             'main_image' => ['nullable', 'string', 'max:255'],
             'main_image_file' => ['nullable', 'image', 'max:5120'],
             'gallery_files.*' => ['nullable', 'image', 'max:5120'],
+            'category_ids' => ['nullable', 'array'],
+            'category_ids.*' => ['integer', 'exists:categories,id'],
+            'attribute_value_ids' => ['nullable', 'array'],
+            'attribute_value_ids.*' => ['integer', 'exists:attribute_values,id'],
             'variants.*.image_file' => ['nullable', 'image', 'max:5120'],
             'variants.*.gallery_files.*' => ['nullable', 'image', 'max:5120'],
         ], [
@@ -683,6 +729,8 @@ class ProductController extends Controller
             'variants.*.gallery_files.*.image' => 'Each variant gallery file must be a valid image (JPG, PNG, or WEBP).',
             'variants.*.gallery_files.*.max' => 'Each variant gallery image must not exceed 5 MB.',
         ]);
+
+        unset($data['category_ids'], $data['attribute_value_ids']);
 
         $rawKeywords = $request->input('meta_keywords');
         if (is_string($rawKeywords)) {
@@ -715,7 +763,7 @@ class ProductController extends Controller
             }
             ProductImage::create([
                 'product_id' => $product->id,
-                'path' => 'storage/' . $file->store('products/gallery', 'public'),
+                'path' => 'storage/'.$file->store('products/gallery', 'public'),
                 'is_main' => false,
                 'sort_order' => $nextOrder++,
             ]);
@@ -740,6 +788,7 @@ class ProductController extends Controller
                 if (! empty($row['id'])) {
                     ProductVariant::where('product_id', $product->id)->where('id', $row['id'])->delete();
                 }
+
                 continue;
             }
 
@@ -762,14 +811,14 @@ class ProductController extends Controller
             ];
 
             if ($request->hasFile("variants.{$index}.image_file")) {
-                $payload['image'] = 'storage/' . $request->file("variants.{$index}.image_file")->store('products/variants', 'public');
+                $payload['image'] = 'storage/'.$request->file("variants.{$index}.image_file")->store('products/variants', 'public');
             }
 
             $existingGallery = array_values(array_filter((array) ($row['existing_gallery'] ?? [])));
             if ($request->hasFile("variants.{$index}.gallery_files")) {
                 foreach ($request->file("variants.{$index}.gallery_files") as $gFile) {
                     if ($gFile) {
-                        $existingGallery[] = 'storage/' . $gFile->store('products/variants/gallery', 'public');
+                        $existingGallery[] = 'storage/'.$gFile->store('products/variants/gallery', 'public');
                     }
                 }
             }
@@ -782,6 +831,7 @@ class ProductController extends Controller
                 if ($variant) {
                     $variant->update($payload);
                     $keptIds[] = $variant->id;
+
                     continue;
                 }
             }
@@ -790,7 +840,7 @@ class ProductController extends Controller
             $keptIds[] = $created->id;
         }
 
-        if ($product->product_type === 'variable' && ! empty($keptIds)) {
+        if ($product->product_type === 'variable') {
             $totalStock = (int) $product->productVariants()->where('is_published', true)->sum('in_stock');
             $product->update(['in_stock' => $totalStock]);
         }
@@ -799,7 +849,7 @@ class ProductController extends Controller
     private function sanitizeCsvCell(mixed $value): mixed
     {
         if (is_string($value) && $value !== '' && in_array($value[0], ['=', '+', '-', '@'], true)) {
-            return "'" . $value;
+            return "'".$value;
         }
 
         return $value;

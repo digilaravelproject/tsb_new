@@ -3,8 +3,6 @@
 namespace App\Services;
 
 use App\Models\Order;
-use App\Models\Product;
-use App\Models\ProductVariant;
 use App\Models\Setting;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
@@ -491,18 +489,6 @@ class ShiprocketService
 
     protected function restoreOrderStock(Order $order): void
     {
-        foreach ($order->items as $item) {
-            if ($item->product_variant_id) {
-                $variant = ProductVariant::whereKey($item->product_variant_id)->lockForUpdate()->first();
-                if ($variant && $variant->track_inventory) {
-                    $variant->increment('in_stock', $item->quantity);
-                }
-            } elseif ($item->product_id) {
-                $product = Product::whereKey($item->product_id)->lockForUpdate()->first();
-                if ($product && $product->track_inventory) {
-                    $product->increment('in_stock', $item->quantity);
-                }
-            }
-        }
+        app(OrderService::class)->restoreOrderStock($order);
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Setting;
+use App\Services\AddressService;
 use App\Services\SmsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,12 +51,24 @@ class AuthController extends Controller
             ]);
         }
 
+        $smsSent = true;
         if ($smsDriver !== 'log') {
-            app(SmsService::class)->send(
-                '91' . $mobile,
-                "Your Admin Login OTP is {$otp}. Do not share this OTP with anyone. THE SECRET BOUTIQUE",
-                Setting::getValue('sms_dlt_template_id', '')
-            );
+            try {
+                $smsSent = app(SmsService::class)->send(
+                    '91'.$mobile,
+                    "Your Admin Login OTP is {$otp}. Do not share this OTP with anyone. THE SECRET BOUTIQUE",
+                    Setting::getValue('sms_dlt_template_id', '')
+                );
+            } catch (\Throwable $e) {
+                Log::error('Admin OTP SMS failed', ['mobile' => $mobile, 'error' => $e->getMessage()]);
+                $smsSent = false;
+            }
+        }
+
+        if (! $smsSent) {
+            return back()
+                ->withErrors(['mobile' => 'Unable to send OTP SMS right now. Please check SMS settings.'])
+                ->withInput(['mobile' => $validated['mobile'], 'auth_mode' => 'otp']);
         }
 
         $request->session()->put([
@@ -66,8 +79,8 @@ class AuthController extends Controller
         ]);
 
         $flashMessage = $useLocalLogOtp
-            ? 'OTP sent to ' . $mobile . ' (Local Dev OTP: 123456)'
-            : 'OTP sent to ' . $mobile . '.';
+            ? 'OTP sent to '.$mobile.' (Local Dev OTP: 123456)'
+            : 'OTP sent to '.$mobile.'.';
 
         return back()
             ->with('otp_sent', true)
@@ -193,8 +206,6 @@ class AuthController extends Controller
 
     private function normalizeMobile(string $mobile): string
     {
-        $digits = preg_replace('/\D+/', '', $mobile) ?? '';
-
-        return strlen($digits) > 10 ? substr($digits, -10) : $digits;
+        return AddressService::normalizePhone($mobile);
     }
 }

@@ -7,11 +7,14 @@ use App\Mail\PasswordResetMail;
 use App\Models\Order;
 use App\Models\Setting;
 use App\Models\User;
-use App\Models\UserAddress;
+use App\Services\AddressService;
+use App\Services\CartService;
 use App\Services\SmsService;
+use App\Services\WishlistService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -23,6 +26,12 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    public function __construct(
+        protected AddressService $addressService,
+        protected CartService $cartService,
+        protected WishlistService $wishlistService,
+    ) {}
+
     public function showLogin(): View
     {
         return view('templates.basic.user.auth.login', ['pageTitle' => 'Login']);
@@ -45,21 +54,20 @@ class AuthController extends Controller
 
         if (Auth::attempt([$field => $loginValue, 'password' => $credentials['password']], $request->boolean('remember'))) {
             $request->session()->regenerate();
-            app(\App\Services\CartService::class)->mergeGuestCart($guestSessionId, auth()->id());
+            $this->cartService->mergeGuestCart($guestSessionId, auth()->id());
+            $this->wishlistService->mergeGuestWishlist($guestSessionId, auth()->id());
 
             return redirect()->intended(route('user.home'));
         }
 
         if ($field === 'phone') {
-            $digits = preg_replace('/\D+/', '', $loginValue);
-            if (strlen($digits) >= 10) {
-                $normalizedPhone = substr($digits, -10);
-                if ($normalizedPhone !== $loginValue && Auth::attempt(['phone' => $normalizedPhone, 'password' => $credentials['password']], $request->boolean('remember'))) {
-                    $request->session()->regenerate();
-                    app(\App\Services\CartService::class)->mergeGuestCart($guestSessionId, auth()->id());
+            $normalizedPhone = AddressService::normalizePhone($loginValue);
+            if (strlen($normalizedPhone) === 10 && $normalizedPhone !== $loginValue && Auth::attempt(['phone' => $normalizedPhone, 'password' => $credentials['password']], $request->boolean('remember'))) {
+                $request->session()->regenerate();
+                $this->cartService->mergeGuestCart($guestSessionId, auth()->id());
+                $this->wishlistService->mergeGuestWishlist($guestSessionId, auth()->id());
 
-                    return redirect()->intended(route('user.home'));
-                }
+                return redirect()->intended(route('user.home'));
             }
         }
 
@@ -136,19 +144,30 @@ class AuthController extends Controller
                 Mail::to($email)->send(new OtpMail($otp, (string) gs('site_name', 'The Secret Boutique')));
                 $emailSent = true;
             } catch (\Throwable $e) {
-                Log::error('Failed to send OTP email: ' . $e->getMessage(), ['email' => $email]);
+                Log::error('Failed to send OTP email: '.$e->getMessage(), ['email' => $email]);
                 if (! $mobile || $otpChannel === 'email') {
                     return back()->withErrors(['email' => 'Unable to send OTP email right now. Please try again.'])->withInput();
                 }
             }
         }
 
+        $smsSent = false;
         if ($mobile && in_array($otpChannel, ['sms', 'both'], true) && $smsDriver !== 'log') {
-            app(SmsService::class)->send(
-                '91' . $mobile,
-                "Dear user, Your OTP for login is {$otp}. Do not share this OTP with anyone. THE SECRET BOUTIQUE",
-                Setting::getValue('sms_dlt_template_id', '')
-            );
+            try {
+                $smsSent = app(SmsService::class)->send(
+                    '91'.$mobile,
+                    "Dear user, Your OTP for login is {$otp}. Do not share this OTP with anyone. THE SECRET BOUTIQUE",
+                    Setting::getValue('sms_dlt_template_id', '')
+                );
+            } catch (\Throwable $e) {
+                Log::error('Failed to send OTP SMS: '.$e->getMessage(), ['mobile' => $mobile]);
+            }
+
+            if (! $smsSent && ! $emailSent) {
+                return back()->withErrors(['mobile' => 'Unable to send OTP SMS right now. Please try again.'])->withInput();
+            }
+        } elseif ($mobile && $useLocalLogOtp) {
+            $smsSent = true;
         }
 
         session([
@@ -238,7 +257,7 @@ class AuthController extends Controller
                 ]);
             } elseif ($otpMobile) {
                 $user = User::create([
-                    'name' => 'Customer ' . substr($otpMobile, -4),
+                    'name' => 'Customer '.substr($otpMobile, -4),
                     'phone' => $otpMobile,
                     'email' => "user_{$otpMobile}@thesecretboutique.in",
                     'password' => Hash::make(Str::random(24)),
@@ -256,7 +275,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
         session()->forget($otpSessionKeys);
-        app(\App\Services\CartService::class)->mergeGuestCart($guestSessionId, auth()->id());
+        app(CartService::class)->mergeGuestCart($guestSessionId, auth()->id());
 
         return redirect()->intended(route('user.home'));
     }
@@ -270,7 +289,7 @@ class AuthController extends Controller
     {
         if (! $request->filled('name') && ($request->filled('firstname') || $request->filled('lastname'))) {
             $request->merge([
-                'name' => trim($request->input('firstname', '') . ' ' . $request->input('lastname', '')),
+                'name' => trim($request->input('firstname', '').' '.$request->input('lastname', '')),
             ]);
         }
 
@@ -298,7 +317,7 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $phone,
-            'password' => Hash::make(! empty($validated['password']) ? $validated['password'] : \Illuminate\Support\Str::random(24)),
+            'password' => Hash::make(! empty($validated['password']) ? $validated['password'] : Str::random(24)),
         ]);
 
         if ($isOtpOnly && ($phone || $user->email)) {
@@ -313,7 +332,7 @@ class AuthController extends Controller
         $guestSessionId = $request->session()->getId();
         Auth::login($user);
         $request->session()->regenerate();
-        app(\App\Services\CartService::class)->mergeGuestCart($guestSessionId, auth()->id());
+        app(CartService::class)->mergeGuestCart($guestSessionId, auth()->id());
 
         return redirect()->route('user.home')->with('success', 'Welcome to The Secret Boutique!');
     }
@@ -383,7 +402,7 @@ class AuthController extends Controller
             ->firstOrFail();
 
         return view('templates.basic.user.orders.details', [
-            'pageTitle' => 'Order #' . $order->order_number,
+            'pageTitle' => 'Order #'.$order->order_number,
             'order' => $order,
         ]);
     }
@@ -427,7 +446,7 @@ class AuthController extends Controller
         $user = auth()->user();
 
         if (! $request->filled('name') && ($request->filled('firstname') || $request->filled('lastname'))) {
-            $request->merge(['name' => trim($request->input('firstname', '') . ' ' . $request->input('lastname', ''))]);
+            $request->merge(['name' => trim($request->input('firstname', '').' '.$request->input('lastname', ''))]);
         }
         if (! $request->filled('phone') && $request->filled('mobile')) {
             $request->merge(['phone' => $request->input('mobile')]);
@@ -446,74 +465,31 @@ class AuthController extends Controller
             'is_default' => ['nullable', 'boolean'],
         ]);
 
-        $hasExisting = $user->addresses()->exists();
-        $isDefault = $request->boolean('is_default') || ! $hasExisting;
+        try {
+            $validated['is_default'] = $request->boolean('is_default');
+            $this->addressService->saveAddress($user, $validated, $id);
 
-        $addressRecord = $id
-            ? $user->addresses()->findOrFail($id)
-            : new UserAddress(['user_id' => $user->id]);
+            return back()->with('success', $id ? 'Address updated successfully.' : 'Address saved successfully.');
+        } catch (\Throwable $e) {
+            Log::error('Save shipping address failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
 
-        if ($isDefault) {
-            $user->addresses()
-                ->when($addressRecord->exists, fn ($q) => $q->where('id', '!=', $addressRecord->id))
-                ->update(['is_default' => false]);
+            return back()->with('error', 'Could not save shipping address. Please try again.');
         }
-
-        $addressRecord->fill([
-            'label' => ! empty($validated['label']) ? $validated['label'] : 'Home',
-            'name' => $validated['name'],
-            'phone' => $validated['phone'],
-            'email' => $validated['email'] ?? null,
-            'address' => $validated['address'],
-            'city' => $validated['city'],
-            'state' => $validated['state'],
-            'zip' => $validated['zip'],
-            'country' => ! empty($validated['country']) ? $validated['country'] : 'India',
-            'is_default' => $isDefault,
-        ]);
-        $addressRecord->user_id = $user->id;
-        $addressRecord->save();
-
-        if ($isDefault) {
-            $user->update([
-                'default_shipping_address' => [
-                    'name' => $addressRecord->name,
-                    'mobile' => $addressRecord->phone,
-                    'email' => $addressRecord->email,
-                    'address' => $addressRecord->address,
-                    'city' => $addressRecord->city,
-                    'state' => $addressRecord->state,
-                    'zip' => $addressRecord->zip,
-                    'country' => $addressRecord->country,
-                ],
-            ]);
-        }
-
-        return back()->with('success', $id ? 'Address updated successfully.' : 'Address saved successfully.');
     }
 
     public function setDefaultShippingAddress(int $id): RedirectResponse
     {
         $user = auth()->user();
-        $address = $user->addresses()->findOrFail($id);
 
-        $user->addresses()->where('id', '!=', $address->id)->update(['is_default' => false]);
-        $address->update(['is_default' => true]);
+        try {
+            $this->addressService->setDefault($user, $id);
 
-        $user->update([
-            'default_shipping_address' => [
-                'name' => $address->name,
-                'mobile' => $address->phone,
-                'email' => $address->email,
-                'address' => $address->address,
-                'city' => $address->city,
-                'state' => $address->state,
-                'zip' => $address->zip,
-                'country' => $address->country,
-            ],
-        ]);
+            return back()->with('success', 'Default shipping address updated.');
+        } catch (\Throwable $e) {
+            Log::error('Set default shipping address failed', ['user_id' => $user->id, 'address_id' => $id, 'error' => $e->getMessage()]);
 
-        return back()->with('success', 'Default shipping address updated.');
+            return back()->with('error', 'Could not update default shipping address.');
+        }
     }
 
     public function changePassword(): View
@@ -537,41 +513,24 @@ class AuthController extends Controller
     {
         $user = auth()->user();
 
-        if ($id !== null) {
-            $address = $user->addresses()->findOrFail($id);
-            $wasDefault = $address->is_default;
-            $address->delete();
+        try {
+            $this->addressService->deleteAddress($user, $id);
 
-            if ($wasDefault) {
-                $nextDefault = $user->addresses()->first();
-                if ($nextDefault) {
-                    $nextDefault->update(['is_default' => true]);
-                    $user->update([
-                        'default_shipping_address' => [
-                            'name' => $nextDefault->name,
-                            'mobile' => $nextDefault->phone,
-                            'email' => $nextDefault->email,
-                            'address' => $nextDefault->address,
-                            'city' => $nextDefault->city,
-                            'state' => $nextDefault->state,
-                            'zip' => $nextDefault->zip,
-                            'country' => $nextDefault->country,
-                        ],
-                    ]);
-                } else {
-                    $user->update(['default_shipping_address' => null]);
-                }
-            }
-        } else {
-            $user->update(['default_shipping_address' => null]);
+            return back()->with('success', 'Shipping address removed.');
+        } catch (\Throwable $e) {
+            Log::error('Delete shipping address failed', ['user_id' => $user->id, 'address_id' => $id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not remove shipping address.');
         }
-
-        return back()->with('success', 'Shipping address removed.');
     }
 
     public function checkUser(Request $request): JsonResponse
     {
-        $exists = User::where('email', $request->input('email'))->exists();
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:150'],
+        ]);
+
+        $exists = User::where('email', strtolower($validated['email']))->exists();
 
         return response()->json(['exists' => $exists]);
     }
@@ -637,7 +596,7 @@ class AuthController extends Controller
                 siteName: (string) gs('site_name', 'The Secret Boutique'),
             ));
         } catch (\Throwable $e) {
-            Log::error('Failed to send password reset email: ' . $e->getMessage(), [
+            Log::error('Failed to send password reset email: '.$e->getMessage(), [
                 'user_id' => $user->id,
                 'email' => $user->email,
             ]);
@@ -673,7 +632,7 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'This password reset token is invalid.'])->withInput(['email' => $validated['email']]);
         }
 
-        if (\Illuminate\Support\Carbon::parse($record->created_at)->addMinutes(60)->isPast()) {
+        if (Carbon::parse($record->created_at)->addMinutes(60)->isPast()) {
             DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
 
             return back()->withErrors(['email' => 'This password reset link has expired. Please request a new one.']);

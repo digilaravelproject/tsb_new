@@ -223,16 +223,26 @@ class SiteController extends Controller
             'name' => ['nullable', 'string', 'max:120'],
         ]);
 
-        Subscriber::updateOrCreate(
-            ['email' => strtolower($validated['email'])],
-            ['name' => $validated['name'] ?? null, 'source' => 'footer']
-        );
+        try {
+            Subscriber::updateOrCreate(
+                ['email' => strtolower($validated['email'])],
+                ['name' => $validated['name'] ?? null, 'source' => 'footer']
+            );
 
-        if ($request->expectsJson()) {
-            return response()->json(['status' => true, 'message' => 'Subscribed successfully!']);
+            if ($request->expectsJson()) {
+                return response()->json(['status' => true, 'message' => 'Subscribed successfully!']);
+            }
+
+            return back()->with('success', 'Thank you for subscribing to The Secret Boutique.');
+        } catch (\Throwable $e) {
+            Log::error('Newsletter subscribe failed', ['error' => $e->getMessage()]);
+
+            if ($request->expectsJson()) {
+                return response()->json(['status' => false, 'message' => 'Could not subscribe right now.'], 500);
+            }
+
+            return back()->with('error', 'Could not subscribe right now.');
         }
-
-        return back()->with('success', 'Thank you for subscribing to The Secret Boutique.');
     }
 
     public function popupSubmit(Request $request): JsonResponse|RedirectResponse
@@ -242,16 +252,26 @@ class SiteController extends Controller
             'name' => ['nullable', 'string', 'max:120'],
         ]);
 
-        Subscriber::updateOrCreate(
-            ['email' => strtolower($validated['email'])],
-            ['name' => $validated['name'] ?? null, 'source' => 'lgbtq_popup']
-        );
+        try {
+            Subscriber::updateOrCreate(
+                ['email' => strtolower($validated['email'])],
+                ['name' => $validated['name'] ?? null, 'source' => 'lgbtq_popup']
+            );
 
-        if ($request->expectsJson()) {
-            return response()->json(['status' => true, 'message' => 'Welcome to Pride Studio!']);
+            if ($request->expectsJson()) {
+                return response()->json(['status' => true, 'message' => 'Welcome to Pride Studio!']);
+            }
+
+            return back()->with('success', 'Welcome to Pride Studio!');
+        } catch (\Throwable $e) {
+            Log::error('LGBTQ popup subscribe failed', ['error' => $e->getMessage()]);
+
+            if ($request->expectsJson()) {
+                return response()->json(['status' => false, 'message' => 'Could not subscribe right now.'], 500);
+            }
+
+            return back()->with('error', 'Could not subscribe right now.');
         }
-
-        return back()->with('success', 'Welcome to Pride Studio!');
     }
 
     public function cookieAccept(): JsonResponse

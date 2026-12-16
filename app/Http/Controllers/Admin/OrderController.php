@@ -4,17 +4,21 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Models\Product;
-use App\Models\ProductVariant;
+use App\Services\OrderService;
+use App\Services\ProductCatalogService;
 use App\Services\ShiprocketService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class OrderController extends Controller
 {
+    public function __construct(
+        protected OrderService $orderService,
+        protected ProductCatalogService $catalogService
+    ) {}
+
     public function index(Request $request): View
     {
         $query = Order::with(['items', 'user'])->latest();
@@ -29,12 +33,13 @@ class OrderController extends Controller
         }
 
         if ($search = trim((string) $request->query('search', ''))) {
-            $query->where(function ($q) use ($search) {
-                $q->where('order_number', 'like', "%{$search}%")
-                    ->orWhere('customer_name', 'like', "%{$search}%")
-                    ->orWhere('customer_email', 'like', "%{$search}%")
-                    ->orWhere('customer_phone', 'like', "%{$search}%")
-                    ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"));
+            $escaped = $this->catalogService->escapeLike($search);
+            $query->where(function ($q) use ($escaped) {
+                $q->where('order_number', 'like', "%{$escaped}%")
+                    ->orWhere('customer_name', 'like', "%{$escaped}%")
+                    ->orWhere('customer_email', 'like', "%{$escaped}%")
+                    ->orWhere('customer_phone', 'like', "%{$escaped}%")
+                    ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$escaped}%"));
             });
         }
 
@@ -74,22 +79,15 @@ class OrderController extends Controller
             'payment_status' => ['nullable', 'in:pending,paid,failed,refunded'],
         ]);
 
-        DB::transaction(function () use ($order, $validated) {
-            $lockedOrder = Order::with('items')->whereKey($order->id)->lockForUpdate()->firstOrFail();
-            $previousStatus = $lockedOrder->order_status;
-            $newStatus = $validated['order_status'];
+        try {
+            $this->orderService->updateStatus($order, $validated);
 
-            $lockedOrder->update(array_filter($validated));
+            return back()->with('success', 'Order status updated.');
+        } catch (\Throwable $e) {
+            Log::error('Admin order updateStatus failed', ['order_id' => $order->id, 'error' => $e->getMessage()]);
 
-            if (
-                in_array($newStatus, ['cancelled', 'returned'], true)
-                && ! in_array($previousStatus, ['cancelled', 'returned'], true)
-            ) {
-                $this->restoreOrderStock($lockedOrder);
-            }
-        });
-
-        return back()->with('success', 'Order status updated.');
+            return back()->with('error', 'Could not update order status. Please try again.');
+        }
     }
 
     public function updateTracking(Request $request, Order $order): RedirectResponse
@@ -99,9 +97,15 @@ class OrderController extends Controller
             'tracking_number' => ['nullable', 'string', 'max:150'],
         ]);
 
-        $order->update($validated);
+        try {
+            $order->update($validated);
 
-        return back()->with('success', 'Order tracking updated.');
+            return back()->with('success', 'Order tracking updated.');
+        } catch (\Throwable $e) {
+            Log::error('Admin order updateTracking failed', ['order_id' => $order->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not update tracking details.');
+        }
     }
 
     public function createShiprocket(Request $request, Order $order, ShiprocketService $shiprocket): RedirectResponse
@@ -162,25 +166,14 @@ class OrderController extends Controller
         }
     }
 
-    public function cancelShiprocket(Order $order, ShiprocketService $shiprocket): RedirectResponse
+    public function cancelShiprocket(Order $order): RedirectResponse
     {
         if (! $order->courier_order_id) {
             return back()->with('error', 'No Shiprocket order ID attached.');
         }
 
         try {
-            $shiprocket->cancelShipment($order->courier_order_id);
-
-            DB::transaction(function () use ($order) {
-                $lockedOrder = Order::with('items')->whereKey($order->id)->lockForUpdate()->firstOrFail();
-                $previousStatus = $lockedOrder->order_status;
-
-                $lockedOrder->update(['order_status' => 'cancelled']);
-
-                if (! in_array($previousStatus, ['cancelled', 'returned'], true)) {
-                    $this->restoreOrderStock($lockedOrder);
-                }
-            });
+            $this->orderService->cancelWithShiprocket($order);
 
             return back()->with('success', 'Shiprocket shipment cancelled.');
         } catch (\Throwable $e) {
@@ -201,22 +194,5 @@ class OrderController extends Controller
         return view('invoices.order', [
             'order' => $order,
         ]);
-    }
-
-    protected function restoreOrderStock(Order $order): void
-    {
-        foreach ($order->items as $item) {
-            if ($item->product_variant_id) {
-                $variant = ProductVariant::whereKey($item->product_variant_id)->lockForUpdate()->first();
-                if ($variant && $variant->track_inventory) {
-                    $variant->increment('in_stock', $item->quantity);
-                }
-            } elseif ($item->product_id) {
-                $product = Product::whereKey($item->product_id)->lockForUpdate()->first();
-                if ($product && $product->track_inventory) {
-                    $product->increment('in_stock', $item->quantity);
-                }
-            }
-        }
     }
 }

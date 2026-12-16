@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ShippingMethod;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class ShippingMethodController extends Controller
@@ -28,16 +29,28 @@ class ShippingMethodController extends Controller
             'estimated_days' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $validated['is_active'] = $request->boolean('is_active', true);
-        ShippingMethod::create($validated);
+        try {
+            $validated['is_active'] = $request->boolean('is_active', true);
+            ShippingMethod::create($validated);
 
-        return back()->with('success', 'Shipping method added.');
+            return back()->with('success', 'Shipping method added.');
+        } catch (\Throwable $e) {
+            Log::error('Shipping method create failed', ['error' => $e->getMessage()]);
+
+            return back()->withInput()->with('error', 'Could not add shipping method.');
+        }
     }
 
     public function destroy(ShippingMethod $shippingMethod): RedirectResponse
     {
-        $shippingMethod->delete();
+        try {
+            $shippingMethod->delete();
 
-        return back()->with('success', 'Shipping method removed.');
+            return back()->with('success', 'Shipping method removed.');
+        } catch (\Throwable $e) {
+            Log::error('Shipping method delete failed', ['id' => $shippingMethod->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not remove shipping method.');
+        }
     }
 }

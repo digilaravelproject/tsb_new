@@ -4,12 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
+use App\Services\MediaUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class BannerController extends Controller
 {
+    public function __construct(protected MediaUploadService $media) {}
+
     public function index(): View
     {
         return view('admin.banners.index', [
@@ -34,30 +38,39 @@ class BannerController extends Controller
             'sort_order' => ['nullable', 'integer'],
         ]);
 
-        if ($request->hasFile('desktop_image_file')) {
-            $validated['desktop_image'] = 'storage/' . $request->file('desktop_image_file')->store('banners', 'public');
-        } elseif ($request->hasFile('desktop_image')) {
-            $validated['desktop_image'] = 'storage/' . $request->file('desktop_image')->store('banners', 'public');
+        $uploaded = [];
+
+        try {
+            if ($request->hasFile('desktop_image_file')) {
+                $uploaded[] = $validated['desktop_image'] = $this->media->storePublicFile($request->file('desktop_image_file'), 'banners');
+            } elseif ($request->hasFile('desktop_image')) {
+                $uploaded[] = $validated['desktop_image'] = $this->media->storePublicFile($request->file('desktop_image'), 'banners');
+            }
+
+            if ($request->hasFile('mobile_image_file')) {
+                $uploaded[] = $validated['mobile_image'] = $this->media->storePublicFile($request->file('mobile_image_file'), 'banners');
+            }
+
+            unset($validated['desktop_image_file'], $validated['mobile_image_file']);
+
+            $validated['desktop_image'] = ! empty($validated['desktop_image']) ? $validated['desktop_image'] : 'assets/images/TSB-Banner1.jpg';
+            $validated['width'] = $this->normalizeDimension($validated['width'] ?? null, '100%');
+            $validated['height'] = $this->normalizeDimension(
+                $validated['height'] ?? null,
+                $validated['placement'] === 'home_offer' ? '400px' : null
+            );
+            $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
+            $validated['is_active'] = $request->boolean('is_active', true);
+
+            Banner::create($validated);
+
+            return back()->with('success', 'Banner uploaded successfully.');
+        } catch (\Throwable $e) {
+            $this->media->cleanupStoredFiles($uploaded);
+            Log::error('Banner create failed', ['error' => $e->getMessage()]);
+
+            return back()->withInput()->with('error', 'Could not upload banner.');
         }
-
-        if ($request->hasFile('mobile_image_file')) {
-            $validated['mobile_image'] = 'storage/' . $request->file('mobile_image_file')->store('banners', 'public');
-        }
-
-        unset($validated['desktop_image_file'], $validated['mobile_image_file']);
-
-        $validated['desktop_image'] = $validated['desktop_image'] ?? 'assets/images/TSB-Banner1.jpg';
-        $validated['width'] = $this->normalizeDimension($validated['width'] ?? null, '100%');
-        $validated['height'] = $this->normalizeDimension(
-            $validated['height'] ?? null,
-            $validated['placement'] === 'home_offer' ? '400px' : null
-        );
-        $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
-        $validated['is_active'] = $request->boolean('is_active', true);
-
-        Banner::create($validated);
-
-        return back()->with('success', 'Banner uploaded successfully.');
     }
 
     public function update(Request $request, Banner $banner): RedirectResponse
@@ -67,22 +80,36 @@ class BannerController extends Controller
             'height' => ['nullable', 'string', 'max:32'],
         ]);
 
-        $banner->update([
-            'width' => $this->normalizeDimension($validated['width'] ?? null, '100%'),
-            'height' => $this->normalizeDimension(
-                $validated['height'] ?? null,
-                $banner->placement === 'home_offer' ? '400px' : null
-            ),
-        ]);
+        try {
+            $banner->update([
+                'width' => $this->normalizeDimension($validated['width'] ?? null, '100%'),
+                'height' => $this->normalizeDimension(
+                    $validated['height'] ?? null,
+                    $banner->placement === 'home_offer' ? '400px' : null
+                ),
+            ]);
 
-        return back()->with('success', 'Banner dimensions updated.');
+            return back()->with('success', 'Banner dimensions updated.');
+        } catch (\Throwable $e) {
+            Log::error('Banner update failed', ['banner_id' => $banner->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not update banner dimensions.');
+        }
     }
 
     public function destroy(Banner $banner): RedirectResponse
     {
-        $banner->delete();
+        try {
+            $oldFiles = [$banner->desktop_image, $banner->mobile_image];
+            $banner->delete();
+            $this->media->cleanupStoredFiles($oldFiles);
 
-        return back()->with('success', 'Banner deleted.');
+            return back()->with('success', 'Banner deleted.');
+        } catch (\Throwable $e) {
+            Log::error('Banner delete failed', ['banner_id' => $banner->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not delete banner.');
+        }
     }
 
     private function normalizeDimension(?string $value, ?string $default = null): ?string
@@ -93,7 +120,7 @@ class BannerController extends Controller
         }
 
         if (is_numeric($trimmed)) {
-            return $trimmed . 'px';
+            return $trimmed.'px';
         }
 
         return preg_match('/^\d+(\.\d+)?(px|%|vw|vh|rem|em)$/', $trimmed) ? $trimmed : $default;

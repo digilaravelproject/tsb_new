@@ -5,13 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Offer;
 use App\Models\Product;
+use App\Services\MediaUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class OfferController extends Controller
 {
+    public function __construct(protected MediaUploadService $media) {}
+
     public function index(Request $request): View
     {
         $query = Offer::withCount('products')->latest();
@@ -49,22 +53,33 @@ class OfferController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateOffer($request);
+        $uploadedBanner = null;
 
-        if ($request->hasFile('banner_file')) {
-            $validated['banner_image'] = 'storage/' . $request->file('banner_file')->store('offers', 'public');
-        }
-
-        $offer = DB::transaction(function () use ($request, $validated) {
-            $offer = Offer::create($validated);
-            $productIds = array_values(array_filter(array_map('intval', (array) $request->input('product_ids', []))));
-            if ($productIds) {
-                Product::whereIn('id', $productIds)->update(['offer_id' => $offer->id]);
+        try {
+            if ($request->hasFile('banner_file')) {
+                $uploadedBanner = $this->media->storePublicFile($request->file('banner_file'), 'offers');
+                $validated['banner_image'] = $uploadedBanner;
             }
 
-            return $offer;
-        });
+            $offer = DB::transaction(function () use ($request, $validated) {
+                $offer = Offer::create($validated);
+                $productIds = array_values(array_filter(array_map('intval', (array) $request->input('product_ids', []))));
+                if ($productIds) {
+                    Product::whereIn('id', $productIds)->update(['offer_id' => $offer->id]);
+                }
 
-        return redirect()->route('admin.offers.index')->with('success', "Offer \"{$offer->name}\" created successfully.");
+                return $offer;
+            });
+
+            return redirect()->route('admin.offers.index')->with('success', "Offer \"{$offer->name}\" created successfully.");
+        } catch (\Throwable $e) {
+            if ($uploadedBanner) {
+                $this->media->deletePublicFile($uploadedBanner);
+            }
+            Log::error('Offer create failed', ['error' => $e->getMessage()]);
+
+            return back()->withInput()->with('error', 'Could not create offer. Please try again.');
+        }
     }
 
     public function edit(Offer $offer): View
@@ -72,7 +87,7 @@ class OfferController extends Controller
         $offer->load('products:id,offer_id');
 
         return view('admin.offers.form', [
-            'pageTitle' => 'Edit Offer: ' . $offer->name,
+            'pageTitle' => 'Edit Offer: '.$offer->name,
             'offer' => $offer,
             'products' => Product::published()->with('categories:id,name')->orderBy('name')->get(['id', 'name', 'sku', 'regular_price', 'sale_price', 'offer_id', 'main_image']),
             'selectedProductIds' => $offer->products->pluck('id')->all(),
@@ -82,42 +97,73 @@ class OfferController extends Controller
     public function update(Request $request, Offer $offer): RedirectResponse
     {
         $validated = $this->validateOffer($request);
+        $uploadedBanner = null;
+        $oldBanner = $offer->banner_image;
 
-        if ($request->hasFile('banner_file')) {
-            $validated['banner_image'] = 'storage/' . $request->file('banner_file')->store('offers', 'public');
-        }
-
-        DB::transaction(function () use ($request, $offer, $validated) {
-            $offer->update($validated);
-            $productIds = array_values(array_filter(array_map('intval', (array) $request->input('product_ids', []))));
-
-            Product::where('offer_id', $offer->id)
-                ->when($productIds, fn ($q) => $q->whereNotIn('id', $productIds))
-                ->update(['offer_id' => null]);
-
-            if ($productIds) {
-                Product::whereIn('id', $productIds)->update(['offer_id' => $offer->id]);
+        try {
+            if ($request->hasFile('banner_file')) {
+                $uploadedBanner = $this->media->storePublicFile($request->file('banner_file'), 'offers');
+                $validated['banner_image'] = $uploadedBanner;
             }
-        });
 
-        return redirect()->route('admin.offers.index')->with('success', "Offer \"{$offer->name}\" updated successfully.");
+            DB::transaction(function () use ($request, $offer, $validated) {
+                $offer->update($validated);
+                $productIds = array_values(array_filter(array_map('intval', (array) $request->input('product_ids', []))));
+
+                Product::where('offer_id', $offer->id)
+                    ->when($productIds, fn ($q) => $q->whereNotIn('id', $productIds))
+                    ->update(['offer_id' => null]);
+
+                if ($productIds) {
+                    Product::whereIn('id', $productIds)->update(['offer_id' => $offer->id]);
+                }
+            });
+
+            if ($uploadedBanner && $oldBanner && $oldBanner !== $uploadedBanner) {
+                $this->media->deletePublicFile($oldBanner);
+            }
+
+            return redirect()->route('admin.offers.index')->with('success', "Offer \"{$offer->name}\" updated successfully.");
+        } catch (\Throwable $e) {
+            if ($uploadedBanner) {
+                $this->media->deletePublicFile($uploadedBanner);
+            }
+            Log::error('Offer update failed', ['offer_id' => $offer->id, 'error' => $e->getMessage()]);
+
+            return back()->withInput()->with('error', 'Could not update offer. Please try again.');
+        }
     }
 
     public function toggleStatus(Offer $offer): RedirectResponse
     {
-        $offer->update(['is_active' => ! $offer->is_active]);
+        try {
+            $offer->update(['is_active' => ! $offer->is_active]);
 
-        return back()->with('success', "Offer \"{$offer->name}\" " . ($offer->is_active ? 'activated.' : 'paused.'));
+            return back()->with('success', "Offer \"{$offer->name}\" ".($offer->is_active ? 'activated.' : 'paused.'));
+        } catch (\Throwable $e) {
+            Log::error('Offer toggleStatus failed', ['offer_id' => $offer->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not toggle offer status.');
+        }
     }
 
     public function destroy(Offer $offer): RedirectResponse
     {
-        DB::transaction(function () use ($offer) {
-            Product::where('offer_id', $offer->id)->update(['offer_id' => null]);
-            $offer->delete();
-        });
+        $oldBanner = $offer->banner_image;
 
-        return back()->with('success', 'Offer deleted.');
+        try {
+            DB::transaction(function () use ($offer) {
+                Product::where('offer_id', $offer->id)->update(['offer_id' => null]);
+                $offer->delete();
+            });
+            $this->media->deletePublicFile($oldBanner);
+
+            return back()->with('success', 'Offer deleted.');
+        } catch (\Throwable $e) {
+            Log::error('Offer destroy failed', ['offer_id' => $offer->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not delete offer.');
+        }
     }
 
     protected function validateOffer(Request $request): array
@@ -125,16 +171,20 @@ class OfferController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'discount_type' => ['required', 'in:fixed,percent'],
-            'amount' => ['required', 'numeric', 'min:0'],
+            'amount' => ['required', 'numeric', 'min:0', $request->input('discount_type') === 'percent' ? 'max:100' : 'max:9999999'],
             'starts_at' => ['nullable', 'date'],
-            'ends_at' => ['nullable', 'date'],
+            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'payment_mode' => ['nullable', 'in:all,prepaid,cod'],
             'banner_file' => ['nullable', 'image', 'max:5120'],
+            'product_ids' => ['nullable', 'array'],
+            'product_ids.*' => ['integer', 'exists:products,id'],
         ], [
             'name.required' => 'Please enter an Offer Name.',
             'amount.required' => 'Please enter a Discount Amount.',
             'banner_file.image' => 'Banner must be a valid PNG, JPG, JPEG, or WEBP image.',
         ]);
+
+        unset($data['product_ids']);
 
         $data['payment_mode'] = $data['payment_mode'] ?? 'all';
         $data['show_banner'] = $request->boolean('show_banner', false);

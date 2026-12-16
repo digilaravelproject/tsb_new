@@ -2,99 +2,108 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
-use App\Models\Wishlist;
+use App\Services\CartService;
+use App\Services\WishlistService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class WishlistController extends Controller
 {
+    public function __construct(
+        protected WishlistService $wishlistService,
+        protected CartService $cartService
+    ) {}
+
     public function index(): View
     {
         $pageTitle = 'Wishlist';
-
-        $query = Wishlist::with(['product.images', 'product.brand', 'product.activeOffer']);
-        if (auth()->check()) {
-            $query->where('user_id', auth()->id());
-        } else {
-            $query->where('session_id', session()->getId());
-        }
-
-        $wishlists = $query->latest()->get()->filter(fn ($w) => $w->product !== null);
+        $wishlists = $this->wishlistService->scopedQuery()
+            ->with(['product.images', 'product.brand', 'product.activeOffer'])
+            ->latest()
+            ->get()
+            ->filter(fn ($w) => $w->product !== null);
 
         return view('templates.basic.wishlist', compact('pageTitle', 'wishlists'));
     }
 
-    public function add(Request $request, int $productId): JsonResponse|RedirectResponse
+    public function add(Request $request, ?int $productId = null): JsonResponse|RedirectResponse
     {
-        Product::published()->findOrFail($productId);
-
-        $attributes = auth()->check()
-            ? ['user_id' => auth()->id(), 'product_id' => $productId]
-            : ['session_id' => session()->getId(), 'product_id' => $productId];
-
-        Wishlist::firstOrCreate($attributes, [
-            'user_id' => auth()->id(),
-            'session_id' => session()->getId(),
-        ]);
-
-        if ($request->expectsJson()) {
-            return response()->json(['status' => 'success', 'message' => 'Added to wishlist']);
+        $productId = $productId ?: (int) $request->input('product_id');
+        if ($productId <= 0) {
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => 'Invalid product.'], 422)
+                : back()->with('error', 'Invalid product.');
         }
 
-        return back()->with('success', 'Added to wishlist.');
+        try {
+            $result = $this->wishlistService->add($productId);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => $result['status'],
+                    'message' => $result['message'],
+                ], $result['code']);
+            }
+
+            return back()->with($result['status'] === 'success' ? 'success' : 'error', $result['message']);
+        } catch (\Throwable $e) {
+            Log::error('Wishlist add failed', ['product_id' => $productId, 'error' => $e->getMessage()]);
+
+            if ($request->expectsJson()) {
+                return response()->json(['status' => 'error', 'message' => 'Could not add to wishlist.'], 500);
+            }
+
+            return back()->with('error', 'Could not add to wishlist.');
+        }
     }
 
-    public function remove(Request $request, int $id): JsonResponse|RedirectResponse
+    public function remove(Request $request, ?int $id = null): JsonResponse|RedirectResponse
     {
-        $query = Wishlist::where('id', $id);
-        if (auth()->check()) {
-            $query->where('user_id', auth()->id());
-        } else {
-            $query->where('session_id', session()->getId());
-        }
-        $query->delete();
-
-        if ($request->expectsJson()) {
-            return response()->json(['status' => 'success', 'message' => 'Removed from wishlist']);
+        $id = $id ?: (int) $request->input('id');
+        if ($id <= 0) {
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => 'Invalid wishlist item.'], 422)
+                : back()->with('error', 'Invalid wishlist item.');
         }
 
-        return back()->with('success', 'Removed from wishlist.');
+        try {
+            $this->wishlistService->remove($id);
+
+            if ($request->expectsJson()) {
+                return response()->json(['status' => 'success', 'message' => 'Removed from wishlist']);
+            }
+
+            return back()->with('success', 'Removed from wishlist.');
+        } catch (\Throwable $e) {
+            Log::error('Wishlist remove failed', ['id' => $id, 'error' => $e->getMessage()]);
+
+            if ($request->expectsJson()) {
+                return response()->json(['status' => 'error', 'message' => 'Could not remove from wishlist.'], 500);
+            }
+
+            return back()->with('error', 'Could not remove from wishlist.');
+        }
     }
 
     public function itemsCount(): JsonResponse
     {
-        $query = Wishlist::query();
-        if (auth()->check()) {
-            $query->where('user_id', auth()->id());
-        } else {
-            $query->where('session_id', session()->getId());
-        }
-
-        return response()->json($query->count());
+        return response()->json($this->wishlistService->count());
     }
 
-    public function shortlist(): \Illuminate\Http\Response
+    public function shortlist(): Response
     {
-        $query = Wishlist::with(['product.images', 'product.activeOffer']);
-        if (auth()->check()) {
-            $query->where('user_id', auth()->id());
-        } else {
-            $query->where('session_id', session()->getId());
-        }
-
-        $wishlist = $query->latest()->get()->filter(fn ($w) => $w->product !== null);
+        $wishlist = $this->wishlistService->scopedQuery()
+            ->with(['product.images', 'product.activeOffer'])
+            ->latest()
+            ->get()
+            ->filter(fn ($w) => $w->product !== null);
         $wishlistCount = $wishlist->count();
 
-        $cartQuery = \App\Models\Cart::with('productVariant');
-        if (auth()->check()) {
-            $cartQuery->where('user_id', auth()->id());
-        } else {
-            $cartQuery->where('session_id', session()->getId());
-        }
-        $cartVariantImages = $cartQuery->get()
+        $cartVariantImages = $this->cartService->getItems()
             ->filter(fn ($c) => $c->productVariant && ! empty($c->productVariant->image))
             ->mapWithKeys(fn ($c) => [$c->product_id => asset($c->productVariant->image)])
             ->all();
@@ -146,7 +155,7 @@ class WishlistController extends Controller
             $wishlistQuery->where('session_id', session()->getId());
         }
 
-        $cartSummary = app(\App\Services\CartService::class)->getSummary();
+        $cartSummary = app(CartService::class)->getSummary();
 
         return response()->json([
             'status' => 'success',

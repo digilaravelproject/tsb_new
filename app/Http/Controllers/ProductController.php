@@ -7,14 +7,17 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductReview;
-use App\Models\ProductVariant;
+use App\Services\ProductCatalogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
+    public function __construct(protected ProductCatalogService $catalogService) {}
+
     public function products(Request $request): View
     {
         return $this->renderProductListing($request, 'All Products');
@@ -56,16 +59,19 @@ class ProductController extends Controller
         }
 
         if ($search = trim((string) $request->query('search', ''))) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('summary', 'like', "%{$search}%")
-                    ->orWhere('sku', 'like', "%{$search}%");
+            $escaped = $this->catalogService->escapeLike($search);
+            $query->where(function ($q) use ($escaped) {
+                $q->where('name', 'like', "%{$escaped}%")
+                    ->orWhere('summary', 'like', "%{$escaped}%")
+                    ->orWhere('sku', 'like', "%{$escaped}%");
             });
         }
 
         if ($request->filled('brand')) {
-            $brandSlugs = (array) $request->query('brand');
-            $query->whereHas('brand', fn ($q) => $q->whereIn('slug', $brandSlugs));
+            $brandSlugs = array_values(array_filter((array) $request->query('brand'), 'is_scalar'));
+            if ($brandSlugs !== []) {
+                $query->whereHas('brand', fn ($q) => $q->whereIn('slug', $brandSlugs));
+            }
         }
 
         if ($request->filled('min_price')) {
@@ -176,19 +182,13 @@ class ProductController extends Controller
 
     public function stockByVariant(Request $request, string $slug): JsonResponse
     {
+        $validated = $request->validate([
+            'attribute_values' => ['nullable', 'array'],
+            'attribute_values.*' => ['integer'],
+        ]);
+
         $product = Product::published()->where('slug', $slug)->firstOrFail();
-        $attributeValues = array_map('intval', (array) $request->input('attribute_values', []));
-        sort($attributeValues);
-
-        $variant = $product->productVariants()
-            ->where('is_published', true)
-            ->get()
-            ->first(function (ProductVariant $v) use ($attributeValues) {
-                $ids = array_map('intval', $v->attribute_value_ids ?? []);
-                sort($ids);
-
-                return $ids === $attributeValues;
-            });
+        $variant = $this->catalogService->findVariantByAttributes($product, $validated['attribute_values'] ?? []);
 
         if (! $variant) {
             return response()->json([
@@ -235,16 +235,22 @@ class ProductController extends Controller
             'reviewer_name' => ['nullable', 'string', 'max:100'],
         ]);
 
-        ProductReview::create([
-            'product_id' => $product->id,
-            'user_id' => auth()->id(),
-            'reviewer_name' => auth()->user()?->name ?? ($validated['reviewer_name'] ?: 'Verified Buyer'),
-            'rating' => $validated['rating'],
-            'title' => $validated['title'] ?? null,
-            'comment' => $validated['comment'],
-            'status' => 'approved',
-        ]);
+        try {
+            ProductReview::create([
+                'product_id' => $product->id,
+                'user_id' => auth()->id(),
+                'reviewer_name' => auth()->user()?->name ?? ($validated['reviewer_name'] ?: 'Verified Buyer'),
+                'rating' => $validated['rating'],
+                'title' => $validated['title'] ?? null,
+                'comment' => $validated['comment'],
+                'status' => 'approved',
+            ]);
 
-        return back()->with('success', 'Thank you for your review!');
+            return back()->with('success', 'Thank you for your review!');
+        } catch (\Throwable $e) {
+            Log::error('Product review submit failed', ['product_id' => $product->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not submit review right now. Please try again.');
+        }
     }
 }

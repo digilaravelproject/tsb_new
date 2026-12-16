@@ -2,16 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Coupon;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\PaymentLog;
-use App\Models\Product;
-use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\ShippingMethod;
+use App\Services\AddressService;
 use App\Services\CartService;
 use App\Services\GoKwikService;
+use App\Services\OrderService;
 use App\Services\RazorpayService;
 use App\Services\ShiprocketService;
 use App\Services\SmsService;
@@ -21,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -33,6 +32,8 @@ class CheckoutController extends Controller
         protected GoKwikService $goKwikService,
         protected SmsService $smsService,
         protected ShiprocketService $shiprocketService,
+        protected OrderService $orderService,
+        protected AddressService $addressService,
     ) {}
 
     public function index(): View|RedirectResponse
@@ -200,7 +201,7 @@ class CheckoutController extends Controller
         }
 
         $pageTitle = 'Checkout — Payment Method';
-        $shippingMethod = ShippingMethod::find(session('checkout_shipping_method_id'))
+        $shippingMethod = ShippingMethod::active()->find(session('checkout_shipping_method_id'))
             ?? ShippingMethod::active()->first();
         $shippingCharge = $shippingMethod ? $shippingMethod->calculateCharge($summary['subtotal']) : 0.0;
 
@@ -247,38 +248,40 @@ class CheckoutController extends Controller
             return redirect()->route('cart.page')->with('error', 'Your cart is empty.');
         }
 
-        $addr = session('checkout_shipping_address', []);
-        if (empty($addr) || $request->has('address') || $request->has('name')) {
-            $validated = $request->validate([
-                'name' => ['required_without:firstname', 'nullable', 'string', 'max:160'],
-                'firstname' => ['required_without:name', 'nullable', 'string', 'max:80'],
-                'lastname' => ['nullable', 'string', 'max:80'],
-                'email' => ['nullable', 'email', 'max:150'],
-                'mobile' => ['required', 'string', 'max:20'],
-                'address' => ['required', 'string', 'max:500'],
-                'city' => ['required', 'string', 'max:100'],
-                'state' => ['required', 'string', 'max:100'],
-                'zip' => ['required', 'string', 'regex:/^[1-9][0-9]{5}$/'],
-                'country' => ['nullable', 'string', 'max:80'],
-                'idempotency_key' => ['nullable', 'string', 'max:100'],
-            ]);
+        $sessionAddr = (array) session('checkout_shipping_address', []);
+        $rawAddr = ($request->has('address') || $request->has('name') || empty($sessionAddr))
+            ? $request->all()
+            : array_merge($sessionAddr, $request->only(['idempotency_key', 'payment_method', 'shipping_method_id', 'save_address']));
 
-            if (! empty($validated['name']) && empty($validated['firstname'])) {
-                $parts = preg_split('/\s+/', trim($validated['name']), 2);
-                $validated['firstname'] = $parts[0] ?? 'Guest';
-                $validated['lastname'] = $parts[1] ?? '';
-            }
+        $validated = Validator::make($rawAddr, [
+            'name' => ['required_without:firstname', 'nullable', 'string', 'max:160'],
+            'firstname' => ['required_without:name', 'nullable', 'string', 'max:80'],
+            'lastname' => ['nullable', 'string', 'max:80'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'mobile' => ['required', 'string', 'max:20'],
+            'address' => ['required', 'string', 'max:500'],
+            'city' => ['required', 'string', 'max:100'],
+            'state' => ['required', 'string', 'max:100'],
+            'zip' => ['required', 'string', 'regex:/^[1-9][0-9]{5}$/'],
+            'country' => ['nullable', 'string', 'max:80'],
+            'idempotency_key' => ['nullable', 'string', 'max:100'],
+        ])->validate();
 
-            $validated['country'] = ! empty($validated['country']) ? $validated['country'] : 'India';
-            $addr = $validated;
+        if (! empty($validated['name']) && empty($validated['firstname'])) {
+            $parts = preg_split('/\s+/', trim($validated['name']), 2);
+            $validated['firstname'] = $parts[0] ?? 'Guest';
+            $validated['lastname'] = $parts[1] ?? '';
         }
+
+        $validated['country'] = ! empty($validated['country']) ? $validated['country'] : 'India';
+        $addr = $validated;
 
         $razorpayEnabled = filter_var(Setting::getValue('razorpay_enabled', false), FILTER_VALIDATE_BOOLEAN);
         $codEnabled = filter_var(Setting::getValue('cod', Setting::getValue('cod_enabled', true)), FILTER_VALIDATE_BOOLEAN);
 
         $defaultMethod = $razorpayEnabled ? 'razorpay' : 'cod';
         $paymentMethod = $request->input('payment_method', $defaultMethod);
-        if (! in_array($paymentMethod, ['razorpay', 'cod', 'gokwik'], true)) {
+        if (! in_array($paymentMethod, ['razorpay', 'cod'], true)) {
             $paymentMethod = $defaultMethod;
         }
 
@@ -298,108 +301,15 @@ class CheckoutController extends Controller
         $totalAmount = round($summary['total'] + $shippingCharge, 2);
 
         try {
-            $order = DB::transaction(function () use ($summary, $addr, $paymentMethod, $shippingMethod, $shippingCharge, $totalAmount, $idempotencyKey) {
-                $lockedItems = [];
-
-                foreach ($summary['items'] as $cartItem) {
-                    $product = Product::whereKey($cartItem->product_id)->lockForUpdate()->first();
-                    if (! $product) {
-                        throw ValidationException::withMessages([
-                            'cart' => 'One or more products in your cart are no longer available.',
-                        ]);
-                    }
-
-                    $variant = $cartItem->product_variant_id
-                        ? ProductVariant::whereKey($cartItem->product_variant_id)->lockForUpdate()->first()
-                        : null;
-
-                    if ($cartItem->product_variant_id && ! $variant) {
-                        throw ValidationException::withMessages([
-                            'cart' => "Selected variant for {$product->name} is no longer available.",
-                        ]);
-                    }
-
-                    $tracksInventory = $variant ? (bool) $variant->track_inventory : (bool) $product->track_inventory;
-                    $availableStock = $variant ? (int) $variant->in_stock : (int) $product->in_stock;
-
-                    if ($tracksInventory && $availableStock < $cartItem->quantity) {
-                        throw ValidationException::withMessages([
-                            'stock' => "Insufficient stock for {$product->name}. Only {$availableStock} unit(s) left.",
-                        ]);
-                    }
-
-                    $lockedItems[] = [
-                        'cartItem' => $cartItem,
-                        'product' => $product,
-                        'variant' => $variant,
-                    ];
-                }
-
-                $isCod = $paymentMethod === 'cod';
-
-                $order = Order::create([
-                    'order_number' => Order::generateOrderNumber(),
-                    'idempotency_key' => $idempotencyKey !== '' ? $idempotencyKey : null,
-                    'user_id' => auth()->id(),
-                    'session_id' => session()->getId(),
-                    'customer_name' => trim(($addr['firstname'] ?? 'Guest').' '.($addr['lastname'] ?? '')),
-                    'customer_email' => $addr['email'] ?? auth()->user()?->email,
-                    'customer_phone' => $addr['mobile'] ?? '',
-                    'shipping_address' => $addr,
-                    'shipping_method_id' => $shippingMethod?->id,
-                    'subtotal' => $summary['subtotal'],
-                    'discount_amount' => $summary['discount'],
-                    'shipping_charge' => $shippingCharge,
-                    'total_amount' => $totalAmount,
-                    'coupon_code' => $summary['coupon_code'],
-                    'payment_method' => $paymentMethod,
-                    'payment_status' => 'pending',
-                    'is_cod' => $isCod,
-                    'order_status' => $isCod ? 'processing' : 'pending',
-                ]);
-
-                foreach ($lockedItems as $entry) {
-                    $cartItem = $entry['cartItem'];
-                    $product = $entry['product'];
-                    $variant = $entry['variant'];
-                    $unitPrice = $cartItem->unitPrice();
-
-                    OrderItem::create([
-                        'order_id' => $order->id,
-                        'product_id' => $cartItem->product_id,
-                        'product_variant_id' => $cartItem->product_variant_id,
-                        'product_name' => $product->name,
-                        'sku' => $variant?->sku ?? $product->sku,
-                        'variant_details' => $variant ? ['name' => $variant->name] : null,
-                        'quantity' => $cartItem->quantity,
-                        'unit_price' => $unitPrice,
-                        'total_price' => round($unitPrice * $cartItem->quantity, 2),
-                    ]);
-
-                    if ($variant && $variant->track_inventory) {
-                        $variant->decrement('in_stock', $cartItem->quantity);
-                    } elseif (! $variant && $product->track_inventory) {
-                        $product->decrement('in_stock', $cartItem->quantity);
-                    }
-                }
-
-                if (! empty($summary['coupon_code'])) {
-                    Coupon::where('code', $summary['coupon_code'])->increment('used_count');
-                }
-
-                if ($isCod) {
-                    PaymentLog::create([
-                        'order_id' => $order->id,
-                        'gateway' => 'cod',
-                        'gateway_order_id' => $order->order_number,
-                        'amount' => $order->total_amount,
-                        'currency' => 'INR',
-                        'status' => 'pending',
-                    ]);
-                }
-
-                return $order;
-            });
+            $order = $this->orderService->placeCheckoutOrder(
+                $summary,
+                $addr,
+                $paymentMethod,
+                $shippingMethod,
+                $shippingCharge,
+                $totalAmount,
+                $idempotencyKey
+            );
         } catch (ValidationException $e) {
             $message = collect($e->errors())->flatten()->first() ?? 'Insufficient stock.';
 
@@ -412,49 +322,30 @@ class CheckoutController extends Controller
                 }
             }
 
-            throw $e;
+            Log::error('Checkout order creation failed', ['error' => $e->getMessage()]);
+
+            return $this->paymentErrorResponse($request, 'Could not place order. Please try again.');
         }
 
         if (auth()->check()) {
-            $user = auth()->user();
-            $hasSavedAddresses = $user->addresses()->exists();
-            if ($request->boolean('save_address') || ! $hasSavedAddresses) {
-                $fullName = trim((string) ($addr['name'] ?? (($addr['firstname'] ?? '').' '.($addr['lastname'] ?? ''))));
-                $addressText = trim((string) ($addr['address'] ?? ''));
-                $zipText = trim((string) ($addr['zip'] ?? ''));
-
-                $existingAddress = $user->addresses()
-                    ->where('address', $addressText)
-                    ->where('zip', $zipText)
-                    ->first();
-
-                $addressPayload = [
-                    'label' => $existingAddress?->label ?: 'Home',
-                    'name' => $fullName !== '' ? $fullName : ($user->name ?? 'Customer'),
-                    'phone' => (string) ($addr['mobile'] ?? $user->phone ?? ''),
-                    'email' => $addr['email'] ?? $user->email,
-                    'address' => $addressText,
-                    'city' => (string) ($addr['city'] ?? ''),
-                    'state' => (string) ($addr['state'] ?? ''),
-                    'zip' => $zipText,
-                    'country' => (string) ($addr['country'] ?? 'India'),
-                    'is_default' => $existingAddress ? $existingAddress->is_default : ! $hasSavedAddresses,
-                ];
-
-                if ($existingAddress) {
-                    $existingAddress->update($addressPayload);
-                } else {
-                    $user->addresses()->create($addressPayload);
-                }
-
-                if (! $hasSavedAddresses) {
-                    $user->update(['default_shipping_address' => $addr]);
-                }
+            try {
+                $this->addressService->saveFromCheckout(auth()->user(), $addr, $request->boolean('save_address'));
+            } catch (\Throwable $e) {
+                Log::warning('Saving checkout address failed', ['user_id' => auth()->id(), 'error' => $e->getMessage()]);
             }
         }
 
         if ($paymentMethod === 'razorpay') {
-            $razorpayData = $this->razorpayService->createOrder($order);
+            try {
+                $razorpayData = $this->razorpayService->createOrder($order);
+            } catch (\Throwable $e) {
+                Log::error('Razorpay order creation failed', [
+                    'order_number' => $order->order_number,
+                    'error' => $e->getMessage(),
+                ]);
+
+                return $this->paymentErrorResponse($request, 'Unable to initiate Razorpay payment. Please try again.');
+            }
 
             if ($request->expectsJson()) {
                 return response()->json([
@@ -523,50 +414,65 @@ class CheckoutController extends Controller
             return redirect()->route('checkout.index')->with('error', 'Payment signature verification failed.');
         }
 
-        $result = DB::transaction(function () use ($validated) {
-            $order = Order::where('order_number', $validated['order_number'])
-                ->lockForUpdate()
-                ->firstOrFail();
+        try {
+            $result = DB::transaction(function () use ($validated) {
+                $order = Order::where('order_number', $validated['order_number'])
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            $belongsToOrder = PaymentLog::where('order_id', $order->id)
-                ->where('gateway', 'razorpay')
-                ->where('gateway_order_id', $validated['razorpay_order_id'])
-                ->exists();
+                $this->authorizeOrderAccess($order);
 
-            if (! $belongsToOrder) {
-                return ['mismatch' => true, 'order' => $order, 'shouldPushShiprocket' => false];
-            }
+                if ($order->payment_method !== 'razorpay') {
+                    return ['mismatch' => true, 'order' => $order, 'shouldPushShiprocket' => false];
+                }
 
-            $shouldPushShiprocket = empty($order->courier_order_id);
+                $belongsToOrder = PaymentLog::where('order_id', $order->id)
+                    ->where('gateway', 'razorpay')
+                    ->where('gateway_order_id', $validated['razorpay_order_id'])
+                    ->exists();
 
-            if ($order->payment_status !== 'paid') {
-                $order->update([
-                    'payment_status' => 'paid',
-                    'order_status' => $order->order_status === 'pending' ? 'processing' : $order->order_status,
-                ]);
-            }
+                if (! $belongsToOrder) {
+                    return ['mismatch' => true, 'order' => $order, 'shouldPushShiprocket' => false];
+                }
 
-            PaymentLog::updateOrCreate(
-                [
-                    'gateway' => 'razorpay',
-                    'gateway_order_id' => $validated['razorpay_order_id'],
-                ],
-                [
-                    'order_id' => $order->id,
-                    'gateway_payment_id' => $validated['razorpay_payment_id'],
-                    'amount' => $order->total_amount,
-                    'currency' => 'INR',
-                    'status' => 'paid',
-                    'payload' => $validated,
-                ]
-            );
+                $shouldPushShiprocket = empty($order->courier_order_id);
 
-            return [
-                'mismatch' => false,
-                'order' => $order->fresh(),
-                'shouldPushShiprocket' => $shouldPushShiprocket,
-            ];
-        });
+                if ($order->payment_status !== 'paid') {
+                    $order->update([
+                        'payment_status' => 'paid',
+                        'order_status' => $order->order_status === 'pending' ? 'processing' : $order->order_status,
+                    ]);
+                }
+
+                PaymentLog::updateOrCreate(
+                    [
+                        'gateway' => 'razorpay',
+                        'gateway_order_id' => $validated['razorpay_order_id'],
+                    ],
+                    [
+                        'order_id' => $order->id,
+                        'gateway_payment_id' => $validated['razorpay_payment_id'],
+                        'amount' => $order->total_amount,
+                        'currency' => 'INR',
+                        'status' => 'paid',
+                        'payload' => $validated,
+                    ]
+                );
+
+                return [
+                    'mismatch' => false,
+                    'order' => $order->fresh(),
+                    'shouldPushShiprocket' => $shouldPushShiprocket,
+                ];
+            });
+        } catch (\Throwable $e) {
+            Log::error('Razorpay verification transaction failed', [
+                'order_number' => $validated['order_number'],
+                'error' => $e->getMessage(),
+            ]);
+
+            return $this->paymentErrorResponse($request, 'Unable to verify payment. Please contact support.');
+        }
 
         if ($result['mismatch']) {
             if ($request->expectsJson()) {
@@ -583,10 +489,6 @@ class CheckoutController extends Controller
 
         $this->cartService->clear();
         session()->forget(['checkout_shipping_address', 'checkout_shipping_method_id']);
-
-        if ($order->is_cod) {
-            $this->autoPushToShiprocket($order);
-        }
 
         if ($order->customer_phone) {
             try {
@@ -750,11 +652,17 @@ class CheckoutController extends Controller
         $shippingMethod = $shippingMethodId ? ShippingMethod::active()->find($shippingMethodId) : null;
         $shippingCharge = $shippingMethod ? $shippingMethod->calculateCharge($summary['subtotal']) : 0.0;
 
-        $session = $this->goKwikService->createCheckoutSession($summary, auth()->user(), $shippingCharge);
+        try {
+            $session = $this->goKwikService->createCheckoutSession($summary, auth()->user(), $shippingCharge);
 
-        return response()->json([
-            'status' => true,
-            'data' => $session,
-        ]);
+            return response()->json([
+                'status' => true,
+                'data' => $session,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('GoKwik session creation failed', ['error' => $e->getMessage()]);
+
+            return response()->json(['status' => false, 'message' => 'Unable to start GoKwik checkout.'], 500);
+        }
     }
 }

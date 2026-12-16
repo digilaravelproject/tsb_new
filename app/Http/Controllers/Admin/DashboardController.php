@@ -29,6 +29,7 @@ class DashboardController extends Controller
         $recentOrders = Order::with('items')->latest()->take(8)->get();
         $lowStockProducts = Product::where('track_inventory', true)
             ->whereColumn('in_stock', '<=', 'alert_quantity')
+            ->orderBy('in_stock')
             ->take(8)
             ->get();
 
