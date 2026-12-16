@@ -20,15 +20,9 @@
   --tsb-in-stock-bg: #EDF7F4;
 }
 
-/* Ensure sticky positioning works reliably by avoiding overflow-x: hidden */
+/* Ensure sticky positioning works reliably while preventing horizontal scroll */
 html, body {
   overflow-x: clip !important;
-}
-
-@media (min-width: 992px) {
-  html, body {
-    overflow-x: visible !important;
-  }
 }
 
 /* Base Page Wrapper */
