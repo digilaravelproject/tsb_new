@@ -296,8 +296,11 @@
                     notify('error', response.message);
                     $btn.prop('disabled', false).html(origHtml);
                 }
-            }).fail(function() {
-                notify('error', '@lang("Failed to process order. Please try again.")');
+            }).fail(function(xhr) {
+                const msg = (xhr && xhr.responseJSON && xhr.responseJSON.message)
+                    ? xhr.responseJSON.message
+                    : '@lang("Failed to process order. Please try again.")';
+                notify('error', msg);
                 $btn.prop('disabled', false).html(origHtml);
             });
         });

@@ -148,24 +148,26 @@ class WishlistController extends Controller
 
     public function compareWishlistCartData(): JsonResponse
     {
-        $wishlistQuery = Wishlist::query();
-        if (auth()->check()) {
-            $wishlistQuery->where('user_id', auth()->id());
-        } else {
-            $wishlistQuery->where('session_id', session()->getId());
+        try {
+            $cartSummary = $this->cartService->getSummary();
+
+            return response()->json([
+                'status' => 'success',
+                'compare' => session()->get('compare_list', []),
+                'data' => [
+                    'compare_products' => count(session()->get('compare_list', [])),
+                    'wishlist_products' => $this->wishlistService->count(),
+                    'cart_subtotal' => (float) ($cartSummary['subtotal'] ?? 0),
+                    'cart_products' => (int) ($cartSummary['count'] ?? 0),
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('compareWishlistCartData failed', ['error' => $e->getMessage()]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Could not load cart and wishlist counts.',
+            ], 500);
         }
-
-        $cartSummary = app(CartService::class)->getSummary();
-
-        return response()->json([
-            'status' => 'success',
-            'compare' => session()->get('compare_list', []),
-            'data' => [
-                'compare_products' => count(session()->get('compare_list', [])),
-                'wishlist_products' => $wishlistQuery->count(),
-                'cart_subtotal' => (float) ($cartSummary['subtotal'] ?? 0),
-                'cart_products' => (int) ($cartSummary['count'] ?? 0),
-            ],
-        ]);
     }
 }
