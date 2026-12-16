@@ -173,7 +173,7 @@ class OfferController extends Controller
             'discount_type' => ['required', 'in:fixed,percent'],
             'amount' => ['required', 'numeric', 'min:0', $request->input('discount_type') === 'percent' ? 'max:100' : 'max:9999999'],
             'starts_at' => ['nullable', 'date'],
-            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
+            'ends_at' => array_filter(['nullable', 'date', $request->filled('starts_at') ? 'after_or_equal:starts_at' : null]),
             'payment_mode' => ['nullable', 'in:all,prepaid,cod'],
             'banner_file' => ['nullable', 'image', 'max:5120'],
             'product_ids' => ['nullable', 'array'],
