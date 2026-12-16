@@ -471,10 +471,15 @@
         let $btn = $(this);
         let productType = $btn.data('product_type');
         let productId = $btn.data('id');
+        let variantId = $btn.attr('data-variant_id') || $btn.data('variant_id') || null;
         let attributeValues = $btn.parents('.product-details').find('.attributeBtn.active').map((i, element) => $(element).data('attribute').id).toArray();
 
+        if (!variantId && attributeValues.length < 1) {
+            attributeValues = $('.product-details .attributeBtn.active').map((i, element) => $(element).data('attribute').id).toArray();
+        }
+
         // Support direct 1-click Add to Cart from cards with default variant attributes
-        if (attributeValues.length < 1 && $btn.data('attributes')) {
+        if (!variantId && attributeValues.length < 1 && $btn.data('attributes')) {
             let directAttrs = $btn.data('attributes');
             if (typeof directAttrs === 'string') {
                 try { directAttrs = JSON.parse(directAttrs); } catch(e) {}
@@ -484,7 +489,7 @@
             }
         }
 
-        if (productType == 2 && attributeValues.length < 1) {
+        if (!variantId && productType == 2 && attributeValues.length < 1) {
             notify('error', 'Please select variants');
             return false;
         }
@@ -500,6 +505,7 @@
 
         var data = {
             _token: "{{ csrf_token() }}",
+            product_variant_id: variantId,
             attribute_values: attributeValues,
             quantity: quantity,
         }

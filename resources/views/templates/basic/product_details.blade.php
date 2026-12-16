@@ -791,7 +791,8 @@
                     <span id="tsbStickyQtyVal">1</span>
                     <button type="button" onclick="tsbStickyQty(1)">+</button>
                 </div>
-                <button type="button" class="tsb-sticky-add-btn addToCart" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled(!$product->salePrice())>
+                <input type="hidden" name="quantity" id="tsbStickyQtyInput" value="1">
+                <button type="button" id="tsbStickyAddBtn" class="tsb-sticky-add-btn addToCart" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" data-variant_id="{{ $firstStickyVariant->id ?? '' }}" @disabled(!$product->salePrice())>
                     @lang('Add to Cart')
                 </button>
             </div>
@@ -818,9 +819,14 @@
             btn.classList.add('is-selected');
             btn.setAttribute('aria-selected', 'true');
             if (label) label.textContent = btn.getAttribute('data-label') || '';
+            const selectedVal = btn.getAttribute('data-value') || '';
             const mainVariantInput = document.querySelector('input[name="variant_id"]');
             if (mainVariantInput) {
-                mainVariantInput.value = btn.getAttribute('data-value') || '';
+                mainVariantInput.value = selectedVal;
+            }
+            const stickyAddBtn = document.getElementById('tsbStickyAddBtn');
+            if (stickyAddBtn) {
+                stickyAddBtn.setAttribute('data-variant_id', selectedVal);
             }
             dd.classList.remove('is-open');
             const trigger = dd.querySelector('.tsb-custom-select-trigger');
@@ -842,11 +848,13 @@
         });
         function tsbStickyQty(delta) {
             const mainQty = document.querySelector('input[name="quantity"]');
+            const stickyQtyInput = document.getElementById('tsbStickyQtyInput');
             const disp = document.getElementById('tsbStickyQtyVal');
             let val = parseInt(disp.textContent || '1', 10) + delta;
             if (val < 1) val = 1;
             disp.textContent = val;
             if (mainQty) mainQty.value = val;
+            if (stickyQtyInput) stickyQtyInput.value = val;
         }
         window.addEventListener('scroll', function() {
             const bar = document.getElementById('tsbDesktopStickyBar');
