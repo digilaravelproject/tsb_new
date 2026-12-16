@@ -2,7 +2,7 @@
 @section('blade')
     <style>
         #tsbCartPage .tsb-cart-items-panel {
-            background: #FFFFFF !important;
+            background: #FFFAF8 !important;
             border: 1px solid #EAD8D4 !important;
             border-radius: 16px !important;
             overflow: hidden !important;
@@ -25,7 +25,7 @@
             flex-direction: column !important;
             padding: 0 !important;
             margin: 0 !important;
-            background: #FFFFFF !important;
+            background: #FFFAF8 !important;
         }
         #tsbCartPage .cart-body .single-product-item.cartItem {
             display: flex !important;
@@ -33,7 +33,7 @@
             gap: 20px !important;
             padding: 22px 24px !important;
             margin: 0 !important;
-            background: #FFFFFF !important;
+            background: #FFFAF8 !important;
             border: none !important;
             border-bottom: 1px solid #F0E3DF !important;
             border-radius: 0 !important;
@@ -44,7 +44,7 @@
             border-bottom: none !important;
         }
         #tsbCartPage .cart-body .single-product-item.cartItem:hover {
-            background: #FFFAF8 !important;
+            background: #FFF2EE !important;
         }
         #tsbCartPage .cart-body .single-product-item .thumb {
             width: 100px !important;
@@ -197,7 +197,7 @@
 
         /* Right Order Summary Card */
         #tsbCartPage .tsb-cart-summary-card {
-            background: #FFFFFF !important;
+            background: #FFFAF8 !important;
             border: 1px solid #EAD8D4 !important;
             border-radius: 16px !important;
             padding: 24px !important;
