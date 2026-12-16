@@ -7,6 +7,8 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaymentLog;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\ShippingMethod;
 use App\Models\Setting;
 use App\Models\User;
@@ -177,13 +179,23 @@ class GoKwikController extends Controller
             'payment_id' => ['nullable', 'string', 'max:100'],
             'payment_method' => ['nullable', 'string', 'max:30'],
             'status' => ['required', 'string', 'max:30'],
-            'signature' => ['nullable', 'string', 'max:256'],
+            'signature' => ['required', 'string', 'max:256'],
             'shipping_address' => ['nullable', 'array'],
         ]);
 
         $statusLower = strtolower($validated['status']);
         if (! in_array($statusLower, ['success', 'paid', 'cod_confirmed', 'confirmed'], true)) {
             return response()->json(['status' => false, 'message' => 'Payment was not completed.'], 422);
+        }
+
+        $secret = $this->goKwikService->webhookSecret() ?: $this->goKwikService->appSecret();
+        if ($secret === '') {
+            return response()->json(['status' => false, 'message' => 'Payment gateway secret is not configured.'], 403);
+        }
+
+        $base = ($validated['merchant_order_id'] ?? '') . '|' . ($validated['payment_id'] ?? $validated['gokwik_order_id'] ?? '');
+        if (! hash_equals(hash_hmac('sha256', $base, $secret), $validated['signature'])) {
+            return response()->json(['status' => false, 'message' => 'Invalid payment signature.'], 422);
         }
 
         $summary = $this->cartService->getSummary();
@@ -199,14 +211,6 @@ class GoKwikController extends Controller
             }
 
             return response()->json(['status' => false, 'message' => 'Cart is empty.'], 422);
-        }
-
-        $secret = $this->goKwikService->webhookSecret() ?: $this->goKwikService->appSecret();
-        if (! empty($validated['signature']) && $secret !== '') {
-            $base = ($validated['merchant_order_id'] ?? '') . '|' . ($validated['payment_id'] ?? $validated['gokwik_order_id'] ?? '');
-            if (! hash_equals(hash_hmac('sha256', $base, $secret), $validated['signature'])) {
-                return response()->json(['status' => false, 'message' => 'Invalid payment signature.'], 422);
-            }
         }
 
         $shippingMethodId = session('checkout_shipping_method_id');
@@ -226,66 +230,82 @@ class GoKwikController extends Controller
         $paymentStatus = $isCod ? 'pending' : 'paid';
         $orderNumber = $validated['merchant_order_id'] ?: Order::generateOrderNumber();
 
-        $order = DB::transaction(function () use ($summary, $addr, $shippingMethod, $shippingCharge, $totalAmount, $isCod, $paymentStatus, $orderNumber, $validated) {
-            $order = Order::create([
-                'order_number' => $orderNumber,
-                'user_id' => auth()->id(),
-                'session_id' => session()->getId(),
-                'customer_name' => trim(($addr['firstname'] ?? auth()->user()?->name ?? 'Guest') . ' ' . ($addr['lastname'] ?? '')),
-                'customer_email' => $addr['email'] ?? auth()->user()?->email,
-                'customer_phone' => (string) ($addr['mobile'] ?? $addr['phone'] ?? auth()->user()?->phone ?? ''),
-                'shipping_address' => array_merge(['country' => 'India'], $addr),
-                'shipping_method_id' => $shippingMethod?->id,
-                'subtotal' => $summary['subtotal'],
-                'discount_amount' => $summary['discount'],
-                'shipping_charge' => $shippingCharge,
-                'total_amount' => $totalAmount,
-                'coupon_code' => $summary['coupon_code'],
-                'payment_method' => 'gokwik',
-                'payment_status' => $paymentStatus,
-                'is_cod' => $isCod,
-                'order_status' => 'processing',
-                'gokwik_order_id' => $validated['gokwik_order_id'] ?? $orderNumber,
-            ]);
-
-            foreach ($summary['items'] as $cartItem) {
-                $unitPrice = $cartItem->unitPrice();
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'product_id' => $cartItem->product_id,
-                    'product_variant_id' => $cartItem->product_variant_id,
-                    'product_name' => $cartItem->product->name,
-                    'sku' => $cartItem->productVariant?->sku ?? $cartItem->product->sku,
-                    'variant_details' => $cartItem->productVariant ? ['name' => $cartItem->productVariant->name] : null,
-                    'quantity' => $cartItem->quantity,
-                    'unit_price' => $unitPrice,
-                    'total_price' => round($unitPrice * $cartItem->quantity, 2),
+        try {
+            $order = DB::transaction(function () use ($summary, $addr, $shippingMethod, $shippingCharge, $totalAmount, $isCod, $paymentStatus, $orderNumber, $validated) {
+                $order = Order::create([
+                    'order_number' => $orderNumber,
+                    'user_id' => auth()->id(),
+                    'session_id' => session()->getId(),
+                    'customer_name' => trim(($addr['firstname'] ?? auth()->user()?->name ?? 'Guest') . ' ' . ($addr['lastname'] ?? '')),
+                    'customer_email' => $addr['email'] ?? auth()->user()?->email,
+                    'customer_phone' => (string) ($addr['mobile'] ?? $addr['phone'] ?? auth()->user()?->phone ?? ''),
+                    'shipping_address' => array_merge(['country' => 'India'], $addr),
+                    'shipping_method_id' => $shippingMethod?->id,
+                    'subtotal' => $summary['subtotal'],
+                    'discount_amount' => $summary['discount'],
+                    'shipping_charge' => $shippingCharge,
+                    'total_amount' => $totalAmount,
+                    'coupon_code' => $summary['coupon_code'],
+                    'payment_method' => 'gokwik',
+                    'payment_status' => $paymentStatus,
+                    'is_cod' => $isCod,
+                    'order_status' => 'processing',
+                    'gokwik_order_id' => $validated['gokwik_order_id'] ?? $orderNumber,
                 ]);
 
-                if ($cartItem->productVariant && $cartItem->productVariant->track_inventory) {
-                    $cartItem->productVariant->decrement('in_stock', $cartItem->quantity);
-                } elseif ($cartItem->product->track_inventory) {
-                    $cartItem->product->decrement('in_stock', $cartItem->quantity);
+                foreach ($summary['items'] as $cartItem) {
+                    $unitPrice = $cartItem->unitPrice();
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $cartItem->product_id,
+                        'product_variant_id' => $cartItem->product_variant_id,
+                        'product_name' => $cartItem->product->name,
+                        'sku' => $cartItem->productVariant?->sku ?? $cartItem->product->sku,
+                        'variant_details' => $cartItem->productVariant ? ['name' => $cartItem->productVariant->name] : null,
+                        'quantity' => $cartItem->quantity,
+                        'unit_price' => $unitPrice,
+                        'total_price' => round($unitPrice * $cartItem->quantity, 2),
+                    ]);
+
+                    if ($cartItem->product_variant_id && $cartItem->productVariant?->track_inventory) {
+                        $variant = ProductVariant::where('id', $cartItem->product_variant_id)
+                            ->lockForUpdate()
+                            ->first();
+                        if (! $variant || $variant->in_stock < $cartItem->quantity) {
+                            throw new \RuntimeException("Insufficient stock for {$cartItem->product->name}.");
+                        }
+                        $variant->decrement('in_stock', $cartItem->quantity);
+                    } elseif ($cartItem->product->track_inventory) {
+                        $product = Product::where('id', $cartItem->product_id)
+                            ->lockForUpdate()
+                            ->first();
+                        if (! $product || $product->in_stock < $cartItem->quantity) {
+                            throw new \RuntimeException("Insufficient stock for {$cartItem->product->name}.");
+                        }
+                        $product->decrement('in_stock', $cartItem->quantity);
+                    }
                 }
-            }
 
-            PaymentLog::create([
-                'order_id' => $order->id,
-                'gateway' => 'gokwik',
-                'gateway_order_id' => $validated['gokwik_order_id'] ?? $order->order_number,
-                'gateway_payment_id' => $validated['payment_id'] ?? null,
-                'amount' => $order->total_amount,
-                'currency' => 'INR',
-                'status' => $paymentStatus,
-                'payload' => $validated,
-            ]);
+                PaymentLog::create([
+                    'order_id' => $order->id,
+                    'gateway' => 'gokwik',
+                    'gateway_order_id' => $validated['gokwik_order_id'] ?? $order->order_number,
+                    'gateway_payment_id' => $validated['payment_id'] ?? null,
+                    'amount' => $order->total_amount,
+                    'currency' => 'INR',
+                    'status' => $paymentStatus,
+                    'payload' => $validated,
+                ]);
 
-            if (! empty($order->coupon_code)) {
-                Coupon::where('code', $order->coupon_code)->increment('used_count');
-            }
+                if (! empty($order->coupon_code)) {
+                    Coupon::where('code', $order->coupon_code)->increment('used_count');
+                }
 
-            return $order->fresh(['items']);
-        });
+                return $order->fresh(['items']);
+            });
+        } catch (\RuntimeException $e) {
+            return response()->json(['status' => false, 'message' => $e->getMessage()], 422);
+        }
 
         $this->cartService->clear();
         session()->forget(['checkout_shipping_address', 'checkout_shipping_method_id']);

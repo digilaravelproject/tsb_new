@@ -93,7 +93,7 @@
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Element Name</label>
                     <input type="text" name="name" required
                            placeholder="{{ $attribute->type === 'color' ? 'e.g. Midnight Black' : 'e.g. XL' }}"
-                           class="w-full rounded-xl border px-3.5 py-2.5 focus:border-plum focus:outline-none">
+                           class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                 </div>
 
                 @if ($attribute->type === 'color')
@@ -112,7 +112,7 @@
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Code / Value (optional)</label>
                         <input type="text" name="value" placeholder="Defaults to element name"
-                               class="w-full rounded-xl border px-3.5 py-2.5 focus:border-plum focus:outline-none">
+                               class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                     </div>
                 @endif
 
@@ -135,7 +135,7 @@
                 @method('PUT')
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Element Name</label>
-                    <input id="edit-val-name" type="text" name="name" required class="w-full rounded-xl border px-3.5 py-2.5">
+                    <input id="edit-val-name" type="text" name="name" required class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                 </div>
 
                 @if ($attribute->type === 'color')
@@ -151,7 +151,7 @@
                 @else
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Code / Value</label>
-                        <input id="edit-val-value" type="text" name="value" class="w-full rounded-xl border px-3.5 py-2.5">
+                        <input id="edit-val-value" type="text" name="value" class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                     </div>
                 @endif
 

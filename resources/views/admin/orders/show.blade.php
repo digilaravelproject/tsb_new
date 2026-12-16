@@ -2,6 +2,11 @@
 
 @section('header-actions')
     <div class="flex items-center gap-2 print:hidden">
+        <a href="{{ route('admin.orders.invoice', $order->id) }}" target="_blank"
+           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-plum/30 bg-plum-soft text-plum text-xs font-semibold hover:bg-plum hover:text-white transition-colors shadow-xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>View Invoice</span>
+        </a>
         <button type="button" onclick="window.print()"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 cursor-pointer shadow-xs">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
@@ -24,7 +29,7 @@
         $statusClass = match ($st) {
             'delivered' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
             'processing' => 'bg-sky-50 text-sky-700 border-sky-200',
-            'dispatched' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            'dispatched' => 'bg-plum-soft text-plum border-plum/20',
             'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
             'returned' => 'bg-stone-100 text-ink-muted border-border-subtle',
             default => 'bg-amber-50 text-amber-800 border-amber-200',
@@ -77,7 +82,7 @@
                         <form action="{{ route('admin.orders.shiprocket.create', $order->id) }}" method="POST">
                             @csrf
                             <button type="submit"
-                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 text-sm font-semibold cursor-pointer">
+                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-plum/25 bg-plum-soft text-plum hover:bg-plum hover:text-white transition-colors text-sm font-semibold cursor-pointer">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
                                     <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
@@ -266,7 +271,7 @@
                     <div class="flex items-center justify-between border-b border-border-subtle pb-3">
                         <h3 class="font-serif text-lg font-semibold text-ink">Tracking Details</h3>
                         @if ($order->courier_order_id)
-                            <span class="text-xs font-mono font-semibold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded">
+                            <span class="text-xs font-mono font-semibold text-plum bg-plum-soft border border-plum/20 px-2.5 py-0.5 rounded">
                                 Shiprocket #{{ $order->courier_order_id }}
                             </span>
                         @endif
@@ -274,10 +279,10 @@
 
                     <dl class="grid grid-cols-3 gap-y-3 text-sm">
                         <dt class="font-semibold text-ink-muted">Courier</dt>
-                        <dd class="col-span-2 font-semibold text-gold">{{ $order->courier_name ?: 'Not Assigned' }}</dd>
+                        <dd class="col-span-2 font-semibold text-gold-ink">{{ $order->courier_name ?: 'Not Assigned' }}</dd>
 
                         <dt class="font-semibold text-ink-muted">Tracking Number</dt>
-                        <dd class="col-span-2 font-mono font-semibold text-gold">{{ $order->tracking_number ?: '—' }}</dd>
+                        <dd class="col-span-2 font-mono font-semibold text-gold-ink">{{ $order->tracking_number ?: '—' }}</dd>
                     </dl>
 
                     <form action="{{ route('admin.orders.tracking', $order->id) }}" method="POST"

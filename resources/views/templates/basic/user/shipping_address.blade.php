@@ -94,7 +94,7 @@
                         <i class="las la-map-marked-alt d-block mb-2" style="font-size: 2.4rem; color: var(--tsb-gold);"></i>
                         <h3 class="tsb-serif mb-1" style="color: var(--tsb-maroon);">@lang('No Saved Addresses')</h3>
                         <p class="text-muted small mb-3">@lang('Add your home or work address for seamless delivery.')</p>
-                        <button type="button" class="tsb-btn-primary" data-bs-toggle="modal" data-bs-target="#tsbAddressModal" onclick="document.getElementById('tsbAddAddressBtn').click()">
+                        <button type="button" class="tsb-btn-primary" data-bs-toggle="modal" data-bs-target="#tsbAddressModal">
                             <i class="las la-plus"></i> @lang('Add New Address')
                         </button>
                     </div>

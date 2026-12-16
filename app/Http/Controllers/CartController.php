@@ -125,9 +125,10 @@ class CartController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'status' => true,
+                'status' => 'success',
                 'message' => 'Item removed from cart',
                 'count' => $summary['count'],
+                'cartItemCount' => $summary['count'],
                 'subtotal' => $summary['subtotal'],
                 'total' => $summary['total'],
             ]);
@@ -201,7 +202,7 @@ class CartController extends Controller
         $this->cartService->removeCoupon();
 
         if ($request->expectsJson()) {
-            return response()->json(['status' => true, 'message' => 'Coupon removed.']);
+            return response()->json(['status' => 'success', 'message' => 'Coupon removed.']);
         }
 
         return back()->with('success', 'Coupon removed.');

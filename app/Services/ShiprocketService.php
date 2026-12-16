@@ -3,8 +3,12 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\Setting;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 class ShiprocketService
@@ -42,6 +46,32 @@ class ShiprocketService
         });
     }
 
+    public function clearTokenCache(): void
+    {
+        Cache::forget('shiprocket_auth_token');
+    }
+
+    protected function request(string $method, string $endpoint, array $data = [], int $timeout = 15): Response
+    {
+        $url = "{$this->baseUrl}/" . ltrim($endpoint, '/');
+        $token = $this->authenticate();
+
+        $response = Http::withToken($token)
+            ->timeout($timeout)
+            ->{$method}($url, $data);
+
+        if ($response->status() === 401) {
+            $this->clearTokenCache();
+            $token = $this->authenticate();
+
+            $response = Http::withToken($token)
+                ->timeout($timeout)
+                ->{$method}($url, $data);
+        }
+
+        return $response;
+    }
+
     public function createOrder(
         Order $order,
         float $length = 20,
@@ -53,7 +83,6 @@ class ShiprocketService
             throw new \RuntimeException('Shiprocket integration is currently disabled.');
         }
 
-        $token = $this->authenticate();
         $addr = $order->shipping_address ?? [];
 
         $items = $order->items->map(fn ($item) => [
@@ -62,6 +91,11 @@ class ShiprocketService
             'units' => $item->quantity,
             'selling_price' => (float) $item->unit_price,
         ])->values()->all();
+
+        $itemsTotal = (float) $order->items->sum(fn ($item) => (float) $item->unit_price * (int) $item->quantity);
+        $discountAmount = round((float) ($order->discount_amount ?? 0), 2);
+        $shippingCharges = round((float) ($order->shipping_charge ?? 0), 2);
+        $postDiscountSubTotal = round(max(0, $itemsTotal - $discountAmount), 2);
 
         $payload = [
             'order_id' => $order->order_number,
@@ -79,16 +113,16 @@ class ShiprocketService
             'shipping_is_billing' => true,
             'order_items' => $items,
             'payment_method' => $order->is_cod ? 'COD' : 'Prepaid',
-            'sub_total' => (float) $order->total_amount,
+            'sub_total' => $postDiscountSubTotal,
+            'shipping_charges' => $shippingCharges,
+            'total_discount' => $discountAmount,
             'length' => $length,
             'breadth' => $width,
             'height' => $height,
             'weight' => $weight,
         ];
 
-        $response = Http::withToken($token)
-            ->timeout(20)
-            ->post("{$this->baseUrl}/orders/create/adhoc", $payload);
+        $response = $this->request('post', 'orders/create/adhoc', $payload, 20);
 
         if (! $response->successful()) {
             throw new \RuntimeException('Shiprocket order creation failed: ' . $response->body());
@@ -109,13 +143,9 @@ class ShiprocketService
 
     public function cancelShipment(int|string $courierOrderId): array
     {
-        $token = $this->authenticate();
-
-        $response = Http::withToken($token)
-            ->timeout(15)
-            ->post("{$this->baseUrl}/orders/cancel", [
-                'ids' => [(int) $courierOrderId],
-            ]);
+        $response = $this->request('post', 'orders/cancel', [
+            'ids' => [(int) $courierOrderId],
+        ], 15);
 
         if (! $response->successful()) {
             throw new \RuntimeException('Shiprocket cancel failed: ' . $response->body());
@@ -126,11 +156,7 @@ class ShiprocketService
 
     public function getOrderDetails(int|string $shipmentId): ?array
     {
-        $token = $this->authenticate();
-
-        $response = Http::withToken($token)
-            ->timeout(15)
-            ->get("{$this->baseUrl}/shipments/{$shipmentId}");
+        $response = $this->request('get', "shipments/{$shipmentId}", [], 15);
 
         if (! $response->successful()) {
             return null;
@@ -150,9 +176,11 @@ class ShiprocketService
     {
         $statusMap = [
             '6' => 'processing',
-            '7' => 'dispatched',
-            '8' => 'delivered',
+            '7' => 'delivered',
+            '8' => 'cancelled',
+            '9' => 'returned',
             '10' => 'returned',
+            '17' => 'dispatched',
         ];
 
         $statusId = (string) ($payload['shipment_status_id'] ?? '');
@@ -162,19 +190,55 @@ class ShiprocketService
             return;
         }
 
-        $order = null;
-        if (! empty($payload['sr_order_id'])) {
-            $order = Order::where('courier_order_id', (string) $payload['sr_order_id'])->first();
-        }
-        if (! $order && ! empty($payload['order_id'])) {
-            $order = Order::where('order_number', (string) $payload['order_id'])->first();
-        }
+        DB::transaction(function () use ($payload, $mappedStatus) {
+            $order = null;
+            if (! empty($payload['sr_order_id'])) {
+                $order = Order::with('items')
+                    ->where('courier_order_id', (string) $payload['sr_order_id'])
+                    ->lockForUpdate()
+                    ->first();
+            }
+            if (! $order && ! empty($payload['order_id'])) {
+                $order = Order::with('items')
+                    ->where('order_number', (string) $payload['order_id'])
+                    ->lockForUpdate()
+                    ->first();
+            }
 
-        if ($order) {
+            if (! $order) {
+                return;
+            }
+
+            $previousStatus = $order->order_status;
+
             $order->update([
                 'order_status' => $mappedStatus,
                 'tracking_number' => $payload['awb'] ?? $order->tracking_number,
             ]);
+
+            if (
+                in_array($mappedStatus, ['cancelled', 'returned'], true)
+                && ! in_array($previousStatus, ['cancelled', 'returned'], true)
+            ) {
+                $this->restoreOrderStock($order);
+            }
+        });
+    }
+
+    protected function restoreOrderStock(Order $order): void
+    {
+        foreach ($order->items as $item) {
+            if ($item->product_variant_id) {
+                $variant = ProductVariant::whereKey($item->product_variant_id)->lockForUpdate()->first();
+                if ($variant && $variant->track_inventory) {
+                    $variant->increment('in_stock', $item->quantity);
+                }
+            } elseif ($item->product_id) {
+                $product = Product::whereKey($item->product_id)->lockForUpdate()->first();
+                if ($product && $product->track_inventory) {
+                    $product->increment('in_stock', $item->quantity);
+                }
+            }
         }
     }
 }

@@ -19,9 +19,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('login', [AuthController::class, 'login'])->name('login.submit');
-    Route::post('login/send-otp', [AuthController::class, 'sendOtp'])->name('login.send_otp');
-    Route::post('login/verify-otp', [AuthController::class, 'verifyOtp'])->name('login.verify_otp');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
+    Route::post('login/send-otp', [AuthController::class, 'sendOtp'])->middleware('throttle:6,1')->name('login.send_otp');
+    Route::post('login/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('login.verify_otp');
 
     Route::middleware('auth:admin')->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
@@ -60,6 +60,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::get('orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
         Route::post('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
         Route::post('orders/{order}/tracking', [OrderController::class, 'updateTracking'])->name('orders.tracking');
         Route::post('orders/{order}/shiprocket', [OrderController::class, 'createShiprocket'])->name('orders.shiprocket.create');
@@ -76,7 +77,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('lgbtq-banners/{banner}/edit', [LgbtqController::class, 'bannersEdit'])->name('lgbtq_banners.edit');
         Route::resource('shipping', ShippingMethodController::class)->only(['index', 'store', 'destroy'])
             ->parameters(['shipping' => 'shippingMethod']);
-        Route::resource('banners', BannerController::class)->only(['index', 'store', 'destroy']);
+        Route::resource('banners', BannerController::class)->only(['index', 'store', 'update', 'destroy']);
 
         Route::get('lgbtq', [LgbtqController::class, 'index'])->name('lgbtq.index');
         Route::post('lgbtq/collections', [LgbtqController::class, 'storeCollection'])->name('lgbtq.collections.store');

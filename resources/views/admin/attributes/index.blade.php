@@ -84,12 +84,12 @@
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Attribute Name</label>
                     <input type="text" name="name" placeholder="e.g. Size, Color" required
-                           class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5 focus:border-plum focus:outline-none">
+                           class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Display Type</label>
-                    <select name="type" class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5 focus:border-plum focus:outline-none">
+                    <select name="type" class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                         <option value="text">Text Buttons (e.g. S, M, L, XL)</option>
                         <option value="color">Color Swatches</option>
                         <option value="image">Image Swatches</option>
@@ -99,7 +99,7 @@
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Quick Values (optional)</label>
                     <input type="text" name="values" placeholder="e.g. XS, S, M, L, XL"
-                           class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5 focus:border-plum focus:outline-none">
+                           class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                     <p class="text-xs text-ink-muted mt-1">Comma-separated, or add/edit individually in Manage Values.</p>
                 </div>
 
@@ -122,11 +122,11 @@
                 @method('PUT')
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Name</label>
-                    <input id="edit-attr-name" type="text" name="name" required class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5">
+                    <input id="edit-attr-name" type="text" name="name" required class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Type</label>
-                    <select id="edit-attr-type" name="type" class="w-full rounded-xl border border-border-subtle px-3.5 py-2.5">
+                    <select id="edit-attr-type" name="type" class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                         <option value="text">Text</option>
                         <option value="color">Color Swatch</option>
                         <option value="image">Image Swatch</option>

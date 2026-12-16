@@ -36,7 +36,7 @@
                     <a href="{{ url('/') }}" class="inline-flex justify-center w-full mb-4">
                         <img src="{{ siteLogo('dark') }}" alt="The Secret Boutique" class="h-20 w-auto object-contain">
                     </a>
-                    <p class="text-[11px] uppercase tracking-[0.22em] text-gold font-semibold mb-1">Atelier Operations</p>
+                    <p class="text-[11px] uppercase tracking-[0.22em] text-gold-ink font-semibold mb-1">Atelier Operations</p>
                     <h1 class="font-serif text-3xl font-bold tracking-tight text-ink">Admin Sign In</h1>
                     <p class="text-sm text-ink-muted mt-1">Manage boutique catalog, orders &amp; integrations</p>
                 </div>
@@ -123,7 +123,7 @@
                             </div>
 
                             <label class="inline-flex items-center gap-2 text-xs text-ink-muted cursor-pointer">
-                                <input type="checkbox" name="remember" class="w-4 h-4 rounded-xs border-border-subtle text-plum focus:ring-plum">
+                                <input type="checkbox" name="remember" class="tsb-raw-checkbox w-4 h-4 rounded-xs border-border-subtle text-plum focus:ring-plum">
                                 <span>Keep me signed in</span>
                             </label>
 
@@ -159,7 +159,7 @@
                         </div>
 
                         <label class="inline-flex items-center gap-2 text-xs text-ink-muted cursor-pointer">
-                            <input type="checkbox" name="remember" class="w-4 h-4 rounded-xs border-border-subtle text-plum focus:ring-plum">
+                            <input type="checkbox" name="remember" class="tsb-raw-checkbox w-4 h-4 rounded-xs border-border-subtle text-plum focus:ring-plum">
                             <span>Keep me signed in</span>
                         </label>
 

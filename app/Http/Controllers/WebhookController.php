@@ -28,11 +28,9 @@ class WebhookController extends Controller
     public function shiprocket(Request $request, ShiprocketService $shiprocketService): JsonResponse
     {
         $expectedToken = (string) (Setting::getValue('shiprocket_webhook_token') ?: config('services.shiprocket.webhook_token', ''));
-        if ($expectedToken !== '') {
-            $providedToken = (string) $request->header('X-Api-Key', '');
-            if (! hash_equals($expectedToken, $providedToken)) {
-                return response()->json(['status' => 'unauthorized'], 401);
-            }
+        $providedToken = (string) $request->header('X-Api-Key', '');
+        if ($expectedToken === '' || ! hash_equals($expectedToken, $providedToken)) {
+            return response()->json(['status' => 'unauthorized'], 401);
         }
 
         $shiprocketService->handleWebhook($request->all());

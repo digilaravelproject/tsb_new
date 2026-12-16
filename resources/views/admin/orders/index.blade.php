@@ -48,7 +48,7 @@
                             $statusClass = match ($st) {
                                 'delivered' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                                 'processing' => 'bg-sky-50 text-sky-700 border-sky-200',
-                                'dispatched' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                                'dispatched' => 'bg-plum-soft text-plum border-plum/20',
                                 'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
                                 'returned' => 'bg-stone-100 text-ink-muted border-border-subtle',
                                 default => 'bg-amber-50 text-amber-800 border-amber-200',
@@ -91,8 +91,8 @@
                                     {{ ucfirst($st) }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
+                            <td class="px-4 py-3.5 text-right">
+                                <div class="inline-flex flex-wrap items-center justify-end gap-1 max-w-[260px]">
                                     <a href="{{ route('admin.orders.show', $order->id) }}"
                                        class="px-2.5 py-1 rounded-lg border border-border-subtle bg-white text-[11px] font-semibold text-ink hover:border-plum hover:text-plum">
                                         Details
@@ -108,7 +108,7 @@
                                         <form action="{{ route('admin.orders.shiprocket.create', $order->id) }}" method="POST" class="inline">
                                             @csrf
                                             <button type="submit" title="Create Shiprocket Shipment"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-purple-200 bg-purple-50/70 text-[11px] font-semibold text-purple-700 hover:bg-purple-100 cursor-pointer">
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-plum/25 bg-plum-soft/70 text-[11px] font-semibold text-plum hover:bg-plum-soft cursor-pointer">
                                                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
                                                     <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
@@ -120,7 +120,7 @@
                                         </form>
                                     @elseif ($order->courier_order_id)
                                         <span title="Shiprocket Order ID: {{ $order->courier_order_id }}"
-                                              class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-purple-200 bg-purple-50/40 text-[11px] font-semibold text-purple-700">
+                                              class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-plum/25 bg-plum-soft/40 text-[11px] font-semibold text-plum">
                                             <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                             <span>Shiprocket</span>
                                         </span>

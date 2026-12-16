@@ -43,5 +43,11 @@
                 </tbody>
             </table>
         </div>
+
+        @if (isset($logs) && method_exists($logs, 'links') && (! method_exists($logs, 'hasPages') || $logs->hasPages()))
+            <div class="px-5 py-4 border-t border-border-subtle">
+                {{ $logs->links() }}
+            </div>
+        @endif
     </div>
 @endsection

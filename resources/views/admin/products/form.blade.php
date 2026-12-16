@@ -197,7 +197,7 @@
                                                    data-attr-id="{{ $attr->id }}"
                                                    data-attr-name="{{ $attr->name }}"
                                                    data-val-name="{{ $val->name }}"
-                                                   class="attr-val-checkbox hidden"
+                                                   class="attr-val-checkbox hidden tsb-raw-checkbox"
                                                    @checked($isChecked)>
                                             <span id="val-chip-{{ $val->id }}"
                                                   class="val-chip {{ $isChecked ? 'inline-flex' : 'hidden' }} items-center gap-1.5 px-2 py-0.5 rounded-md bg-canvas border border-border-subtle text-xs font-medium text-ink">

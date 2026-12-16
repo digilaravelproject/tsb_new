@@ -4,15 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Models\Setting;
+use App\Services\SmsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    private const TEMPORARY_ADMIN_OTP = '123456';
-
     public function showLogin(): View|RedirectResponse
     {
         if (Auth::guard('admin')->check()) {
@@ -37,16 +39,40 @@ class AuthController extends Controller
                 ->withInput(['mobile' => $validated['mobile'], 'auth_mode' => 'otp']);
         }
 
+        $smsDriver = Setting::getValue('sms_driver', 'log');
+        $useLocalLogOtp = app()->environment('local') && $smsDriver === 'log';
+        $otp = $useLocalLogOtp ? '123456' : (string) random_int(100000, 999999);
+
+        if ($useLocalLogOtp) {
+            Log::info('[AdminOTP][local-log] Generated local admin SMS OTP', [
+                'mobile' => $mobile,
+                'otp' => $otp,
+            ]);
+        }
+
+        if ($smsDriver !== 'log') {
+            app(SmsService::class)->send(
+                '91' . $mobile,
+                "Your Admin Login OTP is {$otp}. Do not share this OTP with anyone. THE SECRET BOUTIQUE",
+                Setting::getValue('sms_dlt_template_id', '')
+            );
+        }
+
         $request->session()->put([
             'admin_otp_mobile' => $mobile,
-            'admin_otp_code' => self::TEMPORARY_ADMIN_OTP,
+            'admin_otp_hash' => Hash::make($otp),
             'admin_otp_expires' => now()->addMinutes(10)->timestamp,
+            'admin_otp_attempts' => 0,
         ]);
+
+        $flashMessage = $useLocalLogOtp
+            ? 'OTP sent to ' . $mobile . ' (Local Dev OTP: 123456)'
+            : 'OTP sent to ' . $mobile . '.';
 
         return back()
             ->with('otp_sent', true)
             ->with('otp_mobile', $mobile)
-            ->with('success', 'OTP sent to ' . $mobile . ' (Temporary Admin OTP: 123456)');
+            ->with('success', $flashMessage);
     }
 
     public function verifyOtp(Request $request): RedirectResponse
@@ -66,32 +92,66 @@ class AuthController extends Controller
                 ->with('otp_mobile', $mobile);
         }
 
+        $otpSessionKeys = ['admin_otp_mobile', 'admin_otp_hash', 'admin_otp_expires', 'admin_otp_attempts'];
         $sessionMobile = $request->session()->get('admin_otp_mobile');
-        $sessionOtp = (string) $request->session()->get('admin_otp_code', self::TEMPORARY_ADMIN_OTP);
-        $expiresAt = (int) $request->session()->get('admin_otp_expires', now()->addMinutes(10)->timestamp);
+        $sessionHash = $request->session()->get('admin_otp_hash');
+        $expiresAt = $request->session()->get('admin_otp_expires');
+        $attempts = (int) $request->session()->get('admin_otp_attempts', 0);
 
-        if ($sessionMobile && $sessionMobile !== $mobile) {
+        if (! $sessionMobile || ! $sessionHash || ! $expiresAt) {
+            $request->session()->forget($otpSessionKeys);
+
+            return back()
+                ->withErrors(['otp' => 'OTP session expired. Please request a new OTP.'])
+                ->with('otp_sent', false)
+                ->with('otp_mobile', $mobile);
+        }
+
+        if ($sessionMobile !== $mobile) {
             return back()
                 ->withErrors(['otp' => 'Mobile number does not match the OTP request.'])
                 ->with('otp_sent', true)
                 ->with('otp_mobile', $sessionMobile);
         }
 
-        if (now()->timestamp > $expiresAt) {
+        if (now()->timestamp > (int) $expiresAt) {
+            $request->session()->forget($otpSessionKeys);
+
             return back()
                 ->withErrors(['otp' => 'OTP expired. Please request a new OTP.'])
                 ->with('otp_sent', false)
                 ->with('otp_mobile', $mobile);
         }
 
-        if (! hash_equals($sessionOtp, $validated['otp'])) {
+        if ($attempts >= 5) {
+            $request->session()->forget($otpSessionKeys);
+
             return back()
-                ->withErrors(['otp' => 'Invalid OTP. Please enter 123456.'])
+                ->withErrors(['otp' => 'Too many invalid OTP attempts. Please request a new OTP.'])
+                ->with('otp_sent', false)
+                ->with('otp_mobile', $mobile);
+        }
+
+        if (! Hash::check($validated['otp'], (string) $sessionHash)) {
+            $attempts++;
+            if ($attempts >= 5) {
+                $request->session()->forget($otpSessionKeys);
+
+                return back()
+                    ->withErrors(['otp' => 'Too many invalid OTP attempts. Please request a new OTP.'])
+                    ->with('otp_sent', false)
+                    ->with('otp_mobile', $mobile);
+            }
+
+            $request->session()->put('admin_otp_attempts', $attempts);
+
+            return back()
+                ->withErrors(['otp' => 'Invalid OTP. Please try again.'])
                 ->with('otp_sent', true)
                 ->with('otp_mobile', $mobile);
         }
 
-        $request->session()->forget(['admin_otp_mobile', 'admin_otp_code', 'admin_otp_expires']);
+        $request->session()->forget($otpSessionKeys);
 
         Auth::guard('admin')->login($admin, $request->boolean('remember'));
         $request->session()->regenerate();

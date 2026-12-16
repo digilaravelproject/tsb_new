@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Services\ShiprocketService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -70,7 +73,20 @@ class OrderController extends Controller
             'payment_status' => ['nullable', 'in:pending,paid,failed,refunded'],
         ]);
 
-        $order->update(array_filter($validated));
+        DB::transaction(function () use ($order, $validated) {
+            $lockedOrder = Order::with('items')->whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $previousStatus = $lockedOrder->order_status;
+            $newStatus = $validated['order_status'];
+
+            $lockedOrder->update(array_filter($validated));
+
+            if (
+                in_array($newStatus, ['cancelled', 'returned'], true)
+                && ! in_array($previousStatus, ['cancelled', 'returned'], true)
+            ) {
+                $this->restoreOrderStock($lockedOrder);
+            }
+        });
 
         return back()->with('success', 'Order status updated.');
     }
@@ -89,13 +105,24 @@ class OrderController extends Controller
 
     public function createShiprocket(Request $request, Order $order, ShiprocketService $shiprocket): RedirectResponse
     {
+        if (! empty($order->courier_order_id)) {
+            return back()->with('error', 'Shiprocket shipment has already been created for this order.');
+        }
+
+        $validated = $request->validate([
+            'length' => ['nullable', 'numeric', 'min:0.1'],
+            'width' => ['nullable', 'numeric', 'min:0.1'],
+            'height' => ['nullable', 'numeric', 'min:0.1'],
+            'weight' => ['nullable', 'numeric', 'min:0.1'],
+        ]);
+
         try {
             $shiprocket->createOrder(
                 $order,
-                (float) $request->input('length', 20),
-                (float) $request->input('width', 15),
-                (float) $request->input('height', 10),
-                (float) $request->input('weight', 0.5)
+                (float) ($validated['length'] ?? 20),
+                (float) ($validated['width'] ?? 15),
+                (float) ($validated['height'] ?? 10),
+                (float) ($validated['weight'] ?? 0.5)
             );
 
             return back()->with('success', 'Shiprocket shipment created!');
@@ -112,11 +139,47 @@ class OrderController extends Controller
 
         try {
             $shiprocket->cancelShipment($order->courier_order_id);
-            $order->update(['order_status' => 'cancelled']);
+
+            DB::transaction(function () use ($order) {
+                $lockedOrder = Order::with('items')->whereKey($order->id)->lockForUpdate()->firstOrFail();
+                $previousStatus = $lockedOrder->order_status;
+
+                $lockedOrder->update(['order_status' => 'cancelled']);
+
+                if (! in_array($previousStatus, ['cancelled', 'returned'], true)) {
+                    $this->restoreOrderStock($lockedOrder);
+                }
+            });
 
             return back()->with('success', 'Shiprocket shipment cancelled.');
         } catch (\Throwable $e) {
             return back()->with('error', 'Shiprocket error: ' . $e->getMessage());
+        }
+    }
+
+    public function invoice(Order $order): View
+    {
+        $order->load(['items.product', 'shippingMethod', 'paymentLogs']);
+
+        return view('invoices.order', [
+            'order' => $order,
+        ]);
+    }
+
+    protected function restoreOrderStock(Order $order): void
+    {
+        foreach ($order->items as $item) {
+            if ($item->product_variant_id) {
+                $variant = ProductVariant::whereKey($item->product_variant_id)->lockForUpdate()->first();
+                if ($variant && $variant->track_inventory) {
+                    $variant->increment('in_stock', $item->quantity);
+                }
+            } elseif ($item->product_id) {
+                $product = Product::whereKey($item->product_id)->lockForUpdate()->first();
+                if ($product && $product->track_inventory) {
+                    $product->increment('in_stock', $item->quantity);
+                }
+            }
         }
     }
 }

@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaymentLog;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\ShippingMethod;
 use App\Models\UserAddress;
@@ -13,12 +16,14 @@ use App\Services\GoKwikService;
 use App\Services\RazorpayService;
 use App\Services\ShiprocketService;
 use App\Services\SmsService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
@@ -144,7 +149,7 @@ class CheckoutController extends Controller
             'address' => ['required', 'string', 'max:500'],
             'city' => ['required', 'string', 'max:100'],
             'state' => ['required', 'string', 'max:100'],
-            'zip' => ['required', 'string', 'max:20'],
+            'zip' => ['required', 'string', 'regex:/^[1-9][0-9]{5}$/'],
             'country' => ['nullable', 'string', 'max:80'],
         ]);
 
@@ -228,7 +233,7 @@ class CheckoutController extends Controller
 
         $idempotencyKey = trim((string) $request->input('idempotency_key', ''));
         if ($idempotencyKey !== '') {
-            $existingOrder = Order::where('idempotency_key', $idempotencyKey)->first();
+            $existingOrder = $this->findScopedOrderByIdempotencyKey($idempotencyKey);
             if ($existingOrder) {
                 return $this->respondForExistingOrder($request, $existingOrder);
             }
@@ -254,7 +259,7 @@ class CheckoutController extends Controller
                 'address' => ['required', 'string', 'max:500'],
                 'city' => ['required', 'string', 'max:100'],
                 'state' => ['required', 'string', 'max:100'],
-                'zip' => ['required', 'string', 'max:20'],
+                'zip' => ['required', 'string', 'regex:/^[1-9][0-9]{5}$/'],
                 'country' => ['nullable', 'string', 'max:80'],
                 'idempotency_key' => ['nullable', 'string', 'max:100'],
             ]);
@@ -293,64 +298,123 @@ class CheckoutController extends Controller
         $shippingCharge = $shippingMethod ? $shippingMethod->calculateCharge($summary['subtotal']) : 0.0;
         $totalAmount = round($summary['total'] + $shippingCharge, 2);
 
-        $order = DB::transaction(function () use ($summary, $addr, $paymentMethod, $shippingMethod, $shippingCharge, $totalAmount, $idempotencyKey) {
-            $isCod = $paymentMethod === 'cod';
+        try {
+            $order = DB::transaction(function () use ($summary, $addr, $paymentMethod, $shippingMethod, $shippingCharge, $totalAmount, $idempotencyKey) {
+                $lockedItems = [];
 
-            $order = Order::create([
-                'order_number' => Order::generateOrderNumber(),
-                'idempotency_key' => $idempotencyKey !== '' ? $idempotencyKey : null,
-                'user_id' => auth()->id(),
-                'session_id' => session()->getId(),
-                'customer_name' => trim(($addr['firstname'] ?? 'Guest') . ' ' . ($addr['lastname'] ?? '')),
-                'customer_email' => $addr['email'] ?? auth()->user()?->email,
-                'customer_phone' => $addr['mobile'] ?? '',
-                'shipping_address' => $addr,
-                'shipping_method_id' => $shippingMethod?->id,
-                'subtotal' => $summary['subtotal'],
-                'discount_amount' => $summary['discount'],
-                'shipping_charge' => $shippingCharge,
-                'total_amount' => $totalAmount,
-                'coupon_code' => $summary['coupon_code'],
-                'payment_method' => $paymentMethod,
-                'payment_status' => 'pending',
-                'is_cod' => $isCod,
-                'order_status' => $isCod ? 'processing' : 'pending',
-            ]);
+                foreach ($summary['items'] as $cartItem) {
+                    $product = Product::whereKey($cartItem->product_id)->lockForUpdate()->first();
+                    if (! $product) {
+                        throw ValidationException::withMessages([
+                            'cart' => 'One or more products in your cart are no longer available.',
+                        ]);
+                    }
 
-            foreach ($summary['items'] as $cartItem) {
-                $unitPrice = $cartItem->unitPrice();
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'product_id' => $cartItem->product_id,
-                    'product_variant_id' => $cartItem->product_variant_id,
-                    'product_name' => $cartItem->product->name,
-                    'sku' => $cartItem->productVariant?->sku ?? $cartItem->product->sku,
-                    'variant_details' => $cartItem->productVariant ? ['name' => $cartItem->productVariant->name] : null,
-                    'quantity' => $cartItem->quantity,
-                    'unit_price' => $unitPrice,
-                    'total_price' => round($unitPrice * $cartItem->quantity, 2),
+                    $variant = $cartItem->product_variant_id
+                        ? ProductVariant::whereKey($cartItem->product_variant_id)->lockForUpdate()->first()
+                        : null;
+
+                    if ($cartItem->product_variant_id && ! $variant) {
+                        throw ValidationException::withMessages([
+                            'cart' => "Selected variant for {$product->name} is no longer available.",
+                        ]);
+                    }
+
+                    $tracksInventory = $variant ? (bool) $variant->track_inventory : (bool) $product->track_inventory;
+                    $availableStock = $variant ? (int) $variant->in_stock : (int) $product->in_stock;
+
+                    if ($tracksInventory && $availableStock < $cartItem->quantity) {
+                        throw ValidationException::withMessages([
+                            'stock' => "Insufficient stock for {$product->name}. Only {$availableStock} unit(s) left.",
+                        ]);
+                    }
+
+                    $lockedItems[] = [
+                        'cartItem' => $cartItem,
+                        'product' => $product,
+                        'variant' => $variant,
+                    ];
+                }
+
+                $isCod = $paymentMethod === 'cod';
+
+                $order = Order::create([
+                    'order_number' => Order::generateOrderNumber(),
+                    'idempotency_key' => $idempotencyKey !== '' ? $idempotencyKey : null,
+                    'user_id' => auth()->id(),
+                    'session_id' => session()->getId(),
+                    'customer_name' => trim(($addr['firstname'] ?? 'Guest') . ' ' . ($addr['lastname'] ?? '')),
+                    'customer_email' => $addr['email'] ?? auth()->user()?->email,
+                    'customer_phone' => $addr['mobile'] ?? '',
+                    'shipping_address' => $addr,
+                    'shipping_method_id' => $shippingMethod?->id,
+                    'subtotal' => $summary['subtotal'],
+                    'discount_amount' => $summary['discount'],
+                    'shipping_charge' => $shippingCharge,
+                    'total_amount' => $totalAmount,
+                    'coupon_code' => $summary['coupon_code'],
+                    'payment_method' => $paymentMethod,
+                    'payment_status' => 'pending',
+                    'is_cod' => $isCod,
+                    'order_status' => $isCod ? 'processing' : 'pending',
                 ]);
 
-                if ($cartItem->productVariant && $cartItem->productVariant->track_inventory) {
-                    $cartItem->productVariant->decrement('in_stock', min($cartItem->quantity, $cartItem->productVariant->in_stock));
-                } elseif ($cartItem->product->track_inventory) {
-                    $cartItem->product->decrement('in_stock', min($cartItem->quantity, $cartItem->product->in_stock));
+                foreach ($lockedItems as $entry) {
+                    $cartItem = $entry['cartItem'];
+                    $product = $entry['product'];
+                    $variant = $entry['variant'];
+                    $unitPrice = $cartItem->unitPrice();
+
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $cartItem->product_id,
+                        'product_variant_id' => $cartItem->product_variant_id,
+                        'product_name' => $product->name,
+                        'sku' => $variant?->sku ?? $product->sku,
+                        'variant_details' => $variant ? ['name' => $variant->name] : null,
+                        'quantity' => $cartItem->quantity,
+                        'unit_price' => $unitPrice,
+                        'total_price' => round($unitPrice * $cartItem->quantity, 2),
+                    ]);
+
+                    if ($variant && $variant->track_inventory) {
+                        $variant->decrement('in_stock', $cartItem->quantity);
+                    } elseif (! $variant && $product->track_inventory) {
+                        $product->decrement('in_stock', $cartItem->quantity);
+                    }
+                }
+
+                if (! empty($summary['coupon_code'])) {
+                    Coupon::where('code', $summary['coupon_code'])->increment('used_count');
+                }
+
+                if ($isCod) {
+                    PaymentLog::create([
+                        'order_id' => $order->id,
+                        'gateway' => 'cod',
+                        'gateway_order_id' => $order->order_number,
+                        'amount' => $order->total_amount,
+                        'currency' => 'INR',
+                        'status' => 'pending',
+                    ]);
+                }
+
+                return $order;
+            });
+        } catch (ValidationException $e) {
+            $message = collect($e->errors())->flatten()->first() ?? 'Insufficient stock.';
+
+            return $this->paymentErrorResponse($request, $message);
+        } catch (QueryException $e) {
+            if ($idempotencyKey !== '' && $this->isUniqueConstraintViolation($e)) {
+                $existingOrder = $this->findScopedOrderByIdempotencyKey($idempotencyKey);
+                if ($existingOrder) {
+                    return $this->respondForExistingOrder($request, $existingOrder);
                 }
             }
 
-            if ($isCod) {
-                PaymentLog::create([
-                    'order_id' => $order->id,
-                    'gateway' => 'cod',
-                    'gateway_order_id' => $order->order_number,
-                    'amount' => $order->total_amount,
-                    'currency' => 'INR',
-                    'status' => 'pending',
-                ]);
-            }
-
-            return $order;
-        });
+            throw $e;
+        }
 
         if (auth()->check()) {
             $user = auth()->user();
@@ -442,8 +506,6 @@ class CheckoutController extends Controller
             'razorpay_signature' => ['required', 'string'],
         ]);
 
-        $order = Order::where('order_number', $validated['order_number'])->firstOrFail();
-
         $valid = $this->razorpayService->verifySignature(
             $validated['razorpay_order_id'],
             $validated['razorpay_payment_id'],
@@ -458,29 +520,63 @@ class CheckoutController extends Controller
             return redirect()->route('checkout.index')->with('error', 'Payment signature verification failed.');
         }
 
-        if ($order->payment_status !== 'paid') {
-            $order->update([
-                'payment_status' => 'paid',
-                'order_status' => 'processing',
-            ]);
+        $result = DB::transaction(function () use ($validated) {
+            $order = Order::where('order_number', $validated['order_number'])
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $belongsToOrder = PaymentLog::where('order_id', $order->id)
+                ->where('gateway', 'razorpay')
+                ->where('gateway_order_id', $validated['razorpay_order_id'])
+                ->exists();
+
+            if (! $belongsToOrder) {
+                return ['mismatch' => true, 'order' => $order, 'shouldPushShiprocket' => false];
+            }
+
+            $shouldPushShiprocket = empty($order->courier_order_id);
+
+            if ($order->payment_status !== 'paid') {
+                $order->update([
+                    'payment_status' => 'paid',
+                    'order_status' => $order->order_status === 'pending' ? 'processing' : $order->order_status,
+                ]);
+            }
+
+            PaymentLog::updateOrCreate(
+                [
+                    'gateway' => 'razorpay',
+                    'gateway_order_id' => $validated['razorpay_order_id'],
+                ],
+                [
+                    'order_id' => $order->id,
+                    'gateway_payment_id' => $validated['razorpay_payment_id'],
+                    'amount' => $order->total_amount,
+                    'currency' => 'INR',
+                    'status' => 'paid',
+                    'payload' => $validated,
+                ]
+            );
+
+            return [
+                'mismatch' => false,
+                'order' => $order->fresh(),
+                'shouldPushShiprocket' => $shouldPushShiprocket,
+            ];
+        });
+
+        if ($result['mismatch']) {
+            if ($request->expectsJson()) {
+                return response()->json(['status' => false, 'message' => 'Razorpay order ID does not match this order.'], 403);
+            }
+
+            return redirect()->route('checkout.index')->with('error', 'Razorpay order ID does not match this order.');
         }
 
-        PaymentLog::updateOrCreate(
-            [
-                'gateway' => 'razorpay',
-                'gateway_order_id' => $validated['razorpay_order_id'],
-            ],
-            [
-                'order_id' => $order->id,
-                'gateway_payment_id' => $validated['razorpay_payment_id'],
-                'amount' => $order->total_amount,
-                'currency' => 'INR',
-                'status' => 'paid',
-                'payload' => $validated,
-            ]
-        );
-
-        $this->autoPushToShiprocket($order);
+        $order = $result['order'];
+        if ($result['shouldPushShiprocket'] && empty($order->courier_order_id)) {
+            $this->autoPushToShiprocket($order);
+        }
 
         $this->cartService->clear();
         session()->forget(['checkout_shipping_address', 'checkout_shipping_method_id']);
@@ -582,9 +678,54 @@ class CheckoutController extends Controller
             ->where('order_number', $orderNumber)
             ->firstOrFail();
 
+        $this->authorizeOrderAccess($order);
+
         $pageTitle = 'Order Confirmed — ' . $order->order_number;
 
         return view('templates.basic.checkout_steps.confirmation', compact('pageTitle', 'order'));
+    }
+
+    public function invoice(string $orderNumber): View
+    {
+        $order = Order::with(['items.product', 'shippingMethod', 'paymentLogs'])
+            ->where('order_number', $orderNumber)
+            ->firstOrFail();
+
+        $this->authorizeOrderAccess($order);
+
+        return view('invoices.order', compact('order'));
+    }
+
+    protected function authorizeOrderAccess(Order $order): void
+    {
+        $isOwner = (auth()->check() && (int) $order->user_id === (int) auth()->id())
+            || ($order->session_id !== null && $order->session_id === session()->getId());
+
+        if (! $isOwner) {
+            abort(403, 'You are not authorized to access this order.');
+        }
+    }
+
+    protected function findScopedOrderByIdempotencyKey(string $idempotencyKey): ?Order
+    {
+        return Order::where('idempotency_key', $idempotencyKey)
+            ->where(function ($query) {
+                if (auth()->check()) {
+                    $query->where('user_id', auth()->id());
+                } else {
+                    $query->where('session_id', session()->getId());
+                }
+            })
+            ->first();
+    }
+
+    protected function isUniqueConstraintViolation(QueryException $e): bool
+    {
+        $sqlState = $e->errorInfo[0] ?? $e->getCode();
+        $driverCode = $e->errorInfo[1] ?? null;
+
+        return in_array((string) $sqlState, ['23000', '23505'], true)
+            || in_array((int) $driverCode, [1062, 19], true);
     }
 
     public function gokwikSession(Request $request): JsonResponse

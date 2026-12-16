@@ -26,6 +26,7 @@ class BannerController extends Controller
             'subtitle' => ['nullable', 'string', 'max:500'],
             'button_text' => ['nullable', 'string', 'max:60'],
             'link' => ['nullable', 'string', 'max:255'],
+            'desktop_image' => $request->hasFile('desktop_image') ? ['nullable', 'image', 'max:5120'] : ['nullable', 'string', 'max:255'],
             'desktop_image_file' => ['nullable', 'image', 'max:5120'],
             'mobile_image_file' => ['nullable', 'image', 'max:5120'],
             'width' => ['nullable', 'string', 'max:32'],

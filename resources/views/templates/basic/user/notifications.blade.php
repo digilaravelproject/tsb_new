@@ -1,29 +1,37 @@
 @extends('Template::layouts.user')
 @section('panel')
     @if ($notifications->count())
-        <div class="notification-card">
-            <div class="notification-header">
-                <h6 class="mb-3">{{ __($pageTitle) }}</h6>
+        <div class="tsb-card">
+            <div class="tsb-card-header">
+                <h2 class="tsb-card-title tsb-serif">@lang('Recent Notifications')</h2>
+                <span class="tsb-badge tsb-badge--gold">
+                    {{ $notifications->total() }} @lang('Total')
+                </span>
             </div>
-            <div class="notifications-body">
-                <ul class="list-group list-group-flush">
+            <div class="tsb-card-body p-0">
+                <ul class="tsb-notification-list list-unstyled m-0">
                     @foreach ($notifications as $notification)
-                        <li class="notification-item d-flex gap-1 justify-content-between align-items-center @if ($notification->is_read) notification-read @else bg--light @endif">
-                            <a href="{{ route('user.notification.read', encrypt($notification->id)) }}" class="link-wrapper"></a>
-                            <div class="notification-item__left d-flex">
-                                <div class="notification-item__icon">
-                                    <i class="far fa-bell"></i>
+                        <li class="tsb-notification-item {{ $notification->is_read ? 'is-read' : 'is-unread' }}">
+                            <a href="{{ route('user.notification.read', encrypt($notification->id)) }}" class="tsb-notification-link" aria-label="{{ __($notification->title) }}"></a>
+                            <div class="tsb-notification-left">
+                                <div class="tsb-notification-icon">
+                                    <i class="las la-bell"></i>
                                 </div>
-                                <div class="notification-item__content">
-                                    <p class="notification-title mb-0">
+                                <div class="tsb-notification-content">
+                                    <p class="tsb-notification-title mb-1">
                                         {{ $notifications->firstItem() + $loop->index }}.
                                         {{ __($notification->title) }}
                                     </p>
-                                    <small class="d-block">{{ showDateTime($notification->created_at, 'd M,Y H:iA') }}</small>
+                                    <small class="tsb-notification-time">
+                                        <i class="las la-clock me-1"></i>{{ showDateTime($notification->created_at, 'd M, Y h:i A') }}
+                                    </small>
                                 </div>
                             </div>
-                            <div class="notification-item__right">
-                                <span class="notification-link"><i class="las la-angle-right"></i></span>
+                            <div class="tsb-notification-right">
+                                @if (!$notification->is_read)
+                                    <span class="tsb-badge tsb-badge--gold">@lang('New')</span>
+                                @endif
+                                <span class="tsb-notification-arrow"><i class="las la-angle-right"></i></span>
                             </div>
                         </li>
                     @endforeach
@@ -31,14 +39,16 @@
             </div>
         </div>
         @if ($notifications->hasPages())
-            <div class="mt-4">
+            <div class="mt-4 d-flex justify-content-center">
                 {{ paginateLinks($notifications) }}
             </div>
         @endif
     @else
-        <div class="card custom--card">
-            <div class="card-body">
-                <x-dynamic-component :component="frontendComponent('empty-message')" :message="$emptyMessage" :isTable="true" />
+        <div class="tsb-card">
+            <div class="tsb-card-body text-center py-5">
+                <i class="las la-bell-slash d-block mb-2" style="font-size: 2.5rem; color: #8E6210;"></i>
+                <h3 class="tsb-serif mb-1" style="color: #590018; font-size: 1.55rem;">@lang('No Notifications Yet')</h3>
+                <p class="text-muted small mb-0">{{ __($emptyMessage ?? 'You have no notifications at the moment.') }}</p>
             </div>
         </div>
     @endif
@@ -46,70 +56,114 @@
 
 @push('style')
     <style>
-        .empty-message img {
-            width: auto;
-        }
-
-        .notification-item {
-            position: relative;
-            padding: 15px;
-            border-radius: 8px;
-            border: 1px solid hsl(var(--border));
-            margin-bottom: 10px;
-        }
-
-        .link-wrapper {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            left: 0px;
-            top: 0px
-        }
-
-        .notification-item:last-child {
-            margin-block: 0px;
-        }
-
-        .notification-item__icon {
+        .tsb-notification-list {
             display: flex;
-            width: 40px;
-            height: 40px;
+            flex-direction: column;
+        }
+
+        .tsb-notification-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1.15rem 1.5rem;
+            border-bottom: 1px solid #EAD8D4;
+            transition: background-color 0.2s ease;
+        }
+
+        .tsb-notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .tsb-notification-item.is-unread {
+            background-color: #FFF5F3;
+        }
+
+        .tsb-notification-item.is-read {
+            background-color: #FFFFFF;
+        }
+
+        .tsb-notification-item:hover {
+            background-color: #FDF7F5;
+        }
+
+        .tsb-notification-link {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        .tsb-notification-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.95rem;
+            min-width: 0;
+        }
+
+        .tsb-notification-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: 1px solid #EAD8D4;
+            background-color: #FFFFFF;
+            color: #78051F;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid hsl(var(--border) / 0.5);
-            border-radius: 8px;
+            font-size: 1.2rem;
             flex-shrink: 0;
-            background-color: hsl(var(--white))
         }
 
-        .notification-link {
-            width: 20px;
-            height: 20px;
-            color: hsl(var(--body-color));
-            font-size: 1.125rem;
+        .tsb-notification-item.is-unread .tsb-notification-icon {
+            background-color: #78051F;
+            border-color: #78051F;
+            color: #FFFFFF;
         }
 
-        .notification-title {
-            color: hsl(var(--body-color) / 0.9);
-            font-weight: 600;
+        .tsb-notification-title {
+            color: #23181C;
+            font-weight: 500;
+            font-size: 0.95rem;
+            line-height: 1.45;
+            display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
-            display: -webkit-box;
         }
 
-        .notification-item__left {
-            gap: 15px;
+        .tsb-notification-item.is-unread .tsb-notification-title {
+            color: #590018;
+            font-weight: 600;
         }
 
+        .tsb-notification-time {
+            display: inline-flex;
+            align-items: center;
+            color: #6B535A;
+            font-size: 0.8rem;
+        }
+
+        .tsb-notification-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-shrink: 0;
+        }
+
+        .tsb-notification-arrow {
+            color: #78051F;
+            font-size: 1.05rem;
+        }
 
         @media (max-width: 575px) {
-            .notification-title {
-                font-size: 0.875rem;
+            .tsb-notification-item {
+                padding: 1rem 1.1rem;
+                gap: 0.75rem;
             }
 
-            .notification-item__left {
-                gap: 12px !important;
+            .tsb-notification-title {
+                font-size: 0.88rem;
             }
         }
     </style>

@@ -176,28 +176,26 @@ class ProductController extends Controller
 
         $createdCount = 0;
         $baseSku = strtoupper(Str::slug($product->sku ?: $product->name));
+        $existingVariants = $product->productVariants()->get()->keyBy('sku');
+        $existingAttributeSets = $existingVariants->map(function (ProductVariant $v) {
+            return collect($v->attribute_value_ids ?? [])->map(fn ($id) => (int) $id)->sort()->values()->all();
+        })->values()->all();
 
         foreach ($combinations as $combo) {
             $ids = collect($combo)->pluck('id')->sort()->values()->all();
-            $exists = $product->productVariants()
-                ->get()
-                ->first(function (ProductVariant $v) use ($ids) {
-                    $existingIds = collect($v->attribute_value_ids ?? [])->map(fn ($id) => (int) $id)->sort()->values()->all();
+            $skuSuffix = collect($combo)->map(fn (AttributeValue $v) => strtoupper(Str::slug($v->name)))->implode('-');
+            $sku = "{$baseSku}-{$skuSuffix}";
 
-                    return $existingIds === $ids;
-                });
-
-            if ($exists) {
+            if ($existingVariants->has($sku) || in_array($ids, $existingAttributeSets, true)) {
                 continue;
             }
 
             $name = collect($combo)->pluck('name')->implode(' / ');
-            $skuSuffix = collect($combo)->map(fn (AttributeValue $v) => strtoupper(Str::slug($v->name)))->implode('-');
 
             ProductVariant::create([
                 'product_id' => $product->id,
                 'name' => $name,
-                'sku' => "{$baseSku}-{$skuSuffix}",
+                'sku' => $sku,
                 'attribute_value_ids' => $ids,
                 'regular_price' => $product->regular_price,
                 'sale_price' => $product->sale_price,
@@ -402,17 +400,17 @@ class ProductController extends Controller
             if ($type === 'brands') {
                 fputcsv($out, ['id', 'name', 'slug']);
                 foreach (Brand::orderBy('name')->get() as $b) {
-                    fputcsv($out, [$b->id, $b->name, $b->slug]);
+                    fputcsv($out, array_map([$this, 'sanitizeCsvCell'], [$b->id, $b->name, $b->slug]));
                 }
             } elseif ($type === 'categories') {
                 fputcsv($out, ['id', 'name', 'slug', 'parent_id']);
                 foreach (Category::orderBy('name')->get() as $c) {
-                    fputcsv($out, [$c->id, $c->name, $c->slug, $c->parent_id]);
+                    fputcsv($out, array_map([$this, 'sanitizeCsvCell'], [$c->id, $c->name, $c->slug, $c->parent_id]));
                 }
             } else {
                 fputcsv($out, ['attribute_id', 'attribute_name', 'value_id', 'value_name', 'hex_or_value']);
                 foreach (AttributeValue::with('attribute')->orderBy('attribute_id')->get() as $v) {
-                    fputcsv($out, [$v->attribute_id, $v->attribute?->name, $v->id, $v->name, $v->value]);
+                    fputcsv($out, array_map([$this, 'sanitizeCsvCell'], [$v->attribute_id, $v->attribute?->name, $v->id, $v->name, $v->value]));
                 }
             }
             fclose($out);
@@ -546,7 +544,7 @@ class ProductController extends Controller
             foreach ($products as $p) {
                 $row = [];
                 foreach ($selected as $col) {
-                    $row[] = match ($col) {
+                    $cell = match ($col) {
                         'brand_name' => $p->brand?->name,
                         'categories' => $p->categories->pluck('name')->implode(', '),
                         'total_sold' => (int) ($p->total_sold_qty ?? 0),
@@ -554,6 +552,7 @@ class ProductController extends Controller
                         'is_published', 'is_featured', 'is_lgbtq', 'show_in_products_page', 'track_inventory' => $p->{$col} ? '1' : '0',
                         default => $p->{$col},
                     };
+                    $row[] = $this->sanitizeCsvCell($cell);
                 }
                 fputcsv($out, $row);
             }
@@ -666,6 +665,8 @@ class ProductController extends Controller
             'main_image' => ['nullable', 'string', 'max:255'],
             'main_image_file' => ['nullable', 'image', 'max:5120'],
             'gallery_files.*' => ['nullable', 'image', 'max:5120'],
+            'variants.*.image_file' => ['nullable', 'image', 'max:5120'],
+            'variants.*.gallery_files.*' => ['nullable', 'image', 'max:5120'],
         ], [
             'name.required' => 'Please enter a Product Name in the General tab.',
             'regular_price.required' => 'Please enter a Regular Price in the Inventory tab.',
@@ -677,6 +678,10 @@ class ProductController extends Controller
             'main_image_file.max' => 'Main Image must not exceed 5 MB.',
             'gallery_files.*.image' => 'Each gallery file must be a valid image (JPG, PNG, or WEBP).',
             'gallery_files.*.max' => 'Each gallery image must not exceed 5 MB.',
+            'variants.*.image_file.image' => 'Each variant image must be a valid image file (JPG, PNG, or WEBP).',
+            'variants.*.image_file.max' => 'Each variant image must not exceed 5 MB.',
+            'variants.*.gallery_files.*.image' => 'Each variant gallery file must be a valid image (JPG, PNG, or WEBP).',
+            'variants.*.gallery_files.*.max' => 'Each variant gallery image must not exceed 5 MB.',
         ]);
 
         $rawKeywords = $request->input('meta_keywords');
@@ -789,5 +794,14 @@ class ProductController extends Controller
             $totalStock = (int) $product->productVariants()->where('is_published', true)->sum('in_stock');
             $product->update(['in_stock' => $totalStock]);
         }
+    }
+
+    private function sanitizeCsvCell(mixed $value): mixed
+    {
+        if (is_string($value) && $value !== '' && in_array($value[0], ['=', '+', '-', '@'], true)) {
+            return "'" . $value;
+        }
+
+        return $value;
     }
 }

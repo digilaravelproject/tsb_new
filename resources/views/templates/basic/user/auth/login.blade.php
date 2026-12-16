@@ -51,7 +51,7 @@
 
         @if (app(\App\Services\GoKwikService::class)->isKwikPassEnabled())
             <div id="kwikpass-sso-container" class="mb-3">
-                <button type="button" onclick="window.tsbOpenKwikPassLogin()" class="btn btn--base w-100 rounded-1 mb-2">
+                <button type="button" onclick="window.tsbOpenKwikPassLogin()" class="btn tsb-split-btn w-100 mb-2">
                     <i class="las la-bolt"></i> @lang('Instant Login with KwikPass OTP')
                 </button>
             </div>

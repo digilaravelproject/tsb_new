@@ -104,6 +104,24 @@
             outline: none;
         }
 
+        .tsb-input.is-invalid {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12);
+            background: #fff8f8;
+        }
+
+        .tsb-field-error {
+            display: none;
+            color: #b91c1c;
+            font-size: 0.78rem;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        .tsb-input.is-invalid + .tsb-field-error {
+            display: block;
+        }
+
         .tsb-option-card {
             position: relative;
             display: flex;
@@ -433,12 +451,14 @@
                                     <label for="checkoutName" class="tsb-label">@lang('Full Name') <span class="text-danger">*</span></label>
                                     <input type="text" id="checkoutName" name="name" class="form-control tsb-input"
                                            value="{{ old('name', $prefill['name']) }}" placeholder="@lang('e.g. Ananya Sharma')" required>
+                                    <div class="tsb-field-error"></div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <label for="checkoutMobile" class="tsb-label">@lang('Mobile Number') <span class="text-danger">*</span></label>
                                     <input type="tel" id="checkoutMobile" name="mobile" class="form-control tsb-input"
                                            value="{{ old('mobile', $prefill['mobile']) }}" placeholder="@lang('10-digit mobile number')" required>
+                                    <div class="tsb-field-error"></div>
                                 </div>
 
                                 <div class="col-12">
@@ -451,24 +471,28 @@
                                     <label for="checkoutAddress" class="tsb-label">@lang('Full Address (House / Street / Landmark)') <span class="text-danger">*</span></label>
                                     <textarea id="checkoutAddress" name="address" rows="2" class="form-control tsb-input"
                                               placeholder="@lang('Flat / House No., Building, Street, Area')" required>{{ old('address', $prefill['address']) }}</textarea>
+                                    <div class="tsb-field-error"></div>
                                 </div>
 
                                 <div class="col-md-4">
                                     <label for="checkoutCity" class="tsb-label">@lang('City') <span class="text-danger">*</span></label>
                                     <input type="text" id="checkoutCity" name="city" class="form-control tsb-input"
                                            value="{{ old('city', $prefill['city']) }}" placeholder="@lang('City')" required>
+                                    <div class="tsb-field-error"></div>
                                 </div>
 
                                 <div class="col-md-4">
                                     <label for="checkoutState" class="tsb-label">@lang('State') <span class="text-danger">*</span></label>
                                     <input type="text" id="checkoutState" name="state" class="form-control tsb-input"
                                            value="{{ old('state', $prefill['state']) }}" placeholder="@lang('State')" required>
+                                    <div class="tsb-field-error"></div>
                                 </div>
 
                                 <div class="col-md-4">
                                     <label for="checkoutZip" class="tsb-label">@lang('Pincode') <span class="text-danger">*</span></label>
                                     <input type="text" id="checkoutZip" name="zip" class="form-control tsb-input"
                                            value="{{ old('zip', $prefill['zip']) }}" placeholder="@lang('6-digit Pincode')" required>
+                                    <div class="tsb-field-error"></div>
                                 </div>
                             </div>
 
@@ -750,6 +774,32 @@
                 zip: document.getElementById('checkoutZip'),
             };
 
+            function setFieldError(el, message) {
+                if (!el) return;
+                el.classList.add('is-invalid');
+                const errEl = el.nextElementSibling;
+                if (errEl && errEl.classList.contains('tsb-field-error')) {
+                    errEl.textContent = message;
+                }
+            }
+
+            function clearFieldError(el) {
+                if (!el) return;
+                el.classList.remove('is-invalid');
+                const errEl = el.nextElementSibling;
+                if (errEl && errEl.classList.contains('tsb-field-error')) {
+                    errEl.textContent = '';
+                }
+            }
+
+            function clearAllFieldErrors() {
+                Object.values(shippingInputs).forEach((el) => clearFieldError(el));
+            }
+
+            Object.values(shippingInputs).forEach((el) => {
+                el?.addEventListener('input', () => clearFieldError(el));
+            });
+
             savedAddrCards.forEach((card) => {
                 card.addEventListener('click', () => {
                     document.querySelectorAll('.tsb-saved-addr-card').forEach(c => c.classList.remove('is-selected'));
@@ -762,6 +812,7 @@
                     if (shippingInputs.city) shippingInputs.city.value = card.dataset.city || '';
                     if (shippingInputs.state) shippingInputs.state.value = card.dataset.state || '';
                     if (shippingInputs.zip) shippingInputs.zip.value = card.dataset.zip || '';
+                    clearAllFieldErrors();
                 });
             });
 
@@ -772,6 +823,7 @@
                 Object.values(shippingInputs).forEach((el) => {
                     if (el) el.value = '';
                 });
+                clearAllFieldErrors();
                 shippingInputs.name?.focus();
             });
 
@@ -815,7 +867,9 @@
                     return;
                 }
 
+                const originalBtnText = applyCouponBtn.textContent;
                 applyCouponBtn.disabled = true;
+                applyCouponBtn.textContent = 'Applying...';
                 try {
                     const res = await fetch(@json(route('cart.coupon.apply')), {
                         method: 'POST',
@@ -842,6 +896,7 @@
                     showCouponMsg('Unable to apply coupon right now.', false);
                 } finally {
                     applyCouponBtn.disabled = false;
+                    applyCouponBtn.textContent = originalBtnText;
                 }
             });
 
@@ -875,12 +930,52 @@
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 clearError();
+                clearAllFieldErrors();
 
                 const formData = new FormData(form);
                 const payload = Object.fromEntries(formData.entries());
 
-                if (!payload.name || !payload.mobile || !payload.address || !payload.city || !payload.state || !payload.zip) {
-                    showError('Please fill in all required contact and delivery fields.');
+                let firstInvalidEl = null;
+                const markInvalid = (el, msg) => {
+                    setFieldError(el, msg);
+                    if (!firstInvalidEl) firstInvalidEl = el;
+                };
+
+                if (!(payload.name || '').trim()) {
+                    markInvalid(shippingInputs.name, 'Full name is required.');
+                }
+
+                const rawMobile = (payload.mobile || '').trim();
+                const cleanMobile = rawMobile.replace(/^(\+91[\s-]?|0)/, '').replace(/[\s-]/g, '');
+                if (!rawMobile) {
+                    markInvalid(shippingInputs.mobile, 'Mobile number is required.');
+                } else if (!/^\d{10}$/.test(cleanMobile)) {
+                    markInvalid(shippingInputs.mobile, 'Please enter a valid 10-digit mobile number.');
+                }
+
+                if (!(payload.address || '').trim()) {
+                    markInvalid(shippingInputs.address, 'Full address is required.');
+                }
+
+                if (!(payload.city || '').trim()) {
+                    markInvalid(shippingInputs.city, 'City is required.');
+                }
+
+                if (!(payload.state || '').trim()) {
+                    markInvalid(shippingInputs.state, 'State is required.');
+                }
+
+                const cleanZip = (payload.zip || '').trim();
+                if (!cleanZip) {
+                    markInvalid(shippingInputs.zip, 'Pincode is required.');
+                } else if (!/^[1-9]\d{5}$/.test(cleanZip)) {
+                    markInvalid(shippingInputs.zip, 'Please enter a valid 6-digit Indian pincode.');
+                }
+
+                if (firstInvalidEl) {
+                    showError('Please correct the highlighted contact and delivery fields.');
+                    firstInvalidEl.focus();
+                    firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     return;
                 }
 

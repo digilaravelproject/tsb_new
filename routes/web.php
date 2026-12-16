@@ -82,6 +82,7 @@ Route::controller(CheckoutController::class)->group(function () {
     Route::post('/checkout/place-order', 'placeOrder')->name('checkout.place');
     Route::post('/checkout/razorpay/verify', 'razorpayVerify')->name('checkout.razorpay.verify');
     Route::get('/order-confirmation/{orderNumber}', 'confirmation')->name('checkout.confirmation');
+    Route::get('/order-invoice/{orderNumber}', 'invoice')->name('checkout.invoice');
     Route::post('/gokwik/session', 'gokwikSession')->name('gokwik.session');
 });
 
@@ -105,16 +106,18 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'showLogin')->name('login');
     Route::get('/account', fn () => redirect()->route('user.home'))->name('account.redirect');
     Route::get('/user/login', 'showLogin')->name('user.login');
-    Route::post('/user/login', 'login')->name('user.login.submit');
-    Route::post('/user/send-otp', 'sendOtp')->name('user.sendOtp');
+    Route::post('/user/login', 'login')->middleware('throttle:10,1')->name('user.login.submit');
+    Route::post('/user/send-otp', 'sendOtp')->middleware('throttle:6,1')->name('user.sendOtp');
     Route::get('/user/otp', 'showOtpForm')->name('user.otp.form');
-    Route::post('/user/verify-otp', 'verifyOtp')->name('user.verifyOtp');
+    Route::post('/user/verify-otp', 'verifyOtp')->middleware('throttle:10,1')->name('user.verifyOtp');
     Route::get('/user/register', 'showRegister')->name('user.register');
-    Route::post('/user/register', 'register')->name('user.register.submit');
-    Route::post('/user/check-user', 'checkUser')->name('user.checkUser');
+    Route::post('/user/register', 'register')->middleware('throttle:6,1')->name('user.register.submit');
+    Route::post('/user/check-user', 'checkUser')->middleware('throttle:10,1')->name('user.checkUser');
     Route::get('/user/social-login/{provider?}', 'socialLogin')->name('user.social.login');
     Route::get('/user/password/reset', 'passwordRequest')->name('user.password.request');
-    Route::post('/user/password/email', 'sendResetEmail')->name('user.password.email');
+    Route::post('/user/password/email', 'sendResetEmail')->middleware('throttle:6,1')->name('user.password.email');
+    Route::get('/user/password/reset/{token}', 'showResetForm')->name('user.password.reset');
+    Route::post('/user/password/reset', 'resetPassword')->middleware('throttle:6,1')->name('user.password.update');
 
     Route::middleware('auth')->prefix('user')->name('user.')->group(function () {
         Route::post('/logout', 'logout')->name('logout');

@@ -195,15 +195,19 @@
             color: #590018 !important;
         }
 
-        /* Right Sticky Order Summary Card */
+        /* Right Order Summary Card */
         #tsbCartPage .tsb-cart-summary-card {
             background: #FFFFFF !important;
             border: 1px solid #EAD8D4 !important;
             border-radius: 16px !important;
             padding: 24px !important;
-            position: sticky !important;
-            top: 96px !important;
             box-shadow: 0 10px 30px rgba(89, 0, 24, 0.05) !important;
+        }
+        @media (min-width: 992px) {
+            #tsbCartPage .tsb-cart-summary-card {
+                position: sticky !important;
+                top: 96px !important;
+            }
         }
         #tsbCartPage .tsb-summary-title {
             font-family: 'Cormorant', Georgia, serif !important;
@@ -306,6 +310,29 @@
             box-shadow: 0 12px 28px rgba(120, 5, 31, 0.36) !important;
             color: #FFFFFF !important;
         }
+        #tsbCartPage .tsb-gokwik-btn {
+            display: flex !important;
+            width: 100% !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            background: linear-gradient(135deg, #4A1525 0%, #722138 100%) !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(114, 33, 56, 0.35) !important;
+            border-radius: 999px !important;
+            padding: 13px 24px !important;
+            font-size: 0.92rem !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.02em !important;
+            cursor: pointer !important;
+            box-shadow: 0 6px 18px rgba(74, 21, 37, 0.2) !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+        }
+        #tsbCartPage .tsb-gokwik-btn:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 10px 24px rgba(74, 21, 37, 0.28) !important;
+            color: #FFFFFF !important;
+        }
         #tsbCartPage .tsb-cart-trust-list {
             margin-top: 18px !important;
             padding: 14px 16px !important;
@@ -378,9 +405,8 @@
                             </a>
 
                             @if ($gkCartPageService->showInCartPage())
-                                <button type="button" onclick="window.tsbLaunchGoKwikCheckout(this)"
-                                        class="btn h-45 fw-semibold text-white w-100"
-                                        style="background: linear-gradient(135deg, #4A1525, #722138); border-radius: 999px;">
+                                <button type="button" onclick="window.tsbLaunchGoKwikCheckout(this)" class="tsb-gokwik-btn">
+                                    <i class="las la-bolt"></i>
                                     <span>@lang('Express Checkout via GoKwik')</span>
                                 </button>
                             @endif

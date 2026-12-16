@@ -47,13 +47,13 @@
 
                 <div class="cart-item-action">
                     @if (gs('product_wishlist'))
-                    <button @class([
+                    <button type="button" @class([
                         'addToWishlist text-muted ',
                         'active' => checkWishList($cartItem?->product->id),
-                    ]) data-id="{{ $cartItem?->product->id }}"><i class="lar la-heart"></i></button>
+                    ]) data-id="{{ $cartItem?->product->id }}" aria-label="@lang('Add to Wishlist')"><i class="{{ checkWishList($cartItem?->product->id) ? 'las' : 'lar' }} la-heart"></i></button>
                     @endif
 
-                    <button class="removeCart text-muted" data-id="{{ $cartItem->id }}" data-pid="{{ $cartItem->product->id }}" href="javascript:void(0)"><i class="las la-trash"></i></button>
+                    <button type="button" class="removeCart text-muted" data-id="{{ $cartItem->id }}" data-pid="{{ $cartItem->product->id }}" aria-label="@lang('Remove from cart')"><i class="las la-trash"></i></button>
                 </div>
             </div>
 

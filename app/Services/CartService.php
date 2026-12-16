@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class CartService
@@ -77,7 +78,7 @@ class CartService
             $bogoDiscount = (float) array_sum(array_slice($unitPrices, 0, $freeCount));
         }
 
-        $totalDiscount = $discount + $bogoDiscount;
+        $totalDiscount = min($subtotal, $discount + $bogoDiscount);
 
         return [
             'items' => $items,
@@ -140,9 +141,63 @@ class CartService
         ]);
     }
 
-    public function updateQuantity(int $cartId, int $qty): Cart
+    public function mergeGuestCart(string $guestSessionId, int $userId): void
     {
-        $cart = $this->scopeQuery()->findOrFail($cartId);
+        if ($guestSessionId === '') {
+            return;
+        }
+
+        $guestItems = Cart::with(['product', 'productVariant'])
+            ->where('session_id', $guestSessionId)
+            ->whereNull('user_id')
+            ->get();
+
+        if ($guestItems->isEmpty()) {
+            return;
+        }
+
+        DB::transaction(function () use ($guestItems, $userId) {
+            foreach ($guestItems as $guestItem) {
+                if (! $guestItem->product) {
+                    $guestItem->delete();
+
+                    continue;
+                }
+
+                $existing = Cart::where('user_id', $userId)
+                    ->where('product_id', $guestItem->product_id)
+                    ->where('product_variant_id', $guestItem->product_variant_id)
+                    ->first();
+
+                $available = $guestItem->product->availableStock($guestItem->productVariant);
+
+                if ($existing) {
+                    $mergedQty = $existing->quantity + $guestItem->quantity;
+                    if ($available > 0) {
+                        $mergedQty = min($mergedQty, $available);
+                    }
+                    $existing->update(['quantity' => max(1, $mergedQty)]);
+                    $guestItem->delete();
+                } else {
+                    $qty = $available > 0 ? min($guestItem->quantity, $available) : $guestItem->quantity;
+                    $guestItem->update([
+                        'user_id' => $userId,
+                        'quantity' => max(1, $qty),
+                    ]);
+                }
+            }
+        });
+    }
+
+    public function updateQuantity(int $cartId, int $qty): ?Cart
+    {
+        $cart = $this->scopeQuery()->with(['product', 'productVariant'])->findOrFail($cartId);
+        if (! $cart->product) {
+            $cart->delete();
+
+            return null;
+        }
+
         $qty = max(1, $qty);
 
         $available = $cart->product->availableStock($cart->productVariant);
@@ -166,6 +221,11 @@ class CartService
     {
         $this->scopeQuery()->delete();
         session()->forget('applied_coupon_code');
+    }
+
+    public function validateAndApplyCoupon(string $code): Coupon
+    {
+        return $this->applyCoupon($code);
     }
 
     public function applyCoupon(string $code): Coupon
@@ -201,6 +261,14 @@ class CartService
     {
         if ($coupon->usage_limit !== null && $coupon->used_count >= $coupon->usage_limit) {
             return null;
+        }
+        if ($coupon->first_order_only && auth()->check()) {
+            $hasPriorOrder = Order::where('user_id', auth()->id())
+                ->where('order_status', '!=', 'cancelled')
+                ->exists();
+            if ($hasPriorOrder) {
+                return null;
+            }
         }
         if ($coupon->usage_limit_per_customer !== null && auth()->check()) {
             $userUsed = Order::where('user_id', auth()->id())->where('coupon_code', $coupon->code)->count();

@@ -230,7 +230,7 @@
             font-weight: 600;
             letter-spacing: 0.16em;
             text-transform: uppercase;
-            color: var(--tsb-gold);
+            color: #8E6210;
             margin-bottom: 0.2rem;
         }
 

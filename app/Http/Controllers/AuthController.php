@@ -41,9 +41,11 @@ class AuthController extends Controller
 
         $loginValue = trim($credentials['username']);
         $field = filter_var($loginValue, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+        $guestSessionId = $request->session()->getId();
 
         if (Auth::attempt([$field => $loginValue, 'password' => $credentials['password']], $request->boolean('remember'))) {
             $request->session()->regenerate();
+            app(\App\Services\CartService::class)->mergeGuestCart($guestSessionId, auth()->id());
 
             return redirect()->intended(route('user.home'));
         }
@@ -54,6 +56,7 @@ class AuthController extends Controller
                 $normalizedPhone = substr($digits, -10);
                 if ($normalizedPhone !== $loginValue && Auth::attempt(['phone' => $normalizedPhone, 'password' => $credentials['password']], $request->boolean('remember'))) {
                     $request->session()->regenerate();
+                    app(\App\Services\CartService::class)->mergeGuestCart($guestSessionId, auth()->id());
 
                     return redirect()->intended(route('user.home'));
                 }
@@ -249,9 +252,11 @@ class AuthController extends Controller
             return redirect()->route('user.login')->withErrors(['otp' => 'Account not found. Please try again.']);
         }
 
+        $guestSessionId = $request->session()->getId();
         Auth::login($user);
         $request->session()->regenerate();
         session()->forget($otpSessionKeys);
+        app(\App\Services\CartService::class)->mergeGuestCart($guestSessionId, auth()->id());
 
         return redirect()->intended(route('user.home'));
     }
@@ -305,8 +310,10 @@ class AuthController extends Controller
             return $this->sendOtp($request);
         }
 
+        $guestSessionId = $request->session()->getId();
         Auth::login($user);
         $request->session()->regenerate();
+        app(\App\Services\CartService::class)->mergeGuestCart($guestSessionId, auth()->id());
 
         return redirect()->route('user.home')->with('success', 'Welcome to The Secret Boutique!');
     }
@@ -610,7 +617,7 @@ class AuthController extends Controller
             ]
         );
 
-        $resetUrl = route('user.password.request', [
+        $resetUrl = route('user.password.reset', [
             'token' => $token,
             'email' => $user->email,
         ]);
@@ -632,6 +639,48 @@ class AuthController extends Controller
         }
 
         return back()->with('status', 'Password reset instructions have been sent to your email.');
+    }
+
+    public function showResetForm(Request $request, string $token): View
+    {
+        return view('templates.basic.user.auth.passwords.reset', [
+            'pageTitle' => 'Set New Password',
+            'token' => $token,
+            'email' => (string) $request->query('email', ''),
+        ]);
+    }
+
+    public function resetPassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ]);
+
+        $record = DB::table('password_reset_tokens')
+            ->where('email', $validated['email'])
+            ->first();
+
+        if (! $record || ! Hash::check($validated['token'], (string) $record->token)) {
+            return back()->withErrors(['email' => 'This password reset token is invalid.'])->withInput(['email' => $validated['email']]);
+        }
+
+        if (\Illuminate\Support\Carbon::parse($record->created_at)->addMinutes(60)->isPast()) {
+            DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
+
+            return back()->withErrors(['email' => 'This password reset link has expired. Please request a new one.']);
+        }
+
+        $user = User::where('email', $validated['email'])->first();
+        if (! $user) {
+            return back()->withErrors(['email' => 'We could not find a user with that email address.']);
+        }
+
+        $user->update(['password' => Hash::make($validated['password'])]);
+        DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
+
+        return redirect()->route('user.login')->with('success', 'Your password has been reset. Please sign in.');
     }
 
     public function notificationRead(): JsonResponse

@@ -141,7 +141,7 @@
 
         $.post(action, data,
             function(response) {
-                if (response.status == 'success') {
+                if (response.status == 'success' || response.status === true) {
                     parent.remove();
 
                     if (thisPrice) {
@@ -151,14 +151,14 @@
 
                     if ($(".cartItem").length == 0) {
                         if (sidebarCart.length == 0) {
-                            $(".cart-container").html(`
-                            <div class="single-product-item no_data empty-cart__page">
-                                <div class="no_data-thumb text-center mb-4">
-                                    <img src="{{ getImage('assets/images/empty_cart.png') }}" alt="Empty Cart">
+                            $(".cart-container").replaceWith(`
+                            <div class="tsb-empty-cart-card">
+                                <div class="mb-3" style="width: 72px; height: 72px; border-radius: 999px; background: #FFF5F3; border: 1px solid #EAD8D4; display: inline-flex; align-items: center; justify-content: center; color: #78051F; font-size: 30px;">
+                                    <i class="las la-shopping-bag"></i>
                                 </div>
-                                <h6>@lang('Your cart is empty')</h6>
-
-                                <a href="{{ route('home') }}" class="btn btn-outline--light">@lang('Browse Products')</a>
+                                <h5 style="font-family: 'Cormorant', Georgia, serif; font-size: 1.8rem; font-weight: 600; color: #23181C;">@lang('Your shopping bag is empty')</h5>
+                                <p class="text-muted mb-4" style="font-size: 0.94rem;">@lang('Explore our curated silhouettes and add your favourites to continue.')</p>
+                                <a href="{{ route('product.all') }}" class="tsb-checkout-cta-btn" style="display: inline-flex; width: auto;">@lang('Browse Collection')</a>
                             </div>
                             `);
 
@@ -175,7 +175,7 @@
                         }
                     }
 
-                    setCartCount(response.cartItemCount);
+                    setCartCount(response.cartItemCount ?? response.count ?? 0);
                 } else {
                     notify(response.status, response.message);
                 }
@@ -292,8 +292,8 @@
         $.post(`{{ route('cart.coupon.remove') }}`, {
             _token: `{{ csrf_token() }}`
         }).done((response) => {
-            if (response.status == 'success') {
-                notify('success', response.success);
+            if (response.status == 'success' || response.status === true) {
+                notify('success', response.success || response.message || 'Coupon removed.');
                 $('#finalTotal').text(absoluteValue($('.cartSubtotal').first().text()));
                 $('.couponContent').hide('slow');
                 $('input[name=coupon_code]').val('');

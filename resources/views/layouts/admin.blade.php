@@ -18,7 +18,7 @@
 
     {{-- Sidebar --}}
     <aside id="adminSidebar"
-           class="fixed inset-y-0 left-0 z-40 w-68 bg-surface border-r border-border-subtle flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0">
+           class="print:hidden fixed inset-y-0 left-0 z-40 w-68 bg-surface border-r border-border-subtle flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0">
         {{-- Brand Header --}}
         <div class="h-16 px-5 flex items-center justify-between border-b border-border-subtle bg-gradient-to-r from-plum-soft/60 to-surface">
             <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : url('/admin') }}" class="flex items-center gap-3 min-w-0">
@@ -27,7 +27,7 @@
                 </span>
                 <div class="truncate">
                     <p class="font-serif text-base font-bold tracking-wide text-ink truncate leading-tight">The Secret Boutique</p>
-                    <p class="text-[10px] uppercase tracking-[0.18em] text-gold font-semibold">Atelier Ops</p>
+                    <p class="text-[10px] uppercase tracking-[0.18em] text-gold-ink font-semibold">Atelier Ops</p>
                 </div>
             </a>
             <button id="adminSidebarClose" type="button" class="lg:hidden p-1.5 rounded-md text-ink-muted hover:text-ink hover:bg-canvas" aria-label="Close menu">
@@ -108,7 +108,7 @@
                             ['url' => route('admin.orders.index'), 'label' => 'All Orders', 'active' => request()->routeIs('admin.orders.index') && !request('status') && !request('cod'), 'badge' => null, 'badgeClass' => ''],
                             ['url' => route('admin.orders.index', ['status' => 'pending']), 'label' => 'Pending Orders', 'active' => request('status') === 'pending', 'badge' => $orderCounts['pending'] ?: null, 'badgeClass' => 'bg-amber-100 text-amber-800'],
                             ['url' => route('admin.orders.index', ['status' => 'processing']), 'label' => 'Processing Orders', 'active' => request('status') === 'processing', 'badge' => $orderCounts['processing'] ?: null, 'badgeClass' => 'bg-sky-100 text-sky-800'],
-                            ['url' => route('admin.orders.index', ['status' => 'dispatched']), 'label' => 'Dispatched Orders', 'active' => request('status') === 'dispatched', 'badge' => $orderCounts['dispatched'] ?: null, 'badgeClass' => 'bg-indigo-100 text-indigo-800'],
+                            ['url' => route('admin.orders.index', ['status' => 'dispatched']), 'label' => 'Dispatched Orders', 'active' => request('status') === 'dispatched', 'badge' => $orderCounts['dispatched'] ?: null, 'badgeClass' => 'bg-plum-soft text-plum'],
                             ['url' => route('admin.orders.index', ['status' => 'delivered']), 'label' => 'Delivered Orders', 'active' => request('status') === 'delivered', 'badge' => null, 'badgeClass' => ''],
                             ['url' => route('admin.orders.index', ['status' => 'cancelled']), 'label' => 'Canceled Orders', 'active' => request('status') === 'cancelled', 'badge' => null, 'badgeClass' => ''],
                             ['url' => route('admin.orders.index', ['status' => 'returned']), 'label' => 'Returned Orders', 'active' => request('status') === 'returned', 'badge' => null, 'badgeClass' => ''],
@@ -202,7 +202,7 @@
     {{-- Main Column --}}
     <div class="flex-1 flex flex-col min-w-0">
         {{-- Top Bar --}}
-        <header class="h-16 bg-surface/90 backdrop-blur-md border-b border-border-subtle sticky top-0 z-20 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header class="print:hidden h-16 bg-surface/90 backdrop-blur-md border-b border-border-subtle sticky top-0 z-20 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
                 <button id="adminSidebarOpen" type="button" class="lg:hidden p-2 -ml-2 rounded-lg text-ink-muted hover:text-ink hover:bg-canvas" aria-label="Open menu">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -218,7 +218,7 @@
                 <div class="flex items-center gap-2.5">
                     <div class="text-right hidden sm:block">
                         <p class="text-xs font-semibold text-ink">{{ auth('admin')->user()->name ?? 'Admin' }}</p>
-                        <p class="text-[11px] text-gold font-medium">Store Manager</p>
+                        <p class="text-[11px] text-gold-ink font-medium">Store Manager</p>
                     </div>
                     @if (Route::has('admin.logout'))
                         <form action="{{ route('admin.logout') }}" method="POST">
@@ -274,6 +274,8 @@
 
                 const trigger = document.createElement('button');
                 trigger.type = 'button';
+                trigger.setAttribute('aria-haspopup', 'listbox');
+                trigger.setAttribute('aria-expanded', 'false');
                 trigger.className = isInline
                     ? 'w-full flex items-center justify-between gap-2 px-2 py-0.5 text-xs font-medium text-plum bg-transparent cursor-pointer focus:outline-none'
                     : `w-full rounded-xl border border-border-subtle bg-white ${isCompact ? 'px-3 py-2 text-xs' : 'px-3.5 py-2 text-sm'} text-left text-ink flex items-center justify-between gap-2 hover:border-plum focus:border-plum focus:outline-none cursor-pointer`;
@@ -300,6 +302,7 @@
                 }
 
                 const list = document.createElement('div');
+                list.setAttribute('role', 'listbox');
                 list.className = 'max-h-60 overflow-y-auto divide-y divide-border-subtle/50';
                 menu.appendChild(list);
 
@@ -319,6 +322,8 @@
                         const isSelected = opt.value === select.value;
                         const btn = document.createElement('button');
                         btn.type = 'button';
+                        btn.setAttribute('role', 'option');
+                        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
                         btn.disabled = opt.disabled;
                         btn.className = `w-full px-3.5 py-2 text-left text-xs flex items-center justify-between gap-3 transition-colors ${
                             opt.disabled
@@ -343,6 +348,7 @@
                             select.dispatchEvent(new Event('change', { bubbles: true }));
                             syncTriggerLabel();
                             menu.classList.add('hidden');
+                            trigger.setAttribute('aria-expanded', 'false');
                         });
                         list.appendChild(btn);
                     });
@@ -351,11 +357,15 @@
                 trigger.addEventListener('click', (e) => {
                     e.stopPropagation();
                     const wasHidden = menu.classList.contains('hidden');
-                    document.querySelectorAll('.tsb-dd-menu').forEach(m => m.classList.add('hidden'));
+                    document.querySelectorAll('.tsb-custom-select').forEach(w => {
+                        w.querySelector('.tsb-dd-menu')?.classList.add('hidden');
+                        w.querySelector('button[aria-haspopup="listbox"]')?.setAttribute('aria-expanded', 'false');
+                    });
                     if (wasHidden) {
                         if (searchInput) searchInput.value = '';
                         renderOptions('');
                         menu.classList.remove('hidden');
+                        trigger.setAttribute('aria-expanded', 'true');
                         if (searchInput) setTimeout(() => searchInput.focus(), 10);
                     }
                 });
@@ -398,9 +408,42 @@
                 }).observe(document.body, { childList: true, subtree: true });
             });
 
+            const closeAllCustomSelects = () => {
+                document.querySelectorAll('.tsb-custom-select').forEach(w => {
+                    w.querySelector('.tsb-dd-menu')?.classList.add('hidden');
+                    w.querySelector('button[aria-haspopup="listbox"]')?.setAttribute('aria-expanded', 'false');
+                });
+            };
+
             document.addEventListener('click', (e) => {
                 if (!e.target.closest('.tsb-custom-select')) {
-                    document.querySelectorAll('.tsb-dd-menu').forEach(m => m.classList.add('hidden'));
+                    closeAllCustomSelects();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const openMenu = document.querySelector('.tsb-dd-menu:not(.hidden)');
+                    if (openMenu) {
+                        const wrapper = openMenu.closest('.tsb-custom-select');
+                        closeAllCustomSelects();
+                        if (wrapper && wrapper.contains(document.activeElement)) {
+                            wrapper.querySelector('button[aria-haspopup="listbox"]')?.focus();
+                        }
+                    }
+                }
+            });
+
+            // Global lightweight form submit loading state
+            document.addEventListener('submit', (e) => {
+                const form = e.target;
+                if (!form || e.defaultPrevented || form.hasAttribute('data-no-loading')) return;
+                const btn = e.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+                if (!btn || btn.disabled) return;
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-wait');
+                if (btn.tagName === 'BUTTON') {
+                    btn.textContent = (form.getAttribute('method') || 'get').toLowerCase() === 'get' ? 'Loading...' : 'Saving...';
                 }
             });
         })();
