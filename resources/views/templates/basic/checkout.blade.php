@@ -43,8 +43,8 @@
         }
 
         .tsb-card {
-            background: #ffffff;
-            border: 1px solid rgba(120, 5, 31, 0.12);
+            background: #FFFAF8;
+            border: 1px solid #EAD8D4;
             border-radius: 16px;
             box-shadow: 0 10px 32px rgba(89, 0, 24, 0.05);
             padding: 26px;
@@ -596,9 +596,14 @@
 
                             <div class="mb-3" style="max-height: 280px; overflow-y: auto;">
                                 @foreach ($cartItems as $item)
+                                    @php
+                                        $checkoutThumb = ($item->productVariant && !empty($item->productVariant->image))
+                                            ? asset($item->productVariant->image)
+                                            : ($item->product?->mainImage(true) ?? getImage($item->product->main_image));
+                                    @endphp
                                     <div class="tsb-item-row">
-                                        <img src="{{ getImage($item->product->main_image) }}" alt="{{ $item->product->name }}" class="tsb-item-thumb">
-                                        <div class="flex-grow-1 min-w-0">
+                                        <img src="{{ $checkoutThumb }}" alt="{{ $item->product->name }}" class="tsb-item-thumb">
+                                        <div class="flex-grow-1" style="min-width: 0;">
                                             <div class="fw-semibold text-truncate" style="color: #2c1218; font-size: 0.92rem;">
                                                 {{ $item->product->name }}
                                             </div>
@@ -609,7 +614,7 @@
                                                 @lang('Qty'): {{ $item->quantity }}
                                             </div>
                                         </div>
-                                        <div class="fw-semibold" style="color: #590018; font-size: 0.92rem;">
+                                        <div class="fw-semibold flex-shrink-0 text-nowrap" style="color: #590018; font-size: 0.92rem;">
                                             {{ $currencySymbol }}{{ number_format($item->lineTotal(), 2) }}
                                         </div>
                                     </div>
