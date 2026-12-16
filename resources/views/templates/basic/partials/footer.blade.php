@@ -460,7 +460,7 @@
             display: block;
         }
         .tsb-v2-accordion-col.active .tsb-v2-acc-icon {
-            transform: rotate(45deg);
+            transform: rotate(180deg);
         }
         .tsb-v2-acc-icon {
             transition: transform 0.2s ease;
@@ -522,7 +522,7 @@
                 <h5 class="tsb-v2-col-title desktop-only">Quick links</h5>
                 <button type="button" class="tsb-v2-accordion-btn" aria-expanded="false">
                     <span>Quick links</span>
-                    <i class="las la-plus tsb-v2-acc-icon"></i>
+                    <i class="las la-angle-down tsb-v2-acc-icon"></i>
                 </button>
                 <div class="tsb-v2-accordion-body">
                     <ul class="tsb-v2-links">
@@ -541,7 +541,7 @@
                 <h5 class="tsb-v2-col-title desktop-only">Information</h5>
                 <button type="button" class="tsb-v2-accordion-btn" aria-expanded="false">
                     <span>Information</span>
-                    <i class="las la-plus tsb-v2-acc-icon"></i>
+                    <i class="las la-angle-down tsb-v2-acc-icon"></i>
                 </button>
                 <div class="tsb-v2-accordion-body">
                     <ul class="tsb-v2-links">
@@ -558,7 +558,7 @@
                 <h5 class="tsb-v2-col-title desktop-only">Concierge</h5>
                 <button type="button" class="tsb-v2-accordion-btn" aria-expanded="false">
                     <span>Concierge</span>
-                    <i class="las la-plus tsb-v2-acc-icon"></i>
+                    <i class="las la-angle-down tsb-v2-acc-icon"></i>
                 </button>
                 <div class="tsb-v2-accordion-body">
                     <ul class="tsb-v2-links">
@@ -575,7 +575,7 @@
                 <h5 class="tsb-v2-col-title desktop-only">Contact Info</h5>
                 <button type="button" class="tsb-v2-accordion-btn" aria-expanded="false">
                     <span>Contact Info</span>
-                    <i class="las la-plus tsb-v2-acc-icon"></i>
+                    <i class="las la-angle-down tsb-v2-acc-icon"></i>
                 </button>
                 <div class="tsb-v2-accordion-body">
                     <ul class="tsb-v2-contact-list">

@@ -488,27 +488,43 @@ main,
 
 @media (max-width: 575.98px) {
   .tsb-header-logo-img {
-    height: 42px !important;
-    max-height: 46px !important;
-    max-width: 170px !important;
+    height: 50px !important;
+    max-height: 54px !important;
+    max-width: 215px !important;
   }
 }
 
-/* Mobile Search Popover */
+/* Mobile Search Popover (Full-Width Clean Bar) */
 .tsb-mobile-search-pop {
-  min-width: 280px !important;
-  max-width: calc(100vw - 24px) !important;
+  position: fixed !important;
+  left: 12px !important;
+  right: 12px !important;
+  top: 96px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  transform: none !important;
   background: #FFFAF8 !important;
   border: 1px solid #EAD8D4 !important;
   border-radius: 14px !important;
+  padding: 10px !important;
+  z-index: 100005 !important;
+}
+
+.tsb-mobile-search-pop .form-control {
+  min-height: 44px;
+  border-radius: 10px;
+  border-color: #DEC8C3;
+  background: #FFFFFF;
 }
 
 .tsb-mobile-search-submit {
   background-color: #78051F !important;
   border-color: #78051F !important;
   color: #ffffff !important;
-  min-width: 38px;
-  min-height: 34px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px !important;
 }
 
 .tsb-mobile-search-submit:hover {
@@ -1075,8 +1091,9 @@ main,
   .tsb-col-left { flex: 0 0 auto; }
   .tsb-col-center {
     flex: 1 1 auto;
-    justify-content: center;
-    padding: 0 8px;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    padding: 0 8px 0 6px !important;
     min-width: 0;
   }
   .tsb-brand-primary {

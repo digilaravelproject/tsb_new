@@ -515,24 +515,61 @@
         </div>
     </div>
 
-    {{-- Mobile Sticky Bottom Action Bar --}}
+    {{-- Mobile Sticky Bottom Action Bar (Matching Desktop Sticky Bar) --}}
     <div class="mobile-sticky-cta d-lg-none" id="mobileStickyCta">
-        <div class="mobile-sticky-cta-inner">
-            <div class="mobile-sticky-info">
-                <img src="{{ $images->first()?->full_url ?? asset('assets/images/default.png') }}" alt="{{ __($product->name) }}" class="sticky-cta-thumb">
-                <div class="mobile-sticky-meta">
-                    <div class="sticky-cta-title text-truncate">{{ __($product->name) }}</div>
-                    <div class="sticky-cta-price" id="mobileStickyPrice">@php echo $product->formattedPrice(); @endphp</div>
+        <div class="mobile-sticky-cta-inner flex-column align-items-stretch gap-2">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="mobile-sticky-info">
+                    <img src="{{ $images->first()?->full_url ?? asset('assets/images/default.png') }}" alt="{{ __($product->name) }}" class="sticky-cta-thumb">
+                    <div class="mobile-sticky-meta">
+                        <div class="sticky-cta-title text-truncate">{{ __($product->name) }}</div>
+                    </div>
                 </div>
+                <div class="sticky-cta-price" id="mobileStickyPrice">@php echo $product->formattedPrice(); @endphp</div>
             </div>
-            <div class="mobile-sticky-actions">
+
+            <div class="d-flex align-items-center gap-2 w-100">
+                @if ($product->productVariants && $product->productVariants->count() > 0)
+                    @php
+                        $firstMobileVariant = $product->productVariants->first();
+                        $firstMobilePrice = $firstMobileVariant->sale_price ?: ($firstMobileVariant->regular_price ?: $product->salePrice());
+                    @endphp
+                    <div class="tsb-custom-select tsb-mobile-sticky-select" id="tsbMobileStickyVariantDropdown">
+                        <button type="button" class="tsb-custom-select-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="tsbToggleMobileStickyDropdown(event)">
+                            <span class="tsb-custom-select-label" id="tsbMobileStickySelectedLabel">
+                                {{ __($firstMobileVariant->name) }} &middot; {{ gs('cur_sym') }}{{ showAmount($firstMobilePrice, currencyFormat: false) }}
+                            </span>
+                            <i class="las la-angle-up tsb-custom-select-arrow"></i>
+                        </button>
+                        <div class="tsb-custom-select-menu" role="listbox">
+                            @foreach ($product->productVariants as $idx => $variant)
+                                @php
+                                    $vPrice = $variant->sale_price ?: ($variant->regular_price ?: $product->salePrice());
+                                    $vPriceFormatted = gs('cur_sym') . showAmount($vPrice, currencyFormat: false);
+                                @endphp
+                                <button type="button"
+                                        class="tsb-custom-option {{ $idx === 0 ? 'is-selected' : '' }}"
+                                        role="option"
+                                        aria-selected="{{ $idx === 0 ? 'true' : 'false' }}"
+                                        data-value="{{ $variant->id }}"
+                                        data-label="{{ __($variant->name) }} · {{ $vPriceFormatted }}"
+                                        onclick="tsbSelectMobileStickyVariant(this)">
+                                    <span>{{ __($variant->name) }}</span>
+                                    <span class="tsb-custom-option-price">{{ $vPriceFormatted }}</span>
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                <div class="tsb-sticky-qty flex-shrink-0">
+                    <button type="button" onclick="tsbStickyQty(-1)" aria-label="@lang('Decrease quantity')">−</button>
+                    <span id="tsbMobileStickyQtyVal">1</span>
+                    <button type="button" onclick="tsbStickyQty(1)" aria-label="@lang('Increase quantity')">+</button>
+                </div>
                 <input type="hidden" name="quantity" id="mobileStickyQtyInput" value="1">
-                <button type="button" id="mobileStickyAddBtn" class="btn sticky-add-btn addToCart" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled(!$product->salePrice())>
-                    <i class="las la-shopping-bag"></i>
-                    <span>@lang('Add to Cart')</span>
-                </button>
-                <button type="button" id="mobileStickyBuyBtn" class="btn sticky-buy-btn buyNowBtn" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled(!$product->salePrice())>
-                    @lang('Buy Now')
+                <button type="button" id="mobileStickyAddBtn" class="btn sticky-add-btn addToCart flex-shrink-0" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" data-variant_id="{{ $firstMobileVariant->id ?? '' }}" @disabled(!$product->salePrice())>
+                    @lang('Add to Cart')
                 </button>
             </div>
         </div>
@@ -810,6 +847,36 @@
             const trigger = dd.querySelector('.tsb-custom-select-trigger');
             if (trigger) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         }
+        function tsbToggleMobileStickyDropdown(e) {
+            e.stopPropagation();
+            const dd = document.getElementById('tsbMobileStickyVariantDropdown');
+            if (!dd) return;
+            const isOpen = dd.classList.toggle('is-open');
+            const trigger = dd.querySelector('.tsb-custom-select-trigger');
+            if (trigger) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+        function tsbSelectMobileStickyVariant(btn) {
+            const dd = document.getElementById('tsbMobileStickyVariantDropdown');
+            const label = document.getElementById('tsbMobileStickySelectedLabel');
+            if (!dd || !btn) return;
+            dd.querySelectorAll('.tsb-custom-option').forEach(opt => {
+                opt.classList.remove('is-selected');
+                opt.setAttribute('aria-selected', 'false');
+            });
+            btn.classList.add('is-selected');
+            btn.setAttribute('aria-selected', 'true');
+            if (label) label.textContent = btn.getAttribute('data-label') || '';
+            const selectedVal = btn.getAttribute('data-value') || '';
+            const mainVariantInput = document.querySelector('input[name="variant_id"]');
+            if (mainVariantInput) mainVariantInput.value = selectedVal;
+            const mobileAddBtn = document.getElementById('mobileStickyAddBtn');
+            if (mobileAddBtn) mobileAddBtn.setAttribute('data-variant_id', selectedVal);
+            const stickyAddBtn = document.getElementById('tsbStickyAddBtn');
+            if (stickyAddBtn) stickyAddBtn.setAttribute('data-variant_id', selectedVal);
+            dd.classList.remove('is-open');
+            const trigger = dd.querySelector('.tsb-custom-select-trigger');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        }
         function tsbSelectStickyVariant(btn) {
             const dd = document.getElementById('tsbStickyVariantDropdown');
             const label = document.getElementById('tsbStickySelectedLabel');
@@ -839,17 +906,21 @@
             if (trigger) trigger.setAttribute('aria-expanded', 'false');
         }
         document.addEventListener('click', function(e) {
-            const dd = document.getElementById('tsbStickyVariantDropdown');
-            if (dd && !dd.contains(e.target)) {
-                dd.classList.remove('is-open');
-                const trigger = dd.querySelector('.tsb-custom-select-trigger');
-                if (trigger) trigger.setAttribute('aria-expanded', 'false');
-            }
+            ['tsbStickyVariantDropdown', 'tsbMobileStickyVariantDropdown'].forEach(id => {
+                const dd = document.getElementById(id);
+                if (dd && !dd.contains(e.target)) {
+                    dd.classList.remove('is-open');
+                    const trigger = dd.querySelector('.tsb-custom-select-trigger');
+                    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+                }
+            });
         });
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
-                const dd = document.getElementById('tsbStickyVariantDropdown');
-                if (dd) dd.classList.remove('is-open');
+                ['tsbStickyVariantDropdown', 'tsbMobileStickyVariantDropdown'].forEach(id => {
+                    const dd = document.getElementById(id);
+                    if (dd) dd.classList.remove('is-open');
+                });
             }
         });
         function tsbStickyQty(delta) {
@@ -857,10 +928,12 @@
             const stickyQtyInput = document.getElementById('tsbStickyQtyInput');
             const mobileQtyInput = document.getElementById('mobileStickyQtyInput');
             const disp = document.getElementById('tsbStickyQtyVal');
-            let current = parseInt((mainQty ? mainQty.value : (disp ? disp.textContent : '1')) || '1', 10);
+            const mobileDisp = document.getElementById('tsbMobileStickyQtyVal');
+            let current = parseInt((mainQty ? mainQty.value : (disp ? disp.textContent : (mobileDisp ? mobileDisp.textContent : '1'))) || '1', 10);
             if (isNaN(current)) current = 1;
             let val = Math.max(1, current + delta);
             if (disp) disp.textContent = val;
+            if (mobileDisp) mobileDisp.textContent = val;
             if (stickyQtyInput) stickyQtyInput.value = val;
             if (mobileQtyInput) mobileQtyInput.value = val;
             if (mainQty) {
@@ -876,11 +949,13 @@
             let val = parseInt(mainQty.value || '1', 10);
             if (isNaN(val) || val < 1) val = 1;
             const disp = document.getElementById('tsbStickyQtyVal');
+            const mobileDisp = document.getElementById('tsbMobileStickyQtyVal');
             const stickyQtyInput = document.getElementById('tsbStickyQtyInput');
-            const mobileQtyInput = document.getElementById('mobileStickyQtyInput');
+            const mobileStickyQtyInput = document.getElementById('mobileStickyQtyInput');
             if (disp) disp.textContent = val;
+            if (mobileDisp) mobileDisp.textContent = val;
             if (stickyQtyInput) stickyQtyInput.value = val;
-            if (mobileQtyInput) mobileQtyInput.value = val;
+            if (mobileStickyQtyInput) mobileStickyQtyInput.value = val;
         }
         document.addEventListener('input', function(e) {
             if (e.target && e.target.matches('.product-details input[name="quantity"]')) {
