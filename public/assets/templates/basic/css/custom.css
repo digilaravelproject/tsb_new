@@ -480,17 +480,21 @@ main,
 
 @media (max-width: 767px) {
   .tsb-header-logo-img {
-    height: 60px !important;
-    max-height: 68px !important;
-    max-width: 280px !important;
+    height: auto !important;
+    max-height: 60px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain;
   }
 }
 
 @media (max-width: 575.98px) {
   .tsb-header-logo-img {
-    height: 58px !important;
-    max-height: 60px !important;
-    max-width: 240px !important;
+    height: auto !important;
+    max-height: 54px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain;
   }
 }
 
@@ -1107,6 +1111,8 @@ main,
   .tsb-col-right { flex: 0 0 auto; gap: 8px !important; align-items: center !important; }
   .tsb-fries-btn { min-width: 40px !important; min-height: 40px !important; align-items: center !important; }
   .tsb-icon-action { font-size: 20px !important; padding: 0 !important; width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; line-height: 1 !important; border-radius: 999px !important; }
+  .tsb-icon-action.d-none,
+  .tsb-icon-action.wish-button { display: none !important; }
   .tsb-icon-action i, .tsb-icon-action svg { display: block !important; margin: 0 !important; }
   .tsb-bag-button { padding: 0 !important; gap: 0 !important; width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; border-radius: 999px !important; }
   .tsb-bag-icon { width: 18px !important; height: 18px !important; display: block !important; }

@@ -1106,7 +1106,7 @@
         "use strict";
 
         // 1. AJAX Reviews Loader Function
-        function loadReviews(url) {
+        function tsbLoadPdpReviews(url) {
             if (!url) return;
             $.ajax({
                 url: url,
@@ -1127,7 +1127,7 @@
         }
 
         @if (gs('product_review') && Route::has('product.reviews'))
-            loadReviews(`{{ route('product.reviews', $product->id) }}`);
+            tsbLoadPdpReviews(`{{ route('product.reviews', $product->id) }}`);
         @endif
 
         // Load More Reviews pagination handler
