@@ -23,7 +23,6 @@
             <div class="top-content d-flex align-items-center justify-content-between px-3 py-3" style="background: #5c0f1b; color: #ffffff;">
                 <div class="d-flex align-items-baseline gap-2">
                     <h5 class="cart-sidebar-area__title mb-0" style="font-size: 17px; font-weight: 600; color: #ffffff; font-family: inherit;">@lang('Shopping Cart')</h5>
-                    <a href="{{ route('cart.page') }}" style="font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500; text-decoration: underline;">@lang('View Bag')</a>
                 </div>
                 <button type="button" class="sidebar-close-btn" style="position: static !important; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.15); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer;">
                     <i class="las la-times"></i>

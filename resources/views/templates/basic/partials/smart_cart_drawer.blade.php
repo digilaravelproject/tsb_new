@@ -94,7 +94,10 @@
         @forelse ($items as $item)
             @php
                 $product = $item->product;
-                $thumb = $product ? $product->mainImage(true) : asset('assets/images/default.png');
+                $variant = $item->productVariant ?? $item->variant ?? null;
+                $thumb = ($variant && !empty($variant->image))
+                    ? asset($variant->image)
+                    : ($product ? $product->mainImage(true) : asset('assets/images/default.png'));
                 $unitPrice = $item->lineTotal() / max(1, (int) $item->quantity);
             @endphp
             <div class="d-flex gap-3 py-3 border-bottom align-items-start tsb-cart-item" data-cart-id="{{ $item->id }}" style="overflow: hidden; max-width: 100%;">
