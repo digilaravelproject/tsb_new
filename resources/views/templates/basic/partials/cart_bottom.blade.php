@@ -1,17 +1,15 @@
-<div class="coupon-content py-3">
-    @auth
-        <div class="coupon-content__form">
-            <div class="applyCouponContainer">
-                <div class="apply-coupon-code">
-                    <input class="form-control form--control coupon" name="coupon_code" type="text" placeholder="@lang('Enter Coupon Code')" value="{{ session('coupon')['code'] ?? '' }}">
-                    <button id="applyCoupon" type="button" @disabled(session()->has('coupon'))>@lang('Apply')</button>
-                </div>
+<div class="coupon-content py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="coupon-content__form">
+        <div class="applyCouponContainer">
+            <div class="apply-coupon-code">
+                <input class="form-control form--control coupon" name="coupon_code" type="text" placeholder="@lang('Enter Coupon Code')" value="{{ session('coupon')['code'] ?? '' }}">
+                <button id="applyCoupon" type="button" @disabled(session()->has('coupon'))>@lang('Apply')</button>
             </div>
         </div>
-    @endauth
-    <div class="subtotal-wrapper gap-4">
-        <span class="fs-16">@lang('Subtotal :') </span>
-        <strong>
+    </div>
+    <div class="subtotal-wrapper d-flex align-items-center gap-3">
+        <span class="fs-16 text-muted">@lang('Subtotal :') </span>
+        <strong style="color: #23181C; font-size: 1.05rem;">
             {{ gs('cur_sym') }}<span class="cartSubtotal">{{ getAmount($subtotal) }}</span>
         </strong>
     </div>
