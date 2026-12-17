@@ -415,7 +415,7 @@
                 <div class="payment-details">
                     <div class="payment-method-name">{{ ucfirst($order->payment_method) }} Payment</div>
                     @if($order->payment_status === 'paid')
-                        <div class="payment-status paid-status">✓ Paid on {{ is_countable($order->payment_logs) ? $order->payment_logs->first()?->created_at->format('d M Y, h:i A') : 'Payment processed' }}</div>
+                        <div class="payment-status paid-status">✓ Paid on {{ $order->created_at->format('d M Y, h:i A') }}</div>
                     @else
                         <div class="payment-status pending-status">⏳ Pending Payment</div>
                     @endif
