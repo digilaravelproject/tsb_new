@@ -159,7 +159,32 @@
     {{-- ============ QUICK SHORTCUTS ============ --}}
     <div class="bg-surface border border-border-subtle rounded-2xl p-5 mb-6">
         <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold text-ink">Quick Actions</h2>
+            <h2 class="text-base font-bold text-ink">Quick Actions
+
+{{-- Invoice Shortcut --}}
+<div class="bg-surface border border-border-subtle rounded-2xl p-5 mb-6">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-bold text-ink">Invoice Actions</h2>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+        @php
+            $shortcuts = [
+                ['route' => 'admin.orders.invoice', 'label' => 'View Invoice',  'icon' => 'M6 9h12M6 9a2 2 0 012-2h4a2 2 0 012 2M6 9a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V11a2 2 0 00-2-2h-4a2 2 0 00-2 2v2a2 2 0 012 2h4a2 2 0 012-2'],
+            ];
+        @endphp
+        @foreach ($shortcuts as $s)
+            @if (Route::has($s['route']))
+                <a href="{{ route($s['route']) }}"
+                    class="group flex flex-col items-center gap-2 p-3.5 rounded-xl border border-border-subtle hover:border-plum hover:bg-plum-soft/40 transition-colors text-center">
+                    <span class="w-9 h-9 rounded-lg bg-canvas border border-border-subtle flex items-center justify-center text-ink-muted group-hover:text-plum group-hover:border-plum/30 transition-colors">
+                        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $s['icon'] }}"/></svg>
+                    </span>
+                    <span class="text-[11px] font-semibold text-ink group-hover:text-plum transition-colors">{{ $s['label'] }}</span>
+                </a>
+            @endif
+        @endforeach
+    </div>
+</div></h2>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
             @php
