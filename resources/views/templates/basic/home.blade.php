@@ -423,7 +423,7 @@
      RECENTLY VIEWED PRODUCTS (Dynamic Session-Based)
      ========================================================================== -->
 @if ($recentlyViewed && $recentlyViewed->count() > 0)
-<section class="ola-section tsb-recently-viewed-section">
+<section class="ola-section tsb-recently-viewed-section d-none">
     <div class="ola-container">
         <div class="ola-header">
             <h2 class="ola-title">Recently <em>Viewed</em></h2>
