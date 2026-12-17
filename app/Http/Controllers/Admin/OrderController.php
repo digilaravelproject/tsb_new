@@ -191,7 +191,7 @@ class OrderController extends Controller
     {
         $order->load(['items.product', 'shippingMethod', 'paymentLogs']);
 
-        return view('invoices.order', [
+        return view('admin.invoice', [
             'order' => $order,
         ]);
     }
