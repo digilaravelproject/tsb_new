@@ -40,6 +40,11 @@ Route::controller(ProductController::class)->group(function () {
     Route::get('/product/{slug}/stock-by-variant', 'stockByVariant')->name('product.variant.stock');
     Route::get('/images-by-variant/{productId}', 'imagesByVariant')->name('product.variant.image');
     Route::post('/product/{productId}/review', 'submitReview')->name('product.review.store');
+    
+    // Recently Viewed Products
+    Route::post('/recently-viewed/remove', 'removeRecentlyViewed')->name('recently-viewed.remove');
+    Route::post('/recently-viewed/clear', 'clearRecentlyViewed')->name('recently-viewed.clear');
+    Route::get('/recently-viewed', 'getRecentlyViewed')->name('recently-viewed.list');
 });
 
 // Cart & Coupons

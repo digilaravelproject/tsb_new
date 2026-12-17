@@ -420,6 +420,41 @@
 */ ?>
 
 <!-- ==========================================================================
+     RECENTLY VIEWED PRODUCTS (Dynamic Session-Based)
+     ========================================================================== -->
+@if ($recentlyViewed && $recentlyViewed->count() > 0)
+<section class="ola-section tsb-recently-viewed-section">
+    <div class="ola-container">
+        <div class="ola-header">
+            <h2 class="ola-title">Recently <em>Viewed</em></h2>
+            <div class="ola-nav-tabs">
+                <button type="button" class="ola-tab-btn" onclick="event.preventDefault(); clearRecentlyViewed()">
+                    <i class="las la-trash-alt me-1"></i>Clear All
+                </button>
+            </div>
+        </div>
+        
+        <div class="ola-grid ola-grid-active" id="ola-grid-recent">
+            @foreach ($recentlyViewed as $product)
+                <div class="relative group">
+                    <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
+                    <button type="button" 
+                            class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 backdrop-blur-sm shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center text-ink hover:bg-rose-100 hover:text-rose-600 z-10"
+                            onclick="event.preventDefault(); event.stopPropagation(); removeRecentlyViewed({{ $product->id }}, this)"
+                            aria-label="Remove from recently viewed"
+                            title="Remove">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+<!-- ==========================================================================
      3. "OUR LATEST ARRIVALS" PRODUCT GRID (MATCHING LUXURY REFERENCE UI)
      ========================================================================== -->
 <section class="ola-section">
@@ -433,31 +468,17 @@
                 <button type="button" class="ola-tab-btn" data-ola-target="#ola-grid-trending">BEST SELLERS</button>
             </div>
         </div>
-        @php
-            $latestProducts = \App\Models\Product::published()
-                ->with(['brand', 'galleryImages', 'productVariants', 'attributeValues.attribute'])
-                ->withAvg('reviews', 'rating')
-                ->withCount('reviews')
-                ->latest()
-                ->take(8)
-                ->get();
-
-            $bestSellingProducts = \App\Models\Product::topSales(8);
-            if ($bestSellingProducts->isEmpty()) {
-                $bestSellingProducts = $latestProducts;
-            }
-        @endphp
 
         <!-- Tab 1: NEW ARRIVALS (4 Columns Grid) -->
         <div class="ola-grid ola-grid-active" id="ola-grid-latest">
-            @foreach ($latestProducts as $product)
+            @foreach ($newArrivals as $product)
                 <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
             @endforeach
         </div>
 
         <!-- Tab 2: BEST SELLERS (4 Columns Grid) -->
         <div class="ola-grid ola-grid-hidden" id="ola-grid-trending" style="display: none; opacity: 0;">
-            @foreach ($bestSellingProducts as $product)
+            @foreach ($bestSellers as $product)
                 <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
             @endforeach
         </div>
@@ -1125,6 +1146,64 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Recently Viewed - Remove single product
+    window.removeRecentlyViewed = function(productId, btnEl) {
+        if (!confirm('Remove from recently viewed?')) return;
+        
+        const card = btnEl.closest('.relative');
+        if (card) {
+            card.style.opacity = '0';
+            card.style.transform = 'translateX(20px)';
+            card.style.transition = 'opacity 0.3s, transform 0.3s';
+        }
+
+        fetch('{{ route("recently-viewed.remove") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+            },
+            body: JSON.stringify({ product_id: productId }),
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status && card) {
+                card.remove();
+                // Check if grid is empty
+                const grid = document.getElementById('ola-grid-recent');
+                if (grid && grid.children.length === 0) {
+                    grid.closest('.tsb-recently-viewed-section')?.remove();
+                }
+            }
+        })
+        .catch(err => console.error('Remove recently viewed failed:', err));
+    };
+
+    // Recently Viewed - Clear all
+    window.clearRecentlyViewed = function() {
+        if (!confirm('Clear all recently viewed products?')) return;
+
+        const section = document.querySelector('.tsb-recently-viewed-section');
+        if (section) {
+            section.style.opacity = '0';
+            section.style.transition = 'opacity 0.3s';
+        }
+
+        fetch('{{ route("recently-viewed.clear") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+            },
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status && section) {
+                section.remove();
+            }
+        })
+        .catch(err => console.error('Clear recently viewed failed:', err));
+    };
 
 });
 </script>

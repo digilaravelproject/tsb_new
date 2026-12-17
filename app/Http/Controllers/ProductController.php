@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductReview;
 use App\Services\ProductCatalogService;
+use App\Services\RecentlyViewedService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,10 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function __construct(protected ProductCatalogService $catalogService) {}
+    public function __construct(
+        protected ProductCatalogService $catalogService,
+        protected RecentlyViewedService $recentlyViewed
+    ) {}
 
     public function products(Request $request): View
     {
@@ -158,12 +162,14 @@ class ProductController extends Controller
         ];
 
         $categoryIds = $product->categories->pluck('id')->all();
-        $otherProducts = Product::visibleInCatalog()
-            ->where('id', '!=', $product->id)
-            ->when(! empty($categoryIds), fn ($q) => $q->whereHas('categories', fn ($cq) => $cq->whereIn('categories.id', $categoryIds)))
-            ->with(['brand', 'images', 'activeOffer', 'productVariants'])
-            ->take(8)
-            ->get();
+        
+        // Add to recently viewed (skip for quick view)
+        if (! $quickView) {
+            $this->recentlyViewed->add($product->id);
+        }
+
+        // Smart Related Products: Prioritize same category, then best sellers, then latest
+        $otherProducts = $this->getSmartRelatedProducts($product, $categoryIds, 8);
 
         if ($quickView) {
             return view('templates.basic.partials.quick_view', compact('pageTitle', 'product', 'images', 'quickView'));
@@ -178,6 +184,61 @@ class ProductController extends Controller
             'otherProducts',
             'seoContents'
         ));
+    }
+
+    /**
+     * Remove a product from recently viewed (AJAX)
+     */
+    public function removeRecentlyViewed(Request $request): JsonResponse
+    {
+        $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+        ]);
+
+        $this->recentlyViewed->remove((int) $request->product_id);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Product removed from recently viewed.',
+            'count' => $this->recentlyViewed->count(),
+        ]);
+    }
+
+    /**
+     * Clear all recently viewed (AJAX)
+     */
+    public function clearRecentlyViewed(): JsonResponse
+    {
+        $this->recentlyViewed->clear();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Recently viewed cleared.',
+        ]);
+    }
+
+    /**
+     * Get recently viewed products (for sidebar/widget)
+     */
+    public function getRecentlyViewed(Request $request): JsonResponse
+    {
+        $limit = (int) $request->query('limit', 10);
+        $products = $this->recentlyViewed->getProducts($limit);
+
+        return response()->json([
+            'status' => true,
+            'products' => $products->map(fn ($p) => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'slug' => $p->slug,
+                'price' => $p->formattedPrice(),
+                'sale_price' => $p->salePrice() ? $p->formattedSalePrice() : null,
+                'image' => $p->mainImage(),
+                'brand' => $p->brand?->name,
+                'rating' => round((float) $p->reviews_avg_rating ?? 0, 1),
+                'reviews_count' => $p->reviews_count ?? 0,
+            ])->values(),
+        ]);
     }
 
     public function stockByVariant(Request $request, string $slug): JsonResponse
@@ -226,6 +287,82 @@ class ProductController extends Controller
         ])->values();
 
         return response()->json(['status' => true, 'images' => $images]);
+    }
+
+    /**
+     * Get smart related products based on category, sales, and recency
+     */
+    protected function getSmartRelatedProducts(Product $product, array $categoryIds, int $limit = 8): \Illuminate\Support\Collection
+    {
+        // Priority 1: Same category products (excluding current)
+        $sameCategory = Product::visibleInCatalog()
+            ->where('id', '!=', $product->id)
+            ->when(! empty($categoryIds), fn ($q) => $q->whereHas('categories', fn ($cq) => $cq->whereIn('categories.id', $categoryIds)))
+            ->with(['brand', 'images', 'activeOffer', 'productVariants'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->inRandomOrder()
+            ->take($limit)
+            ->get();
+
+        // If we have enough from same category, return them
+        if ($sameCategory->count() >= $limit) {
+            return $sameCategory->take($limit);
+        }
+
+        // Priority 2: Best sellers from same category
+        $remaining = $limit - $sameCategory->count();
+        $excludeIds = $sameCategory->pluck('id')->push($product->id)->all();
+
+        $categoryBestSellers = Product::visibleInCatalog()
+            ->whereNotIn('id', $excludeIds)
+            ->when(! empty($categoryIds), fn ($q) => $q->whereHas('categories', fn ($cq) => $cq->whereIn('categories.id', $categoryIds)))
+            ->with(['brand', 'images', 'activeOffer', 'productVariants'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->orderByDesc('reviews_count')
+            ->take($remaining)
+            ->get();
+
+        $combined = $sameCategory->concat($categoryBestSellers);
+
+        // If still not enough, fill with latest products from same category
+        if ($combined->count() < $limit) {
+            $remaining = $limit - $combined->count();
+            $excludeIds = $combined->pluck('id')->push($product->id)->all();
+
+            $latestFromCategory = Product::visibleInCatalog()
+                ->whereNotIn('id', $excludeIds)
+                ->when(! empty($categoryIds), fn ($q) => $q->whereHas('categories', fn ($cq) => $cq->whereIn('categories.id', $categoryIds)))
+                ->with(['brand', 'images', 'activeOffer', 'productVariants'])
+                ->withCount('reviews')
+                ->withAvg('reviews', 'rating')
+                ->latest()
+                ->take($remaining)
+                ->get();
+
+            $combined = $combined->concat($latestFromCategory);
+        }
+
+        // Final fallback: if still not enough, get global best sellers / latest
+        if ($combined->count() < $limit) {
+            $remaining = $limit - $combined->count();
+            $excludeIds = $combined->pluck('id')->push($product->id)->all();
+
+            $fallback = Product::visibleInCatalog()
+                ->whereNotIn('id', $excludeIds)
+                ->with(['brand', 'images', 'activeOffer', 'productVariants'])
+                ->withCount('reviews')
+                ->withAvg('reviews', 'rating')
+                ->orderByDesc('reviews_count')
+                ->latest()
+                ->take($remaining)
+                ->get();
+
+            $combined = $combined->concat($fallback);
+        }
+
+        return $combined->take($limit);
     }
 
     public function submitReview(Request $request, int $productId): RedirectResponse

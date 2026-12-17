@@ -12,6 +12,7 @@ use App\Models\Order;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\Subscriber;
+use App\Services\RecentlyViewedService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,10 @@ use Illuminate\View\View;
 
 class SiteController extends Controller
 {
+    public function __construct(
+        protected RecentlyViewedService $recentlyViewed
+    ) {}
+
     public function index(): View
     {
         $pageTitle = 'Home';
@@ -59,6 +64,9 @@ class SiteController extends Controller
             ->take(10)
             ->get();
 
+        // Recently viewed products
+        $recentlyViewed = $this->recentlyViewed->getProducts(8);
+
         return view('templates.basic.home', compact(
             'pageTitle',
             'bannerSliders',
@@ -66,7 +74,8 @@ class SiteController extends Controller
             'featuredCategories',
             'featuredProducts',
             'newArrivals',
-            'bestSellers'
+            'bestSellers',
+            'recentlyViewed'
         ));
     }
 
