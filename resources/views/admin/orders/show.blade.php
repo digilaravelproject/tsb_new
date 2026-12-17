@@ -306,7 +306,7 @@
                                 </button>
                             </form>
                         @endif
-                        @if ($order->courier_order_id && ! in_array($st, ['cancelled', 'delivered'], true))
+                        @if ($order->courier_order_id && $st !== 'delivered')
                             <form action="{{ route('admin.orders.shiprocket.cancel', $order->id) }}" method="POST" onsubmit="return confirm('Cancel Shiprocket shipment?')">
                                 @csrf
                                 <button type="submit" class="text-sm font-semibold text-rose-700 hover:underline cursor-pointer">
