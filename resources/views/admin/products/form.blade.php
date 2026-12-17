@@ -374,7 +374,14 @@
                         <input id="product-sku" type="text" name="sku" value="{{ old('sku', $product->sku ?? '') }}" placeholder="e.g. TSB-BRA-001"
                                class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm font-mono text-ink focus:border-plum focus:outline-none">
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="tsb-switch flex items-center justify-between cursor-pointer select-none">
+                            <span class="text-xs font-semibold text-ink">Track Inventory</span>
+                            <input type="checkbox" name="track_inventory" value="1" @checked(old('track_inventory', $product->track_inventory ?? true))>
+                            <span class="tsb-track"><span class="tsb-knob"></span></span>
+                        </label>
+                    </div>
+                    <div id="stock-fields" class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-ink-muted mb-1.5">Stock Qty <span class="text-red-500">*</span></label>
                             <input id="base-stock" type="number" name="in_stock" value="{{ old('in_stock', $product->in_stock ?? 10) }}" required
@@ -749,7 +756,16 @@
             const variantsList = document.getElementById('variants-list');
             const generateBtn = document.getElementById('btn-generate-variants');
             const bulkBar = document.getElementById('variants-bulk-bar');
+            const stockFields = document.getElementById('stock-fields');
+            const trackInventoryCheckbox = document.querySelector('input[name="track_inventory"]');
             let variantIndex = {{ ($product->productVariants ?? collect())->count() }};
+
+            function updateStockFieldsVisibility() {
+                const isVariable = typeSelect.value === 'variable';
+                const trackInventory = trackInventoryCheckbox?.checked ?? true;
+                // Hide stock fields for variable products OR when track_inventory is false
+                stockFields?.classList.toggle('hidden', isVariable || !trackInventory);
+            }
 
             typeSelect.addEventListener('change', function () {
                 const isVar = typeSelect.value === 'variable';
@@ -758,7 +774,13 @@
                 if (!isVar && !document.getElementById('tab-panel-variants').classList.contains('hidden')) {
                     switchProductTab('general');
                 }
+                updateStockFieldsVisibility();
             });
+
+            trackInventoryCheckbox?.addEventListener('change', updateStockFieldsVisibility);
+
+            // Initial visibility
+            updateStockFieldsVisibility();
 
             function slugify(str) {
                 return (str || '').toString().toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');

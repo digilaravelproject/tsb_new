@@ -73,7 +73,10 @@ class ProductController extends Controller
         $uploadedMain = null;
 
         // For variable products, parent stock is derived from variants - don't save form value
-        if (($validated['product_type'] ?? '') === 'variable') {
+        // If track_inventory is false, don't save in_stock (unlimited stock)
+        $isVariable = ($validated['product_type'] ?? '') === 'variable';
+        $trackInventory = $validated['track_inventory'] ?? true;
+        if ($isVariable || ! $trackInventory) {
             unset($validated['in_stock']);
         }
 
@@ -138,8 +141,10 @@ class ProductController extends Controller
         $uploadedMain = null;
 
         // For variable products, parent stock is derived from variants - don't save form value
+        // If track_inventory is false, don't save in_stock (unlimited stock)
         $isVariable = $validated['product_type'] === 'variable' || $product->product_type === 'variable';
-        if ($isVariable) {
+        $trackInventory = $validated['track_inventory'] ?? true;
+        if ($isVariable || ! $trackInventory) {
             unset($validated['in_stock']);
         }
 
@@ -708,7 +713,7 @@ class ProductController extends Controller
             'product_type' => ['required', 'in:simple,variable'],
             'regular_price' => ['required', 'numeric', 'min:0'],
             'sale_price' => ['nullable', 'numeric', 'min:0', 'lte:regular_price'],
-            'in_stock' => ['required', 'integer', 'min:0'],
+            'in_stock' => ['required_if:track_inventory,1', 'integer', 'min:0'],
             'alert_quantity' => ['nullable', 'integer', 'min:0'],
             'summary' => ['nullable', 'string', 'max:1000'],
             'description' => ['nullable', 'string'],
@@ -729,7 +734,7 @@ class ProductController extends Controller
             'regular_price.required' => 'Please enter a Regular Price in the Inventory tab.',
             'regular_price.numeric' => 'Regular Price must be a valid number.',
             'sale_price.lte' => 'Sale Price cannot be higher than Regular Price.',
-            'in_stock.required' => 'Please enter the Stock Quantity in the Inventory tab.',
+            'in_stock.required_if' => 'Please enter the Stock Quantity in the Inventory tab.',
             'in_stock.integer' => 'Stock Quantity must be a whole number.',
             'main_image_file.image' => 'Main Image must be a valid image file (JPG, PNG, or WEBP).',
             'main_image_file.max' => 'Main Image must not exceed 5 MB.',
