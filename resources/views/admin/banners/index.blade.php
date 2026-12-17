@@ -32,36 +32,110 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2.5 shrink-0 flex-wrap justify-end">
-                            <a href="{{ route('admin.banners.edit', $banner->id) }}"
-                               class="px-3 py-1 rounded-full border border-plum/25 bg-plum-soft/70 text-[11px] font-semibold text-plum hover:bg-plum-soft cursor-pointer">
+                            <button type="button" id="banner-edit-btn-{{ $banner->id }}" onclick="toggleBannerEdit({{ $banner->id }})"
+                                    class="px-3 py-1 rounded-full border border-plum/25 bg-plum-soft/70 text-[11px] font-semibold text-plum hover:bg-plum-soft cursor-pointer transition-colors">
                                 Edit
-                            </a>
-                            <form action="{{ route('admin.banners.toggle', $banner->id) }}" method="POST" class="inline-flex items-center">
+                            </button>
+                            <form action="{{ route('admin.banners.toggle', $banner->id) }}" method="POST" class="inline">
                                 @csrf
                                 @method('PATCH')
-                                <label class="tsb-switch inline-flex items-center gap-2 cursor-pointer select-none" title="Toggle active status">
-                                    <input type="checkbox" name="is_active" value="1" {{ $banner->is_active ? 'checked' : '' }} onchange="this.closest('form').submit()" class="tsb-raw-checkbox w-4 h-4 rounded border-border-subtle accent-[#78051F] shrink-0 cursor-pointer">
-                                    <span class="tsb-track"><span class="tsb-knob"></span></span>
-                                </label>
+                                <button type="submit" title="{{ $banner->is_active ? 'Disable this banner' : 'Enable this banner' }}"
+                                        class="px-3 py-1 rounded-full text-[11px] font-semibold border cursor-pointer transition-colors
+                                        {{ $banner->is_active ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-border-subtle bg-canvas text-ink-muted hover:bg-canvas hover:text-ink' }}">
+                                    {{ $banner->is_active ? 'Disable' : 'Enable' }}
+                                </button>
                             </form>
-                            <form action="{{ route('admin.banners.update', $banner->id) }}" method="POST" class="flex items-center gap-1.5">
-                                @csrf
-                                @method('PUT')
-                                <input type="text" name="width" value="{{ $banner->width ?: '100%' }}" placeholder="Width" title="Width (e.g. 100% or 1024px)" class="w-20 rounded-full border border-border-subtle bg-white px-2.5 py-1 text-xs text-ink focus:border-plum focus:outline-none">
-                                <span class="text-xs text-ink-muted">&times;</span>
-                                <input type="text" name="height" value="{{ $banner->height }}" placeholder="Auto" title="Height (e.g. 400px)" class="w-20 rounded-full border border-border-subtle bg-white px-2.5 py-1 text-xs text-ink focus:border-plum focus:outline-none">
-                                <button type="submit" class="px-3 py-1 rounded-full bg-plum-soft text-plum border border-plum/15 text-xs font-semibold hover:bg-plum hover:text-white transition-colors cursor-pointer">Save</button>
-                            </form>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold {{ ($banner->is_active ?? true) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70' : 'bg-canvas text-ink-muted border border-border-subtle' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ ($banner->is_active ?? true) ? 'bg-emerald-500' : 'bg-ink-muted/50' }}"></span>
-                                {{ ($banner->is_active ?? true) ? 'Active' : 'Hidden' }}
-                            </span>
                             <form action="{{ route('admin.banners.destroy', $banner->id) }}" method="POST" onsubmit="return confirm('Delete this banner?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="px-3 py-1 rounded-full border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer">Delete</button>
                             </form>
                         </div>
+                    </div>
+
+                    {{-- Inline Edit Panel --}}
+                    <div id="banner-edit-panel-{{ $banner->id }}" class="hidden border-t border-dashed border-plum/25 bg-plum-soft/10 px-6 py-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-serif text-base font-semibold text-ink">Edit: {{ $banner->title ?: ('Banner #' . $banner->id) }}</h3>
+                            <button type="button" onclick="toggleBannerEdit({{ $banner->id }})" class="text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer">Close &times;</button>
+                        </div>
+                        <form action="{{ route('admin.banners.update', $banner->id) }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            @csrf
+                            @method('PUT')
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Placement <span class="text-red-500">*</span></label>
+                                <select name="placement" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink focus:border-plum focus:outline-none" required>
+                                    @foreach (\App\Models\Banner::PLACEMENTS as $key => $label)
+                                        <option value="{{ $key }}" {{ $banner->placement === $key ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Title (optional)</label>
+                                <input type="text" name="title" value="{{ $banner->title }}" placeholder="e.g. Auth Editorial Banner" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                            </div>
+
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Subtitle (optional)</label>
+                                <textarea name="subtitle" rows="2" placeholder="Supporting text..." class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink focus:border-plum focus:outline-none">{{ $banner->subtitle }}</textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Button Text (optional)</label>
+                                <input type="text" name="button_text" value="{{ $banner->button_text }}" placeholder="Shop Now" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Link URL (optional)</label>
+                                <input type="text" name="link" value="{{ $banner->link }}" placeholder="https://example.com/collection" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Width</label>
+                                    <input type="text" name="width" value="{{ $banner->width }}" placeholder="e.g. 100%" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Height</label>
+                                    <input type="text" name="height" value="{{ $banner->height }}" placeholder="e.g. 400px" class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Sort Order</label>
+                                <input type="number" name="sort_order" value="{{ $banner->sort_order ?? 0 }}" min="0" class="w-24 rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                                <p class="text-[11px] text-ink-muted mt-1">Lower number = shown first.</p>
+                            </div>
+
+                            <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Desktop Image</label>
+                                    @if ($banner->desktop_image)
+                                        <img src="{{ asset($banner->desktop_image) }}" alt="Current" class="mb-2 h-12 w-18 object-cover rounded-lg border border-border-subtle">
+                                    @endif
+                                    <input type="file" name="desktop_image_file" accept="image/*" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer">
+                                    <p class="text-[11px] text-ink-muted mt-1">Upload to replace; leave empty to keep current.</p>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Mobile Image (optional)</label>
+                                    @if ($banner->mobile_image)
+                                        <img src="{{ asset($banner->mobile_image) }}" alt="Current" class="mb-2 h-12 w-18 object-cover rounded-lg border border-border-subtle">
+                                    @endif
+                                    <input type="file" name="mobile_image_file" accept="image/*" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer">
+                                    <p class="text-[11px] text-ink-muted mt-1">Leave empty to keep current / use desktop image.</p>
+                                </div>
+                            </div>
+
+                            <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3">
+                                <label class="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer select-none">
+                                    <input type="checkbox" name="is_active" value="1" {{ $banner->is_active ? 'checked' : '' }} class="w-4 h-4 rounded border-border-subtle accent-[#78051F] cursor-pointer">
+                                    Active (visible on site)
+                                </label>
+                                <button type="submit" class="px-5 py-1.5 rounded-full bg-plum hover:bg-plum-dark text-white text-xs font-semibold cursor-pointer">Save Changes</button>
+                            </div>
+                        </form>
                     </div>
                 @empty
                     <div class="px-6 py-16 text-center">
@@ -139,6 +213,11 @@
     </div>
 
     <script>
+        function toggleBannerEdit(id) {
+            const panel = document.getElementById('banner-edit-panel-' + id);
+            if (panel) panel.classList.toggle('hidden');
+        }
+
         (function () {
             const select = document.getElementById('banner-placement');
             const hint = document.getElementById('banner-size-text');

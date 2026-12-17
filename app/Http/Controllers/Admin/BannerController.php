@@ -69,7 +69,7 @@ class BannerController extends Controller
                 $validated['placement'] === 'home_offer' ? '400px' : null
             );
             $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
-            $validated['is_active'] = $request->boolean('is_active', true);
+            $validated['is_active'] = $request->boolean('is_active', false);
 
             Banner::create($validated);
 
@@ -130,7 +130,7 @@ class BannerController extends Controller
                 $validated['placement'] === 'home_offer' ? '400px' : null
             );
             $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
-            $validated['is_active'] = $request->boolean('is_active', true);
+            $validated['is_active'] = $request->boolean('is_active', false);
 
             $banner->update($validated);
 
