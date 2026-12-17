@@ -144,7 +144,7 @@ Route::controller(AuthController::class)->group(function () {
 Route::middleware('auth')->get('/user/order/{orderNumber}', [AuthController::class, 'orderDetails'])->name('orders.details');
 
 // Admin Routes
-require __DIR__ . '/admin.php';
+require __DIR__.'/admin.php';
 
 // Brand Products (keep near bottom so it doesn't shadow static routes)
 Route::get('/{slug}/products', [ProductController::class, 'productsByBrand'])->name('product.by.brand');

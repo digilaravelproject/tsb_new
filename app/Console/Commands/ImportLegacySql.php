@@ -2,21 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Attribute;
-use App\Models\AttributeValue;
-use App\Models\Banner;
-use App\Models\Brand;
-use App\Models\Category;
-use App\Models\LgbtqCollection;
-use App\Models\LgbtqPromoBanner;
-use App\Models\Offer;
-use App\Models\Order;
-use App\Models\OrderItem;
-use App\Models\Product;
-use App\Models\ProductImage;
-use App\Models\ProductVariant;
-use App\Models\ShippingMethod;
-use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -54,7 +39,7 @@ class ImportLegacySql extends Command
         }
 
         $tables = $this->parseAllInserts($sql);
-        $this->info('Parsed tables: ' . implode(', ', array_keys($tables)));
+        $this->info('Parsed tables: '.implode(', ', array_keys($tables)));
 
         $isSqlite = DB::getDriverName() === 'sqlite';
         DB::statement($isSqlite ? 'PRAGMA foreign_keys = OFF;' : 'SET FOREIGN_KEY_CHECKS=0;');
@@ -139,7 +124,7 @@ class ImportLegacySql extends Command
                 $this->mediaPaths[$id] = $full;
             }
         }
-        $this->line('Indexed ' . count($this->mediaPaths) . ' media records.');
+        $this->line('Indexed '.count($this->mediaPaths).' media records.');
     }
 
     private function importCategories(array $rows): void
@@ -251,7 +236,7 @@ class ImportLegacySql extends Command
             $valCount++;
         }
 
-        $this->line('Imported ' . count($attrIds) . " attributes and {$valCount} values.");
+        $this->line('Imported '.count($attrIds)." attributes and {$valCount} values.");
     }
 
     private function importOffers(array $rows): void
@@ -451,7 +436,7 @@ class ImportLegacySql extends Command
                 'name' => (string) $row['name'],
                 'description' => $row['description'] ?? null,
                 'charge' => (float) ($row['charge'] ?? 0),
-                'estimated_days' => isset($row['shipping_time']) ? (string) $row['shipping_time'] . ' days' : null,
+                'estimated_days' => isset($row['shipping_time']) ? (string) $row['shipping_time'].' days' : null,
                 'is_active' => ! empty($row['status']),
                 'created_at' => $row['created_at'] ?? now(),
                 'updated_at' => $row['updated_at'] ?? now(),
@@ -534,7 +519,7 @@ class ImportLegacySql extends Command
             $banner = $this->resolveExistingAsset($row['banner'] ?? null, ['assets/images/collection']);
             DB::table('lgbtq_collections')->insert([
                 'title' => (string) ($row['title'] ?? 'Pride Collection'),
-                'slug' => Str::slug(($row['title'] ?? 'pride') . '-' . $row['id']),
+                'slug' => Str::slug(($row['title'] ?? 'pride').'-'.$row['id']),
                 'description' => null,
                 'banner' => $banner,
                 'banner_position' => $row['banner_position'] ?? 'left',
@@ -564,7 +549,7 @@ class ImportLegacySql extends Command
             $bId = (int) $row['id'];
             DB::table('lgbtq_promo_banners')->insert([
                 'title' => $row['title'] ?? null,
-                'unique_key' => (string) ($row['unique_key'] ?? 'promo_' . $bId),
+                'unique_key' => (string) ($row['unique_key'] ?? 'promo_'.$bId),
                 'type' => (int) ($row['type'] ?? 1),
                 'images' => json_encode($imagesByBanner[$bId] ?? []),
                 'sort_order' => $pSort++,
@@ -582,7 +567,7 @@ class ImportLegacySql extends Command
             $email = (string) ($row['email'] ?? "user{$id}@example.com");
             DB::table('users')->insertOrIgnore([
                 'id' => $id,
-                'name' => trim(($row['firstname'] ?? '') . ' ' . ($row['lastname'] ?? '')) ?: ($row['username'] ?? "Customer {$id}"),
+                'name' => trim(($row['firstname'] ?? '').' '.($row['lastname'] ?? '')) ?: ($row['username'] ?? "Customer {$id}"),
                 'email' => $email,
                 'phone' => $row['mobile'] ?? null,
                 'password' => (string) ($row['password'] ?? bcrypt('password123')),
@@ -599,7 +584,7 @@ class ImportLegacySql extends Command
 
             DB::table('orders')->insert([
                 'id' => $id,
-                'order_number' => (string) ($row['order_number'] ?? 'TSB-' . $id),
+                'order_number' => (string) ($row['order_number'] ?? 'TSB-'.$id),
                 'user_id' => ! empty($row['user_id']) ? (int) $row['user_id'] : null,
                 'session_id' => $row['guest_id'] ?? null,
                 'customer_name' => $shipping['name'] ?? ($shipping['firstname'] ?? 'Guest Customer'),
@@ -649,7 +634,7 @@ class ImportLegacySql extends Command
             ]);
         }
 
-        $this->line('Imported ' . count($users) . ' users and ' . count($orders) . ' orders.');
+        $this->line('Imported '.count($users).' users and '.count($orders).' orders.');
     }
 
     private function resolveExistingAsset(?string $filename, array $dirs): ?string
@@ -684,7 +669,7 @@ class ImportLegacySql extends Command
         $unique = array_values(array_unique(array_filter($this->referencedImages)));
         $missing = array_values(array_filter($unique, fn (string $p) => ! is_file(public_path($p))));
 
-        $this->info('Total referenced images: ' . count($unique) . ' | Missing locally: ' . count($missing));
+        $this->info('Total referenced images: '.count($unique).' | Missing locally: '.count($missing));
 
         if (empty($missing) || $baseUrl === '') {
             return;
@@ -751,6 +736,7 @@ class ImportLegacySql extends Command
                 }
                 if ($sql[$pos] === ',') {
                     $pos++;
+
                     continue;
                 }
                 if ($sql[$pos] !== '(') {
@@ -805,12 +791,14 @@ class ImportLegacySql extends Command
                             default => $next,
                         };
                         $pos += 2;
+
                         continue;
                     }
                     if ($ch === "'") {
                         if ($pos + 1 < $len && $sql[$pos + 1] === "'") {
                             $str .= "'";
                             $pos += 2;
+
                             continue;
                         }
                         $pos++;

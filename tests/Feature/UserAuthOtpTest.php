@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Admin;
+use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -82,8 +83,8 @@ test('register and storefront sign-in modal follow otp_only unified flow', funct
         'agree' => '1',
     ])->assertRedirect('/user/otp');
 
-    $product = \App\Models\Product::query()->firstOrFail();
-    $this->get('/product/' . $product->slug)
+    $product = Product::query()->firstOrFail();
+    $this->get('/product/'.$product->slug)
         ->assertStatus(200)
         ->assertSee('SEND OTP')
         ->assertDontSee('Username or Email');

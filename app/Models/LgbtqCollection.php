@@ -42,7 +42,7 @@ class LgbtqCollection extends Model
     {
         $ids = $this->product_ids ?? [];
         if (empty($ids)) {
-            return new Collection();
+            return new Collection;
         }
 
         return Product::published()

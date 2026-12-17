@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 class LgbtqPromoBanner extends Model
 {
@@ -45,9 +46,9 @@ class LgbtqPromoBanner extends Model
 
         return new class($items)
         {
-            public function __construct(private \Illuminate\Support\Collection $items) {}
+            public function __construct(private Collection $items) {}
 
-            public function get(): \Illuminate\Support\Collection
+            public function get(): Collection
             {
                 return $this->items;
             }

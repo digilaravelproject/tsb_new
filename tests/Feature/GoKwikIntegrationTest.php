@@ -4,6 +4,7 @@ use App\Models\Admin;
 use App\Models\Order;
 use App\Models\PaymentLog;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\SmsLog;
 use App\Models\User;
@@ -28,8 +29,8 @@ function makeHs256Jwt(array $claims, string $secret): string
 
 function addTestProductToCart($test, array $cookies = []): array
 {
-    $variant = \App\Models\ProductVariant::where('is_published', true)->where('in_stock', '>', 0)->whereHas('product', fn ($q) => $q->published())->first();
-    $uri = $variant ? "/add-to-cart/{$variant->product_id}" : '/add-to-cart/' . Product::published()->where('in_stock', '>', 0)->firstOrFail()->id;
+    $variant = ProductVariant::where('is_published', true)->where('in_stock', '>', 0)->whereHas('product', fn ($q) => $q->published())->first();
+    $uri = $variant ? "/add-to-cart/{$variant->product_id}" : '/add-to-cart/'.Product::published()->where('in_stock', '>', 0)->firstOrFail()->id;
     $payload = $variant ? ['product_variant_id' => $variant->id, 'quantity' => 1] : ['quantity' => 1];
 
     $resp = $test->withUnencryptedCookies($cookies)->postJson($uri, $payload)->assertOk();
@@ -170,7 +171,7 @@ test('gokwik checkout session, cart details endpoint, and V3 payment webhook wit
     // Pre-create order or complete via GoKwik verify-payment then fire V3 webhook
     $verifyResp = $this->withCredentials()->withUnencryptedCookies($cookies)->postJson('/gokwik/verify-payment', [
         'merchant_order_id' => $merchantOrderId,
-        'gokwik_order_id' => 'KWIK_' . $merchantOrderId,
+        'gokwik_order_id' => 'KWIK_'.$merchantOrderId,
         'payment_id' => 'PAY_GK_001',
         'payment_method' => 'gokwik',
         'status' => 'success',
@@ -196,7 +197,7 @@ test('gokwik checkout session, cart details endpoint, and V3 payment webhook wit
         'entity' => 'transaction',
         'event' => 'transaction.successful',
         'data' => [
-            'merchantReferenceId' => 'KWIK_' . $merchantOrderId,
+            'merchantReferenceId' => 'KWIK_'.$merchantOrderId,
             'paymentId' => 'PAY_GK_001',
             'amount' => $amountInr,
             'currency' => 'INR',
@@ -205,7 +206,7 @@ test('gokwik checkout session, cart details endpoint, and V3 payment webhook wit
     ])->assertStatus(401);
 
     // Valid V3 webhook SHA-512 HMAC succeeds
-    $gokwikRef = 'KWIK_' . $merchantOrderId;
+    $gokwikRef = 'KWIK_'.$merchantOrderId;
     $payId = 'PAY_GK_001';
     $validHmac = hash_hmac('sha512', "{$gokwikRef}|{$payId}|{$amountInr}|INR", 'whsec_test_512');
 

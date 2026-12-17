@@ -12,7 +12,9 @@ use Illuminate\Support\Facades\Log;
 class RazorpayService
 {
     protected string $keyId;
+
     protected string $keySecret;
+
     protected string $webhookSecret;
 
     public function __construct()
@@ -44,7 +46,7 @@ class RazorpayService
             ]);
 
         if (! $response->successful()) {
-            throw new \RuntimeException('Razorpay order creation failed: ' . $response->body());
+            throw new \RuntimeException('Razorpay order creation failed: '.$response->body());
         }
 
         $data = $response->json();
@@ -261,7 +263,7 @@ class RazorpayService
             ]);
 
         if (! $response->successful()) {
-            throw new \RuntimeException('Razorpay refund failed: ' . $response->body());
+            throw new \RuntimeException('Razorpay refund failed: '.$response->body());
         }
 
         $data = $response->json() ?? [];

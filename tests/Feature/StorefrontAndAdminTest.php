@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Admin;
+use App\Models\Attribute;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -35,7 +36,7 @@ test('all storefront pages render cleanly with HTTP 200', function () {
     $this->get('/lgbtq')->assertStatus(200)->assertDontSee('contactPopup');
 
     $product = Product::query()->firstOrFail();
-    $this->get('/product/' . $product->slug)->assertStatus(200);
+    $this->get('/product/'.$product->slug)->assertStatus(200);
 });
 
 test('admin routes require authentication and work after login', function () {
@@ -96,18 +97,18 @@ test('admin can manage attributes, auto-generate product variants, and duplicate
         'values' => 'B, C',
     ])->assertRedirect();
 
-    $attr = \App\Models\Attribute::query()->where('name', 'Cup Size')->firstOrFail();
+    $attr = Attribute::query()->where('name', 'Cup Size')->firstOrFail();
     expect($attr->attributeValues()->count())->toBe(2);
 
-    $this->post('/admin/attributes/' . $attr->id . '/values', [
+    $this->post('/admin/attributes/'.$attr->id.'/values', [
         'name' => 'D',
         'value' => 'D',
     ])->assertRedirect();
     expect($attr->attributeValues()->count())->toBe(3);
 
-    $this->get('/admin/attributes/' . $attr->id . '/values')->assertStatus(200);
+    $this->get('/admin/attributes/'.$attr->id.'/values')->assertStatus(200);
     $valD = $attr->attributeValues()->where('name', 'D')->firstOrFail();
-    $this->put('/admin/attributes/values/' . $valD->id, [
+    $this->put('/admin/attributes/values/'.$valD->id, [
         'name' => 'DD',
         'value' => 'DD',
     ])->assertRedirect();

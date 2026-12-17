@@ -12,7 +12,7 @@ class Frontend
 {
     public static function where(string $column, mixed $operator = null, mixed $value = null): self
     {
-        return new self();
+        return new self;
     }
 
     public function orderBy(string $column, string $direction = 'asc'): self

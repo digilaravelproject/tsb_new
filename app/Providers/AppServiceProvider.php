@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Constants\Status;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -18,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         if (! class_exists('Status')) {
-            class_alias(\App\Constants\Status::class, 'Status');
+            class_alias(Status::class, 'Status');
         }
 
         $helpers = app_path('Support/helpers.php');

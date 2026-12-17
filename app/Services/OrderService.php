@@ -163,6 +163,18 @@ class OrderService
                 && ! in_array($previousStatus, ['cancelled', 'returned'], true)
             ) {
                 $this->restoreOrderStock($lockedOrder);
+
+                if ($newStatus === 'cancelled' && ! empty($lockedOrder->courier_order_id)) {
+                    try {
+                        $this->shiprocketService->cancelShipment($lockedOrder->courier_order_id);
+                    } catch (\Throwable $e) {
+                        Log::warning('Automatic Shiprocket cancellation failed on order status update', [
+                            'order_id' => $lockedOrder->id,
+                            'courier_order_id' => $lockedOrder->courier_order_id,
+                            'error' => $e->getMessage(),
+                        ]);
+                    }
+                }
             }
 
             return $lockedOrder;

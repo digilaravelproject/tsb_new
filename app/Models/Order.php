@@ -74,6 +74,6 @@ class Order extends Model
 
     public static function generateOrderNumber(): string
     {
-        return 'TSB-' . now()->format('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+        return 'TSB-'.now()->format('Ymd').'-'.strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
     }
 }

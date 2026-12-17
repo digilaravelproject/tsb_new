@@ -1,24 +1,39 @@
 <?php
 
+use App\Models\Banner;
+use App\Models\Page;
 use App\Models\Setting;
 use App\Models\Wishlist;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Fluent;
+use Illuminate\Support\Str;
 
 if (! function_exists('gs')) {
     function gs(?string $key = null, mixed $default = null): mixed
     {
         if ($key === null) {
-            return new class {
+            return new class
+            {
                 public string $site_name;
+
                 public string $cur_sym;
+
                 public string $cur_text;
+
                 public string $base_color = 'e11d48';
+
                 public string $secondary_color = '111111';
+
                 public bool $preloader = false;
+
                 public bool $cod;
+
                 public bool $product_wishlist = true;
+
                 public bool $product_compare = false;
+
                 public bool $registration = true;
+
                 public bool $guest_checkout = true;
 
                 public function __construct()
@@ -31,9 +46,9 @@ if (! function_exists('gs')) {
 
                 public function siteName(?string $pageTitle = null): string
                 {
-                    $title = $pageTitle ? $pageTitle . ' - ' : '';
+                    $title = $pageTitle ? $pageTitle.' - ' : '';
 
-                    return $title . $this->site_name;
+                    return $title.$this->site_name;
                 }
             };
         }
@@ -46,10 +61,10 @@ if (! function_exists('siteLogo')) {
     function siteLogo(?string $type = null): string
     {
         $file = $type === 'dark' ? 'logo_dark.png' : 'logo.png';
-        $path = public_path('assets/images/logo_icon/' . $file);
+        $path = public_path('assets/images/logo_icon/'.$file);
 
         return file_exists($path)
-            ? asset('assets/images/logo_icon/' . $file)
+            ? asset('assets/images/logo_icon/'.$file)
             : asset('assets/images/logo_icon/logo.png');
     }
 }
@@ -84,8 +99,8 @@ if (! function_exists('getImage')) {
             return asset($encodePath($clean));
         }
 
-        if (file_exists(storage_path('app/public/' . $clean))) {
-            return asset('storage/' . $encodePath($clean));
+        if (file_exists(storage_path('app/public/'.$clean))) {
+            return asset('storage/'.$encodePath($clean));
         }
 
         return asset($encodePath($clean));
@@ -133,7 +148,7 @@ if (! function_exists('frontendImage')) {
             return getImage($image, $size);
         }
 
-        return getImage('assets/images/frontend/' . $section . '/' . ltrim($image, '/'), $size);
+        return getImage('assets/images/frontend/'.$section.'/'.ltrim($image, '/'), $size);
     }
 }
 
@@ -147,7 +162,7 @@ if (! function_exists('getAmount')) {
 if (! function_exists('strLimit')) {
     function strLimit(?string $title, int $length = 100): string
     {
-        return \Illuminate\Support\Str::limit((string) $title, $length);
+        return Str::limit((string) $title, $length);
     }
 }
 
@@ -160,7 +175,7 @@ if (! function_exists('showAmount')) {
             return $val;
         }
 
-        return (string) gs('cur_sym', '₹') . $val;
+        return (string) gs('cur_sym', '₹').$val;
     }
 }
 
@@ -183,10 +198,10 @@ if (! function_exists('frontendComponent')) {
     function frontendComponent(string $name): string
     {
         if (file_exists(resource_path("views/components/frontend/basic/{$name}.blade.php"))) {
-            return 'frontend.basic.' . $name;
+            return 'frontend.basic.'.$name;
         }
 
-        return 'frontend.' . $name;
+        return 'frontend.'.$name;
     }
 }
 
@@ -194,13 +209,13 @@ if (! function_exists('getContent')) {
     function getContent(string $dataKeys, bool $singleQuery = false, ?int $limit = null, bool $orderById = false): mixed
     {
         if ($dataKeys === 'banner.element') {
-            $banners = \App\Models\Banner::placement('home_hero')->active()->ordered()->get();
+            $banners = Banner::placement('home_hero')->active()->ordered()->get();
 
             return $singleQuery ? $banners->first() : $banners;
         }
 
         if ($dataKeys === 'lgbtq_banner.element') {
-            $banners = \App\Models\Banner::placement('lgbtq_hero')->active()->ordered()->get();
+            $banners = Banner::placement('lgbtq_hero')->active()->ordered()->get();
 
             return $singleQuery ? $banners->first() : $banners;
         }
@@ -229,12 +244,12 @@ if (! function_exists('getContent')) {
 
         if ($dataKeys === 'policy_pages.element') {
             $order = ['privacy-policy', 'terms-and-conditions', 'return-policy'];
-            $pages = \App\Models\Page::active()
+            $pages = Page::active()
                 ->whereIn('slug', $order)
                 ->get()
-                ->sortBy(fn (\App\Models\Page $p) => array_search($p->slug, $order, true))
+                ->sortBy(fn (Page $p) => array_search($p->slug, $order, true))
                 ->values()
-                ->map(fn (\App\Models\Page $p) => (object) [
+                ->map(fn (Page $p) => (object) [
                     'slug' => $p->slug,
                     'data_values' => (object) [
                         'title' => $p->title,
@@ -245,7 +260,7 @@ if (! function_exists('getContent')) {
             return $singleQuery ? $pages->first() : $pages;
         }
 
-        $empty = (object) ['data_values' => new \Illuminate\Support\Fluent()];
+        $empty = (object) ['data_values' => new Fluent];
 
         return $singleQuery ? $empty : collect();
     }
@@ -339,7 +354,7 @@ if (! function_exists('displayRating')) {
 if (! function_exists('svg')) {
     function svg(string $name): string
     {
-        return asset('assets/images/svg/' . ltrim($name, '/') . '.svg');
+        return asset('assets/images/svg/'.ltrim($name, '/').'.svg');
     }
 }
 

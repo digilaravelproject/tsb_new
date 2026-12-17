@@ -377,7 +377,7 @@ class CatalogSeeder extends Seeder
                     'in_stock' => $item['in_stock'],
                     'alert_quantity' => 5,
                     'summary' => $item['summary'],
-                    'description' => '<p>' . $item['summary'] . ' Shipped in 100% discreet, plain brown packaging with zero external branding.</p>',
+                    'description' => '<p>'.$item['summary'].' Shipped in 100% discreet, plain brown packaging with zero external branding.</p>',
                     'specifications' => [
                         ['key' => 'Packaging', 'value' => '100% Discreet Plain Box'],
                         ['key' => 'Dispatch', 'value' => 'Same-day before 4 PM IST'],
@@ -409,7 +409,7 @@ class CatalogSeeder extends Seeder
 
                 foreach ($variantPairs as [$vName, $vIds, $vCode]) {
                     ProductVariant::updateOrCreate(
-                        ['product_id' => $product->id, 'sku' => $item['sku'] . '-' . $vCode],
+                        ['product_id' => $product->id, 'sku' => $item['sku'].'-'.$vCode],
                         [
                             'name' => $vName,
                             'attribute_value_ids' => $vIds,
