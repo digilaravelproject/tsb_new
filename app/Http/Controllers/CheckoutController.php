@@ -596,13 +596,13 @@ class CheckoutController extends Controller
 
     public function invoice(string $orderNumber): View
     {
-        $order = Order::with(['items.product', 'shippingMethod', 'paymentLogs'])
+        $order = Order::with(['items.product', 'shippingMethod', 'paymentLogs', 'user'])
             ->where('order_number', $orderNumber)
             ->firstOrFail();
 
         $this->authorizeOrderAccess($order);
 
-        return view('invoices.order', compact('order'));
+        return redirect()->route('admin.orders.invoice', $order->id);
     }
 
     protected function authorizeOrderAccess(Order $order): void
