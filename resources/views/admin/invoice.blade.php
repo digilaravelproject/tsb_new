@@ -4,437 +4,727 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Invoice - {{ $order->order_number ?? 'N/A' }} — The Secret Boutique</title>
+    <title>Tax Invoice - {{ $order->order_number ?? 'N/A' }} | The Secret Boutique</title>
     <link rel="shortcut icon" href="{{ asset('assets/images/logo_icon/favicon.png') }}" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-canvas: #F3F4F8;
+            --bg-sheet: #FFFFFF;
+            --bg-subtle: #F8F9FC;
+            --border-subtle: #ECEEF4;
+            --border-strong: #E2E5EF;
+            --ink-primary: #111827;
+            --ink-secondary: #4B5563;
+            --ink-muted: #6B7280;
+            --ink-faint: #9CA3AF;
+            --brand-accent: #78051F;
+            --brand-accent-hover: #5E0418;
+            --btn-dark: #14162E;
+            --btn-dark-hover: #1F2242;
+            --status-paid-bg: #ECFDF5;
+            --status-paid-text: #047857;
+            --status-paid-border: #A7F3D0;
+            --status-pending-bg: #FEF2F2;
+            --status-pending-text: #B91C1C;
+            --status-pending-border: #FECACA;
+        }
+
         @page {
+            size: A4;
+            margin: 12mm;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
-        
+
         body {
-            font-family: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background: #fff;
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--ink-primary);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+            padding: 28px 20px 56px;
         }
-        
-        .invoice-container {
-            max-width: 1200px;
+
+        .page-shell {
+            max-width: 880px;
             margin: 0 auto;
-            padding: 40px;
         }
-        
+
+        /* Top Utility Bar */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            gap: 12px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink-secondary);
+            text-decoration: none;
+            padding: 6px 4px;
+            transition: color 0.15s ease;
+        }
+
+        .back-link:hover {
+            color: var(--ink-primary);
+        }
+
+        .print-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--btn-dark);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(20, 22, 46, 0.14);
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .print-btn:hover {
+            background-color: var(--btn-dark-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Invoice Sheet */
+        .invoice-sheet {
+            background-color: var(--bg-sheet);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(17, 24, 39, 0.05);
+            padding: 44px 48px 36px;
+        }
+
+        /* Header */
         .invoice-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 40px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #E5E7EB;
+            gap: 24px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid var(--border-subtle);
         }
-        
-        .logo-section {
-            width: 40%;
+
+        .brand-block {
+            max-width: 56%;
         }
-        
-        .logo-box {
-            width: 80px;
-            height: 80px;
-            background: linear-gradient(135deg, #78051F 0%, #A93226 100%);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 12px;
-        }
-        
-        .logo-text {
-            font-size: 24px;
-            font-weight: 700;
-            color: #78051F;
-            font-family: "Jost", sans-serif;
-        }
-        
-        .company-name {
-            font-size: 18px;
-            font-weight: 600;
-            color: #1F2937;
-            margin-bottom: 4px;
-        }
-        
-        .company-address {
-            font-size: 14px;
-            color: #6B7280;
-            line-height: 1.5;
-        }
-        
-        .invoice-info {
-            text-align: right;
-        }
-        
-        .invoice-title {
-            font-size: 32px;
-            font-weight: 700;
-            color: #1F2937;
-            margin-bottom: 8px;
-        }
-        
-        .invoice-number {
-            font-size: 14px;
-            color: #6B7280;
-        }
-        
-        .invoice-details {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 40px;
-            padding: 20px;
-            background: #F9FAFB;
-            border-radius: 8px;
-        }
-        
-        .details-box {
-            width: 48%;
-        }
-        
-        .details-title {
-            font-size: 12px;
-            font-weight: 600;
-            color: #374151;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 8px;
-        }
-        
-        .details-value {
-            font-size: 16px;
-            font-weight: 500;
-            color: #1F2937;
-        }
-        
-        .details-value.small {
-            font-size: 14px;
-            color: #4B5563;
-        }
-        
-        .invoice-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 40px;
-        }
-        
-        .invoice-table th, .invoice-table td {
-            padding: 12px 16px;
-            text-align: left;
-            border-bottom: 1px solid #E5E7EB;
-        }
-        
-        .invoice-table th {
-            background: #F9FAFB;
-            font-size: 12px;
-            font-weight: 600;
-            color: #374151;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-        
-        .invoice-table td {
-            font-size: 14px;
-            color: #374151;
-        }
-        
-        .product-name {
-            max-width: 300px;
-        }
-        
-        .product-sku {
-            color: #9CA3AF;
-            font-size: 12px;
-        }
-        
-        .amount-cell {
-            text-align: right;
-            font-family: "SF Mono", "Monaco", "Andale Mono", monospace;
-        }
-        
-        .total-section {
-            background: #F9FAFB;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 40px;
-        }
-        
-        .total-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-        }
-        
-        .total-label {
-            font-size: 14px;
-            color: #374151;
-        }
-        
-        .total-value {
-            font-size: 16px;
-            font-weight: 600;
-            color: #1F2937;
-        }
-        
-        .total-value.large {
-            font-size: 20px;
-            color: #78051F;
-        }
-        
-        .payment-section {
-            margin-bottom: 40px;
-        }
-        
-        .payment-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #1F2937;
-            margin-bottom: 12px;
-        }
-        
-        .payment-method {
+
+        .brand-logo-wrap {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 16px;
-            background: #F0FDF4;
-            border: 11px solid #22C55E;
-            border-radius: 8px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
-        
-        .payment-icon {
-            width: 40px;
-            height: 40px;
-            background: #22C55E;
-            border-radius: 8px;
-            display: flex;
+
+        .brand-logo {
+            max-height: 44px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .brand-monogram {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--brand-accent);
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 15px;
+            letter-spacing: 0.04em;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            font-size: 20px;
         }
-        
-        .payment-details {
-            flex: 1;
+
+        .company-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink-primary);
+            margin-bottom: 3px;
         }
-        
-        .payment-method-name {
-            font-size: 14px;
-            font-weight: 600;
-            color: #1F2937;
+
+        .company-meta {
+            font-size: 12.5px;
+            color: var(--ink-muted);
+            line-height: 1.6;
+        }
+
+        .invoice-meta {
+            text-align: right;
+        }
+
+        .invoice-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--brand-accent);
             margin-bottom: 4px;
         }
-        
-        .payment-status {
-            display: inline-block;
+
+        .invoice-number {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--ink-primary);
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 10px;
+        }
+
+        .invoice-dates {
+            font-size: 12.5px;
+            color: var(--ink-secondary);
+            line-height: 1.65;
+            margin-bottom: 12px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
             padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .status-badge.is-paid {
+            background-color: var(--status-paid-bg);
+            color: var(--status-paid-text);
+            border: 1px solid var(--status-paid-border);
+        }
+
+        .status-badge.is-pending {
+            background-color: var(--status-pending-bg);
+            color: var(--status-pending-text);
+            border: 1px solid var(--status-pending-border);
+        }
+
+        /* Billed To & Order Info Grid */
+        .parties-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 32px;
+            padding: 28px 0 32px;
+        }
+
+        .section-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ink-faint);
+            margin-bottom: 8px;
+        }
+
+        .client-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--ink-primary);
+            margin-bottom: 4px;
+        }
+
+        .client-details {
+            font-size: 13px;
+            color: var(--ink-secondary);
+            line-height: 1.65;
+        }
+
+        .order-summary-col {
+            text-align: right;
+        }
+
+        .order-highlight {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--brand-accent);
+            margin-bottom: 6px;
+        }
+
+        .order-meta-list {
+            font-size: 13px;
+            color: var(--ink-secondary);
+            line-height: 1.7;
+        }
+
+        .order-meta-list strong {
+            color: var(--ink-primary);
             font-weight: 600;
         }
-        
-        .paid-status {
-            background: #D1FAE5;
-            color: #065F46;
-            border: 1px solid #34D399;
+
+        /* Line Items Table */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            margin-bottom: 32px;
         }
-        
-        .pending-status {
-            background: #FEE2E2;
-            color: #991B1C;
-            border: 1px solid #F87171;
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
         }
-        
-        .footer-section {
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 2px solid #E5E7EB;
+
+        .items-table thead tr {
+            background-color: var(--bg-subtle);
+        }
+
+        .items-table th {
+            padding: 13px 16px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .items-table th:first-child {
+            border-top-left-radius: 10px;
+            border-bottom-left-radius: 10px;
+        }
+
+        .items-table th:last-child {
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+        }
+
+        .items-table th.num,
+        .items-table td.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .items-table th.center,
+        .items-table td.center {
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .items-table td {
+            padding: 18px 16px;
+            font-size: 13.5px;
+            color: var(--ink-primary);
+            border-bottom: 1px solid var(--border-subtle);
+            vertical-align: top;
+        }
+
+        .item-title {
+            font-weight: 700;
+            color: var(--ink-primary);
+            margin-bottom: 3px;
+        }
+
+        .item-sub {
+            font-size: 12px;
+            color: var(--ink-muted);
+        }
+
+        .item-total {
+            font-weight: 700;
+            color: var(--ink-primary);
+        }
+
+        /* Notes & Totals Split */
+        .summary-split {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 40px;
+            align-items: start;
+            padding-bottom: 36px;
+        }
+
+        .notes-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink-primary);
+            margin-bottom: 6px;
+        }
+
+        .notes-body {
+            font-size: 12.5px;
+            color: var(--ink-muted);
+            line-height: 1.65;
+            max-width: 380px;
+        }
+
+        .order-note-box {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background-color: var(--bg-subtle);
+            border-left: 3px solid var(--brand-accent);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--ink-secondary);
+        }
+
+        .totals-box {
+            width: 100%;
+            max-width: 330px;
+            margin-left: auto;
+        }
+
+        .total-line {
             display: flex;
             justify-content: space-between;
-            align-items: flex-end;
+            align-items: center;
+            padding: 7px 0;
+            font-size: 13.5px;
         }
-        
-        .terms {
+
+        .total-line .label {
+            color: var(--ink-muted);
+        }
+
+        .total-line .value {
+            font-weight: 600;
+            color: var(--ink-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .total-line.is-discount .value {
+            color: var(--status-paid-text);
+        }
+
+        .total-divider {
+            border-top: 1px solid var(--border-strong);
+            margin: 10px 0 12px;
+        }
+
+        .grand-total-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .grand-total-line .label {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink-primary);
+        }
+
+        .grand-total-line .value {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--ink-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Footer */
+        .invoice-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding-top: 22px;
+            border-top: 1px solid var(--border-subtle);
             font-size: 12px;
-            color: #6B7280;
+            color: var(--ink-faint);
         }
-        
-        .terms strong {
-            font-weight: 600;
-            color: #374151;
+
+        @media (max-width: 720px) {
+            body {
+                padding: 16px 12px 36px;
+            }
+
+            .invoice-sheet {
+                padding: 28px 20px 24px;
+                border-radius: 14px;
+            }
+
+            .invoice-header,
+            .invoice-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .brand-block {
+                max-width: 100%;
+            }
+
+            .invoice-meta {
+                text-align: left;
+            }
+
+            .parties-grid,
+            .summary-split {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .order-summary-col {
+                text-align: left;
+            }
+
+            .totals-box {
+                max-width: 100%;
+            }
         }
-        
-        .download-btn {
-            display: inline-block;
-            padding: 12px 24px;
-            background: #78051F;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        
-        .download-btn:hover {
-            background: #A93226;
-            transform: translateY(-1px);
-        }
-        
+
         @media print {
             body {
-                background: #fff;
+                background: #FFFFFF;
+                padding: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
-            .download-btn {
-                display: none;
+
+            .action-bar {
+                display: none !important;
+            }
+
+            .page-shell {
+                max-width: 100%;
+            }
+
+            .invoice-sheet {
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                padding: 0;
             }
         }
     </style>
 </head>
 <body>
-    <div class="invoice-container">
-        <div class="invoice-header">
-            <div class="logo-section">
-                <div class="logo-box">
-                    <span class="logo-text">TSB</span>
-                </div>
-                <div class="company-name">The Secret Boutique</div>
-                <div class="company-address">
-                    E-commerce & Retail Solutions<br>
-                    GSTIN: 24ABCDE1234F1Z5<br>
-                    CIN: U74999DL2023PTC123456
-                </div>
-            </div>
-            <div class="invoice-info">
-                <h1 class="invoice-title">Invoice</h1>
-                <div class="invoice-number">
-                    Invoice #: {{ $order->order_number }}<br>
-                    Date: {{ $order->created_at->format('d M Y') }}<br>
-                    Due Date: {{ $order->created_at->addDays(7)->format('d M Y') }}
-                </div>
-            </b>
+    @php
+        $isPaid = strtolower((string) ($order->payment_status ?? '')) === 'paid';
+        $paymentMethodLabel = strtoupper((string) ($order->payment_method ?: ($order->is_cod ? 'COD' : 'ONLINE')));
+        $shippingAddress = is_array($order->shipping_address) ? $order->shipping_address : [];
+        $cityStatePostal = trim(implode(', ', array_filter([
+            $shippingAddress['city'] ?? null,
+            $shippingAddress['state'] ?? null,
+        ])));
+        if (!empty($shippingAddress['postal_code'])) {
+            $cityStatePostal = trim($cityStatePostal.' '.$shippingAddress['postal_code']);
+        }
+        $addressLines = array_filter([
+            $shippingAddress['address'] ?? ($shippingAddress['address_line1'] ?? null),
+            $cityStatePostal ?: null,
+            $shippingAddress['country'] ?? 'India',
+        ]);
+        $taxAmount = (float) ($order->tax_amount ?? 0);
+        $discountAmount = (float) ($order->discount_amount ?? 0);
+        $shippingCharge = (float) ($order->shipping_charge ?? 0);
+    @endphp
+
+    <div class="page-shell">
+        <div class="action-bar">
+            <a href="javascript:history.back()" class="back-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"/>
+                    <path d="M12 19l-7-7 7-7"/>
+                </svg>
+                Back to Invoices
+            </a>
+            <button type="button" class="print-btn" onclick="window.print()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 6 2 18 2 18 9"/>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                    <rect x="6" y="14" width="12" height="8"/>
+                </svg>
+                Print / Download PDF
+            </button>
         </div>
-        
-        <div class="invoice-details">
-            <div class="details-box">
-                <div class="details-title">Bill To</div>
-                <div class="details-value">{{ $order->customer_name }}</div>
-                <div class="details-value small">{{ $order->customer_email }}</div>
-                <div class="details-value small">{{ $order->customer_phone }}</div>
-                <div class="details-value small mt-2">
-                    {{ $order->shipping_address['address'] ?? '' }}<br>
-                    {{ $order->shipping_address['city'] ?? '' }}, {{ $order->shipping_address['state'] ?? '' }} {{ $order->shipping_address['postal_code'] ?? '' }}<br>
-                    {{ $order->shipping_address['country'] ?? 'India' }}
+
+        <main class="invoice-sheet">
+            <header class="invoice-header">
+                <div class="brand-block">
+                    <div class="brand-logo-wrap">
+                        <img
+                            src="{{ asset('assets/images/logo_icon/logo_dark.png') }}"
+                            alt="The Secret Boutique"
+                            class="brand-logo"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+                        >
+                        <span class="brand-monogram" style="display: none;">TSB</span>
+                    </div>
+                    <div class="company-name">The Secret Boutique</div>
+                    <div class="company-meta">
+                        E-commerce &amp; Retail Solutions<br>
+                        GSTIN: 24ABCDE1234F1Z5 &bull; info@thesecretboutique.in &bull; +91 98765 43210
+                    </div>
                 </div>
+
+                <div class="invoice-meta">
+                    <div class="invoice-eyebrow">Tax Invoice</div>
+                    <div class="invoice-number">{{ $order->order_number ?? 'N/A' }}</div>
+                    <div class="invoice-dates">
+                        Date of Issue: {{ $order->created_at ? $order->created_at->format('d F, Y') : 'N/A' }}<br>
+                        @if($isPaid && $order->created_at)
+                            Payment Date: {{ $order->created_at->format('d F, Y') }}
+                        @elseif($order->created_at)
+                            Due Date: {{ $order->created_at->copy()->addDays(7)->format('d F, Y') }}
+                        @endif
+                    </div>
+                    @if($isPaid)
+                        <span class="status-badge is-paid">Paid ({{ $paymentMethodLabel }})</span>
+                    @else
+                        <span class="status-badge is-pending">{{ strtoupper((string) ($order->payment_status ?? 'Pending')) }} ({{ $paymentMethodLabel }})</span>
+                    @endif
+                </div>
+            </header>
+
+            <section class="parties-grid">
+                <div>
+                    <div class="section-kicker">Billed To</div>
+                    <div class="client-name">{{ $order->customer_name ?? 'Valued Customer' }}</div>
+                    <div class="client-details">
+                        @if(!empty($addressLines))
+                            {!! nl2br(e(implode("\n", $addressLines))) !!}<br>
+                        @endif
+                        @if($order->customer_email)
+                            {{ $order->customer_email }}
+                        @endif
+                        @if($order->customer_email && $order->customer_phone)
+                            &bull;
+                        @endif
+                        @if($order->customer_phone)
+                            {{ $order->customer_phone }}
+                        @endif
+                    </div>
+                </div>
+
+                <div class="order-summary-col">
+                    <div class="section-kicker">Order &amp; Fulfillment</div>
+                    <div class="order-highlight">{{ ucfirst((string) ($order->order_status ?? 'Confirmed')) }} Order</div>
+                    <div class="order-meta-list">
+                        Payment Mode: <strong>{{ $order->is_cod ? 'Cash on Delivery' : ucfirst((string) ($order->payment_method ?? 'Prepaid')) }}</strong><br>
+                        Shipping: <strong>{{ $order->shippingMethod->name ?? 'Standard Delivery' }}</strong><br>
+                        @if($order->tracking_number)
+                            Tracking #: <strong>{{ $order->tracking_number }}</strong>
+                        @else
+                            CIN: <strong>U74999DL2023PTC123456</strong>
+                        @endif
+                    </div>
+                </div>
+            </section>
+
+            <div class="table-wrap">
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Item &amp; Description</th>
+                            <th class="center">Qty</th>
+                            <th class="num">Unit Rate</th>
+                            <th class="num">Discount</th>
+                            <th class="num">Amount (INR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($order->items as $item)
+                            <tr>
+                                <td>
+                                    <div class="item-title">{{ $item->product->name ?? 'Product' }}</div>
+                                    <div class="item-sub">
+                                        @if(!empty($item->product->sku))
+                                            SKU: {{ $item->product->sku }}
+                                        @endif
+                                        @if(!empty($item->product->sku) && $item->variant)
+                                            &bull;
+                                        @endif
+                                        @if($item->variant)
+                                            Variant: {{ $item->variant->name }}
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="center">{{ $item->quantity }}</td>
+                                <td class="num">&#8377;{{ number_format((float) $item->unit_price, 2) }}</td>
+                                <td class="num">
+                                    @if((float) ($item->discount_amount ?? 0) > 0)
+                                        -&#8377;{{ number_format((float) $item->discount_amount, 2) }}
+                                    @else
+                                        &#8377;0.00
+                                    @endif
+                                </td>
+                                <td class="num item-total">&#8377;{{ number_format((float) $item->total_price, 2) }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--ink-muted); padding: 28px 16px;">
+                                    No line items found for this order.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
-            <div class="details-box">
-                <div class="details-title">From</div>
-                <div class="details-value">The Secret Boutique</div>
-                <div class="details-value small">GST Reg. No: 24ABCDE1234F1Z5</div>
-                <div class="details-value small">Phone: +91 98765 43210</div>
-                <div class="details-value small">Email: info@thesecretboutique.in</div>
-            </div>
-        </div>
-        
-        <table class="invoice-table">
-            <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>SKU</th>
-                    <th>Qty</th>
-                    <th>Unit Price</th>
-                    <th>Discount</th>
-                    <th>Total</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($order->items as $item)
-                    <tr>
-                        <td>
-                            <div class="product-name">{{ $item->product->name }}</div>
-                            @if($item->variant)
-                                <div class="product-sku">Variant: {{ $item->variant->name }}</div>
+
+            <section class="summary-split">
+                <div>
+                    <div class="notes-title">Notes &amp; Terms:</div>
+                    <div class="notes-body">
+                        This invoice is digitally generated and valid for all statutory GST tax purposes. Returns are accepted within 7 days of delivery with original tags and packaging. Shipping charges are non-refundable.
+                    </div>
+                    @if(!empty($order->notes))
+                        <div class="order-note-box">
+                            <strong>Order Note:</strong> {{ $order->notes }}
+                        </div>
+                    @endif
+                </div>
+
+                <div class="totals-box">
+                    <div class="total-line">
+                        <span class="label">Subtotal:</span>
+                        <span class="value">&#8377;{{ number_format((float) $order->subtotal, 2) }}</span>
+                    </div>
+                    <div class="total-line">
+                        <span class="label">Shipping Charge:</span>
+                        <span class="value">
+                            @if($shippingCharge > 0)
+                                &#8377;{{ number_format($shippingCharge, 2) }}
+                            @else
+                                Free
                             @endif
-                        </td>
-                        <td>{{ $item->product->sku }}</td>
-                        <td>{{ $item->quantity }}</td>
-                        <td class="amount-cell">&#8377;{{ number_format($item->unit_price, 2) }}</td>
-                        <td class="amount-cell">-&#8377;{{ number_format($item->discount_amount, 2) }}</td>
-                        <td class="amount-cell">&#8377;{{ number_format($item->total_price, 2) }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-        
-        <div class="total-section">
-            <div class="total-row">
-                <div class="total-label">Subtotal</div>
-                <div class="total-value">&#8377;{{ number_format($order->subtotal, 2) }}</div>
-            </div>
-            <div class="total-row">
-                <div class="total-label">Shipping Charge</div>
-                <div class="total-value">&#8377;{{ number_format($order->shipping_charge, 2) }}</div>
-            </div>
-            <div class="total-row">
-                <div class="total-label">Discount Applied</div>
-                <div class="total-value">-&#8377;{{ number_format($order->discount_amount, 2) }}</div>
-            </div>
-            <div class="total-row">
-                <div class="total-label">Tax (GST)</div>
-                <div class="total-value">&#8377;{{ number_format($order->tax_amount ?? 0, 2) }}</div>
-            </div>
-            <div class="total-row">
-                <div class="total-label"><strong>Total Amount Due</strong></div>
-                <div class="total-value large"><strong>&#8377;{{ number_format($order->total_amount, 2) }}</strong></div>
-            </div>
-        </div>
-        
-        <div class="payment-section">
-            <div class="payment-title">Payment Information</div>
-            <div class="payment-method">
-                <div class="payment-icon">
-                    @if($order->payment_method === 'razorpay')
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 011 18 0z"/></svg>
-                    @elseif($order->payment_method === 'gokwik')
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    @else
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h10m-5 4h5m-5-4h5m-5-4v12"/></svg>
+                        </span>
+                    </div>
+                    @if($discountAmount > 0)
+                        <div class="total-line is-discount">
+                            <span class="label">
+                                Discount{{ $order->coupon_code ? ' ('.$order->coupon_code.')' : '' }}:
+                            </span>
+                            <span class="value">-&#8377;{{ number_format($discountAmount, 2) }}</span>
+                        </div>
                     @endif
+                    <div class="total-line">
+                        <span class="label">Tax (GST):</span>
+                        <span class="value">&#8377;{{ number_format($taxAmount, 2) }}</span>
+                    </div>
+
+                    <div class="total-divider"></div>
+
+                    <div class="grand-total-line">
+                        <span class="label">{{ $isPaid ? 'Total Paid:' : 'Total Payable:' }}</span>
+                        <span class="value">&#8377;{{ number_format((float) $order->total_amount, 2) }}</span>
+                    </div>
                 </div>
-                <div class="payment-details">
-                    <div class="payment-method-name">{{ ucfirst($order->payment_method) }} Payment</div>
-                    @if($order->payment_status === 'paid')
-                        <div class="payment-status paid-status">✓ Paid on {{ $order->created_at->format('d M Y, h:i A') }}</div>
-                    @else
-                        <div class="payment-status pending-status">⏳ Pending Payment</div>
-                    @endif
-                </div>
-            </div>
-        </div>
-        
-        <div class="footer-section">
-            <div class="terms">
-                <strong>Terms & Conditions:</strong><br>
-                • Payment due within 7 days<br>
-                • GST invoice will be issued on payment confirmation<br>
-                • Returns accepted within 7 days with original packaging<br>
-                • Shipping charges non-refundable
-            </div>
-            <div>
-                <button class="download-btn" onclick="window.print()">Download/Print Invoice</button>
-            </div>
-        </div>
+            </section>
+
+            <footer class="invoice-footer">
+                <div>Thank you for shopping with The Secret Boutique.</div>
+                <div>Authorized Signatory &bull; The Secret Boutique Finance</div>
+            </footer>
+        </main>
     </div>
 </body>
 </html>
