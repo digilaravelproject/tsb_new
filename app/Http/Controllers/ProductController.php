@@ -12,6 +12,7 @@ use App\Services\RecentlyViewedService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
@@ -162,7 +163,7 @@ class ProductController extends Controller
         ];
 
         $categoryIds = $product->categories->pluck('id')->all();
-        
+
         // Add to recently viewed (skip for quick view)
         if (! $quickView) {
             $this->recentlyViewed->add($product->id);
@@ -292,7 +293,7 @@ class ProductController extends Controller
     /**
      * Get smart related products based on category, sales, and recency
      */
-    protected function getSmartRelatedProducts(Product $product, array $categoryIds, int $limit = 8): \Illuminate\Support\Collection
+    protected function getSmartRelatedProducts(Product $product, array $categoryIds, int $limit = 8): Collection
     {
         // Priority 1: Same category products (excluding current)
         $sameCategory = Product::visibleInCatalog()

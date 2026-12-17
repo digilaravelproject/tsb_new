@@ -56,13 +56,15 @@ class SiteController extends Controller
             ->take(10)
             ->get();
 
-        $bestSellers = Product::visibleInCatalog()
+        $bestSellingProducts = Product::visibleInCatalog()
             ->with(['brand', 'categories', 'images', 'activeOffer', 'productVariants'])
             ->withCount('reviews')
             ->withAvg('reviews', 'rating')
             ->orderByDesc('reviews_count')
             ->take(10)
             ->get();
+
+        $bestSellers = $bestSellingProducts;
 
         // Recently viewed products
         $recentlyViewed = $this->recentlyViewed->getProducts(8);
@@ -75,7 +77,8 @@ class SiteController extends Controller
             'featuredProducts',
             'newArrivals',
             'bestSellers',
-            'recentlyViewed'
+            'recentlyViewed',
+            'bestSellingProducts'
         ));
     }
 

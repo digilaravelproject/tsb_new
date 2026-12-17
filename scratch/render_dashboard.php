@@ -1,7 +1,10 @@
 <?php
-require __DIR__ . '/../vendor/autoload.php';
-$app = require __DIR__ . '/../bootstrap/app.php';
-$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+
+use Illuminate\Contracts\Console\Kernel;
+
+require __DIR__.'/../vendor/autoload.php';
+$app = require __DIR__.'/../bootstrap/app.php';
+$kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
 
 $stats = [
@@ -27,11 +30,11 @@ try {
         'lowStockProducts' => collect([(object) ['id' => 9, 'name' => 'LowP', 'sku' => 'SKU1', 'in_stock' => 0]]),
         'bestCategories' => collect([(object) ['name' => 'Bras', 'qty' => 5]]),
     ])->render();
-    echo "RENDER OK, length=" . strlen($html) . "\n";
+    echo 'RENDER OK, length='.strlen($html)."\n";
     foreach (['Sales Overview', 'Order Status', 'Quick Actions', "Today's Orders", 'Top Products', 'Low Stock', 'Recent Orders', 'salesChart', 'statusChart', 'chart.js', 'Products', 'Today'] as $n) {
-        echo (str_contains($html, $n) ? "OK " : "MISSING ") . $n . "\n";
+        echo (str_contains($html, $n) ? 'OK ' : 'MISSING ').$n."\n";
     }
     echo str_contains($html, 'Catalog') ? "WARN: 'Catalog' still present\n" : "OK: 'Catalog' removed (now Products)\n";
 } catch (Throwable $e) {
-    echo "RENDER ERROR: " . $e->getMessage() . "\n" . $e->getTraceAsString() . "\n";
+    echo 'RENDER ERROR: '.$e->getMessage()."\n".$e->getTraceAsString()."\n";
 }

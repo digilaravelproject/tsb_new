@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
@@ -69,9 +70,9 @@ class DashboardController extends Controller
 
         // ---- Last 14 days chart series ----
         $days = collect(range(13, 0))->map(fn (int $i) => now()->subDays($i)->toDateString());
-        $salesByDay = Order::where('created_at', '>=', $days->first() ? \Carbon\Carbon::parse($days->first()) : now()->subDays(13))
+        $salesByDay = Order::where('created_at', '>=', $days->first() ? Carbon::parse($days->first()) : now()->subDays(13))
             ->toBase()
-            ->selectRaw("DATE(created_at) as day, SUM(total_amount) as revenue, COUNT(*) as orders")
+            ->selectRaw('DATE(created_at) as day, SUM(total_amount) as revenue, COUNT(*) as orders')
             ->groupBy('day')
             ->get()
             ->keyBy('day')
@@ -80,7 +81,7 @@ class DashboardController extends Controller
                 'orders' => (int) $row->orders,
             ]);
 
-        $chartLabels = $days->map(fn (string $d) => \Carbon\Carbon::parse($d)->format('d M'))->values();
+        $chartLabels = $days->map(fn (string $d) => Carbon::parse($d)->format('d M'))->values();
         $chartRevenue = $days->map(fn (string $d) => round((float) ($salesByDay[$d]['revenue'] ?? 0), 2));
         $chartOrders = $days->map(fn (string $d) => (int) ($salesByDay[$d]['orders'] ?? 0));
 

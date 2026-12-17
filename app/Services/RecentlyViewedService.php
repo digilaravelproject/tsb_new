@@ -9,6 +9,7 @@ use Illuminate\Support\Collection;
 class RecentlyViewedService
 {
     public const SESSION_KEY = 'recently_viewed_products';
+
     public const MAX_ITEMS = 20;
 
     public function __construct(
@@ -29,7 +30,7 @@ class RecentlyViewedService
     public function getProducts(int $limit = 10): Collection
     {
         $ids = $this->getIds();
-        
+
         if (empty($ids)) {
             return collect();
         }
@@ -58,16 +59,16 @@ class RecentlyViewedService
     public function add(int $productId): void
     {
         $ids = $this->getIds();
-        
+
         // Remove if already exists (to move to front)
         $ids = array_values(array_filter($ids, fn ($id) => $id !== $productId));
-        
+
         // Add to front
         array_unshift($ids, $productId);
-        
+
         // Limit max items
         $ids = array_slice($ids, 0, self::MAX_ITEMS);
-        
+
         $this->request->session()->put(self::SESSION_KEY, $ids);
     }
 
