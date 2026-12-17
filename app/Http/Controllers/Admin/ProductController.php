@@ -72,6 +72,11 @@ class ProductController extends Controller
         $validated['slug'] = $this->resolveUniqueSlug($validated['slug'] ?? null, $validated['name']);
         $uploadedMain = null;
 
+        // For variable products, parent stock is derived from variants - don't save form value
+        if (($validated['product_type'] ?? '') === 'variable') {
+            unset($validated['in_stock']);
+        }
+
         try {
             if ($request->hasFile('main_image_file')) {
                 $uploadedMain = $validated['main_image'] = $this->media->storePublicFile($request->file('main_image_file'), 'products');
@@ -131,6 +136,12 @@ class ProductController extends Controller
         $validated = $this->validateProduct($request, $product->id);
         $validated['slug'] = $this->resolveUniqueSlug($validated['slug'] ?? null, $validated['name'], $product->id);
         $uploadedMain = null;
+
+        // For variable products, parent stock is derived from variants - don't save form value
+        $isVariable = $validated['product_type'] === 'variable' || $product->product_type === 'variable';
+        if ($isVariable) {
+            unset($validated['in_stock']);
+        }
 
         try {
             if ($request->hasFile('main_image_file')) {
