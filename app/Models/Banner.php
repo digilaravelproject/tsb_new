@@ -7,6 +7,22 @@ use Illuminate\Database\Eloquent\Model;
 
 class Banner extends Model
 {
+    public const PLACEMENTS = [
+        'home_hero' => 'Home Hero Slider',
+        'home_offer' => 'Home Offer Banner',
+        'lgbtq_hero' => 'LGBTQ+ Hero Banner',
+        'auth_page' => 'Login / Sign Up / OTP Page Banner',
+        'category_promo' => 'Category Promo Banner',
+    ];
+
+    public const DEFAULT_DIMENSIONS = [
+        'home_hero' => ['width' => '100%', 'height' => ''],
+        'home_offer' => ['width' => '100%', 'height' => '400px'],
+        'lgbtq_hero' => ['width' => '100%', 'height' => ''],
+        'auth_page' => ['width' => '100%', 'height' => ''],
+        'category_promo' => ['width' => '100%', 'height' => ''],
+    ];
+
     protected $fillable = [
         'placement',
         'title',

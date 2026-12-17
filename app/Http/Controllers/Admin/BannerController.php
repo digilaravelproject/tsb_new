@@ -22,6 +22,15 @@ class BannerController extends Controller
         ]);
     }
 
+    public function create(): View
+    {
+        return view('admin.banners.create', [
+            'pageTitle' => 'Add Banner',
+            'placements' => Banner::PLACEMENTS,
+            'defaultDimensions' => Banner::DEFAULT_DIMENSIONS,
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -73,27 +82,64 @@ class BannerController extends Controller
         }
     }
 
+    public function edit(Banner $banner): View
+    {
+        return view('admin.banners.edit', [
+            'pageTitle' => 'Edit Banner',
+            'banner' => $banner,
+            'placements' => Banner::PLACEMENTS,
+            'defaultDimensions' => Banner::DEFAULT_DIMENSIONS,
+        ]);
+    }
+
     public function update(Request $request, Banner $banner): RedirectResponse
     {
         $validated = $request->validate([
+            'placement' => ['required', 'in:home_hero,home_offer,lgbtq_hero,auth_page,category_promo'],
+            'title' => ['nullable', 'string', 'max:180'],
+            'subtitle' => ['nullable', 'string', 'max:500'],
+            'button_text' => ['nullable', 'string', 'max:60'],
+            'link' => ['nullable', 'string', 'max:255'],
+            'desktop_image' => $request->hasFile('desktop_image') ? ['nullable', 'image', 'max:5120'] : ['nullable', 'string', 'max:255'],
+            'desktop_image_file' => ['nullable', 'image', 'max:5120'],
+            'mobile_image_file' => ['nullable', 'image', 'max:5120'],
             'width' => ['nullable', 'string', 'max:32'],
             'height' => ['nullable', 'string', 'max:32'],
+            'sort_order' => ['nullable', 'integer'],
         ]);
 
-        try {
-            $banner->update([
-                'width' => $this->normalizeDimension($validated['width'] ?? null, '100%'),
-                'height' => $this->normalizeDimension(
-                    $validated['height'] ?? null,
-                    $banner->placement === 'home_offer' ? '400px' : null
-                ),
-            ]);
+        $uploaded = [];
 
-            return back()->with('success', 'Banner dimensions updated.');
+        try {
+            if ($request->hasFile('desktop_image_file')) {
+                $uploaded[] = $validated['desktop_image'] = $this->media->storePublicFile($request->file('desktop_image_file'), 'banners');
+            } elseif ($request->hasFile('desktop_image')) {
+                $uploaded[] = $validated['desktop_image'] = $this->media->storePublicFile($request->file('desktop_image'), 'banners');
+            }
+
+            if ($request->hasFile('mobile_image_file')) {
+                $uploaded[] = $validated['mobile_image'] = $this->media->storePublicFile($request->file('mobile_image_file'), 'banners');
+            }
+
+            unset($validated['desktop_image_file'], $validated['mobile_image_file']);
+
+            $validated['desktop_image'] = ! empty($validated['desktop_image']) ? $validated['desktop_image'] : $banner->desktop_image;
+            $validated['width'] = $this->normalizeDimension($validated['width'] ?? null, '100%');
+            $validated['height'] = $this->normalizeDimension(
+                $validated['height'] ?? null,
+                $validated['placement'] === 'home_offer' ? '400px' : null
+            );
+            $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
+            $validated['is_active'] = $request->boolean('is_active', true);
+
+            $banner->update($validated);
+
+            return redirect()->route('admin.banners.index')->with('success', 'Banner updated successfully.');
         } catch (\Throwable $e) {
+            $this->media->cleanupStoredFiles($uploaded);
             Log::error('Banner update failed', ['banner_id' => $banner->id, 'error' => $e->getMessage()]);
 
-            return back()->with('error', 'Could not update banner dimensions.');
+            return back()->withInput()->with('error', 'Could not update banner.');
         }
     }
 

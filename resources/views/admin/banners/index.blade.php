@@ -32,6 +32,10 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2.5 shrink-0 flex-wrap justify-end">
+                            <a href="{{ route('admin.banners.edit', $banner->id) }}"
+                               class="px-3 py-1 rounded-full border border-plum/25 bg-plum-soft/70 text-[11px] font-semibold text-plum hover:bg-plum-soft cursor-pointer">
+                                Edit
+                            </a>
                             <form action="{{ route('admin.banners.update', $banner->id) }}" method="POST" class="flex items-center gap-1.5">
                                 @csrf
                                 @method('PUT')
