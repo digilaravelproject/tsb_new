@@ -374,7 +374,7 @@
                         <input id="product-sku" type="text" name="sku" value="{{ old('sku', $product->sku ?? '') }}" placeholder="e.g. TSB-BRA-001"
                                class="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-sm font-mono text-ink focus:border-plum focus:outline-none">
                     </div>
-                    <div>
+                    <div id="track-inventory-field" class="hidden">
                         <label class="tsb-switch flex items-center justify-between cursor-pointer select-none">
                             <span class="text-xs font-semibold text-ink">Track Inventory</span>
                             <input type="checkbox" name="track_inventory" value="1" @checked(old('track_inventory', $product->track_inventory ?? true))>
@@ -757,12 +757,15 @@
             const generateBtn = document.getElementById('btn-generate-variants');
             const bulkBar = document.getElementById('variants-bulk-bar');
             const stockFields = document.getElementById('stock-fields');
+            const trackInventoryField = document.getElementById('track-inventory-field');
             const trackInventoryCheckbox = document.querySelector('input[name="track_inventory"]');
             let variantIndex = {{ ($product->productVariants ?? collect())->count() }};
 
             function updateStockFieldsVisibility() {
                 const isVariable = typeSelect.value === 'variable';
                 const trackInventory = trackInventoryCheckbox?.checked ?? true;
+                // Hide track_inventory toggle for variable products (each variant has its own)
+                trackInventoryField?.classList.toggle('hidden', isVariable);
                 // Hide stock fields for variable products OR when track_inventory is false
                 stockFields?.classList.toggle('hidden', isVariable || !trackInventory);
             }
