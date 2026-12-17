@@ -79,6 +79,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('shipping', ShippingMethodController::class)->only(['index', 'store', 'destroy'])
             ->parameters(['shipping' => 'shippingMethod']);
         Route::resource('banners', BannerController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+        Route::patch('banners/{banner}/toggle', [BannerController::class, 'toggle'])->name('banners.toggle');
 
         Route::get('lgbtq', [LgbtqController::class, 'index'])->name('lgbtq.index');
         Route::post('lgbtq/collections', [LgbtqController::class, 'storeCollection'])->name('lgbtq.collections.store');

@@ -143,6 +143,24 @@ class BannerController extends Controller
         }
     }
 
+    public function toggle(Request $request, Banner $banner): RedirectResponse
+    {
+        $validated = $request->validate([
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        try {
+            $newState = ! $banner->is_active;
+            $banner->update(['is_active' => $newState]);
+
+            return back()->with('success', $newState ? 'Banner enabled.' : 'Banner disabled.');
+        } catch (\Throwable $e) {
+            Log::error('Banner toggle failed', ['banner_id' => $banner->id, 'error' => $e->getMessage()]);
+
+            return back()->with('error', 'Could not toggle banner status.');
+        }
+    }
+
     public function destroy(Banner $banner): RedirectResponse
     {
         try {

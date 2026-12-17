@@ -36,6 +36,14 @@
                                class="px-3 py-1 rounded-full border border-plum/25 bg-plum-soft/70 text-[11px] font-semibold text-plum hover:bg-plum-soft cursor-pointer">
                                 Edit
                             </a>
+                            <form action="{{ route('admin.banners.toggle', $banner->id) }}" method="POST" class="inline-flex items-center">
+                                @csrf
+                                @method('PATCH')
+                                <label class="tsb-switch inline-flex items-center gap-2 cursor-pointer select-none" title="Toggle active status">
+                                    <input type="checkbox" name="is_active" value="1" {{ $banner->is_active ? 'checked' : '' }} onchange="this.closest('form').submit()" class="tsb-raw-checkbox w-4 h-4 rounded border-border-subtle accent-[#78051F] shrink-0 cursor-pointer">
+                                    <span class="tsb-track"><span class="tsb-knob"></span></span>
+                                </label>
+                            </form>
                             <form action="{{ route('admin.banners.update', $banner->id) }}" method="POST" class="flex items-center gap-1.5">
                                 @csrf
                                 @method('PUT')
