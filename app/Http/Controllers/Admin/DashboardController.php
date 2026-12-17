@@ -73,8 +73,12 @@ class DashboardController extends Controller
             ->toBase()
             ->selectRaw("DATE(created_at) as day, SUM(total_amount) as revenue, COUNT(*) as orders")
             ->groupBy('day')
-            ->pluck(null, 'day')
-            ->map(fn ($row) => (array) $row);
+            ->get()
+            ->keyBy('day')
+            ->map(fn ($row) => [
+                'revenue' => (float) $row->revenue,
+                'orders' => (int) $row->orders,
+            ]);
 
         $chartLabels = $days->map(fn (string $d) => \Carbon\Carbon::parse($d)->format('d M'))->values();
         $chartRevenue = $days->map(fn (string $d) => round((float) ($salesByDay[$d]['revenue'] ?? 0), 2));
