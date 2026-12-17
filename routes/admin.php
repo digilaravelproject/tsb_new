@@ -26,6 +26,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth:admin')->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('stats/refresh', [DashboardController::class, 'refreshStats'])->name('dashboard.stats_refresh');
 
         Route::get('products/low-stock', [ProductController::class, 'lowStock'])->name('products.low_stock');
         Route::get('products/out-of-stock', [ProductController::class, 'outOfStock'])->name('products.out_of_stock');
