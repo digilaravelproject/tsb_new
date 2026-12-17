@@ -15,8 +15,21 @@
             'revenue' => $totalRevenue ?? 0,
             'orders' => $totalOrders ?? 0,
             'pending_orders' => $pendingOrders ?? 0,
+            'processing_orders' => 0,
+            'dispatched_orders' => 0,
+            'delivered_orders' => 0,
+            'cancelled_orders' => 0,
+            'returned_orders' => 0,
             'products' => $totalProducts ?? 0,
             'customers' => $totalCustomers ?? 0,
+        ];
+        $orderStatuses = [
+            'pending'     => ['label' => 'Pending',     'bg' => 'bg-amber-50 text-amber-700 border-amber-200'],
+            'processing'  => ['label' => 'Processing',  'bg' => 'bg-blue-50 text-blue-700 border-blue-200'],
+            'dispatched'  => ['label' => 'Dispatched',  'bg' => 'bg-violet-50 text-violet-700 border-violet-200'],
+            'delivered'   => ['label' => 'Delivered',   'bg' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+            'cancelled'   => ['label' => 'Cancelled',   'bg' => 'bg-rose-50 text-rose-700 border-rose-200'],
+            'returned'    => ['label' => 'Returned',    'bg' => 'bg-slate-100 text-slate-700 border-slate-200'],
         ];
     @endphp
 
@@ -35,9 +48,19 @@
             <p class="text-2xl font-semibold tracking-tight text-ink mt-2 tabular-nums">
                 {{ number_format((int) ($stats['orders'] ?? 0)) }}
             </p>
-            <p class="text-xs text-amber-700 mt-1 tabular-nums">
-                {{ (int) ($stats['pending_orders'] ?? 0) }} awaiting dispatch
-            </p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+                @foreach ($orderStatuses as $key => $s)
+                    @php $count = (int) ($stats[$key . '_orders'] ?? 0); @endphp
+                    @if ($count > 0)
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border {{ $s['bg'] }}">
+                            {{ $count }} {{ $s['label'] }}
+                        </span>
+                    @endif
+                @endforeach
+                @if (($stats['pending_orders'] ?? 0) === 0 && ($stats['processing_orders'] ?? 0) === 0 && ($stats['dispatched_orders'] ?? 0) === 0)
+                    <span class="text-xs text-ink-muted">No active orders</span>
+                @endif
+            </div>
         </div>
 
         <div class="bg-surface border border-border-subtle rounded-2xl p-5">
@@ -98,8 +121,9 @@
                                     {{ $order->user->name ?? $order->customer_name ?? 'Guest' }}
                                 </td>
                                 <td class="px-5 py-3.5">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-plum-soft text-plum">
-                                        {{ ucfirst((string) ($order->status_label ?? $order->status ?? 'pending')) }}
+                                    @php $statusStyle = $orderStatuses[$order->order_status] ?? ['label' => ucfirst($order->order_status ?? 'pending'), 'bg' => 'bg-plum-soft text-plum border-plum/20']; @endphp
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border {{ $statusStyle['bg'] }}">
+                                        {{ $statusStyle['label'] }}
                                     </span>
                                 </td>
                                 <td class="px-5 py-3.5 text-right font-medium tabular-nums">

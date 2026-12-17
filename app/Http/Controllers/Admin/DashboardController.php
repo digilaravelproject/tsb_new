@@ -14,14 +14,30 @@ class DashboardController extends Controller
     {
         $totalRevenue = (float) Order::whereIn('order_status', ['processing', 'dispatched', 'delivered'])->sum('total_amount');
         $totalOrders = Order::count();
-        $pendingOrders = Order::where('order_status', 'pending')->count();
         $totalProducts = Product::count();
         $totalCustomers = User::count();
+
+        // Real-time status breakdown
+        $statusBreakdown = Order::selectRaw("order_status, COUNT(*) as cnt")
+            ->groupBy('order_status')
+            ->pluck('cnt', 'order_status');
+
+        $pendingOrders = (int) ($statusBreakdown['pending'] ?? 0);
+        $processingOrders = (int) ($statusBreakdown['processing'] ?? 0);
+        $dispatchedOrders = (int) ($statusBreakdown['dispatched'] ?? 0);
+        $deliveredOrders = (int) ($statusBreakdown['delivered'] ?? 0);
+        $cancelledOrders = (int) ($statusBreakdown['cancelled'] ?? 0);
+        $returnedOrders = (int) ($statusBreakdown['returned'] ?? 0);
 
         $stats = [
             'revenue' => $totalRevenue,
             'orders' => $totalOrders,
             'pending_orders' => $pendingOrders,
+            'processing_orders' => $processingOrders,
+            'dispatched_orders' => $dispatchedOrders,
+            'delivered_orders' => $deliveredOrders,
+            'cancelled_orders' => $cancelledOrders,
+            'returned_orders' => $returnedOrders,
             'products' => $totalProducts,
             'customers' => $totalCustomers,
         ];
