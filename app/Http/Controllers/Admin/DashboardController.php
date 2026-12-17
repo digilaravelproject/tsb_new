@@ -25,8 +25,8 @@ class DashboardController extends Controller
 
         $todayRevenue = (float) Order::where('created_at', '>=', $todayStart)->sum('total_amount');
         $todayOrders = Order::where('created_at', '>=', $todayStart)->count();
-        $yesterdayOrders = Order::where('created_at', '>=', $yesterdayStart, '<', $todayStart)->count();
-        $yesterdayRevenue = (float) Order::where('created_at', '>=', $yesterdayStart, '<', $todayStart)->sum('total_amount');
+        $yesterdayOrders = Order::whereBetween('created_at', [$yesterdayStart, $todayStart])->count();
+        $yesterdayRevenue = (float) Order::whereBetween('created_at', [$yesterdayStart, $todayStart])->sum('total_amount');
 
         $ordersDelta = $yesterdayOrders > 0
             ? round((($todayOrders - $yesterdayOrders) / $yesterdayOrders) * 100, 1)
