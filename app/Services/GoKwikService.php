@@ -228,7 +228,7 @@ class GoKwikService
         }
 
         if (! $checkoutToken) {
-            $checkoutToken = hash_hmac('sha256', $merchantOrderId . '|' . $amountPaise, $appSecret ?: config('app.key'));
+            $checkoutToken = hash_hmac('sha256', $merchantOrderId.'|'.$amountPaise, $appSecret ?: config('app.key'));
         }
 
         Cache::put("gokwik_cart_session_{$checkoutToken}", [
@@ -293,7 +293,7 @@ class GoKwikService
             : "{$merchantRef}|{$paymentId}|{$amount}|{$currency}";
 
         $expectedHmac = strtolower(hash_hmac('sha512', $stringToSign, $secret));
-        $expectedRawSha512 = strtolower(hash('sha512', $stringToSign . '|' . $secret));
+        $expectedRawSha512 = strtolower(hash('sha512', $stringToSign.'|'.$secret));
 
         return hash_equals($expectedHmac, $provided) || hash_equals($expectedRawSha512, $provided);
     }
@@ -336,7 +336,7 @@ class GoKwikService
             }
 
             $addr = $payload['shipping_address'] ?? [];
-            $customerName = trim(($addr['firstname'] ?? $payload['customer_name'] ?? 'Guest') . ' ' . ($addr['lastname'] ?? ''));
+            $customerName = trim(($addr['firstname'] ?? $payload['customer_name'] ?? 'Guest').' '.($addr['lastname'] ?? ''));
             $customerPhone = (string) ($addr['mobile'] ?? $payload['customer_phone'] ?? '');
             $subtotal = (float) ($payload['subtotal'] ?? $payload['total_amount'] ?? 0);
             $discount = (float) ($payload['discount_amount'] ?? 0);
@@ -477,8 +477,10 @@ class GoKwikService
 
         if ($this->boolSetting('gokwik_send_sms', true) && ! empty($order->customer_phone)) {
             try {
-                $this->smsService->send(
+                $this->smsService->sendTemplate(
                     $order->customer_phone,
+                    'order_placed',
+                    [$order->customer_name ?? 'Customer', $order->order_number],
                     "Thank you for shopping at The Secret Boutique! Your order {$order->order_number} is confirmed."
                 );
             } catch (\Throwable $e) {
@@ -547,7 +549,7 @@ class GoKwikService
         ]));
         $sig = hash_hmac('sha256', $payload, config('app.key'));
 
-        return $payload . '.' . $sig;
+        return $payload.'.'.$sig;
     }
 
     public function verifyMerchantAuthToken(string $token): ?User
@@ -585,7 +587,7 @@ class GoKwikService
         $checks[] = [
             'name' => 'Environment & Base URLs',
             'ok' => true,
-            'detail' => strtoupper($this->environment()) . " · API: {$this->apiUrl()} · PDP: {$this->pdpBaseUrl()}",
+            'detail' => strtoupper($this->environment())." · API: {$this->apiUrl()} · PDP: {$this->pdpBaseUrl()}",
         ];
         $checks[] = [
             'name' => 'Merchant ID (mid)',
@@ -620,7 +622,7 @@ class GoKwikService
                     'appid' => $appId,
                     'appsecret' => $appSecret,
                     'Accept' => 'application/json',
-                ])->timeout(8)->get($this->pdpBaseUrl() . '/kwikpass/non-shopify-core-functions.min.js');
+                ])->timeout(8)->get($this->pdpBaseUrl().'/kwikpass/non-shopify-core-functions.min.js');
                 $ms = (int) round((microtime(true) - $start) * 1000);
                 $remoteOk = $resp->successful();
                 $remoteDetail = $remoteOk
@@ -628,7 +630,7 @@ class GoKwikService
                     : "Host returned HTTP {$resp->status()} ({$ms}ms)";
             } catch (\Throwable $e) {
                 $remoteOk = false;
-                $remoteDetail = 'Connection error: ' . $e->getMessage();
+                $remoteDetail = 'Connection error: '.$e->getMessage();
             }
         }
 

@@ -288,54 +288,161 @@
                 </div>
 
                 {{-- 4. SMS & OTP Gateway --}}
-                <div id="tab-panel-sms" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
-                    <div class="border-b border-border-subtle pb-4">
-                        <h2 class="font-serif text-lg font-semibold text-ink">SMS &amp; OTP Gateway</h2>
-                        <p class="text-sm text-ink-muted mt-0.5">Choose your OTP delivery channel and configure your live SMS provider. Use "Log / Local Testing" for OTP <span class="font-mono font-semibold text-ink">123456</span> without sending real SMS.</p>
+                <div id="tab-panel-sms" class="settings-tab-panel hidden space-y-5">
+                    <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
+                        <div class="border-b border-border-subtle pb-4 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="font-serif text-lg font-semibold text-ink">SMS &amp; OTP Gateway</h2>
+                                <p class="text-sm text-ink-muted mt-0.5">Choose your OTP delivery channel and configure your live SMS provider. Use "Log / Local Testing" for OTP <span class="font-mono font-semibold text-ink">123456</span> without sending real SMS.</p>
+                            </div>
+                            <button type="button" onclick="fillDtasitUrlTemplate()"
+                                    class="inline-flex items-center gap-1.5 rounded-xl border border-plum/30 bg-plum-soft hover:bg-plum hover:text-white text-plum text-xs font-semibold px-3.5 py-2 transition-colors cursor-pointer">
+                                Use dtasit.ai URL Format
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2">
+                                <label for="otp_channel" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">OTP Delivery Channel</label>
+                                @php $otpChannel = old('otp_channel', $settings['otp_channel'] ?? 'sms'); @endphp
+                                <select id="otp_channel" name="otp_channel" class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                                    <option value="sms" @selected($otpChannel === 'sms')>SMS OTP</option>
+                                    <option value="email" @selected($otpChannel === 'email')>Email OTP</option>
+                                    <option value="both" @selected($otpChannel === 'both')>Email &amp; SMS</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="sms_driver" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">SMS Driver</label>
+                                @php $smsDriver = old('sms_driver', $settings['sms_driver'] ?? 'log'); @endphp
+                                <select id="sms_driver" name="sms_driver" class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                                    <option value="log" @selected($smsDriver === 'log')>Log / Local Testing (Default OTP: 123456)</option>
+                                    <option value="custom" @selected($smsDriver === 'custom')>Custom HTTP API (dtasit.ai / MSG91 / etc.)</option>
+                                    <option value="twilio" @selected($smsDriver === 'twilio')>Twilio</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="sms_custom_method" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">HTTP Method</label>
+                                @php $smsMethod = old('sms_custom_method', $settings['sms_custom_method'] ?? 'GET'); @endphp
+                                <select id="sms_custom_method" name="sms_custom_method" class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                                    <option value="GET" @selected($smsMethod === 'GET')>GET</option>
+                                    <option value="POST" @selected($smsMethod === 'POST')>POST</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="sms_sender_id" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Sender ID</label>
+                                <input id="sms_sender_id" type="text" name="sms_sender_id" value="{{ old('sms_sender_id', $settings['sms_sender_id'] ?? 'SECBTQ') }}"
+                                       placeholder="SECBTQ"
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="sms_entity_id" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">DLT Entity ID</label>
+                                <input id="sms_entity_id" type="text" name="sms_entity_id" value="{{ old('sms_entity_id', $settings['sms_entity_id'] ?? '') }}"
+                                       placeholder="1201176855087092844"
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="sms_api_token" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">API Token / Key</label>
+                                <input id="sms_api_token" type="text" name="sms_api_token" value="{{ old('sms_api_token', $settings['sms_api_token'] ?? '') }}"
+                                       placeholder="e.g. 105|r0mFsERlNR6q..."
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="sms_dlt_template_id" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Default DLT Template ID (Fallback)</label>
+                                <input id="sms_dlt_template_id" type="text" name="sms_dlt_template_id" value="{{ old('sms_dlt_template_id', $settings['sms_dlt_template_id'] ?? '') }}"
+                                       placeholder="1207177035383444921"
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="sms_custom_url" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Custom API URL</label>
+                                <input id="sms_custom_url" type="text" name="sms_custom_url" value="{{ old('sms_custom_url', $settings['sms_custom_url'] ?? '') }}"
+                                       placeholder="https://dtasit.ai/backend/api/http/sms/send?recipient=@{{number}}&message=@{{message}}&api_token=@{{api_token}}&sender_id=@{{sender_id}}&entity_id=@{{entity_id}}&type=plain&dlt_template_id=@{{dlt_template_id}}"
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:outline-none">
+                                <p class="text-xs text-ink-muted mt-1.5">
+                                    Placeholders: <code>@{{number}}</code>, <code>@{{message}}</code>, <code>@{{dlt_template_id}}</code>, <code>@{{sender_id}}</code>, <code>@{{entity_id}}</code>, <code>@{{api_token}}</code>
+                                </p>
+                            </div>
+                        </div>
+
+                        {{-- Quick Test SMS --}}
+                        <div class="rounded-xl border border-border-subtle bg-canvas/50 p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-ink">Test SMS Delivery</p>
+                                    <p class="text-xs text-ink-muted">Save settings first, then send a test SMS to verify your gateway &amp; DLT template.</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <input id="test_sms_phone" type="text" placeholder="10-digit mobile (e.g. 9876543210)"
+                                       class="flex-1 min-w-[200px] rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                                <select id="test_sms_template_key" class="rounded-xl border border-[#DEC8C3] bg-white px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                                    @foreach($smsTemplates ?? [] as $tpl)
+                                        <option value="{{ $tpl['key'] }}">{{ $tpl['name'] }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="button" id="test-sms-btn" onclick="sendTestSms()"
+                                        class="rounded-xl bg-plum hover:bg-plum-dark text-white text-xs font-semibold px-4 py-2.5 transition-colors cursor-pointer shrink-0">
+                                    Send Test SMS
+                                </button>
+                            </div>
+                            <div id="sms-test-result" class="hidden rounded-xl border border-border-subtle bg-white p-3 text-xs"></div>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="sm:col-span-2">
-                            <label for="otp_channel" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">OTP Delivery Channel</label>
-                            @php $otpChannel = old('otp_channel', $settings['otp_channel'] ?? 'sms'); @endphp
-                            <select id="otp_channel" name="otp_channel" class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
-                                <option value="sms" @selected($otpChannel === 'sms')>SMS OTP</option>
-                                <option value="email" @selected($otpChannel === 'email')>Email OTP</option>
-                                <option value="both" @selected($otpChannel === 'both')>Email &amp; SMS</option>
-                            </select>
+
+                    {{-- DLT SMS Templates Manager --}}
+                    <div class="bg-surface border border-border-subtle rounded-2xl p-6 space-y-4">
+                        <input type="hidden" name="sms_templates_present" value="1">
+                        <div class="border-b border-border-subtle pb-4 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-serif text-lg font-semibold text-ink">DLT SMS Templates</h3>
+                                <p class="text-sm text-ink-muted mt-0.5">Add your approved DLT Template IDs and exact message texts. Variables like <code class="font-mono text-xs">{#var#}</code>, <code class="font-mono text-xs">{#number#}</code>, <code class="font-mono text-xs">{#alp#}</code> are replaced automatically.</p>
+                            </div>
+                            <button type="button" onclick="addSmsTemplateRow()"
+                                    class="inline-flex items-center gap-1.5 rounded-xl bg-plum-soft hover:bg-plum hover:text-white text-plum border border-plum/20 text-xs font-semibold px-3.5 py-2 transition-colors cursor-pointer">
+                                + Add Template
+                            </button>
                         </div>
-                        <div>
-                            <label for="sms_driver" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">SMS Driver</label>
-                            @php $smsDriver = old('sms_driver', $settings['sms_driver'] ?? 'log'); @endphp
-                            <select id="sms_driver" name="sms_driver" class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
-                                <option value="log" @selected($smsDriver === 'log')>Log / Local Testing (Default OTP: 123456)</option>
-                                <option value="custom" @selected($smsDriver === 'custom')>Custom HTTP API (dtasit.ai / MSG91 / etc.)</option>
-                                <option value="twilio" @selected($smsDriver === 'twilio')>Twilio</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="sms_custom_method" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">HTTP Method</label>
-                            @php $smsMethod = old('sms_custom_method', $settings['sms_custom_method'] ?? 'GET'); @endphp
-                            <select id="sms_custom_method" name="sms_custom_method" class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
-                                <option value="GET" @selected($smsMethod === 'GET')>GET</option>
-                                <option value="POST" @selected($smsMethod === 'POST')>POST</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="sms_sender_id" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Sender ID</label>
-                            <input id="sms_sender_id" type="text" name="sms_sender_id" value="{{ old('sms_sender_id', $settings['sms_sender_id'] ?? 'SECBTQ') }}"
-                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
-                        </div>
-                        <div>
-                            <label for="sms_dlt_template_id" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">DLT Template ID</label>
-                            <input id="sms_dlt_template_id" type="text" name="sms_dlt_template_id" value="{{ old('sms_dlt_template_id', $settings['sms_dlt_template_id'] ?? '') }}"
-                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:outline-none">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label for="sms_custom_url" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Custom API URL</label>
-                            <input id="sms_custom_url" type="text" name="sms_custom_url" value="{{ old('sms_custom_url', $settings['sms_custom_url'] ?? '') }}"
-                                   placeholder="https://provider.com/api/send?to=@{{number}}&msg=@{{message}}&template=@{{dlt_template_id}}"
-                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm font-mono text-ink focus:border-plum focus:outline-none">
-                            <p class="text-xs text-ink-muted mt-1">Placeholders: <code>@{{number}}</code>, <code>@{{message}}</code>, <code>@{{dlt_template_id}}</code></p>
+
+                        <div id="sms-templates-list" class="space-y-3">
+                            @foreach(($smsTemplates ?? []) as $idx => $tpl)
+                                <div class="sms-template-row rounded-xl border border-border-subtle bg-canvas/40 p-4 space-y-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                                        <div class="sm:col-span-4">
+                                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">Template Name</label>
+                                            <input type="text" name="sms_templates_items[{{ $idx }}][name]" value="{{ $tpl['name'] ?? '' }}"
+                                                   placeholder="e.g. Login OTP"
+                                                   class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                                        </div>
+                                        <div class="sm:col-span-3">
+                                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">Event Key</label>
+                                            <input type="text" name="sms_templates_items[{{ $idx }}][key]" value="{{ $tpl['key'] ?? '' }}"
+                                                   placeholder="e.g. login_otp"
+                                                   class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-xs font-mono text-ink focus:border-plum focus:outline-none">
+                                        </div>
+                                        <div class="sm:col-span-3">
+                                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">DLT Template ID</label>
+                                            <input type="text" name="sms_templates_items[{{ $idx }}][template_id]" value="{{ $tpl['template_id'] ?? '' }}"
+                                                   placeholder="1207177..."
+                                                   class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-xs font-mono text-ink focus:border-plum focus:outline-none">
+                                        </div>
+                                        <div class="sm:col-span-2 flex items-center justify-between gap-2 pb-1">
+                                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-ink cursor-pointer">
+                                                <input type="hidden" name="sms_templates_items[{{ $idx }}][active]" value="0">
+                                                <input type="checkbox" name="sms_templates_items[{{ $idx }}][active]" value="1" @checked(! empty($tpl['active'])) class="rounded border-border-subtle text-plum">
+                                                <span>Active</span>
+                                            </label>
+                                            <button type="button" onclick="this.closest('.sms-template-row').remove()"
+                                                    class="text-xs font-semibold text-rose-700 hover:text-rose-900 cursor-pointer">
+                                                Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">Approved DLT Message Body</label>
+                                        <textarea name="sms_templates_items[{{ $idx }}][message]" rows="2"
+                                                  placeholder="Exact DLT approved message..."
+                                                  class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-xs font-mono text-ink focus:border-plum focus:outline-none">{{ $tpl['message'] ?? '' }}</textarea>
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
                     </div>
                 </div>
@@ -646,6 +753,97 @@
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<span>Test Connection</span>';
+            }
+        }
+
+        function fillDtasitUrlTemplate() {
+            const input = document.getElementById('sms_custom_url');
+            if (!input) return;
+            input.value = 'https://dtasit.ai/backend/api/http/sms/send?recipient=@{{number}}&message=@{{message}}&api_token=@{{api_token}}&sender_id=@{{sender_id}}&entity_id=@{{entity_id}}&type=plain&dlt_template_id=@{{dlt_template_id}}';
+        }
+
+        let smsTemplateNextIndex = {{ count($smsTemplates ?? []) }};
+        function addSmsTemplateRow() {
+            const list = document.getElementById('sms-templates-list');
+            if (!list) return;
+            const i = smsTemplateNextIndex++;
+            const row = document.createElement('div');
+            row.className = 'sms-template-row rounded-xl border border-border-subtle bg-canvas/40 p-4 space-y-3';
+            row.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">Template Name</label>
+                        <input type="text" name="sms_templates_items[${i}][name]" placeholder="e.g. Custom Alert"
+                               class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">Event Key</label>
+                        <input type="text" name="sms_templates_items[${i}][key]" placeholder="e.g. custom_alert"
+                               class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-xs font-mono text-ink focus:border-plum focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">DLT Template ID</label>
+                        <input type="text" name="sms_templates_items[${i}][template_id]" placeholder="1207177..."
+                               class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-xs font-mono text-ink focus:border-plum focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-2 flex items-center justify-between gap-2 pb-1">
+                        <label class="inline-flex items-center gap-1.5 text-xs font-medium text-ink cursor-pointer">
+                            <input type="hidden" name="sms_templates_items[${i}][active]" value="0">
+                            <input type="checkbox" name="sms_templates_items[${i}][active]" value="1" checked class="rounded border-border-subtle text-plum">
+                            <span>Active</span>
+                        </label>
+                        <button type="button" onclick="this.closest('.sms-template-row').remove()"
+                                class="text-xs font-semibold text-rose-700 hover:text-rose-900 cursor-pointer">
+                            Remove
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">Approved DLT Message Body</label>
+                    <textarea name="sms_templates_items[${i}][message]" rows="2" placeholder="Exact DLT approved message..."
+                              class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-xs font-mono text-ink focus:border-plum focus:outline-none"></textarea>
+                </div>
+            `;
+            list.appendChild(row);
+        }
+
+        async function sendTestSms() {
+            const phone = document.getElementById('test_sms_phone')?.value?.trim() || '';
+            const templateKey = document.getElementById('test_sms_template_key')?.value || 'login_otp';
+            const btn = document.getElementById('test-sms-btn');
+            const box = document.getElementById('sms-test-result');
+            if (!phone) {
+                box.classList.remove('hidden');
+                box.innerHTML = '<p class="text-rose-700 font-semibold">Please enter a 10-digit mobile number first.</p>';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+            box.classList.remove('hidden');
+            box.innerHTML = '<p class="text-ink-muted">Sending test SMS...</p>';
+
+            try {
+                const res = await fetch(@json(route('admin.settings.sms.test')), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({ phone, template_key: templateKey }),
+                });
+                const data = await res.json();
+                const payload = data.log?.response_payload ? JSON.stringify(data.log.response_payload) : '';
+                box.innerHTML = `
+                    <p class="font-semibold ${data.status ? 'text-emerald-700' : 'text-rose-700'}">${data.message || 'Done'}</p>
+                    ${payload ? `<pre class="mt-1.5 text-[11px] font-mono text-ink-muted whitespace-pre-wrap break-all">${payload}</pre>` : ''}
+                `;
+            } catch (err) {
+                box.innerHTML = `<p class="text-rose-700 font-semibold">Error: ${err.message}</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Send Test SMS';
             }
         }
 

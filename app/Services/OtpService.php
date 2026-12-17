@@ -44,8 +44,10 @@ class OtpService
             try {
                 $dltTemplateId = (string) Setting::getValue('sms_dlt_template_id', '');
                 $smsDriver = Setting::getValue('sms_driver', 'log');
-                $smsSent = $this->smsService->send(
+                $smsSent = $this->smsService->sendTemplate(
                     '91'.$mobile,
+                    'login_otp',
+                    [$otp],
                     "Your verification OTP for The Secret Boutique is {$otp}. Valid for 10 minutes. Do not share it with anyone.",
                     $dltTemplateId
                 );
@@ -92,8 +94,10 @@ class OtpService
         try {
             $dltTemplateId = (string) Setting::getValue('sms_dlt_template_id', '');
 
-            return $this->smsService->send(
+            return $this->smsService->sendTemplate(
                 '91'.$mobile,
+                'login_otp',
+                [$otp],
                 "Your Admin OTP for The Secret Boutique is {$otp}. Valid for 10 minutes.",
                 $dltTemplateId
             );

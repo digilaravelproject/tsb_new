@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Models\SmsLog;
 use App\Services\GoKwikService;
+use App\Services\SmsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,9 +42,12 @@ class SettingController extends Controller
         'shiprocket_webhook_token' => 'shiprocket',
         'sms_driver' => 'sms',
         'sms_sender_id' => 'sms',
+        'sms_entity_id' => 'sms',
+        'sms_api_token' => 'sms',
         'sms_dlt_template_id' => 'sms',
         'sms_custom_method' => 'sms',
         'sms_custom_url' => 'sms',
+        'sms_templates' => 'sms',
         'otp_channel' => 'sms',
         'gokwik_master_disabled' => 'gokwik',
         'gokwik_enabled' => 'gokwik',
@@ -97,13 +102,14 @@ class SettingController extends Controller
         'smart_cart_upsell_enabled',
     ];
 
-    public function index(): View
+    public function index(SmsService $smsService): View
     {
         $settings = Setting::query()->pluck('value', 'key')->all();
 
         return view('admin.settings.index', [
             'pageTitle' => 'Store Settings',
             'settings' => $settings,
+            'smsTemplates' => $smsService->getTemplates(),
         ]);
     }
 
@@ -120,7 +126,14 @@ class SettingController extends Controller
             'kwikpass_pdp_base_url' => ['nullable', 'url', 'max:255'],
             'shiprocket_email' => ['nullable', 'email', 'max:150'],
             'shiprocket_webhook_token' => ['nullable', 'string', 'max:255'],
-            'sms_custom_url' => ['nullable', 'url', 'max:255'],
+            'sms_custom_url' => ['nullable', 'string', 'max:1000', 'regex:/^https?:\/\/.+/i'],
+            'sms_api_token' => ['nullable', 'string', 'max:500'],
+            'sms_entity_id' => ['nullable', 'string', 'max:100'],
+            'sms_templates_items' => ['nullable', 'array'],
+            'sms_templates_items.*.key' => ['nullable', 'string', 'max:80'],
+            'sms_templates_items.*.name' => ['nullable', 'string', 'max:120'],
+            'sms_templates_items.*.template_id' => ['nullable', 'string', 'max:100'],
+            'sms_templates_items.*.message' => ['nullable', 'string', 'max:1000'],
             'contact_email' => ['nullable', 'email', 'max:150'],
             'free_shipping_threshold' => ['nullable', 'numeric', 'min:0'],
             'smart_cart_offer_type' => ['nullable', 'in:bogo,free_gift_threshold,coupon_promo'],
@@ -129,11 +142,13 @@ class SettingController extends Controller
             'smart_cart_offer_badge' => ['nullable', 'string', 'max:100'],
             'smart_cart_coupon_code' => ['nullable', 'string', 'max:50'],
             'smart_cart_upsell_title' => ['nullable', 'string', 'max:150'],
+        ], [
+            'sms_custom_url.regex' => 'Custom API URL must start with http:// or https://.',
         ]);
 
         try {
             DB::transaction(function () use ($request): void {
-                foreach ($request->except(['_token', '_method']) as $key => $value) {
+                foreach ($request->except(['_token', '_method', 'sms_templates_items', 'sms_templates_present']) as $key => $value) {
                     if (! array_key_exists($key, self::$groupMap)) {
                         continue;
                     }
@@ -143,6 +158,37 @@ class SettingController extends Controller
                     }
 
                     Setting::setValue($key, $value, self::$groupMap[$key]);
+                }
+
+                if ($request->boolean('sms_templates_present')) {
+                    $templates = [];
+                    foreach ((array) $request->input('sms_templates_items', []) as $item) {
+                        if (! is_array($item)) {
+                            continue;
+                        }
+                        $tplKey = trim((string) ($item['key'] ?? ''));
+                        $tplName = trim((string) ($item['name'] ?? ''));
+                        $tplId = trim((string) ($item['template_id'] ?? ''));
+                        $tplMsg = trim((string) ($item['message'] ?? ''));
+
+                        if ($tplKey === '' && $tplName === '' && $tplMsg === '') {
+                            continue;
+                        }
+
+                        if ($tplKey === '') {
+                            $tplKey = str($tplName ?: 'template_'.count($templates))->slug('_')->toString();
+                        }
+
+                        $templates[] = [
+                            'key' => $tplKey,
+                            'name' => $tplName !== '' ? $tplName : $tplKey,
+                            'template_id' => $tplId,
+                            'message' => $tplMsg,
+                            'active' => filter_var($item['active'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                        ];
+                    }
+
+                    Setting::setValue('sms_templates', json_encode($templates, JSON_UNESCAPED_UNICODE), 'sms');
                 }
             });
 
@@ -167,5 +213,38 @@ class SettingController extends Controller
 
             return response()->json(['status' => false, 'message' => 'Connection test failed.'], 500);
         }
+    }
+
+    public function testSms(Request $request, SmsService $smsService): JsonResponse
+    {
+        $request->validate([
+            'phone' => ['required', 'string', 'max:20'],
+            'template_key' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $phone = preg_replace('/\D+/', '', (string) $request->input('phone')) ?? '';
+        if (strlen($phone) === 10) {
+            $phone = '91'.$phone;
+        }
+
+        if (strlen($phone) < 10) {
+            return response()->json(['status' => false, 'message' => 'Please enter a valid 10-digit mobile number.'], 422);
+        }
+
+        $templateKey = (string) $request->input('template_key', 'login_otp');
+        $sent = $smsService->sendTemplate(
+            $phone,
+            $templateKey,
+            ['123456', 'TSB-TEST-1001'],
+            'Dear user, Your OTP for login is 123456. Do not share this OTP with anyone. THE SECRET BOUTIQUE'
+        );
+
+        $latestLog = SmsLog::query()->latest('id')->first();
+
+        return response()->json([
+            'status' => $sent,
+            'message' => $sent ? 'Test SMS dispatched successfully.' : 'SMS dispatch failed. Check response details below.',
+            'log' => $latestLog?->only(['provider', 'status', 'template_id', 'response_payload']),
+        ], $sent ? 200 : 422);
     }
 }
