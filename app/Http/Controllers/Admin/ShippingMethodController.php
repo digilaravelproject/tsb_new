@@ -41,6 +41,36 @@ class ShippingMethodController extends Controller
         }
     }
 
+    public function edit(ShippingMethod $shippingMethod): View
+    {
+        return view('admin.shipping.edit', [
+            'pageTitle' => 'Edit Shipping Method',
+            'shippingMethod' => $shippingMethod,
+        ]);
+    }
+
+    public function update(Request $request, ShippingMethod $shippingMethod): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'charge' => ['required', 'numeric', 'min:0'],
+            'free_above_amount' => ['nullable', 'numeric', 'min:0'],
+            'estimated_days' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        try {
+            $validated['is_active'] = $request->boolean('is_active', true);
+            $shippingMethod->update($validated);
+
+            return back()->with('success', 'Shipping method updated.');
+        } catch (\Throwable $e) {
+            Log::error('Shipping method update failed', ['id' => $shippingMethod->id, 'error' => $e->getMessage()]);
+
+            return back()->withInput()->with('error', 'Could not update shipping method.');
+        }
+    }
+
     public function destroy(ShippingMethod $shippingMethod): RedirectResponse
     {
         try {
