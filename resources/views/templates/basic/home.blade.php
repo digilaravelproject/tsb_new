@@ -1021,49 +1021,40 @@
 @endif
 
 <!-- ==========================================================================
-     14. "MUST-HAVE TRENDS" CAROUSEL SLIDER (21ST HAUTE COUTURE INTIMATE EDIT)
+     14. FAITH DEMO: "THIS WEEK'S FAVOURITES" CAROUSEL SLIDER
      ========================================================================== -->
-<section class="ola-section tsb-trends-section">
+@php
+    $weekFavProducts = ($bestSellingProducts ?? null) && $bestSellingProducts->isNotEmpty()
+        ? $bestSellingProducts
+        : (($featuredProducts ?? null) && $featuredProducts->isNotEmpty()
+            ? $featuredProducts
+            : ($latestProducts ?? collect()));
+@endphp
+@if($weekFavProducts->isNotEmpty())
+<section class="ola-section faith-fav-section" aria-label="This Week's Favourites">
     <div class="ola-container">
-        
-        <!-- Header: Must-Have Trends with Modern 21st.dev Architecture -->
-        <div class="ola-header tsb-trends-header">
-            <div class="tsb-trends-header-left">
-                <span class="tsb-section-pill"><span class="tsb-pill-dot"></span> EDITORIAL CURATION 2026</span>
-                <h2 class="ola-title">Must-Have <span>Intimate Trends</span></h2>
-                <p class="tsb-trends-subtitle">Our most-coveted silhouettes — handcrafted with Italian lace, sculpting contours &amp; whisper-soft fabrics.</p>
+        <div class="faith-product-slider-wrap">
+            <div class="faith-fav-header">
+                <h2 class="faith-fav-title">This Week&rsquo;s <span>Favourites</span></h2>
+                <div class="faith-fav-arrows">
+                    <button type="button" class="faith-pslider-nav faith-pslider-prev faith-fav-arrow" aria-label="Previous">&#8598;</button>
+                    <button type="button" class="faith-pslider-nav faith-pslider-next faith-fav-arrow" aria-label="Next">&#8599;</button>
+                </div>
             </div>
-            <div class="tsb-trends-header-right">
-                <a href="{{ route('product.all') }}" class="tsb-header-action-btn" style="text-decoration: none;">
-                    <span>EXPLORE ALL TRENDS</span>
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-            </div>
-        </div>
 
-        <!-- Swiper Carousel with 4 Cards per View -->
-        <div class="position-relative">
-            <div class="swiper mustHaveSwiper">
+            <div class="swiper faithProductSwiper">
                 <div class="swiper-wrapper">
-                    @foreach ($bestSellingProducts ?? $featuredProducts ?? $latestProducts ?? collect() as $product)
+                    @foreach ($weekFavProducts as $product)
                         <div class="swiper-slide">
-                            <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
+                            @include('Template::partials.faith_product_card', ['product' => $product])
                         </div>
                     @endforeach
                 </div>
             </div>
-
-            <!-- Circular Haute Couture Navigation Buttons -->
-            <button type="button" class="must-nav-btn must-prev" aria-label="Previous trends">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <button type="button" class="must-nav-btn must-next" aria-label="Next trends">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
         </div>
-
     </div>
 </section>
+@endif
 
 
 
@@ -1585,32 +1576,6 @@ document.addEventListener('DOMContentLoaded', function() {
             switchDotColor();
         });
     });
-
-    // Must-Have Trends Carousel Slider
-    if (document.querySelector('.mustHaveSwiper') && typeof Swiper !== 'undefined') {
-        new Swiper('.mustHaveSwiper', {
-            slidesPerView: 4,
-            spaceBetween: 8,
-            navigation: {
-                nextEl: '.must-next',
-                prevEl: '.must-prev',
-            },
-            breakpoints: {
-                0: {
-                    slidesPerView: 2,
-                    spaceBetween: 6,
-                },
-                768: {
-                    slidesPerView: 3,
-                    spaceBetween: 8,
-                },
-                1100: {
-                    slidesPerView: 4,
-                    spaceBetween: 8,
-                },
-            },
-        });
-    }
 
     // Recently Viewed - Remove single product
     window.removeRecentlyViewed = function(productId, btnEl) {

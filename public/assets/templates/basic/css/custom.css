@@ -7914,3 +7914,83 @@ main,
 .tsb-v2-footer .tsb-v2-footer-bottom p {
     font-size: 14px !important;
 }
+
+/* ==========================================================================
+   14. FAITH DEMO "THIS WEEK'S FAVOURITES" (.faith-fav-section)
+   ========================================================================== */
+.faith-fav-section {
+    background: #FFFFFF;
+    padding: 36px 0 48px;
+}
+
+.faith-fav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.faith-fav-title {
+    margin: 0;
+    font-family: var(--font-poppins);
+    font-size: clamp(28px, 3.3vw, 44px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #020714;
+}
+
+.faith-fav-title span {
+    color: #BFFD3B;
+    -webkit-text-stroke: 1.5px #020714;
+    paint-order: stroke fill;
+}
+
+.faith-fav-arrows {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.faith-fav-header .faith-pslider-nav.faith-fav-arrow {
+    position: static;
+    transform: none;
+    left: auto;
+    right: auto;
+    top: auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #020714;
+    background: #FFFFFF;
+    color: #020714;
+    box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.faith-fav-header .faith-pslider-nav.faith-fav-arrow:hover {
+    background: #020714;
+    color: #FFFFFF;
+    transform: scale(1.05);
+}
+
+@media (max-width: 767.98px) {
+    .faith-fav-section {
+        padding: 24px 0 36px;
+    }
+    .faith-fav-header {
+        margin-bottom: 18px;
+    }
+    .faith-fav-header .faith-pslider-nav.faith-fav-arrow {
+        display: inline-flex;
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+    }
+}
