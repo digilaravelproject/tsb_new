@@ -5001,7 +5001,8 @@ body.tsb-drawer-open {
     top: 0;
     left: 0;
     right: 0;
-    background-color: var(--faith-white);
+    background: var(--faith-white) !important;
+    background-image: none !important;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
