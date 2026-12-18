@@ -631,7 +631,7 @@
 
         @foreach($dynamicTabCategories as $dCat)
             @php
-                $catProducts = $dCat->products()->published()->latest()->take(12)->get();
+                $catProducts = $dCat->products()->published()->latest()->take(10)->get();
             @endphp
             <div class="ola-grid ola-grid-hidden faith-slider-panel" id="ola-grid-cat-{{ $dCat->id }}" style="display: none; opacity: 0;">
                 <div class="faith-product-slider-wrap position-relative">

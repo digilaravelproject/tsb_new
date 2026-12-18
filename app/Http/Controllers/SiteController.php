@@ -53,7 +53,7 @@ class SiteController extends Controller
             ->withCount('reviews')
             ->withAvg('reviews', 'rating')
             ->latest()
-            ->take(8)
+            ->take(10)
             ->get();
 
         $bestSellingProducts = Product::visibleInCatalog()
@@ -61,7 +61,7 @@ class SiteController extends Controller
             ->withCount('reviews')
             ->withAvg('reviews', 'rating')
             ->orderByDesc('reviews_count')
-            ->take(8)
+            ->take(10)
             ->get();
 
         $bestSellers = $bestSellingProducts;
