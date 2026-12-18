@@ -6208,9 +6208,20 @@ body.tsb-drawer-open {
 /* ==========================================================================
    8. FAITH DEMO PRODUCT SLIDER & CARD (BADGES, HOVER SIZE BAR, SWATCHES)
    ========================================================================== */
+.ola-section,
+.ola-container,
+.ola-grid.faith-slider-panel,
+.faith-product-slider-wrap {
+    overflow: visible !important;
+}
+
 .ola-grid.faith-slider-panel {
     display: block !important;
     grid-template-columns: none !important;
+}
+
+.faithProductSwiper {
+    overflow: hidden !important;
 }
 
 .faith-product-slider-wrap {

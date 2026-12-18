@@ -566,8 +566,12 @@
     <div class="ola-container">
         
         @php
-            $tabBras = App\Models\Product::published()->whereHas('categories', fn($q) => $q->where('slug', 'bras'))->latest()->take(8)->get();
-            $tabPanties = App\Models\Product::published()->whereHas('categories', fn($q) => $q->where('slug', 'panties'))->latest()->take(8)->get();
+            $dynamicTabCategories = App\Models\Category::whereNull('parent_id')
+                ->withCount(['products' => fn($q) => $q->published()])
+                ->having('products_count', '>', 0)
+                ->orderBy('position', 'asc')
+                ->take(3)
+                ->get();
         @endphp
 
         <!-- Header with Title & Faith-Style Pill Tabs -->
@@ -577,12 +581,9 @@
                 <span class="faith-tab-slider" id="faithTabSlider" aria-hidden="true"></span>
                 <button type="button" class="ola-tab-btn faith-ola-tab active" data-ola-target="#ola-grid-latest">New in ({{ $newArrivals->count() }})</button>
                 <button type="button" class="ola-tab-btn faith-ola-tab" data-ola-target="#ola-grid-trending">Best Sellers ({{ $bestSellers->count() }})</button>
-                @if($tabBras->count())
-                    <button type="button" class="ola-tab-btn faith-ola-tab" data-ola-target="#ola-grid-bras">Bras ({{ $tabBras->count() }})</button>
-                @endif
-                @if($tabPanties->count())
-                    <button type="button" class="ola-tab-btn faith-ola-tab" data-ola-target="#ola-grid-panties">Panties ({{ $tabPanties->count() }})</button>
-                @endif
+                @foreach($dynamicTabCategories as $dCat)
+                    <button type="button" class="ola-tab-btn faith-ola-tab" data-ola-target="#ola-grid-cat-{{ $dCat->id }}">{{ $dCat->name }} ({{ $dCat->products_count }})</button>
+                @endforeach
             </div>
         </div>
 
@@ -620,43 +621,26 @@
             </div>
         </div>
 
-        @if($tabBras->count())
-        <!-- Tab 3: Bras (Swiper Slider) -->
-        <div class="ola-grid ola-grid-hidden faith-slider-panel" id="ola-grid-bras" style="display: none; opacity: 0;">
-            <div class="faith-product-slider-wrap position-relative">
-                <div class="swiper faithProductSwiper">
-                    <div class="swiper-wrapper">
-                        @foreach ($tabBras as $product)
-                            <div class="swiper-slide">
-                                @include('Template::partials.faith_product_card', ['product' => $product])
-                            </div>
-                        @endforeach
+        @foreach($dynamicTabCategories as $dCat)
+            @php
+                $catProducts = $dCat->products()->published()->latest()->take(12)->get();
+            @endphp
+            <div class="ola-grid ola-grid-hidden faith-slider-panel" id="ola-grid-cat-{{ $dCat->id }}" style="display: none; opacity: 0;">
+                <div class="faith-product-slider-wrap position-relative">
+                    <div class="swiper faithProductSwiper">
+                        <div class="swiper-wrapper">
+                            @foreach ($catProducts as $product)
+                                <div class="swiper-slide">
+                                    @include('Template::partials.faith_product_card', ['product' => $product])
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
+                    <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
+                    <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
                 </div>
-                <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
-                <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
             </div>
-        </div>
-        @endif
-
-        @if($tabPanties->count())
-        <!-- Tab 4: Panties (Swiper Slider) -->
-        <div class="ola-grid ola-grid-hidden faith-slider-panel" id="ola-grid-panties" style="display: none; opacity: 0;">
-            <div class="faith-product-slider-wrap position-relative">
-                <div class="swiper faithProductSwiper">
-                    <div class="swiper-wrapper">
-                        @foreach ($tabPanties as $product)
-                            <div class="swiper-slide">
-                                @include('Template::partials.faith_product_card', ['product' => $product])
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-                <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
-                <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
-            </div>
-        </div>
-        @endif
+        @endforeach
 
         <script>
             document.addEventListener('DOMContentLoaded', function () {
