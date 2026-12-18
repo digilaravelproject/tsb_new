@@ -20,6 +20,19 @@
             return $val->attribute && str_contains(strtolower($val->attribute->name ?? ''), 'size');
         })->unique('name');
     }
+
+    $mainImg = $product->mainImage();
+    $secondaryImg = null;
+    if ($product->galleryImages && $product->galleryImages->count()) {
+        $firstGallery = $product->galleryImages->where('is_main', false)->first()
+            ?? $product->galleryImages->skip(1)->first();
+        if ($firstGallery && !empty($firstGallery->path)) {
+            $candidate = getImage($firstGallery->path);
+            if ($candidate && $candidate !== $mainImg) {
+                $secondaryImg = $candidate;
+            }
+        }
+    }
 @endphp
 
 <div class="faith-pcard">
@@ -43,9 +56,12 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
 
-        <!-- Product Image -->
+        <!-- Product Image (with Smooth Hover Flip when 2nd Image Exists) -->
         <a href="{{ $product->link() }}" class="faith-pcard-img-link">
-            <img src="{{ $product->mainImage() }}" alt="{{ $product->name }}" class="faith-pcard-img" loading="lazy">
+            <img src="{{ $mainImg }}" alt="{{ $product->name }}" class="faith-pcard-img" loading="lazy">
+            @if($secondaryImg)
+                <img src="{{ $secondaryImg }}" alt="{{ $product->name }}" class="faith-pcard-img-hover" loading="lazy">
+            @endif
         </a>
 
         <!-- Bottom Floating Size Selector Bar (Only when product has real sizes) -->

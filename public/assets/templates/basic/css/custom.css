@@ -6922,3 +6922,25 @@ body.modal-open {
     text-decoration: underline;
     text-underline-offset: 4px;
 }
+
+
+/* Smooth Hover Secondary Image Cross-Fade on Product Card */
+.faith-pcard-img-link {
+    position: relative;
+}
+
+.faith-pcard-img-hover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.38s ease, transform 0.45s ease;
+    z-index: 2;
+}
+
+.faith-pcard:hover .faith-pcard-img-hover {
+    opacity: 1;
+    transform: scale(1.04);
+}
