@@ -4860,10 +4860,10 @@ body.tsb-drawer-open {
 .faith-topbar {
     background-color: var(--faith-dark);
     color: var(--faith-white);
-    height: 40px;
+    height: 46px;
     display: flex;
     align-items: center;
-    font-size: 13px;
+    font-size: 14px;
     position: relative;
     z-index: 60;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -4943,7 +4943,7 @@ body.tsb-drawer-open {
 
 .faith-header--overlay {
     position: absolute;
-    top: 40px;
+    top: 46px;
     left: 0;
     right: 0;
     background: linear-gradient(180deg, rgba(11, 13, 20, 0.55) 0%, rgba(11, 13, 20, 0) 100%);
@@ -5010,7 +5010,7 @@ body.tsb-drawer-open {
 .faith-nav-list {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 36px;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -5464,4 +5464,230 @@ body.tsb-drawer-open {
     100% {
         transform: translateX(-50%);
     }
+}
+
+
+/* ==========================================================================
+   5. FULL-SCREEN FAITH SEARCH OVERLAY
+   ========================================================================== */
+.faith-search-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: #FFFFFF;
+    z-index: 9999;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-12px);
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+}
+
+.faith-search-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.faith-search-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: #FFFFFF;
+    color: #111827;
+    font-size: 22px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.faith-search-close:hover {
+    border-color: var(--faith-dark);
+    background: #f9fafb;
+}
+
+.faith-search-container {
+    max-width: 1240px;
+    margin: 0 auto;
+}
+
+.faith-search-pill-form {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--faith-dark);
+    border-radius: 9999px;
+    height: 54px;
+    padding: 0 20px;
+    background: #FFFFFF;
+    margin-bottom: 20px;
+}
+
+.faith-search-cat-select {
+    border: 0;
+    background: transparent;
+    font-family: var(--font-inter);
+    font-size: 14.5px;
+    color: #111827;
+    padding-right: 16px;
+    outline: none;
+    cursor: pointer;
+}
+
+.faith-search-divider {
+    width: 1px;
+    height: 24px;
+    background-color: #e5e7eb;
+    margin: 0 16px 0 4px;
+}
+
+.faith-search-field {
+    flex: 1;
+    border: 0;
+    outline: none;
+    font-family: var(--font-inter);
+    font-size: 15px;
+    color: #111827;
+    background: transparent;
+}
+
+.faith-search-go {
+    border: 0;
+    background: transparent;
+    color: #111827;
+    padding: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+}
+
+.faith-suggested-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 42px;
+}
+
+.faith-suggested-label {
+    font-family: var(--font-inter);
+    font-size: 14.5px;
+    color: #4b5563;
+}
+
+.faith-suggested-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.faith-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 9999px;
+    font-family: var(--font-inter);
+    font-size: 13.5px;
+    color: #111827;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.faith-chip:hover {
+    border-color: var(--faith-dark);
+    background-color: #f3f4f6;
+}
+
+.faith-rec-heading {
+    font-family: var(--font-poppins);
+    font-size: 22px;
+    font-weight: 500;
+    color: #111827;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 24px;
+}
+
+.faith-rec-underline {
+    border-bottom: 2px solid var(--faith-dark);
+    padding-bottom: 12px;
+}
+
+.faith-rec-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+}
+
+@media (max-width: 1199.98px) {
+    .faith-rec-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .faith-rec-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+    .faith-search-cat-select,
+    .faith-search-divider {
+        display: none;
+    }
+}
+
+.faith-rec-card {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.faith-rec-img-wrap {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #f3f4f6;
+    aspect-ratio: 3 / 4;
+    margin-bottom: 12px;
+}
+
+.faith-rec-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.faith-rec-card:hover .faith-rec-img {
+    transform: scale(1.04);
+}
+
+.faith-rec-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--faith-dark);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    z-index: 2;
+}
+
+.faith-rec-title {
+    font-family: var(--font-poppins);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 4px;
+}
+
+.faith-rec-price {
+    font-family: var(--font-inter);
+    font-size: 13.5px;
+    color: #4b5563;
 }
