@@ -5643,16 +5643,26 @@ body.tsb-drawer-open {
     flex-shrink: 0;
 }
 
-.faith-search-field {
+.faith-search-field,
+.faith-search-field:focus,
+.faith-search-field:focus-visible {
     flex: 1 1 auto;
     min-width: 0;
     width: 100%;
-    border: 0;
-    outline: none;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
     font-family: var(--font-inter);
     font-size: 15.5px;
     color: #111827;
-    background: transparent;
+    background: transparent !important;
+    padding: 0 12px 0 0 !important;
+}
+
+.faith-custom-cat-btn:focus,
+.faith-search-go:focus {
+    outline: none !important;
+    box-shadow: none !important;
 }
 
 .faith-search-go {
