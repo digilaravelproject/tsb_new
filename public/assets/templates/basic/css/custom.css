@@ -5933,42 +5933,43 @@ body.tsb-drawer-open {
 
 
 /* ==========================================================================
-   6. FAITH DEMO CATEGORY SHOWCASE STRIP
+   6. FAITH DEMO CATEGORY SHOWCASE STRIP (PIXEL-TO-PIXEL SIZES)
    ========================================================================== */
 .tsb-circle-categories-section {
     background-color: #f6f5fa !important;
     background-image: url("data:image/svg+xml,%3Csvg width='24' height='12' viewBox='0 0 24 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 6l6-5 6 5 6-5 6 5' fill='none' stroke='%23e7e5f2' stroke-width='1.2'/%3E%3C/svg%3E") !important;
-    padding: 44px 0 !important;
+    padding: 38px 0 !important;
     border-bottom: 1px solid rgba(11, 13, 20, 0.06);
 }
 
 .tsb-circle-categories-section .z-container {
-    max-width: 1380px;
+    max-width: 100%;
     margin: 0 auto;
-    padding: 0 40px;
+    padding: 0 48px 0 0;
 }
 
 .faith-cat-strip-grid {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 28px;
+    gap: 32px;
 }
 
 .faith-cat-thumb-rect {
-    width: 112px;
-    height: 112px;
-    border-radius: 14px;
+    width: 175px;
+    height: 188px;
+    border-radius: 0 16px 16px 0;
     border: 1.5px solid #0B0D14;
+    border-left: 0;
     overflow: hidden;
     flex-shrink: 0;
     display: block;
 }
 
 .faith-cat-thumb-d {
-    width: 174px;
-    height: 112px;
-    border-radius: 14px 60px 60px 14px;
+    width: 285px;
+    height: 188px;
+    border-radius: 16px 100px 100px 16px;
     border: 1.5px solid #0B0D14;
     overflow: hidden;
     position: relative;
@@ -5995,23 +5996,23 @@ body.tsb-drawer-open {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 44px;
-    height: 44px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     background: #FFFFFF;
     color: #0B0D14;
-    font-size: 13px;
+    font-size: 16px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.35);
+    box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.42);
 }
 
 .faith-cat-circles {
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    gap: 22px;
+    gap: 26px;
     flex-wrap: nowrap;
 }
 
@@ -6021,12 +6022,12 @@ body.tsb-drawer-open {
     align-items: center;
     text-decoration: none;
     color: #0B0D14;
-    gap: 10px;
+    gap: 12px;
 }
 
 .faith-cat-shape {
-    width: 106px;
-    height: 106px;
+    width: 128px;
+    height: 128px;
     border-radius: 50%;
     border: 1.5px solid #0B0D14;
     overflow: hidden;
@@ -6035,7 +6036,7 @@ body.tsb-drawer-open {
 }
 
 .faith-cat-item.is-oval .faith-cat-shape {
-    width: 168px;
+    width: 225px;
     border-radius: 9999px;
 }
 
@@ -6053,7 +6054,7 @@ body.tsb-drawer-open {
 
 .faith-cat-label {
     font-family: var(--font-inter);
-    font-size: 14px;
+    font-size: 15.5px;
     font-weight: 500;
     color: #0B0D14;
     text-align: center;
@@ -6061,28 +6062,29 @@ body.tsb-drawer-open {
 }
 
 .faith-cat-cta-col {
-    max-width: 230px;
+    max-width: 270px;
     flex-shrink: 0;
 }
 
 .faith-cat-copy {
-    font-family: var(--font-inter);
-    font-size: 14.5px;
-    line-height: 1.45;
-    color: #1f2937;
-    margin-bottom: 14px;
+    font-family: var(--font-poppins);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #0B0D14;
+    margin-bottom: 18px;
 }
 
 .faith-cat-cta {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     background-color: #0B0D14;
     color: #FFFFFF;
     font-family: var(--font-inter);
-    font-size: 14px;
+    font-size: 15.5px;
     font-weight: 500;
-    padding: 11px 24px;
+    padding: 15px 34px;
     border-radius: 9999px;
     text-decoration: none;
     transition: background-color 0.2s ease, transform 0.2s ease;
