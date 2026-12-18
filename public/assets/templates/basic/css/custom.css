@@ -7454,3 +7454,237 @@ body.modal-open {
     grid-template-columns: none !important;
     width: 100% !important;
 }
+
+
+/* ==========================================================================
+   12. FAITH DEMO "FRESH ARRIVALS" (.faith-sp-section)
+   ========================================================================== */
+.faith-sp-section {
+    position: relative;
+    background-color: #020714;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.faith-sp-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.faith-sp-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.faith-sp-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 7, 20, 0.52);
+}
+
+.faith-sp-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 40px;
+    height: 950px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 5vw, 96px);
+    align-items: center;
+}
+
+.faith-sp-content {
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 40px 0;
+}
+
+.faith-sp-heading {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    line-height: 1.05;
+}
+
+.faith-sp-solid {
+    font-family: var(--font-poppins);
+    font-size: clamp(48px, 6.6vw, 86px);
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.faith-sp-stroke {
+    font-family: var(--font-poppins);
+    font-size: clamp(48px, 6.6vw, 86px);
+    font-weight: 600;
+    color: transparent;
+    -webkit-text-stroke: max(1px, 0.016em) #FFFFFF;
+}
+
+.faith-sp-subtitle {
+    font-family: var(--font-inter);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #FFFFFF;
+    margin: 0;
+    max-width: 460px;
+}
+
+.faith-sp-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 4px 26px;
+    border-radius: 30px;
+    background-color: #FFFFFF;
+    color: #020714;
+    font-family: var(--font-inter);
+    font-size: 16px;
+    font-weight: 400;
+    text-decoration: none;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.faith-sp-cta:hover {
+    background-color: #BFFD3B;
+    color: #020714;
+    transform: translateY(-2px);
+}
+
+/* Right: 2 Vertical Opposite-Scrolling Columns */
+.faith-sp-products {
+    display: flex;
+    gap: 30px;
+    height: 100%;
+    overflow: hidden;
+}
+
+.faith-sp-col {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.faith-sp-track {
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+}
+
+.faith-sp-col:hover .faith-sp-track {
+    animation-play-state: paused;
+}
+
+.faith-sp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    padding-bottom: 30px;
+}
+
+.faith-sp-track-down {
+    animation: faithSpDown 52s linear infinite;
+}
+
+.faith-sp-track-up {
+    animation: faithSpUp 52s linear infinite;
+}
+
+@keyframes faithSpUp {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(0, -50%, 0); }
+}
+
+@keyframes faithSpDown {
+    0% { transform: translate3d(0, -50%, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+}
+
+.faith-sp-card {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    overflow: hidden;
+    padding: 0 0 20px;
+}
+
+.faith-sp-card .faith-pcard-media {
+    border-radius: 0;
+}
+
+.faith-sp-card .faith-rec-meta-row,
+.faith-sp-card .faith-pcard-title,
+.faith-sp-card .faith-rec-rating,
+.faith-sp-card .faith-rec-price-row {
+    padding-left: 18px;
+    padding-right: 18px;
+}
+
+/* Mobile (<= 749px): Stack & Convert to 2 Horizontal Opposite Rows */
+@media (max-width: 749.98px) {
+    .faith-sp-section {
+        padding: 56px 0;
+    }
+    .faith-sp-inner {
+        height: auto;
+        padding: 0 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .faith-sp-content {
+        padding: 0 0 32px;
+        gap: 20px;
+    }
+    .faith-sp-cta {
+        min-height: 48px;
+    }
+    .faith-sp-products {
+        flex-direction: column;
+        height: auto;
+        gap: 24px;
+        margin-inline: -20px;
+    }
+    .faith-sp-col {
+        flex: none;
+        width: 100%;
+        height: auto;
+    }
+    .faith-sp-track {
+        flex-direction: row;
+        width: max-content;
+    }
+    .faith-sp-list {
+        flex-direction: row;
+        gap: 20px;
+        padding-bottom: 0;
+        padding-right: 20px;
+    }
+    .faith-sp-track-down {
+        animation: faithScRight 28s linear infinite;
+    }
+    .faith-sp-track-up {
+        animation: faithScLeft 28s linear infinite;
+    }
+    .faith-sp-card {
+        width: 220px;
+        flex-shrink: 0;
+        padding-bottom: 16px;
+    }
+    .faith-sp-card .faith-rec-meta-row,
+    .faith-sp-card .faith-pcard-title,
+    .faith-sp-card .faith-rec-rating,
+    .faith-sp-card .faith-rec-price-row {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
