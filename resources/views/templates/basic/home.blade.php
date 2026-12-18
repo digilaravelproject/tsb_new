@@ -746,14 +746,20 @@
     ];
 
     $scTotal = $scCategories->count();
-    $scRow1Cats = $scTotal >= 4 ? $scCategories->slice(0, (int) ceil($scTotal / 2))->values() : $scCategories;
-    $scRow2Cats = $scTotal >= 4 ? $scCategories->slice((int) ceil($scTotal / 2))->values() : $scCategories->reverse()->values();
+    $scRow1Cats = collect($scTotal >= 4 ? $scCategories->slice(0, (int) ceil($scTotal / 2))->all() : $scCategories->all());
+    $scRow2Cats = collect($scTotal >= 4 ? $scCategories->slice((int) ceil($scTotal / 2))->all() : $scCategories->reverse()->all());
 
-    while ($scRow1Cats->isNotEmpty() && $scRow1Cats->count() < 6) {
-        $scRow1Cats = $scRow1Cats->merge($scRow1Cats);
+    if ($scRow1Cats->isNotEmpty()) {
+        $base1 = $scRow1Cats->all();
+        while ($scRow1Cats->count() < 6) {
+            $scRow1Cats = $scRow1Cats->concat($base1);
+        }
     }
-    while ($scRow2Cats->isNotEmpty() && $scRow2Cats->count() < 6) {
-        $scRow2Cats = $scRow2Cats->merge($scRow2Cats);
+    if ($scRow2Cats->isNotEmpty()) {
+        $base2 = $scRow2Cats->all();
+        while ($scRow2Cats->count() < 6) {
+            $scRow2Cats = $scRow2Cats->concat($base2);
+        }
     }
 @endphp
 
