@@ -569,7 +569,7 @@
             $dynamicTabCategories = App\Models\Category::whereNull('parent_id')
                 ->withCount(['products' => fn($q) => $q->published()])
                 ->having('products_count', '>', 0)
-                ->orderBy('position', 'asc')
+                ->orderBy('id', 'asc')
                 ->take(3)
                 ->get();
         @endphp
