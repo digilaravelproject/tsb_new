@@ -1303,12 +1303,6 @@
                         </div>
                         <p class="tsb-v2-quote">“{{ __($tText) }}”</p>
                     </div>
-                @endforeach
-            @endfor
-        </div>
-    </div>
-</section>
-
 @push('script')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
