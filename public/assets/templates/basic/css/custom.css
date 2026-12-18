@@ -6492,7 +6492,7 @@ body.tsb-drawer-open {
    9. FAITH DEMO QUICK VIEW MODAL (#quickView)
    ========================================================================== */
 #quickView .modal-dialog {
-    max-width: 1020px !important;
+    max-width: 940px !important;
     width: 94%;
 }
 
@@ -6503,6 +6503,29 @@ body.tsb-drawer-open {
     background: #FFFFFF !important;
     box-shadow: 0 25px 60px rgba(11, 13, 20, 0.25) !important;
     position: relative;
+}
+
+#quickView .sticky-image-gallery {
+    position: static !important;
+    max-height: 460px;
+    overflow: hidden;
+    border-radius: 16px;
+}
+
+#quickView .sticky-image-gallery img {
+    width: 100%;
+    height: 460px;
+    object-fit: cover;
+    border-radius: 16px;
+}
+
+#quickView .product-sku-tag,
+#quickView .product-category-badge,
+#quickView .badge-social-verified,
+#quickView .pincode-checker-card,
+#quickView .trust-badges-grid,
+#quickView .buy-now-btn {
+    display: none !important;
 }
 
 #quickView .btn-close,
