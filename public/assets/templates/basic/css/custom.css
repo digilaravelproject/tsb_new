@@ -5007,17 +5007,29 @@ body.tsb-drawer-open {
     background: linear-gradient(180deg, rgba(11, 13, 20, 0.55) 0%, rgba(11, 13, 20, 0) 100%);
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 @media (max-width: 767.98px) {
     .faith-header--overlay {
-        position: sticky;
+        position: relative;
         top: 0;
         background: var(--faith-white) !important;
         background-image: none !important;
         box-shadow: 0 2px 12px rgba(11, 13, 20, 0.06);
     }
+    .faith-header--overlay.is-scrolled {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 65;
+    }
     .faith-header {
-        height: 68px;
-        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+        height: 74px;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease !important;
+        will-change: transform;
     }
     .faith-header.is-scroll-hidden {
         transform: translateY(-100%) !important;
@@ -5124,8 +5136,8 @@ body.tsb-drawer-open {
         margin: 0 !important;
     }
     .faith-logo-img {
-        height: 46px !important;
-        max-width: 175px !important;
+        height: 54px !important;
+        max-width: 195px !important;
     }
     .faith-col-right {
         gap: 12px;
@@ -7328,7 +7340,7 @@ body.modal-open {
         flex-wrap: nowrap !important;
         overflow-x: auto;
         max-width: 100%;
-        padding: 4px !important;
+        padding: 6px !important;
         border-radius: 9999px !important;
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -7338,8 +7350,8 @@ body.modal-open {
         display: none;
     }
     .ola-tab-btn.faith-ola-tab {
-        font-size: 14px !important;
-        padding: 11px 18px !important;
+        font-size: 15.5px !important;
+        padding: 13px 22px !important;
     }
     .faith-pcard-sizebar {
         display: none !important;
