@@ -6507,16 +6507,54 @@ body.tsb-drawer-open {
 
 #quickView .sticky-image-gallery {
     position: static !important;
-    max-height: 460px;
+}
+
+.faith-qv-main-wrap {
+    border-radius: 16px;
     overflow: hidden;
+    background: #f3f4f6;
+}
+
+.faith-qv-main-wrap img {
+    width: 100%;
+    height: 420px;
+    object-fit: cover;
+    display: block;
     border-radius: 16px;
 }
 
-#quickView .sticky-image-gallery img {
+.faith-qv-thumbs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.faith-qv-thumb {
+    width: 66px;
+    height: 78px;
+    border-radius: 10px;
+    border: 1.5px solid #e5e7eb;
+    padding: 0;
+    overflow: hidden;
+    background: #f3f4f6;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.faith-qv-thumb.is-active,
+.faith-qv-thumb:hover {
+    border-color: #0B0D14;
+}
+
+.faith-qv-thumb img {
     width: 100%;
-    height: 460px;
+    height: 100%;
     object-fit: cover;
-    border-radius: 16px;
+    display: block;
 }
 
 #quickView .product-sku-tag,
