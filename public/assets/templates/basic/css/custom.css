@@ -7464,6 +7464,7 @@ body.modal-open {
     background-color: #020714;
     overflow: hidden;
     isolation: isolate;
+    margin: 56px 0;
 }
 
 .faith-sp-bg {
@@ -7633,6 +7634,7 @@ body.modal-open {
 @media (max-width: 749.98px) {
     .faith-sp-section {
         padding: 56px 0;
+        margin: 40px 0;
     }
     .faith-sp-inner {
         height: auto;

@@ -958,7 +958,7 @@
 @if($spAll->isNotEmpty())
 <section class="faith-sp-section" aria-label="Fresh Arrivals">
     <div class="faith-sp-bg" aria-hidden="true">
-        <img src="{{ $heroDesktopBanner }}" alt="" loading="lazy">
+        <img src="{{ asset('assets/templates/basic/images/fresh-arrivals-bg.jpg') }}" alt="" loading="lazy">
     </div>
 
     <div class="faith-sp-inner">
