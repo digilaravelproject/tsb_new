@@ -6522,10 +6522,87 @@ body.tsb-drawer-open {
 #quickView .product-sku-tag,
 #quickView .product-category-badge,
 #quickView .badge-social-verified,
-#quickView .pincode-checker-card,
-#quickView .trust-badges-grid,
-#quickView .buy-now-btn {
+#quickView .sinderella-btn-buynow,
+#quickView .sinderella-btn-wishlist,
+#quickView .luxury-trust-row,
+#quickView .luxury-delivery-card,
+#quickView .sinderella-size-guide-btn {
     display: none !important;
+}
+
+/* 3-line summary + Read more link */
+#quickView .product-summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 6px !important;
+}
+
+.faith-qv-readmore {
+    display: inline-block;
+    font-family: var(--font-inter);
+    font-size: 14px;
+    font-weight: 600;
+    color: #0B0D14;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    margin-bottom: 14px;
+}
+
+/* Attribute Size Pills (Faith Dark Pill instead of Blue) */
+#quickView .attribute-value-wrapper .attribute-btn,
+#quickView .attribute-value-wrapper button:not(.color-swatch):not([style*="background"]) {
+    border-radius: 9999px !important;
+    border: 1px solid #e5e7eb !important;
+    background: #FFFFFF !important;
+    color: #0B0D14 !important;
+    font-family: var(--font-inter) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    padding: 6px 18px !important;
+    box-shadow: none !important;
+}
+
+#quickView .attribute-value-wrapper .attribute-btn.active,
+#quickView .attribute-value-wrapper button.active:not(.color-swatch) {
+    background: #0B0D14 !important;
+    border-color: #0B0D14 !important;
+    color: #FFFFFF !important;
+}
+
+/* Rounded Pill Quantity (- 1 +) & Add to Cart */
+#quickView .sinderella-qty-wrapper,
+#quickView .sinderella-qty-wrapper > div,
+#quickView .sinderella-qty-wrapper .quantity,
+#quickView .sinderella-qty-wrapper .cart-plus-minus {
+    border-radius: 9999px !important;
+    border: 1px solid #e5e7eb !important;
+    background: #FFFFFF !important;
+    padding: 4px 6px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+#quickView .sinderella-qty-wrapper button,
+#quickView .sinderella-qty-wrapper .qtybutton {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    background: #f3f4f6 !important;
+    color: #0B0D14 !important;
+    border: 0 !important;
+}
+
+#quickView .sinderella-btn-cart {
+    border-radius: 9999px !important;
+    background: #0B0D14 !important;
+    border-color: #0B0D14 !important;
+    color: #FFFFFF !important;
+    font-family: var(--font-inter) !important;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    height: 46px !important;
 }
 
 #quickView .btn-close,

@@ -421,12 +421,18 @@
     }
 
     const quickViewClickHandler = function() {
+        const slug = $(this).data('product');
+        const detailUrl = `{{ route('product.detail', '') }}/${slug}`;
         quickViewModal.find('.modal-body').html('<div class="text-center py-5"><div class="spinner-border text-dark" role="status"></div></div>');
         quickViewModal.modal('show');
-        $.get(`{{ route('product.detail', '') }}/${$(this).data('product')}`).done((response) => {
+        $.get(detailUrl).done((response) => {
             const $parsed = $('<div>').html(response);
             const $details = $parsed.find('.product-details-container');
             if ($details.length) {
+                const $summary = $details.find('.product-summary');
+                if ($summary.length) {
+                    $summary.after(`<a href="${detailUrl}" class="faith-qv-readmore">Read more</a>`);
+                }
                 quickViewModal.find('.modal-body').html($details.prop('outerHTML'));
             } else {
                 $parsed.find('.preloader').remove();
