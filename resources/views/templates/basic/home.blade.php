@@ -661,16 +661,18 @@
                     const prevBtn = wrap.querySelector('.faith-pslider-prev');
                     const nextBtn = wrap.querySelector('.faith-pslider-next');
                     if (el && typeof Swiper !== 'undefined') {
+                        const slideCount = el.querySelectorAll('.swiper-slide').length;
                         productSwipers.push(new Swiper(el, {
                             slidesPerView: 1.25,
                             spaceBetween: 14,
-                            loop: true,
+                            loop: slideCount >= 6,
+                            rewind: slideCount < 6,
                             speed: 650,
-                            autoplay: {
+                            autoplay: slideCount > 1 ? {
                                 delay: 3200,
                                 disableOnInteraction: false,
                                 pauseOnMouseEnter: true
-                            },
+                            } : false,
                             navigation: { prevEl: prevBtn, nextEl: nextBtn },
                             breakpoints: {
                                 576: { slidesPerView: 2.2, spaceBetween: 16 },

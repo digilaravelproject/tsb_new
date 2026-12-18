@@ -421,15 +421,22 @@
     }
 
     const quickViewClickHandler = function() {
-        $.get(`{{ route('product.detail', '') }}/${$(this).data('product')}`).done((response) => {
-            quickViewModal.find('.modal-body').html(response);
-            console.log(response);
-
-            setBackgroundImage();
-            initImgSlider();
-            initializeXZOOM();
-        });
+        quickViewModal.find('.modal-body').html('<div class="text-center py-5"><div class="spinner-border text-dark" role="status"></div></div>');
         quickViewModal.modal('show');
+        $.get(`{{ route('product.detail', '') }}/${$(this).data('product')}`).done((response) => {
+            const $parsed = $('<div>').html(response);
+            const $details = $parsed.find('.product-details-container');
+            if ($details.length) {
+                quickViewModal.find('.modal-body').html($details.prop('outerHTML'));
+            } else {
+                $parsed.find('.preloader').remove();
+                quickViewModal.find('.modal-body').html($parsed.html());
+            }
+
+            if (typeof setBackgroundImage === 'function') setBackgroundImage();
+            if (typeof initImgSlider === 'function') initImgSlider();
+            if (typeof initializeXZOOM === 'function') initializeXZOOM();
+        });
     }
 
     const loadReviews = (url) => {
