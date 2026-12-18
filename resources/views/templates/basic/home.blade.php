@@ -608,10 +608,8 @@
                     </div>
                 </div>
                 <div class="faith-pslider-arrows">
-                    <div class="faith-pslider-arrows">
-                        <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
-                        <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
-                    </div>
+                    <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
+                    <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
                 </div>
             </div>
         </div>
@@ -629,10 +627,8 @@
                     </div>
                 </div>
                 <div class="faith-pslider-arrows">
-                    <div class="faith-pslider-arrows">
-                        <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
-                        <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
-                    </div>
+                    <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
+                    <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
                 </div>
             </div>
         </div>
