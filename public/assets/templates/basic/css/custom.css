@@ -6945,6 +6945,6 @@ body.modal-open {
     transform: scale(1.04);
 }
 
-#quickView .attribute-label-text {
+#quickView .selected-attr-label {
     display: none !important;
 }
