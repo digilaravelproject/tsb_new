@@ -4892,16 +4892,26 @@ body.tsb-drawer-open {
 
 @media (max-width: 767.98px) {
     .faith-topbar {
-        height: 50px;
-        font-size: 14px;
+        height: auto;
+        min-height: 44px;
+        padding: 8px 0;
+        font-size: 12.5px;
+    }
+    .faith-topbar-center {
+        gap: 8px;
+        flex-wrap: nowrap;
     }
     .faith-topbar-text {
-        font-size: 14px;
+        font-size: 12.5px;
+        max-width: none;
+        white-space: normal;
+        line-height: 1.3;
     }
     .faith-details-pill {
-        font-size: 13px;
-        padding: 2px 11px;
-        min-height: 26px;
+        font-size: 12px;
+        padding: 2px 10px;
+        min-height: 24px;
+        flex-shrink: 0;
     }
 }
 
@@ -4999,10 +5009,13 @@ body.tsb-drawer-open {
 
 @media (max-width: 767.98px) {
     .faith-header--overlay {
-        top: 50px;
+        position: relative;
+        top: 0;
+        background: var(--faith-dark);
+        background-image: none;
     }
     .faith-header {
-        height: 72px;
+        height: 64px;
     }
 }
 
@@ -5085,20 +5098,33 @@ body.tsb-drawer-open {
 
 @media (max-width: 1199.98px) {
     .faith-header-grid {
+        display: grid !important;
+        grid-template-columns: 44px 1fr auto !important;
+        align-items: center !important;
         position: relative;
     }
     .faith-col-left {
-        flex: 1;
+        display: contents !important;
+    }
+    .faith-mobile-btn {
+        grid-column: 1;
+        justify-self: start;
     }
     .faith-brand-link {
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
+        grid-column: 2;
+        position: static !important;
+        left: auto !important;
+        transform: none !important;
+        justify-self: center;
+        margin: 0 auto;
     }
     .faith-logo-img {
-        height: 50px;
+        height: 40px;
+        max-width: 135px;
     }
     .faith-col-right {
+        grid-column: 3;
+        justify-self: end;
         gap: 12px;
     }
 }
@@ -7270,6 +7296,17 @@ body.modal-open {
     }
 
     /* Mobile Product Slider & Tabs (Faith Demo 375x812 exact) */
+    .ola-section .ola-grid.faith-slider-panel,
+    .ola-section .ola-grid-active.faith-slider-panel {
+        display: block !important;
+        grid-template-columns: none !important;
+        width: 100% !important;
+    }
+    .faith-product-slider-wrap,
+    .faithProductSwiper {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
     .ola-section {
         padding: 56px 0 !important;
     }
@@ -7341,5 +7378,11 @@ body.modal-open {
         flex-wrap: wrap;
         gap: 10px;
         padding: 10px 14px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .tsb-v2-footer {
+        padding-bottom: 84px !important;
     }
 }

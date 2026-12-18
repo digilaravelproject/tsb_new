@@ -700,6 +700,9 @@
 
                 const activeBtn = tabsWrap.querySelector('.faith-ola-tab.active');
                 moveSlider(activeBtn);
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(() => moveSlider(tabsWrap.querySelector('.faith-ola-tab.active')));
+                }
 
                 tabsWrap.querySelectorAll('.faith-ola-tab').forEach(btn => {
                     btn.addEventListener('click', () => {
