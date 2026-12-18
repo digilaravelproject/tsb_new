@@ -6509,10 +6509,56 @@ body.tsb-drawer-open {
     position: static !important;
 }
 
+/* Scroll Lock & Blurred Backdrop when QuickView is Open */
+html:has(body.modal-open),
+body.modal-open {
+    overflow: hidden !important;
+}
+
+.modal-backdrop.show {
+    backdrop-filter: blur(6px);
+    background-color: rgba(11, 13, 20, 0.48) !important;
+    opacity: 1 !important;
+}
+
 .faith-qv-main-wrap {
     border-radius: 16px;
     overflow: hidden;
     background: #f3f4f6;
+    position: relative;
+}
+
+.faith-qv-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid rgba(11, 13, 20, 0.1);
+    color: #0B0D14;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(11, 13, 20, 0.12);
+    cursor: pointer;
+    z-index: 6;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.faith-qv-arrow:hover {
+    background: #0B0D14;
+    color: #FFFFFF;
+}
+
+.faith-qv-prev {
+    left: 12px;
+}
+
+.faith-qv-next {
+    right: 12px;
 }
 
 .faith-qv-main-wrap img {
@@ -6588,9 +6634,33 @@ body.tsb-drawer-open {
     margin-bottom: 14px;
 }
 
-/* Attribute Size Pills (Faith Dark Pill instead of Blue) */
-#quickView .attribute-value-wrapper .attribute-btn,
-#quickView .attribute-value-wrapper button:not(.color-swatch):not([style*="background"]) {
+/* Attribute Swatches & Single-Pill Size Buttons (Faith Style) */
+#quickView .attribute-value-wrapper .sinderella-variant-btn:has(.color-attribute) {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 3px !important;
+    border-radius: 50% !important;
+    width: 42px !important;
+    height: 42px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: none !important;
+}
+
+#quickView .attribute-value-wrapper .sinderella-variant-btn:has(.color-attribute) .color-attribute {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(11, 13, 20, 0.14) !important;
+    display: block !important;
+}
+
+#quickView .attribute-value-wrapper .sinderella-variant-btn.active:has(.color-attribute) {
+    box-shadow: 0 0 0 1.5px #0B0D14 !important;
+}
+
+#quickView .attribute-value-wrapper .sinderella-variant-btn:has(.text-attribute) {
     border-radius: 9999px !important;
     border: 1px solid #e5e7eb !important;
     background: #FFFFFF !important;
@@ -6598,19 +6668,39 @@ body.tsb-drawer-open {
     font-family: var(--font-inter) !important;
     font-size: 13.5px !important;
     font-weight: 500 !important;
-    padding: 6px 18px !important;
+    padding: 7px 20px !important;
+    box-shadow: none !important;
+    transition: all 0.18s ease !important;
+}
+
+#quickView .attribute-value-wrapper .sinderella-variant-btn:has(.text-attribute) .text-attribute {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    color: inherit !important;
     box-shadow: none !important;
 }
 
-#quickView .attribute-value-wrapper .attribute-btn.active,
-#quickView .attribute-value-wrapper button.active:not(.color-swatch) {
+#quickView .attribute-value-wrapper .sinderella-variant-btn.active:has(.text-attribute) {
     background: #0B0D14 !important;
     border-color: #0B0D14 !important;
     color: #FFFFFF !important;
 }
 
-/* Rounded Pill Quantity (- 1 +) & Add to Cart */
-#quickView .sinderella-qty-wrapper,
+/* Clean Purchase Box, Single-Pill Quantity (- 1 +) & Add to Cart */
+#quickView .product-purchase-box {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+
+#quickView .sinderella-qty-wrapper {
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
 #quickView .sinderella-qty-wrapper > div,
 #quickView .sinderella-qty-wrapper .quantity,
 #quickView .sinderella-qty-wrapper .cart-plus-minus {
@@ -6618,8 +6708,21 @@ body.tsb-drawer-open {
     border: 1px solid #e5e7eb !important;
     background: #FFFFFF !important;
     padding: 4px 6px !important;
+    height: 46px !important;
     display: inline-flex !important;
     align-items: center !important;
+    gap: 4px !important;
+    box-shadow: none !important;
+}
+
+#quickView .sinderella-qty-wrapper input {
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    width: 36px !important;
+    text-align: center !important;
+    font-weight: 500 !important;
+    color: #0B0D14 !important;
 }
 
 #quickView .sinderella-qty-wrapper button,
@@ -6641,6 +6744,23 @@ body.tsb-drawer-open {
     font-size: 15px !important;
     font-weight: 500 !important;
     height: 46px !important;
+}
+
+/* Boxed Share Row with Monochrome Icons */
+#quickView .product-share-bar {
+    border: 1px solid #e5e7eb !important;
+    border-radius: 12px !important;
+    padding: 12px 18px !important;
+    margin-top: 14px !important;
+    background: #FFFFFF !important;
+}
+
+#quickView .product-share-bar .share-pill-btn {
+    color: #0B0D14 !important;
+    background: transparent !important;
+    border: 0 !important;
+    font-size: 15px !important;
+    padding: 4px 6px !important;
 }
 
 #quickView .btn-close,

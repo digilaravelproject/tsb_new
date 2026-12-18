@@ -420,6 +420,14 @@
         });
     }
 
+    quickViewModal.on('show.bs.modal', function() {
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+    }).on('hidden.bs.modal', function() {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+    });
+
     const quickViewClickHandler = function() {
         const slug = $(this).data('product');
         const detailUrl = `{{ route('product.detail', '') }}/${slug}`;
@@ -434,7 +442,7 @@
                     $summary.after(`<a href="${detailUrl}" class="faith-qv-readmore">Read more</a>`);
                 }
 
-                // Build clean Faith-style main image + horizontal thumbnail strip
+                // Build clean Faith-style main image + arrows + horizontal thumbnail strip
                 const imgUrls = [];
                 $details.find('.sticky-image-gallery img').each(function() {
                     const src = $(this).attr('data-src') || $(this).attr('src');
@@ -443,11 +451,15 @@
                     }
                 });
                 if (imgUrls.length) {
-                    let galleryHtml = `<div class="faith-qv-gallery"><div class="faith-qv-main-wrap"><img id="faithQvMainImg" src="${imgUrls[0]}" alt="Product"></div>`;
+                    let galleryHtml = `<div class="faith-qv-gallery"><div class="faith-qv-main-wrap"><img id="faithQvMainImg" src="${imgUrls[0]}" alt="Product">`;
+                    if (imgUrls.length > 1) {
+                        galleryHtml += `<button type="button" class="faith-qv-arrow faith-qv-prev" aria-label="Previous">&#8598;</button><button type="button" class="faith-qv-arrow faith-qv-next" aria-label="Next">&#8599;</button>`;
+                    }
+                    galleryHtml += `</div>`;
                     if (imgUrls.length > 1) {
                         galleryHtml += '<div class="faith-qv-thumbs">';
                         imgUrls.forEach((url, i) => {
-                            galleryHtml += `<button type="button" class="faith-qv-thumb ${i === 0 ? 'is-active' : ''}" data-src="${url}"><img src="${url}" alt="Thumbnail ${i + 1}"></button>`;
+                            galleryHtml += `<button type="button" class="faith-qv-thumb ${i === 0 ? 'is-active' : ''}" data-idx="${i}" data-src="${url}"><img src="${url}" alt="Thumbnail ${i + 1}"></button>`;
                         });
                         galleryHtml += '</div>';
                     }
@@ -456,11 +468,20 @@
                 }
 
                 quickViewModal.find('.modal-body').html($details.prop('outerHTML'));
+
+                let currentIdx = 0;
+                const setSlide = (idx) => {
+                    if (!imgUrls.length) return;
+                    currentIdx = (idx + imgUrls.length) % imgUrls.length;
+                    quickViewModal.find('.faith-qv-thumb').removeClass('is-active').eq(currentIdx).addClass('is-active');
+                    $('#faithQvMainImg').attr('src', imgUrls[currentIdx]);
+                };
+
                 quickViewModal.find('.faith-qv-thumb').on('click', function() {
-                    quickViewModal.find('.faith-qv-thumb').removeClass('is-active');
-                    $(this).addClass('is-active');
-                    $('#faithQvMainImg').attr('src', $(this).data('src'));
+                    setSlide(parseInt($(this).data('idx'), 10) || 0);
                 });
+                quickViewModal.find('.faith-qv-prev').on('click', () => setSlide(currentIdx - 1));
+                quickViewModal.find('.faith-qv-next').on('click', () => setSlide(currentIdx + 1));
             } else {
                 $parsed.find('.preloader').remove();
                 quickViewModal.find('.modal-body').html($parsed.html());
