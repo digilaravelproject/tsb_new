@@ -656,6 +656,13 @@
                         productSwipers.push(new Swiper(el, {
                             slidesPerView: 1.25,
                             spaceBetween: 14,
+                            loop: true,
+                            speed: 650,
+                            autoplay: {
+                                delay: 3200,
+                                disableOnInteraction: false,
+                                pauseOnMouseEnter: true
+                            },
                             navigation: { prevEl: prevBtn, nextEl: nextBtn },
                             breakpoints: {
                                 576: { slidesPerView: 2.2, spaceBetween: 16 },

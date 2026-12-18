@@ -85,13 +85,21 @@
             @if($colorValues->isNotEmpty())
                 @foreach($colorValues->take(5) as $cIdx => $colorVal)
                     @php
-                        $bgStyle = $colorVal->attribute->type == 2
-                            ? 'background-color: #' . ltrim($colorVal->value, '#') . ';'
-                            : 'background-image: url(' . getImage(getFilePath('attribute') . '/' . $colorVal->value) . '); background-size: cover;';
+                        $isImage = ($colorVal->attribute && in_array($colorVal->attribute->type, [3, 'image']));
+                        if ($isImage) {
+                            $imgUrl = getImage(getFilePath('attribute') . '/' . $colorVal->value);
+                            $bgStyle = "background-image: url('{$imgUrl}'); background-size: cover;";
+                        } else {
+                            $rawHex = trim($colorVal->value);
+                            if (!str_starts_with($rawHex, '#') && preg_match('/^[0-9a-fA-F]{3,8}$/', $rawHex)) {
+                                $rawHex = '#' . $rawHex;
+                            }
+                            $bgStyle = "background-color: {$rawHex};";
+                        }
                     @endphp
                     <span class="faith-swatch {{ $cIdx === 0 ? 'is-active' : '' }}"
                           style="{{ $bgStyle }}"
-                          title="{{ $colorVal->name }}"
+                          title="{{ $colorVal->name ?? $colorVal->value }}"
                           onclick="this.parentElement.querySelectorAll('.faith-swatch').forEach(s=>s.classList.remove('is-active')); this.classList.add('is-active');"></span>
                 @endforeach
             @else
