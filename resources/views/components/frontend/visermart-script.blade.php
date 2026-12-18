@@ -475,14 +475,18 @@
             }
 
             // Build clean Faith-style main image + arrows + horizontal thumbnail strip
-            const imgUrls = [];
-            $body.find('.sticky-image-gallery img').each(function() {
-                const src = $(this).attr('data-src') || $(this).attr('src');
-                if (src && !src.includes('data:image') && !imgUrls.includes(src)) {
-                    imgUrls.push(src);
-                }
-            });
-            if (imgUrls.length) {
+            const buildFaithQvGallery = () => {
+                const $gal = $body.find('.sticky-image-gallery');
+                if ($gal.find('.faith-qv-gallery').length) return;
+                const imgUrls = [];
+                $gal.find('img').each(function() {
+                    const src = $(this).attr('data-src') || $(this).attr('src');
+                    if (src && !src.includes('data:image') && !imgUrls.includes(src)) {
+                        imgUrls.push(src);
+                    }
+                });
+                if (!imgUrls.length) return;
+
                 let galleryHtml = `<div class="faith-qv-gallery"><div class="faith-qv-main-wrap"><img id="faithQvMainImg" src="${imgUrls[0]}" alt="Product">`;
                 if (imgUrls.length > 1) {
                     galleryHtml += `<button type="button" class="faith-qv-arrow faith-qv-prev" aria-label="Previous">&#8598;</button><button type="button" class="faith-qv-arrow faith-qv-next" aria-label="Next">&#8599;</button>`;
@@ -496,20 +500,25 @@
                     galleryHtml += '</div>';
                 }
                 galleryHtml += '</div>';
-                $body.find('.sticky-image-gallery').html(galleryHtml);
+                $gal.html(galleryHtml);
 
                 let currentIdx = 0;
                 const setSlide = (idx) => {
                     currentIdx = (idx + imgUrls.length) % imgUrls.length;
-                    $body.find('.faith-qv-thumb').removeClass('is-active').eq(currentIdx).addClass('is-active');
+                    $gal.find('.faith-qv-thumb').removeClass('is-active').eq(currentIdx).addClass('is-active');
                     $('#faithQvMainImg').attr('src', imgUrls[currentIdx]);
                 };
-                $body.find('.faith-qv-thumb').on('click', function() {
+                $gal.find('.faith-qv-thumb').on('click', function() {
                     setSlide(parseInt($(this).data('idx'), 10) || 0);
                 });
-                $body.find('.faith-qv-prev').on('click', () => setSlide(currentIdx - 1));
-                $body.find('.faith-qv-next').on('click', () => setSlide(currentIdx + 1));
-            }
+                $gal.find('.faith-qv-prev').on('click', () => setSlide(currentIdx - 1));
+                $gal.find('.faith-qv-next').on('click', () => setSlide(currentIdx + 1));
+            };
+
+            buildFaithQvGallery();
+            const galObserver = new MutationObserver(() => buildFaithQvGallery());
+            const galEl = $body.find('.sticky-image-gallery')[0];
+            if (galEl) galObserver.observe(galEl, { childList: true });
 
             // Ensure variant buttons toggle active state & label cleanly
             $body.find('.sinderella-variant-btn').on('click', function() {
