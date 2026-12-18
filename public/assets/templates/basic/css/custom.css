@@ -7867,3 +7867,50 @@ main,
         font-size: 14.5px;
     }
 }
+
+
+/* ==========================================================================
+   14. FOOTER FONT SIZE INCREASE & SEAMLESS TOP JOIN (NO WHITE GAP)
+   ========================================================================== */
+.tsb-v2-reviews.faith-rev-section {
+    margin-bottom: 0 !important;
+}
+
+.tsb-v2-footer {
+    margin-top: 0 !important;
+    background-color: #020714 !important;
+    font-family: var(--font-inter) !important;
+}
+
+.tsb-v2-footer .tsb-v2-footer-logo,
+.tsb-v2-footer .tsb-v2-brand-name {
+    font-size: 24px !important;
+}
+
+.tsb-v2-footer .tsb-v2-top-call,
+.tsb-v2-footer .tsb-v2-top-social a {
+    font-size: 16px !important;
+}
+
+.tsb-v2-footer h4,
+.tsb-v2-footer h5,
+.tsb-v2-footer .tsb-v2-col-title,
+.tsb-v2-footer .tsb-v2-footer-title {
+    font-family: var(--font-poppins) !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
+}
+
+.tsb-v2-footer a,
+.tsb-v2-footer li,
+.tsb-v2-footer p,
+.tsb-v2-footer .tsb-v2-contact-item {
+    font-size: 15.5px !important;
+    line-height: 1.75 !important;
+}
+
+.tsb-v2-footer .tsb-v2-footer-bottom,
+.tsb-v2-footer .tsb-v2-footer-bottom a,
+.tsb-v2-footer .tsb-v2-footer-bottom p {
+    font-size: 14px !important;
+}
