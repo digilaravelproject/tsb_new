@@ -5009,6 +5009,11 @@ body.tsb-drawer-open {
 
 html {
     scroll-behavior: smooth;
+    overflow-x: clip !important;
+}
+
+body {
+    overflow-x: clip !important;
 }
 
 @media (max-width: 767.98px) {
@@ -7405,7 +7410,10 @@ body.modal-open {
         max-width: 100% !important;
         box-sizing: border-box !important;
         padding: 6px !important;
+        border: 1px solid rgba(11, 13, 20, 0.08) !important;
+        box-shadow: 0 4px 20px rgba(11, 13, 20, 0.05) !important;
         overflow-x: auto !important;
+        overflow-y: hidden !important;
         flex-wrap: nowrap !important;
         justify-content: flex-start !important;
         scrollbar-width: none !important;
@@ -7424,7 +7432,8 @@ body.modal-open {
     font-size: 16px !important;
     font-weight: 500 !important;
     padding: 13px 24px !important;
-    flex-shrink: 0 !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
     white-space: nowrap !important;
 }
 
