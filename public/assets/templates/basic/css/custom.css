@@ -4970,10 +4970,29 @@ body.tsb-drawer-open {
 }
 
 .faith-logo-img {
-    height: 40px;
+    height: 54px;
     width: auto;
     object-fit: contain;
-    filter: brightness(0) invert(1);
+}
+
+@media (max-width: 1199.98px) {
+    .faith-header-grid {
+        position: relative;
+    }
+    .faith-col-left {
+        flex: 1;
+    }
+    .faith-brand-link {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .faith-logo-img {
+        height: 44px;
+    }
+    .faith-col-right {
+        gap: 12px;
+    }
 }
 
 /* Center Navigation */
