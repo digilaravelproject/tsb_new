@@ -4892,8 +4892,16 @@ body.tsb-drawer-open {
 
 @media (max-width: 767.98px) {
     .faith-topbar {
-        height: 44px;
-        font-size: 13.5px;
+        height: 50px;
+        font-size: 14px;
+    }
+    .faith-topbar-text {
+        font-size: 14px;
+    }
+    .faith-details-pill {
+        font-size: 13px;
+        padding: 2px 11px;
+        min-height: 26px;
     }
 }
 
@@ -4991,7 +4999,10 @@ body.tsb-drawer-open {
 
 @media (max-width: 767.98px) {
     .faith-header--overlay {
-        top: 44px;
+        top: 50px;
+    }
+    .faith-header {
+        height: 72px;
     }
 }
 
@@ -5346,7 +5357,17 @@ body.tsb-drawer-open {
 
 @media (max-width: 767.98px) {
     .faith-slide-item {
-        height: 520px;
+        height: 600px;
+    }
+    .faith-title-solid,
+    .faith-title-outline {
+        font-size: clamp(44px, 12vw, 56px);
+        line-height: 1.05;
+    }
+    .faith-hero-cta {
+        min-height: 48px;
+        padding: 4px 24px;
+        font-size: 16px;
     }
 }
 
@@ -7184,50 +7205,90 @@ body.modal-open {
 }
 
 @media (max-width: 767.98px) {
-    /* Mobile Category Strip (Screenshot 1) */
+    /* Mobile Category Strip (Faith Demo 375x812 exact) */
+    .tsb-circle-categories-section {
+        padding: 48px 0 !important;
+    }
+    .tsb-circle-categories-section .z-container {
+        padding: 0 !important;
+    }
     .faith-cat-strip-grid {
         flex-direction: column;
         align-items: stretch;
-        gap: 22px;
+        gap: 32px;
     }
     .faith-cat-media-group {
-        width: 100%;
-        justify-content: flex-start;
-        gap: 12px !important;
+        width: calc(100% - 20px);
+        gap: 8px !important;
     }
     .faith-cat-thumb-rect {
-        width: 40%;
-        height: 145px;
+        flex: 0.8 1 0;
+        width: auto;
+        height: clamp(160px, 46vw, 220px);
     }
     .faith-cat-thumb-d {
-        width: 56%;
-        height: 145px;
-        border-radius: 14px 72px 72px 14px;
+        flex: 1.2 1 0;
+        width: auto;
+        height: clamp(160px, 46vw, 220px);
+        border-radius: 16px 90px 90px 16px;
     }
     .faith-cat-circles {
+        gap: 12px;
+        padding: 8px 20px;
         scrollbar-width: none;
         -ms-overflow-style: none;
-        padding-left: 16px;
-        padding-right: 16px;
     }
     .faith-cat-circles::-webkit-scrollbar {
         display: none;
     }
+    .faith-cat-shape {
+        width: 110px;
+        height: 110px;
+    }
+    .faith-cat-item.is-oval .faith-cat-shape {
+        width: 193.6px;
+        height: 110px;
+    }
+    .faith-cat-label {
+        font-size: 14px;
+    }
     .faith-cat-cta-col {
-        padding: 0 16px;
+        max-width: 400px;
+        margin: 0 auto;
+        padding: 0 20px;
         text-align: center;
     }
+    .faith-cat-copy {
+        font-size: 17px;
+        line-height: 1.25;
+        margin-bottom: 20px;
+    }
+    .faith-cat-cta {
+        min-height: 48px;
+        padding: 4px 24px;
+        font-size: 16px;
+    }
 
-    /* Mobile Product Slider & Tabs (Screenshot 2) */
+    /* Mobile Product Slider & Tabs (Faith Demo 375x812 exact) */
+    .ola-section {
+        padding: 56px 0 !important;
+    }
     .ola-header.faith-ola-header {
         flex-direction: column;
         align-items: flex-start !important;
-        gap: 14px;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    .ola-header.faith-ola-header .ola-title,
+    .ola-header.faith-ola-header .ola-title em {
+        font-size: 31.2px !important;
+        line-height: 1.1 !important;
     }
     .ola-nav-tabs.faith-ola-tabs {
         flex-wrap: nowrap !important;
         overflow-x: auto;
         max-width: 100%;
+        padding: 4px !important;
         border-radius: 9999px !important;
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -7236,8 +7297,14 @@ body.modal-open {
     .ola-nav-tabs.faith-ola-tabs::-webkit-scrollbar {
         display: none;
     }
-    .faith-pcard-eye,
+    .ola-tab-btn.faith-ola-tab {
+        font-size: 14px !important;
+        padding: 11px 18px !important;
+    }
     .faith-pcard-sizebar {
+        display: none !important;
+    }
+    .faith-pcard-eye {
         opacity: 1 !important;
         transform: none !important;
     }
@@ -7246,7 +7313,7 @@ body.modal-open {
         align-items: center;
         justify-content: center;
         gap: 12px;
-        margin-top: 20px;
+        margin-top: 24px;
     }
     .faith-pslider-nav {
         position: static !important;
@@ -7258,7 +7325,7 @@ body.modal-open {
         border: 1px solid #d1d5db;
     }
 
-    /* Mobile QuickView Modal (Screenshot 3) */
+    /* Mobile QuickView Modal */
     .faith-qv-main-wrap img {
         height: 320px !important;
     }
