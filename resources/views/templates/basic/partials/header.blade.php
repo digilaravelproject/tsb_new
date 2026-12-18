@@ -282,12 +282,19 @@
                 header.classList.remove('is-scrolled');
             }
 
-            if (currentY > 120 && currentY > lastScrollY) {
-                header.classList.add('is-scroll-hidden');
-            } else {
+            if (currentY <= 120) {
                 header.classList.remove('is-scroll-hidden');
+                lastScrollY = currentY <= 0 ? 0 : currentY;
+                return;
             }
-            lastScrollY = currentY <= 0 ? 0 : currentY;
+
+            if (currentY - lastScrollY > 12) {
+                header.classList.add('is-scroll-hidden');
+                lastScrollY = currentY;
+            } else if (lastScrollY - currentY > 12) {
+                header.classList.remove('is-scroll-hidden');
+                lastScrollY = currentY;
+            }
         };
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();

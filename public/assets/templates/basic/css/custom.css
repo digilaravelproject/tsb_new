@@ -5051,15 +5051,17 @@ body {
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
-.faith-header--overlay.is-scrolled {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 65;
-    background: var(--faith-white) !important;
-    background-image: none !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+@media (min-width: 768px) {
+    .faith-header--overlay.is-scrolled {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 65;
+        background: var(--faith-white) !important;
+        background-image: none !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
 }
 
 .faith-header--solid .faith-nav-link,
