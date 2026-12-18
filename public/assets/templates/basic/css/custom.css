@@ -7690,3 +7690,11 @@ body.modal-open {
         padding-right: 12px;
     }
 }
+
+/* Pure White Global Page Background */
+html,
+body,
+main,
+.page-wrapper {
+    background-color: #FFFFFF !important;
+}
