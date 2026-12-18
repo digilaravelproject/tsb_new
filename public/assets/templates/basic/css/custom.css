@@ -6230,6 +6230,7 @@ body.tsb-drawer-open {
     border-top: 0 !important;
     box-shadow: none !important;
     background: #FFFFFF !important;
+    padding-bottom: 64px !important;
 }
 
 .ola-section,
