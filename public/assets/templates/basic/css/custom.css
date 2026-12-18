@@ -4881,13 +4881,20 @@ body.tsb-drawer-open {
 .faith-topbar {
     background-color: var(--faith-dark);
     color: var(--faith-white);
-    height: 46px;
+    height: 60px;
     display: flex;
     align-items: center;
-    font-size: 14px;
+    font-size: 15px;
     position: relative;
     z-index: 60;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 767.98px) {
+    .faith-topbar {
+        height: 44px;
+        font-size: 13.5px;
+    }
 }
 
 .faith-topbar-inner {
@@ -4910,8 +4917,8 @@ body.tsb-drawer-open {
 
 .faith-social-link {
     color: var(--faith-white);
-    font-size: 15px;
-    opacity: 0.85;
+    font-size: 18px;
+    opacity: 0.9;
     transition: opacity 0.2s ease, color 0.2s ease;
 }
 
@@ -4924,12 +4931,13 @@ body.tsb-drawer-open {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 14px;
     margin: 0 auto;
 }
 
 .faith-topbar-text {
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 15px;
     font-weight: 400;
     white-space: nowrap;
     overflow: hidden;
@@ -4940,12 +4948,12 @@ body.tsb-drawer-open {
 .faith-details-pill {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 12px;
+    gap: 5px;
+    padding: 4px 18px;
     border-radius: 9999px;
     border: 1px solid var(--faith-lime);
     color: var(--faith-white);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
     text-decoration: none;
     transition: background-color 0.2s ease, color 0.2s ease;
@@ -4958,8 +4966,8 @@ body.tsb-drawer-open {
 }
 
 .faith-topbar-phone {
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 14.5px;
     letter-spacing: 0.02em;
 }
 
@@ -4975,10 +4983,16 @@ body.tsb-drawer-open {
 
 .faith-header--overlay {
     position: absolute;
-    top: 46px;
+    top: 60px;
     left: 0;
     right: 0;
     background: linear-gradient(180deg, rgba(11, 13, 20, 0.55) 0%, rgba(11, 13, 20, 0) 100%);
+}
+
+@media (max-width: 767.98px) {
+    .faith-header--overlay {
+        top: 44px;
+    }
 }
 
 .faith-header--solid,
