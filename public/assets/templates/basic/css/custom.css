@@ -6486,3 +6486,103 @@ body.tsb-drawer-open {
 .faith-cat-item:hover .faith-border-trace rect {
     stroke-dashoffset: 0;
 }
+
+
+/* ==========================================================================
+   9. FAITH DEMO QUICK VIEW MODAL (#quickView)
+   ========================================================================== */
+#quickView .modal-dialog {
+    max-width: 1020px !important;
+    width: 94%;
+}
+
+#quickView .modal-content {
+    border-radius: 22px !important;
+    border: 0 !important;
+    padding: 28px 32px !important;
+    background: #FFFFFF !important;
+    box-shadow: 0 25px 60px rgba(11, 13, 20, 0.25) !important;
+    position: relative;
+}
+
+#quickView .btn-close,
+#quickView .modal-close-btn,
+#quickView .close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px !important;
+    border: 1px solid #d1d5db !important;
+    background: #FFFFFF !important;
+    color: #0B0D14 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    opacity: 1 !important;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+#quickView .btn-close:hover,
+#quickView .modal-close-btn:hover,
+#quickView .close:hover {
+    border-color: #0B0D14 !important;
+    background: #f9fafb !important;
+}
+
+#quickView .product-title {
+    font-family: var(--font-poppins) !important;
+    font-size: 26px !important;
+    font-weight: 600 !important;
+    color: #0B0D14 !important;
+    line-height: 1.25 !important;
+    padding-right: 44px;
+}
+
+#quickView .product-price {
+    font-family: var(--font-inter) !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    color: #0B0D14 !important;
+}
+
+#quickView .product-summary {
+    font-family: var(--font-inter) !important;
+    font-size: 14.5px !important;
+    line-height: 1.55 !important;
+    color: #4b5563 !important;
+}
+
+#quickView .addToCart,
+#quickView .cart-add-btn {
+    background-color: #0B0D14 !important;
+    border-color: #0B0D14 !important;
+    color: #FFFFFF !important;
+    border-radius: 9999px !important;
+    font-family: var(--font-inter) !important;
+    font-weight: 500 !important;
+    padding: 13px 28px !important;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+#quickView .addToCart:hover,
+#quickView .cart-add-btn:hover {
+    background-color: #1f2937 !important;
+    transform: translateY(-1px);
+}
+
+#quickView .sticky-image-gallery img {
+    border-radius: 16px;
+}
+
+@media (max-width: 767.98px) {
+    #quickView .modal-content {
+        padding: 18px !important;
+        border-radius: 16px !important;
+    }
+    #quickView .product-title {
+        font-size: 20px !important;
+    }
+}
