@@ -5940,7 +5940,8 @@ body.tsb-drawer-open {
     background-color: #f6f5fa !important;
     background-image: url("data:image/svg+xml,%3Csvg width='24' height='12' viewBox='0 0 24 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 6l6-5 6 5 6-5 6 5' fill='none' stroke='%23e7e5f2' stroke-width='1.2'/%3E%3C/svg%3E") !important;
     padding: 38px 0 !important;
-    border-bottom: 1px solid rgba(11, 13, 20, 0.06);
+    border-bottom: 0 !important;
+    box-shadow: none !important;
 }
 
 .tsb-circle-categories-section .z-container {
@@ -6209,6 +6210,12 @@ body.tsb-drawer-open {
 /* ==========================================================================
    8. FAITH DEMO PRODUCT SLIDER & CARD (BADGES, HOVER SIZE BAR, SWATCHES)
    ========================================================================== */
+.ola-section {
+    border-top: 0 !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+}
+
 .ola-section,
 .ola-container,
 .ola-grid.faith-slider-panel,
