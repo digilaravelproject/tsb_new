@@ -48,35 +48,24 @@
             <img src="{{ $product->mainImage() }}" alt="{{ $product->name }}" class="faith-pcard-img" loading="lazy">
         </a>
 
-        <!-- Bottom Floating Size Selector Bar (Hover) -->
+        <!-- Bottom Floating Size Selector Bar (Only when product has real sizes) -->
+        @if($sizeValues->isNotEmpty())
         <div class="faith-pcard-sizebar">
             <div class="faith-sizebar-top">
-                @php
-                    $firstSize = $sizeValues->isNotEmpty() ? $sizeValues->first()->name : 'M';
-                @endphp
-                <span class="faith-sizebar-label">Size: <strong class="faith-selected-size">{{ $firstSize }}</strong></span>
+                <span class="faith-sizebar-label">Size: <strong class="faith-selected-size">{{ $sizeValues->first()->name }}</strong></span>
                 <span class="faith-sizebar-brand">Brand: <strong>{{ Str::limit($brandName, 14) }}</strong></span>
             </div>
             <div class="faith-sizebar-pills">
-                @if($sizeValues->isNotEmpty())
-                    @foreach($sizeValues->take(5) as $sIdx => $sz)
-                        <button type="button"
-                                class="faith-size-pill {{ $sIdx === 0 ? 'is-active' : '' }}"
-                                onclick="this.closest('.faith-pcard-sizebar').querySelectorAll('.faith-size-pill').forEach(b=>b.classList.remove('is-active')); this.classList.add('is-active'); this.closest('.faith-pcard-sizebar').querySelector('.faith-selected-size').textContent='{{ addslashes($sz->name) }}';">
-                            {{ $sz->name }}
-                        </button>
-                    @endforeach
-                @else
-                    @foreach(['M', 'L', 'XL', 'XXL'] as $sIdx => $szLabel)
-                        <button type="button"
-                                class="faith-size-pill {{ $sIdx === 0 ? 'is-active' : '' }}"
-                                onclick="this.closest('.faith-pcard-sizebar').querySelectorAll('.faith-size-pill').forEach(b=>b.classList.remove('is-active')); this.classList.add('is-active'); this.closest('.faith-pcard-sizebar').querySelector('.faith-selected-size').textContent='{{ $szLabel }}';">
-                            {{ $szLabel }}
-                        </button>
-                    @endforeach
-                @endif
+                @foreach($sizeValues->take(5) as $sIdx => $sz)
+                    <button type="button"
+                            class="faith-size-pill {{ $sIdx === 0 ? 'is-active' : '' }}"
+                            onclick="this.closest('.faith-pcard-sizebar').querySelectorAll('.faith-size-pill').forEach(b=>b.classList.remove('is-active')); this.classList.add('is-active'); this.closest('.faith-pcard-sizebar').querySelector('.faith-selected-size').textContent='{{ addslashes($sz->name) }}';">
+                        {{ $sz->name }}
+                    </button>
+                @endforeach
             </div>
         </div>
+        @endif
     </div>
 
     <!-- Swatches + Interactive Plus Button Row -->
@@ -102,10 +91,6 @@
                           title="{{ $colorVal->name ?? $colorVal->value }}"
                           onclick="this.parentElement.querySelectorAll('.faith-swatch').forEach(s=>s.classList.remove('is-active')); this.classList.add('is-active');"></span>
                 @endforeach
-            @else
-                <span class="faith-swatch is-active" style="background:#0B0D14;"></span>
-                <span class="faith-swatch" style="background:#f5f5f4;"></span>
-                <span class="faith-swatch" style="background:#6b7280;"></span>
             @endif
         </div>
 
