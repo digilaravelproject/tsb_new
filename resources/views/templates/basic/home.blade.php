@@ -573,7 +573,8 @@
         <!-- Header with Title & Faith-Style Pill Tabs -->
         <div class="ola-header faith-ola-header">
             <h2 class="ola-title">Our Latest <em>Arrivals</em></h2>
-            <div class="ola-nav-tabs faith-ola-tabs">
+            <div class="ola-nav-tabs faith-ola-tabs" id="faithOlaTabs">
+                <span class="faith-tab-slider" id="faithTabSlider" aria-hidden="true"></span>
                 <button type="button" class="ola-tab-btn faith-ola-tab active" data-ola-target="#ola-grid-latest">New in ({{ $newArrivals->count() }})</button>
                 <button type="button" class="ola-tab-btn faith-ola-tab" data-ola-target="#ola-grid-trending">Best Sellers ({{ $bestSellers->count() }})</button>
                 @if($tabBras->count())
@@ -616,6 +617,32 @@
             @endforeach
         </div>
         @endif
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const tabsWrap = document.getElementById('faithOlaTabs');
+                const slider = document.getElementById('faithTabSlider');
+                if (!tabsWrap || !slider) return;
+
+                const moveSlider = (btn) => {
+                    if (!btn) return;
+                    slider.style.width = btn.offsetWidth + 'px';
+                    slider.style.height = btn.offsetHeight + 'px';
+                    slider.style.transform = 'translate3d(' + btn.offsetLeft + 'px, ' + (btn.offsetTop - 6) + 'px, 0)';
+                };
+
+                const activeBtn = tabsWrap.querySelector('.faith-ola-tab.active');
+                moveSlider(activeBtn);
+
+                tabsWrap.querySelectorAll('.faith-ola-tab').forEach(btn => {
+                    btn.addEventListener('click', () => moveSlider(btn));
+                });
+
+                window.addEventListener('resize', () => {
+                    moveSlider(tabsWrap.querySelector('.faith-ola-tab.active'));
+                });
+            });
+        </script>
 
     </div>
 </section>

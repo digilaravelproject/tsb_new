@@ -6132,6 +6132,7 @@ body.tsb-drawer-open {
    7. FAITH DEMO PRODUCT COLLECTION PILL TABS (.faith-ola-tabs)
    ========================================================================== */
 .ola-nav-tabs.faith-ola-tabs {
+    position: relative;
     background: #FFFFFF !important;
     border: 1px solid rgba(11, 13, 20, 0.08) !important;
     border-radius: 9999px !important;
@@ -6143,7 +6144,20 @@ body.tsb-drawer-open {
     flex-wrap: wrap;
 }
 
+.faith-tab-slider {
+    position: absolute;
+    top: 6px;
+    left: 0;
+    background-color: #0B0D14;
+    border-radius: 9999px;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 1;
+    pointer-events: none;
+}
+
 .ola-tab-btn.faith-ola-tab {
+    position: relative;
+    z-index: 2;
     font-family: var(--font-inter) !important;
     font-size: 16px !important;
     font-weight: 400 !important;
@@ -6154,17 +6168,17 @@ body.tsb-drawer-open {
     border: 0 !important;
     border-radius: 9999px !important;
     padding: 12px 28px !important;
-    transition: background-color 0.2s ease, color 0.2s ease !important;
+    transition: color 0.25s ease !important;
     white-space: nowrap;
 }
 
 .ola-tab-btn.faith-ola-tab:hover {
     color: #0B0D14 !important;
-    background: rgba(11, 13, 20, 0.04) !important;
+    background: transparent !important;
 }
 
 .ola-tab-btn.faith-ola-tab.active {
-    background-color: #0B0D14 !important;
+    background-color: transparent !important;
     color: #FFFFFF !important;
     font-weight: 500 !important;
 }
