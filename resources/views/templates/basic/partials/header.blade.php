@@ -176,16 +176,23 @@
 
         <div class="faith-search-container">
             <form action="{{ route('product.all') }}" method="GET" class="faith-search-pill-form" id="faithSearchForm">
-                <select name="category" class="faith-search-cat-select" aria-label="Category">
-                    <option value="">All categories</option>
-                    <option value="bras">Bras</option>
-                    <option value="panties">Panties</option>
-                    <option value="iintimate-wear1">Nightwear</option>
-                    <option value="shape-wear">Shapewear</option>
-                    <option value="swim-wear">Swimwear</option>
-                    <option value="active-wear">Activewear</option>
-                    <option value="prothesis">Prothesis</option>
-                </select>
+                <input type="hidden" name="category" id="faithSearchCatValue" value="">
+                <div class="faith-custom-cat" id="faithCustomCat">
+                    <button type="button" class="faith-custom-cat-btn" id="faithCustomCatBtn" aria-expanded="false">
+                        <span id="faithCustomCatLabel">All categories</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="faith-custom-cat-menu" id="faithCustomCatMenu">
+                        <button type="button" class="faith-custom-cat-opt is-selected" data-val="">All categories</button>
+                        <button type="button" class="faith-custom-cat-opt" data-val="bras">Bras</button>
+                        <button type="button" class="faith-custom-cat-opt" data-val="panties">Panties</button>
+                        <button type="button" class="faith-custom-cat-opt" data-val="iintimate-wear1">Nightwear</button>
+                        <button type="button" class="faith-custom-cat-opt" data-val="shape-wear">Shapewear</button>
+                        <button type="button" class="faith-custom-cat-opt" data-val="swim-wear">Swimwear</button>
+                        <button type="button" class="faith-custom-cat-opt" data-val="active-wear">Activewear</button>
+                        <button type="button" class="faith-custom-cat-opt" data-val="prothesis">Prothesis</button>
+                    </div>
+                </div>
                 <span class="faith-search-divider"></span>
                 <input type="text" name="search" id="faithSearchInput" class="faith-search-field" placeholder="Search bras, panties, nightwear..." value="{{ request()->search }}" autocomplete="off">
                 <button type="submit" class="faith-search-go" aria-label="Submit Search">
@@ -277,5 +284,26 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closeSearch();
         });
+
+        const catWrap = document.getElementById('faithCustomCat');
+        const catBtn = document.getElementById('faithCustomCatBtn');
+        const catLabel = document.getElementById('faithCustomCatLabel');
+        const catVal = document.getElementById('faithSearchCatValue');
+        if (catWrap && catBtn) {
+            catBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                catWrap.classList.toggle('is-open');
+            });
+            catWrap.querySelectorAll('.faith-custom-cat-opt').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    catWrap.querySelectorAll('.faith-custom-cat-opt').forEach(o => o.classList.remove('is-selected'));
+                    opt.classList.add('is-selected');
+                    if (catLabel) catLabel.textContent = opt.textContent;
+                    if (catVal) catVal.value = opt.dataset.val || '';
+                    catWrap.classList.remove('is-open');
+                });
+            });
+            document.addEventListener('click', () => catWrap.classList.remove('is-open'));
+        }
     });
 </script>
