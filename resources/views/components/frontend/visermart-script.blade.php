@@ -505,7 +505,12 @@
                 let currentIdx = 0;
                 const setSlide = (idx) => {
                     currentIdx = (idx + imgUrls.length) % imgUrls.length;
-                    $gal.find('.faith-qv-thumb').removeClass('is-active').eq(currentIdx).addClass('is-active');
+                    const $thumbs = $gal.find('.faith-qv-thumb');
+                    $thumbs.removeClass('is-active');
+                    const $active = $thumbs.eq(currentIdx).addClass('is-active');
+                    if ($active.length && $active[0].scrollIntoView) {
+                        $active[0].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    }
                     $('#faithQvMainImg').attr('src', imgUrls[currentIdx]);
                 };
                 $gal.find('.faith-qv-thumb').on('click', function() {
