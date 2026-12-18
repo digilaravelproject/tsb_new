@@ -6944,3 +6944,7 @@ body.modal-open {
     opacity: 1;
     transform: scale(1.04);
 }
+
+#quickView .attribute-label-text {
+    display: none !important;
+}
