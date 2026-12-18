@@ -1332,6 +1332,99 @@
     </script>
 </section>
 
+<!-- ==========================================================================
+     16. FAITH DEMO: INSTAGRAM GALLERY (BETWEEN REVIEWS & FOOTER)
+     ========================================================================== -->
+@php
+    $igPool = collect(($newArrivals ?? collect())->all())
+        ->concat(($bestSellers ?? collect())->all())
+        ->concat(($featuredProducts ?? collect())->all())
+        ->filter(fn($p) => !empty($p->main_image))
+        ->unique('id')
+        ->take(6)
+        ->values();
+@endphp
+@if($igPool->isNotEmpty())
+<section class="faith-gl-section" aria-label="Instagram Gallery">
+    <div class="faith-gl-heading">
+        <p class="faith-gl-eyebrow">Tag us and we&rsquo;ll feature you here.</p>
+        <h2 class="faith-gl-title">Instagram Gallery</h2>
+    </div>
+
+    <div class="faith-gl-body">
+        <div class="swiper faithInstagramSwiper">
+            <div class="swiper-wrapper">
+                @foreach($igPool as $igIdx => $igProduct)
+                    @php
+                        $igImg = $igProduct->mainImage(true);
+                        $igPrices = $igProduct->formattedPrice();
+                        $igRegular = $igPrices['regular_price'] ?? null;
+                        $igSale = $igPrices['offer_price'] ?? null;
+                        $igHasSale = $igSale && $igRegular && $igSale !== $igRegular;
+                        $igLink = $igProduct->link();
+                    @endphp
+                    <div class="swiper-slide">
+                        <div class="faith-gl-tile">
+                            <a href="{{ $igLink }}" class="faith-gl-tile-link" aria-label="{{ __($igProduct->name) }}"></a>
+                            <div class="faith-gl-media">
+                                <img src="{{ $igImg }}" alt="{{ __($igProduct->name) }}" loading="lazy">
+                            </div>
+                            <div class="faith-gl-card">
+                                <div class="faith-gl-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                                    </svg>
+                                </div>
+                                <div class="faith-gl-price">
+                                    @if($igHasSale)
+                                        <span class="faith-gl-price-sale">From {{ $igSale }}</span>
+                                        <span class="faith-gl-price-compare">{{ $igRegular }}</span>
+                                    @elseif($igRegular)
+                                        <span class="faith-gl-price-sale">{{ $igRegular }}</span>
+                                    @endif
+                                </div>
+                                <h3 class="faith-gl-card-title">{{ Str::limit(__($igProduct->name), 36) }}</h3>
+                                <a href="{{ $igLink }}" class="faith-gl-details-link">
+                                    <span>View details</span>
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const igEl = document.querySelector('.faithInstagramSwiper');
+            if (igEl && typeof Swiper !== 'undefined') {
+                const igCount = igEl.querySelectorAll('.swiper-slide').length;
+                new Swiper(igEl, {
+                    slidesPerView: 1.5,
+                    spaceBetween: 2,
+                    loop: igCount >= 6,
+                    rewind: igCount < 6,
+                    speed: 650,
+                    autoplay: igCount > 1 ? {
+                        delay: 5000,
+                        disableOnInteraction: false,
+                        pauseOnMouseEnter: true
+                    } : false,
+                    breakpoints: {
+                        750: { slidesPerView: 3, spaceBetween: 2 },
+                        990: { slidesPerView: 5, spaceBetween: 2 }
+                    }
+                });
+            }
+        });
+    </script>
+</section>
+@endif
+
 @push('script')
 <script>
 document.addEventListener('DOMContentLoaded', function() {

@@ -7994,3 +7994,193 @@ main,
         font-size: 14px;
     }
 }
+
+/* ==========================================================================
+   15. FAITH DEMO "INSTAGRAM GALLERY" (.faith-gl-section)
+   ========================================================================== */
+.faith-gl-section {
+    background: #F6F7F8;
+    padding: 60px 0 0;
+    overflow: hidden;
+}
+
+.faith-gl-heading {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 40px 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+}
+
+.faith-gl-eyebrow {
+    margin: 0;
+    font-family: var(--font-poppins);
+    font-size: 13.12px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    color: #464C5A;
+}
+
+.faith-gl-title {
+    margin: 0;
+    font-family: var(--font-poppins);
+    font-size: 48px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0;
+    color: #020714;
+}
+
+.faith-gl-body {
+    padding-inline: 4px;
+}
+
+.faithInstagramSwiper {
+    overflow: hidden !important;
+}
+
+.faith-gl-tile {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    aspect-ratio: 1 / 1.32;
+    background: rgba(70, 76, 90, 0.06);
+}
+
+.faith-gl-tile-link {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+}
+
+.faith-gl-media {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.faith-gl-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    display: block;
+    transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.faith-gl-card {
+    position: absolute;
+    inset: clamp(12px, 1.25vw, 24px);
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 16px;
+    text-align: center;
+    border-radius: 16px;
+    background: rgba(246, 247, 248, 0.84);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #020714;
+    opacity: 0;
+    transform: scale(0.94);
+    pointer-events: none;
+    transition: opacity 0.45s ease-out, transform 0.6s ease-out;
+}
+
+.faith-gl-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #F6F7F8;
+    color: #020714;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+}
+
+.faith-gl-price {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 10px;
+    font-family: var(--font-poppins);
+    font-size: clamp(14px, 0.95vw, 18px);
+    line-height: 1.3;
+    color: #020714;
+}
+
+.faith-gl-price-sale {
+    font-weight: 600;
+}
+
+.faith-gl-price-compare {
+    font-size: 0.9em;
+    font-weight: 400;
+    color: rgba(70, 76, 90, 0.85);
+    text-decoration: line-through 1px;
+}
+
+.faith-gl-card-title {
+    margin: 0;
+    font-family: var(--font-poppins);
+    font-size: clamp(16px, 1.2vw, 22px);
+    font-weight: 600;
+    line-height: 1.3;
+    color: #020714;
+}
+
+.faith-gl-details-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-poppins);
+    font-size: clamp(14px, 0.95vw, 18px);
+    line-height: 1.3;
+    color: rgba(2, 7, 20, 0.78);
+    text-decoration: none;
+    pointer-events: auto;
+    transition: color 0.2s ease;
+}
+
+.faith-gl-details-link:hover {
+    color: #020714;
+}
+
+@media (hover: hover) {
+    .faith-gl-tile:is(:hover, :focus-within) .faith-gl-media img {
+        transform: scale(1.08);
+    }
+    .faith-gl-tile:is(:hover, :focus-within) .faith-gl-card {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (hover: none) {
+    .faith-gl-card {
+        display: none;
+    }
+}
+
+@media (max-width: 749.98px) {
+    .faith-gl-section {
+        padding: 30px 0 0;
+    }
+    .faith-gl-heading {
+        padding: 0 20px 32px;
+    }
+    .faith-gl-title {
+        font-size: clamp(31.2px, 4.5vw, 48px);
+    }
+}
