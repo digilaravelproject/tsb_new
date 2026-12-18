@@ -5012,19 +5012,14 @@ html {
 }
 
 @media (max-width: 767.98px) {
-    .faith-header--overlay {
-        position: relative;
+    .faith-header--overlay,
+    .faith-header--overlay.is-scrolled {
+        position: sticky;
         top: 0;
+        z-index: 65;
         background: var(--faith-white) !important;
         background-image: none !important;
         box-shadow: 0 2px 12px rgba(11, 13, 20, 0.06);
-    }
-    .faith-header--overlay.is-scrolled {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 65;
     }
     .faith-header {
         height: 74px;
@@ -7404,17 +7399,40 @@ body.modal-open {
 
 
 /* Override legacy .ola-grid.ola-grid-active 2-column & maroon tab rules */
+.ola-header.faith-ola-header .ola-nav-tabs.faith-ola-tabs {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 6px !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    scrollbar-width: none !important;
+}
+
+.ola-header.faith-ola-header .ola-nav-tabs.faith-ola-tabs::-webkit-scrollbar {
+    display: none !important;
+}
+
 .ola-header.faith-ola-header .ola-tab-btn.faith-ola-tab,
 .ola-header.faith-ola-header .ola-tab-btn.faith-ola-tab:hover {
     background: transparent !important;
     color: #0B0D14 !important;
     box-shadow: none !important;
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    padding: 13px 24px !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
 }
 
 .ola-header.faith-ola-header .ola-tab-btn.faith-ola-tab.active {
     background: transparent !important;
     color: #FFFFFF !important;
     box-shadow: none !important;
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    padding: 13px 24px !important;
 }
 
 .ola-section .ola-grid.ola-grid-active.faith-slider-panel,
