@@ -1274,35 +1274,68 @@
                             : collect($defaultTestimonials);
     @endphp
 
-    <div class="tsb-v2-slider-wrap">
-        <div class="tsb-v2-slider-track">
-            @for ($loopPass = 0; $loopPass < 2; $loopPass++)
-                @foreach ($displayTestis as $testi)
-                    @php
-                        $tName = is_array($testi) ? $testi['name'] : @$testi->data_values->name;
-                        $tDesignation = is_array($testi) ? $testi['designation'] : @$testi->data_values->designation;
-                        $tText = is_array($testi) ? $testi['text'] : @$testi->data_values->testimonial_text;
+    <div class="swiper faithReviewsSwiper">
+        <div class="swiper-wrapper">
+            @foreach ($displayTestis as $testi)
+                @php
+                    $tName = is_array($testi) ? $testi['name'] : @$testi->data_values->name;
+                    $tDesignation = is_array($testi) ? $testi['designation'] : (@$testi->data_values->designation ?: 'Verified buyer');
+                    $tText = is_array($testi) ? $testi['text'] : @$testi->data_values->testimonial_text;
 
-                        $parts = explode(' ', trim($tName ?: 'Client'));
-                        $initials = count($parts) >= 2
-                            ? strtoupper(substr($parts[0], 0, 1) . substr($parts[count($parts) - 1], 0, 1))
-                            : strtoupper(substr($parts[0], 0, 2));
-                    @endphp
-                    <div class="tsb-v2-review-card">
-                        <div class="tsb-v2-card-top">
-                            <div class="tsb-v2-author-left">
-                                <div class="tsb-v2-avatar">{{ $initials }}</div>
-                                <div>
-                                    <h4 class="tsb-v2-author-name">{{ __($tName ?: 'Client Name') }}</h4>
-                                    <div class="tsb-v2-author-loc">{{ __($tDesignation ?: 'India') }}</div>
-                                </div>
-                            </div>
-                            <div class="tsb-v2-card-stars">
-                                <i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i><i class="las la-star"></i>
+                    $parts = explode(' ', trim($tName ?: 'Client'));
+                    $initials = count($parts) >= 2
+                        ? strtoupper(substr($parts[0], 0, 1) . substr($parts[count($parts) - 1], 0, 1))
+                        : strtoupper(substr($parts[0], 0, 2));
+                @endphp
+                <div class="swiper-slide">
+                    <div class="faith-rev-card">
+                        <span class="faith-rev-watermark" aria-hidden="true">&#8221;</span>
+                        <div class="faith-rev-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                        <p class="faith-rev-quote">{{ __($tText) }}</p>
+                        <div class="faith-rev-author">
+                            <span class="faith-rev-avatar">{{ $initials }}</span>
+                            <div class="faith-rev-author-meta">
+                                <div class="faith-rev-name">{{ __($tName ?: 'Client Name') }}</div>
+                                <div class="faith-rev-role">{{ __($tDesignation ?: 'Verified buyer') }}</div>
                             </div>
                         </div>
-                        <p class="tsb-v2-quote">“{{ __($tText) }}”</p>
                     </div>
+                </div>
+            @endforeach
+        </div>
+        <div class="swiper-pagination faith-rev-dots"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const revEl = document.querySelector('.faithReviewsSwiper');
+            if (revEl && typeof Swiper !== 'undefined') {
+                const revCount = revEl.querySelectorAll('.swiper-slide').length;
+                new Swiper(revEl, {
+                    slidesPerView: 1.18,
+                    centeredSlides: true,
+                    spaceBetween: 20,
+                    loop: revCount >= 5,
+                    speed: 650,
+                    autoplay: {
+                        delay: 4200,
+                        disableOnInteraction: false,
+                        pauseOnMouseEnter: true
+                    },
+                    pagination: {
+                        el: '.faith-rev-dots',
+                        clickable: true
+                    },
+                    breakpoints: {
+                        768: { slidesPerView: 2.05, spaceBetween: 24 },
+                        1200: { slidesPerView: 2.45, spaceBetween: 28 }
+                    }
+                });
+            }
+        });
+    </script>
+</section>
+
 @push('script')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
