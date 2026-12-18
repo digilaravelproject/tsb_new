@@ -5728,16 +5728,19 @@ body.tsb-drawer-open {
 }
 
 .faith-rec-heading {
-    font-family: var(--font-poppins);
-    font-size: 22px;
-    font-weight: 500;
-    color: #111827;
+    font-family: var(--font-poppins) !important;
+    font-size: 24px !important;
+    font-weight: 400 !important;
+    color: #0B0D14 !important;
     padding-bottom: 12px;
     border-bottom: 1px solid #e5e7eb;
     margin-bottom: 24px;
+    letter-spacing: -0.01em;
 }
 
 .faith-rec-underline {
+    font-family: var(--font-poppins) !important;
+    font-weight: 400 !important;
     border-bottom: 2px solid var(--faith-dark);
     padding-bottom: 12px;
 }
@@ -5804,16 +5807,108 @@ body.tsb-drawer-open {
     z-index: 2;
 }
 
+.faith-rec-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.faith-rec-swatches {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.faith-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1px solid rgba(11, 13, 20, 0.14);
+}
+
+.faith-swatch.is-active {
+    box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #0B0D14;
+}
+
+.faith-rec-plus-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #FFFFFF;
+    color: #0B0D14;
+    font-size: 18px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.faith-rec-plus-btn:hover {
+    border-color: #0B0D14;
+    background: #f9fafb;
+    color: #0B0D14;
+}
+
 .faith-rec-title {
     font-family: var(--font-poppins);
-    font-size: 14.5px;
+    font-size: 16px;
     font-weight: 600;
-    color: #111827;
-    margin-bottom: 4px;
+    line-height: 1.35;
+    color: #0B0D14;
+    text-decoration: none;
+    margin-bottom: 6px;
+}
+
+.faith-rec-title:hover {
+    color: #374151;
+}
+
+.faith-rec-rating {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-family: var(--font-inter);
+    font-size: 13.5px;
+}
+
+.faith-rec-stars {
+    color: #f5b400;
+    letter-spacing: 1px;
+    font-size: 14px;
+}
+
+.faith-rec-score {
+    font-weight: 600;
+    color: #0B0D14;
+}
+
+.faith-rec-count {
+    font-weight: 400;
+    color: #6b7280;
+}
+
+.faith-rec-price-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-inter);
 }
 
 .faith-rec-price {
-    font-family: var(--font-inter);
-    font-size: 13.5px;
-    color: #4b5563;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: #0B0D14;
+}
+
+.faith-rec-old-price {
+    font-size: 14.5px;
+    font-weight: 400;
+    color: #9ca3af;
+    text-decoration: line-through;
 }

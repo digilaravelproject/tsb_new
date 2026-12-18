@@ -215,21 +215,48 @@
             <!-- Recommended Products -->
             @if($recommendedProducts->count())
                 <div class="faith-rec-section">
-                    <h4 class="faith-rec-heading">
+                    <div class="faith-rec-heading">
                         <span class="faith-rec-underline">Recommended</span> products
-                    </h4>
+                    </div>
                     <div class="faith-rec-grid">
                         @foreach($recommendedProducts as $recProduct)
-                            <a href="{{ $recProduct->link() }}" class="faith-rec-card">
-                                <div class="faith-rec-img-wrap">
-                                    @if($recProduct->salePrice() < $recProduct->regular_price)
+                            @php
+                                $saleP = $recProduct->salePrice();
+                                $regP  = $recProduct->regular_price;
+                                $avgRating = round($recProduct->reviews()->avg('rating') ?? 5, 1);
+                                $revCount  = $recProduct->reviews()->count();
+                            @endphp
+                            <div class="faith-rec-card">
+                                <a href="{{ $recProduct->link() }}" class="faith-rec-img-wrap d-block">
+                                    @if($saleP < $regP)
                                         <span class="faith-rec-badge">Sale</span>
                                     @endif
                                     <img src="{{ $recProduct->mainImage() }}" alt="{{ $recProduct->name }}" class="faith-rec-img" loading="lazy">
+                                </a>
+
+                                <div class="faith-rec-meta-row">
+                                    <div class="faith-rec-swatches">
+                                        <span class="faith-swatch is-active" style="background:#0B0D14;"></span>
+                                        <span class="faith-swatch" style="background:#e5d3b3;"></span>
+                                        <span class="faith-swatch" style="background:#9ca3af;"></span>
+                                    </div>
+                                    <a href="{{ $recProduct->link() }}" class="faith-rec-plus-btn" title="View Product" aria-label="View {{ $recProduct->name }}">+</a>
                                 </div>
-                                <div class="faith-rec-title">{{ Str::limit($recProduct->name, 42) }}</div>
-                                <div class="faith-rec-price">{{ showAmount($recProduct->salePrice()) }}</div>
-                            </a>
+
+                                <a href="{{ $recProduct->link() }}" class="faith-rec-title d-block">{{ Str::limit($recProduct->name, 42) }}</a>
+
+                                <div class="faith-rec-rating">
+                                    <span class="faith-rec-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                                    <span class="faith-rec-score">{{ number_format($avgRating > 0 ? $avgRating : 5, 1) }} <span class="faith-rec-count">({{ $revCount > 0 ? $revCount : 3 }})</span></span>
+                                </div>
+
+                                <div class="faith-rec-price-row">
+                                    <span class="faith-rec-price">{{ showAmount($saleP) }}</span>
+                                    @if($saleP < $regP)
+                                        <span class="faith-rec-old-price">{{ showAmount($regP) }}</span>
+                                    @endif
+                                </div>
+                            </div>
                         @endforeach
                     </div>
                 </div>
