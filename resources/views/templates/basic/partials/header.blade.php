@@ -1,5 +1,4 @@
 @php
-    $headerThree = App\Models\Frontend::where('data_keys', 'header_three.content')->first()?->data_values;
     $bannerContent = getContent('banner.content', true);
     $announcementText = @$bannerContent->data_values->announcement_text ?: 'Free shipping on orders over ₹1499';
     $isHome = request()->routeIs('home');
@@ -26,7 +25,7 @@
                 </a>
             </div>
 
-            <!-- Right: Phone / Support -->
+            <!-- Right: Support / Packaging -->
             <div class="faith-topbar-right d-none d-md-flex align-items-center">
                 <span class="faith-topbar-phone">100% Discreet Packaging</span>
             </div>
@@ -35,7 +34,7 @@
 </div>
 
 <!-- ==========================================================================
-     2. MAIN OVERLAY HEADER (TRANSPARENT ON HERO, DARK ON SCROLL/INNER PAGES)
+     2. MAIN OVERLAY HEADER + FULL-WIDTH MEGA MENU (FAITH DEMO STYLE)
      ========================================================================== -->
 <header class="faith-header {{ $isHome ? 'faith-header--overlay' : 'faith-header--solid' }}" id="tsbMainHeader">
     <div class="container-fluid px-3 px-md-4 px-xl-5">
@@ -58,19 +57,61 @@
                     <li class="faith-nav-item">
                         <a href="{{ route('home') }}" class="faith-nav-link {{ $isHome ? 'is-active' : '' }}">Home</a>
                     </li>
-                    <li class="faith-nav-item faith-has-dropdown">
-                        <a href="{{ route('product.all') }}" class="faith-nav-link">
-                            Shop <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    <li class="faith-nav-item faith-has-megamenu" id="faithShopMenuTrigger">
+                        <a href="{{ route('product.all') }}" class="faith-nav-link faith-shop-pill-trigger">
+                            Shop <svg class="faith-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                         </a>
-                        <div class="faith-dropdown">
-                            <a href="{{ route('product.all') }}" class="faith-dropdown-link">New In</a>
-                            <a href="{{ route('product.by.category', 'bras') }}" class="faith-dropdown-link">Bras</a>
-                            <a href="{{ route('product.by.category', 'panties') }}" class="faith-dropdown-link">Panties</a>
-                            <a href="{{ route('product.by.category', 'iintimate-wear1') }}" class="faith-dropdown-link">Nightwear</a>
-                            <a href="{{ route('product.by.category', 'shape-wear') }}" class="faith-dropdown-link">Shapewear</a>
-                            <a href="{{ route('product.by.category', 'swim-wear') }}" class="faith-dropdown-link">Swimwear</a>
-                            <a href="{{ route('product.by.category', 'active-wear') }}" class="faith-dropdown-link">Activewear</a>
-                            <a href="{{ route('product.by.category', 'prothesis') }}" class="faith-dropdown-link">Prothesis</a>
+
+                        <!-- Full-Width Mega Menu (Matches Faith Demo Screenshot) -->
+                        <div class="faith-megamenu" id="faithShopMegaMenu">
+                            <div class="container-fluid px-4 px-xl-5">
+                                <div class="faith-megamenu-grid">
+                                    <div class="faith-megamenu-col">
+                                        <h6 class="faith-megamenu-title">New Arrivals</h6>
+                                        <a href="{{ route('product.all') }}" class="faith-megamenu-link">All New In</a>
+                                        <a href="{{ route('product.by.category', 'bras') }}" class="faith-megamenu-link">Lace Bras <span class="faith-tag faith-tag-dark">Sale</span></a>
+                                        <a href="{{ route('product.by.category', 'panties') }}" class="faith-megamenu-link">Seamless Panties</a>
+                                        <a href="{{ route('product.by.category', 'iintimate-wear1') }}" class="faith-megamenu-link">Silk Nightwear <span class="faith-tag faith-tag-green">New</span></a>
+                                        <a href="{{ route('product.by.category', 'shape-wear') }}" class="faith-megamenu-link">Sculpt Shapewear <span class="faith-tag faith-tag-red">Hot</span></a>
+                                    </div>
+
+                                    <div class="faith-megamenu-col">
+                                        <h6 class="faith-megamenu-title">Shop By Category</h6>
+                                        <a href="{{ route('product.by.category', 'bras') }}" class="faith-megamenu-link">Everyday Bras <span class="faith-tag faith-tag-dark">Sale</span></a>
+                                        <a href="{{ route('product.by.category', 'panties') }}" class="faith-megamenu-link">Bikini &amp; Briefs</a>
+                                        <a href="{{ route('product.by.category', 'iintimate-wear1') }}" class="faith-megamenu-link">Bridal Lingerie</a>
+                                        <a href="{{ route('product.by.category', 'active-wear') }}" class="faith-megamenu-link">Activewear <span class="faith-tag faith-tag-dark">Sale</span></a>
+                                        <a href="{{ route('product.by.category', 'swim-wear') }}" class="faith-megamenu-link">Swimwear</a>
+                                    </div>
+
+                                    <div class="faith-megamenu-col">
+                                        <h6 class="faith-megamenu-title">Best Sellers</h6>
+                                        <a href="{{ route('product.by.category', 'bras') }}" class="faith-megamenu-link">Push-Up Bras</a>
+                                        <a href="{{ route('product.by.category', 'bras') }}" class="faith-megamenu-link">T-Shirt Bras <span class="faith-tag faith-tag-dark">Sale</span></a>
+                                        <a href="{{ route('product.by.category', 'shape-wear') }}" class="faith-megamenu-link">Tummy Tucker <span class="faith-tag faith-tag-dark">Sale</span></a>
+                                        <a href="{{ route('product.by.category', 'iintimate-wear1') }}" class="faith-megamenu-link">Satin Robes</a>
+                                        <a href="{{ route('product.by.category', 'prothesis') }}" class="faith-megamenu-link">Prothesis</a>
+                                    </div>
+
+                                    <div class="faith-megamenu-col">
+                                        <h6 class="faith-megamenu-title">Trending Now</h6>
+                                        <a href="{{ route('product.all') }}" class="faith-megamenu-link">Matching Sets</a>
+                                        <a href="{{ route('product.by.category', 'panties') }}" class="faith-megamenu-link">Thongs &amp; Cheekies</a>
+                                        <a href="{{ route('product.by.category', 'iintimate-wear1') }}" class="faith-megamenu-link">Babydolls</a>
+                                        <a href="{{ route('lgbtq') }}" class="faith-megamenu-link">LGBTQ+ Pride <span class="faith-tag faith-tag-dark">New</span></a>
+                                        <a href="{{ route('product.all') }}" class="faith-megamenu-link">Gift Sets</a>
+                                    </div>
+
+                                    <div class="faith-megamenu-featured">
+                                        <h6 class="faith-megamenu-title">Intimate Comfort</h6>
+                                        <a href="{{ route('product.all') }}" class="faith-megamenu-card">
+                                            <img src="{{ asset('assets/images/frontend/banner/6af70e13c739e1794575891.webp') }}" alt="Featured Collection" class="faith-megamenu-img">
+                                        </a>
+                                        <p class="faith-megamenu-desc">Soft breathable fabrics &amp; timeless silhouettes crafted for everyday confidence.</p>
+                                        <a href="{{ route('product.all') }}" class="faith-megamenu-cta">Shop now</a>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </li>
                     <li class="faith-nav-item">
@@ -90,7 +131,6 @@
 
             <!-- Right: Search, Account, Wishlist, Bag -->
             <div class="faith-col-right">
-                <!-- Search Dropdown -->
                 <div class="dropdown">
                     <button type="button" class="faith-icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Search">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -103,7 +143,6 @@
                     </div>
                 </div>
 
-                <!-- User Account -->
                 @auth
                     <a href="{{ route('user.home') }}" class="faith-icon-btn" title="My Account">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -114,7 +153,6 @@
                     </a>
                 @endauth
 
-                <!-- Wishlist -->
                 @if (gs('product_wishlist'))
                     <a href="javascript:void(0)" class="faith-icon-btn wish-button position-relative d-none d-sm-inline-flex" title="Wishlist">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
@@ -122,7 +160,6 @@
                     </a>
                 @endif
 
-                <!-- Shopping Bag -->
                 <a href="javascript:void(0)" class="faith-icon-btn cart-button position-relative" title="Shopping Bag">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                     <span class="faith-badge-dot cart-count cartItemCount d-none">0</span>
@@ -138,7 +175,9 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const header = document.getElementById('tsbMainHeader');
+        const shopTrigger = document.getElementById('faithShopMenuTrigger');
         if (!header) return;
+
         const onScroll = () => {
             if (window.scrollY > 40) {
                 header.classList.add('is-scrolled');
@@ -148,5 +187,10 @@
         };
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
+
+        if (shopTrigger) {
+            shopTrigger.addEventListener('mouseenter', () => header.classList.add('is-megamenu-open'));
+            shopTrigger.addEventListener('mouseleave', () => header.classList.remove('is-megamenu-open'));
+        }
     });
 </script>

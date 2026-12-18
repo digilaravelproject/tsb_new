@@ -4835,14 +4835,25 @@ body.tsb-drawer-open {
 
 
 /* ==========================================================================
-   FAITH DEMO UI REDESIGN — TOPBAR, OVERLAY HEADER, HERO & LIME MARQUEE
+   FAITH DEMO UI REDESIGN — PEEK TYPOGRAPHY, MEGA MENU, HERO & LIME MARQUEE
    ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;900&display=swap');
 
 :root {
     --faith-dark: #0B0D14;
     --faith-lime: #B8F227;
     --faith-lime-hover: #a7df1c;
     --faith-white: #FFFFFF;
+    --font-poppins: 'Poppins', sans-serif;
+    --font-inter: 'Inter', sans-serif;
+}
+
+.faith-topbar,
+.faith-header,
+.faith-hero-wrap,
+.faith-marquee-bar {
+    font-family: var(--font-inter);
 }
 
 /* 1. Top Announcement Bar */
@@ -5009,16 +5020,39 @@ body.tsb-drawer-open {
     position: relative;
 }
 
+.faith-header.is-megamenu-open {
+    background-color: var(--faith-white) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.faith-header.is-megamenu-open .faith-nav-link,
+.faith-header.is-megamenu-open .faith-icon-btn {
+    color: var(--faith-dark);
+}
+
+.faith-header.is-megamenu-open .faith-shop-pill-trigger {
+    background-color: var(--faith-dark);
+    color: var(--faith-white) !important;
+    padding: 8px 20px;
+    border-radius: 9999px;
+}
+
+.faith-header.is-megamenu-open .faith-shop-pill-trigger .faith-chevron {
+    transform: rotate(180deg);
+}
+
 .faith-nav-link {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     color: var(--faith-white);
-    font-size: 14.5px;
-    font-weight: 500;
+    font-family: var(--font-inter);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
     text-decoration: none;
-    padding: 8px 2px;
-    transition: color 0.2s ease;
+    padding: 8px 6px;
+    transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .faith-nav-link:hover,
@@ -5026,41 +5060,125 @@ body.tsb-drawer-open {
     color: var(--faith-lime);
 }
 
-.faith-has-dropdown:hover .faith-dropdown {
+/* Full-Width White Mega Menu */
+.faith-has-megamenu {
+    position: static;
+}
+
+.faith-megamenu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: 100%;
+    background-color: var(--faith-white);
+    color: var(--faith-dark);
+    padding: 36px 0 44px;
+    box-shadow: 0 20px 45px rgba(11, 13, 20, 0.14);
+    border-top: 1px solid rgba(11, 13, 20, 0.06);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    z-index: 95;
+}
+
+.faith-has-megamenu:hover .faith-megamenu {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
 }
 
-.faith-dropdown {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    min-width: 190px;
-    background-color: var(--faith-dark);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 10px;
-    padding: 8px 0;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(8px);
-    transition: all 0.2s ease;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-    z-index: 100;
+.faith-megamenu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) 1.35fr;
+    gap: 32px;
+    align-items: start;
 }
 
-.faith-dropdown-link {
-    display: block;
-    padding: 8px 18px;
-    color: rgba(255, 255, 255, 0.88);
-    font-size: 13.5px;
+.faith-megamenu-title {
+    font-family: var(--font-poppins);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--faith-dark);
+    margin-bottom: 16px;
+}
+
+.faith-megamenu-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-inter);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #374151;
     text-decoration: none;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    padding: 6px 0;
+    transition: color 0.15s ease, transform 0.15s ease;
 }
 
-.faith-dropdown-link:hover {
-    background-color: rgba(184, 242, 39, 0.12);
-    color: var(--faith-lime);
+.faith-megamenu-link:hover {
+    color: var(--faith-dark);
+    transform: translateX(3px);
+}
+
+.faith-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    line-height: 1.2;
+}
+
+.faith-tag-dark {
+    background-color: var(--faith-dark);
+    color: var(--faith-white);
+}
+
+.faith-tag-green {
+    background-color: #15803d;
+    color: var(--faith-white);
+}
+
+.faith-tag-red {
+    background-color: #b91c1c;
+    color: var(--faith-white);
+}
+
+.faith-megamenu-card {
+    display: block;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.faith-megamenu-img {
+    width: 100%;
+    height: 165px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.faith-megamenu-card:hover .faith-megamenu-img {
+    transform: scale(1.03);
+}
+
+.faith-megamenu-desc {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #4b5563;
+    margin-bottom: 10px;
+}
+
+.faith-megamenu-cta {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--faith-dark);
+    text-decoration: underline;
+    text-underline-offset: 4px;
 }
 
 /* Right Action Icons */
@@ -5171,7 +5289,7 @@ body.tsb-drawer-open {
 }
 
 .faith-hero-content {
-    max-width: 600px;
+    max-width: 760px;
     pointer-events: auto;
     padding-top: 40px;
 }
@@ -5184,26 +5302,32 @@ body.tsb-drawer-open {
 }
 
 .faith-title-solid {
+    font-family: var(--font-poppins);
     color: var(--faith-white);
-    font-size: clamp(2.4rem, 5vw, 4.4rem);
-    font-weight: 800;
+    font-size: clamp(44px, 6.2vw, 91px);
+    font-weight: 600;
+    line-height: 1.06;
     letter-spacing: -0.02em;
 }
 
 .faith-title-outline {
+    font-family: var(--font-poppins);
     color: transparent;
     -webkit-text-stroke: 1.5px var(--faith-white);
-    font-size: clamp(2.4rem, 5vw, 4.4rem);
-    font-weight: 800;
+    font-size: clamp(44px, 6.2vw, 91px);
+    font-weight: 600;
+    line-height: 1.06;
     letter-spacing: -0.02em;
 }
 
 .faith-hero-subtitle {
-    color: rgba(255, 255, 255, 0.86);
-    font-size: 15.5px;
-    line-height: 1.6;
-    max-width: 460px;
-    margin-bottom: 26px;
+    font-family: var(--font-inter);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    max-width: 480px;
+    margin-bottom: 28px;
 }
 
 .faith-hero-cta {
@@ -5212,9 +5336,11 @@ body.tsb-drawer-open {
     gap: 10px;
     background-color: var(--faith-lime);
     color: var(--faith-dark);
-    font-size: 14.5px;
-    font-weight: 600;
-    padding: 13px 28px;
+    font-family: var(--font-inter);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    padding: 14px 28px;
     border-radius: 9999px;
     text-decoration: none;
     transition: background-color 0.2s ease, transform 0.2s ease;
@@ -5258,29 +5384,31 @@ body.tsb-drawer-open {
     border-color: var(--faith-white);
 }
 
-/* Owl Carousel Pagination Dots */
-.faith-hero-slider .owl-dots {
-    position: absolute;
-    bottom: 26px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10;
-    display: flex;
+/* Swiper Pagination Dots (Bottom-Center) */
+.faith-swiper-dots {
+    position: absolute !important;
+    bottom: 26px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: auto !important;
+    z-index: 25 !important;
+    display: flex !important;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
-.faith-hero-slider .owl-dots .owl-dot span {
+.faith-swiper-dots .swiper-pagination-bullet {
     width: 8px;
     height: 8px;
-    background: rgba(255, 255, 255, 0.55) !important;
+    background: rgba(255, 255, 255, 0.65);
+    opacity: 1;
     border-radius: 50%;
-    display: block;
+    margin: 0 !important;
     transition: all 0.2s ease;
 }
 
-.faith-hero-slider .owl-dots .owl-dot.active span {
-    background: var(--faith-white) !important;
+.faith-swiper-dots .swiper-pagination-bullet-active {
+    background: var(--faith-white);
     box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35);
 }
 
@@ -5288,13 +5416,16 @@ body.tsb-drawer-open {
 .faith-marquee-bar {
     background-color: var(--faith-lime);
     color: var(--faith-dark);
-    height: 46px;
+    height: 48px;
     display: flex;
     align-items: center;
     overflow: hidden;
     width: 100%;
-    font-size: 14px;
-    font-weight: 500;
+    font-family: var(--font-inter);
+    font-size: 16px;
+    font-weight: 400;
+    position: relative;
+    z-index: 15;
 }
 
 .faith-marquee-track {
