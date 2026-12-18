@@ -6126,3 +6126,56 @@ body.tsb-drawer-open {
         width: 126px;
     }
 }
+
+
+/* ==========================================================================
+   7. FAITH DEMO PRODUCT COLLECTION PILL TABS (.faith-ola-tabs)
+   ========================================================================== */
+.ola-nav-tabs.faith-ola-tabs {
+    background: #FFFFFF !important;
+    border: 1px solid rgba(11, 13, 20, 0.08) !important;
+    border-radius: 9999px !important;
+    padding: 6px !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 4px 20px rgba(11, 13, 20, 0.05) !important;
+    flex-wrap: wrap;
+}
+
+.ola-tab-btn.faith-ola-tab {
+    font-family: var(--font-inter) !important;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    color: #0B0D14 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 9999px !important;
+    padding: 12px 28px !important;
+    transition: background-color 0.2s ease, color 0.2s ease !important;
+    white-space: nowrap;
+}
+
+.ola-tab-btn.faith-ola-tab:hover {
+    color: #0B0D14 !important;
+    background: rgba(11, 13, 20, 0.04) !important;
+}
+
+.ola-tab-btn.faith-ola-tab.active {
+    background-color: #0B0D14 !important;
+    color: #FFFFFF !important;
+    font-weight: 500 !important;
+}
+
+@media (max-width: 767.98px) {
+    .ola-nav-tabs.faith-ola-tabs {
+        border-radius: 20px !important;
+        justify-content: center;
+    }
+    .ola-tab-btn.faith-ola-tab {
+        font-size: 14px !important;
+        padding: 9px 18px !important;
+    }
+}

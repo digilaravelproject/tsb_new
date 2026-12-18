@@ -565,28 +565,57 @@
 <section class="ola-section">
     <div class="ola-container">
         
-        <!-- Header with Serif Title & Upper-right Nav Tabs -->
-        <div class="ola-header">
+        @php
+            $tabBras = App\Models\Product::published()->whereHas('categories', fn($q) => $q->where('slug', 'bras'))->latest()->take(8)->get();
+            $tabPanties = App\Models\Product::published()->whereHas('categories', fn($q) => $q->where('slug', 'panties'))->latest()->take(8)->get();
+        @endphp
+
+        <!-- Header with Title & Faith-Style Pill Tabs -->
+        <div class="ola-header faith-ola-header">
             <h2 class="ola-title">Our Latest <em>Arrivals</em></h2>
-            <div class="ola-nav-tabs">
-                <button type="button" class="ola-tab-btn active" data-ola-target="#ola-grid-latest">NEW ARRIVALS</button>
-                <button type="button" class="ola-tab-btn" data-ola-target="#ola-grid-trending">BEST SELLERS</button>
+            <div class="ola-nav-tabs faith-ola-tabs">
+                <button type="button" class="ola-tab-btn faith-ola-tab active" data-ola-target="#ola-grid-latest">New in ({{ $newArrivals->count() }})</button>
+                <button type="button" class="ola-tab-btn faith-ola-tab" data-ola-target="#ola-grid-trending">Best Sellers ({{ $bestSellers->count() }})</button>
+                @if($tabBras->count())
+                    <button type="button" class="ola-tab-btn faith-ola-tab" data-ola-target="#ola-grid-bras">Bras ({{ $tabBras->count() }})</button>
+                @endif
+                @if($tabPanties->count())
+                    <button type="button" class="ola-tab-btn faith-ola-tab" data-ola-target="#ola-grid-panties">Panties ({{ $tabPanties->count() }})</button>
+                @endif
             </div>
         </div>
 
-        <!-- Tab 1: NEW ARRIVALS (4 Columns Grid) -->
+        <!-- Tab 1: New in (4 Columns Grid) -->
         <div class="ola-grid ola-grid-active" id="ola-grid-latest">
             @foreach ($newArrivals as $product)
                 <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
             @endforeach
         </div>
 
-        <!-- Tab 2: BEST SELLERS (4 Columns Grid) -->
+        <!-- Tab 2: Best Sellers (4 Columns Grid) -->
         <div class="ola-grid ola-grid-hidden" id="ola-grid-trending" style="display: none; opacity: 0;">
             @foreach ($bestSellers as $product)
                 <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
             @endforeach
         </div>
+
+        @if($tabBras->count())
+        <!-- Tab 3: Bras (4 Columns Grid) -->
+        <div class="ola-grid ola-grid-hidden" id="ola-grid-bras" style="display: none; opacity: 0;">
+            @foreach ($tabBras as $product)
+                <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
+            @endforeach
+        </div>
+        @endif
+
+        @if($tabPanties->count())
+        <!-- Tab 4: Panties (4 Columns Grid) -->
+        <div class="ola-grid ola-grid-hidden" id="ola-grid-panties" style="display: none; opacity: 0;">
+            @foreach ($tabPanties as $product)
+                <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
+            @endforeach
+        </div>
+        @endif
 
     </div>
 </section>
