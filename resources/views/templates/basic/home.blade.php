@@ -166,6 +166,8 @@
     </div>
 </section>
 
+{{-- Temporarily hidden per user request --}}
+@if(false)
 <!-- Bottom Lime-Green Moving Marquee Bar (Faith Demo Style) -->
 <div class="faith-marquee-bar" aria-label="Store Highlights">
     <div class="faith-marquee-track">
@@ -183,6 +185,7 @@
         </div>
     </div>
 </div>
+@endif
 
 
 <?php /*
