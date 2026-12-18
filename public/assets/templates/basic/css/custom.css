@@ -6203,3 +6203,225 @@ body.tsb-drawer-open {
     color: #0B0D14 !important;
     line-height: 1.15 !important;
 }
+
+
+/* ==========================================================================
+   8. FAITH DEMO PRODUCT SLIDER & CARD (BADGES, HOVER SIZE BAR, SWATCHES)
+   ========================================================================== */
+.ola-grid.faith-slider-panel {
+    display: block !important;
+    grid-template-columns: none !important;
+}
+
+.faith-product-slider-wrap {
+    position: relative;
+}
+
+.faith-pslider-nav {
+    position: absolute;
+    top: 38%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid rgba(11, 13, 20, 0.1);
+    color: #0B0D14;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(11, 13, 20, 0.12);
+    z-index: 15;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.faith-pslider-nav:hover {
+    background: #0B0D14;
+    color: #FFFFFF;
+    transform: translateY(-50%) scale(1.05);
+}
+
+.faith-pslider-prev {
+    left: -20px;
+}
+
+.faith-pslider-next {
+    right: -20px;
+}
+
+@media (max-width: 767.98px) {
+    .faith-pslider-nav {
+        display: none;
+    }
+}
+
+.faith-pcard {
+    display: block;
+}
+
+.faith-pcard-media {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #f3f4f6;
+    aspect-ratio: 3 / 4;
+}
+
+.faith-pcard-img-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.faith-pcard-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+}
+
+.faith-pcard:hover .faith-pcard-img {
+    transform: scale(1.04);
+}
+
+/* Badges: Bestseller (Green) & Sale (Dark) */
+.faith-pcard-badges {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    z-index: 5;
+}
+
+.faith-badge-bestseller {
+    background-color: #15803d;
+    color: #FFFFFF;
+    font-family: var(--font-inter);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    line-height: 1.3;
+}
+
+.faith-badge-sale {
+    background-color: #0B0D14;
+    color: #FFFFFF;
+    font-family: var(--font-inter);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    line-height: 1.3;
+}
+
+/* Top-Right Eye Quick View */
+.faith-pcard-eye {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #0B0D14;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(11, 13, 20, 0.12);
+    z-index: 5;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.faith-pcard:hover .faith-pcard-eye {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Bottom Floating Size Selector Bar on Hover */
+.faith-pcard-sizebar {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 8px 24px rgba(11, 13, 20, 0.14);
+    z-index: 6;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.faith-pcard:hover .faith-pcard-sizebar {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.faith-sizebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-inter);
+    font-size: 12.5px;
+    color: #4b5563;
+    margin-bottom: 8px;
+}
+
+.faith-sizebar-top strong {
+    color: #0B0D14;
+    font-weight: 600;
+}
+
+.faith-sizebar-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.faith-size-pill {
+    border: 1px solid #e5e7eb;
+    background: #FFFFFF;
+    color: #374151;
+    font-family: var(--font-inter);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.faith-size-pill.is-active,
+.faith-size-pill:hover {
+    border-color: #0B0D14;
+    color: #0B0D14;
+    font-weight: 600;
+}
+
+/* Title */
+.faith-pcard-title {
+    display: block;
+    font-family: var(--font-poppins);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #0B0D14;
+    text-decoration: none;
+    margin-bottom: 6px;
+}
+
+.faith-pcard:hover .faith-pcard-title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}

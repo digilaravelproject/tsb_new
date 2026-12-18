@@ -586,35 +586,75 @@
             </div>
         </div>
 
-        <!-- Tab 1: New in (4 Columns Grid) -->
-        <div class="ola-grid ola-grid-active" id="ola-grid-latest">
-            @foreach ($newArrivals as $product)
-                <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
-            @endforeach
+        <!-- Tab 1: New in (Swiper Slider) -->
+        <div class="ola-grid ola-grid-active faith-slider-panel" id="ola-grid-latest">
+            <div class="faith-product-slider-wrap position-relative">
+                <div class="swiper faithProductSwiper">
+                    <div class="swiper-wrapper">
+                        @foreach ($newArrivals as $product)
+                            <div class="swiper-slide">
+                                @include('Template::partials.faith_product_card', ['product' => $product])
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+                <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
+                <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
+            </div>
         </div>
 
-        <!-- Tab 2: Best Sellers (4 Columns Grid) -->
-        <div class="ola-grid ola-grid-hidden" id="ola-grid-trending" style="display: none; opacity: 0;">
-            @foreach ($bestSellers as $product)
-                <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
-            @endforeach
+        <!-- Tab 2: Best Sellers (Swiper Slider) -->
+        <div class="ola-grid ola-grid-hidden faith-slider-panel" id="ola-grid-trending" style="display: none; opacity: 0;">
+            <div class="faith-product-slider-wrap position-relative">
+                <div class="swiper faithProductSwiper">
+                    <div class="swiper-wrapper">
+                        @foreach ($bestSellers as $product)
+                            <div class="swiper-slide">
+                                @include('Template::partials.faith_product_card', ['product' => $product, 'isBestsellerTab' => true])
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+                <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
+                <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
+            </div>
         </div>
 
         @if($tabBras->count())
-        <!-- Tab 3: Bras (4 Columns Grid) -->
-        <div class="ola-grid ola-grid-hidden" id="ola-grid-bras" style="display: none; opacity: 0;">
-            @foreach ($tabBras as $product)
-                <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
-            @endforeach
+        <!-- Tab 3: Bras (Swiper Slider) -->
+        <div class="ola-grid ola-grid-hidden faith-slider-panel" id="ola-grid-bras" style="display: none; opacity: 0;">
+            <div class="faith-product-slider-wrap position-relative">
+                <div class="swiper faithProductSwiper">
+                    <div class="swiper-wrapper">
+                        @foreach ($tabBras as $product)
+                            <div class="swiper-slide">
+                                @include('Template::partials.faith_product_card', ['product' => $product])
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+                <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
+                <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
+            </div>
         </div>
         @endif
 
         @if($tabPanties->count())
-        <!-- Tab 4: Panties (4 Columns Grid) -->
-        <div class="ola-grid ola-grid-hidden" id="ola-grid-panties" style="display: none; opacity: 0;">
-            @foreach ($tabPanties as $product)
-                <x-dynamic-component :component="frontendComponent('product-card')" :product="$product" />
-            @endforeach
+        <!-- Tab 4: Panties (Swiper Slider) -->
+        <div class="ola-grid ola-grid-hidden faith-slider-panel" id="ola-grid-panties" style="display: none; opacity: 0;">
+            <div class="faith-product-slider-wrap position-relative">
+                <div class="swiper faithProductSwiper">
+                    <div class="swiper-wrapper">
+                        @foreach ($tabPanties as $product)
+                            <div class="swiper-slide">
+                                @include('Template::partials.faith_product_card', ['product' => $product])
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+                <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
+                <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
+            </div>
         </div>
         @endif
 
@@ -622,6 +662,26 @@
             document.addEventListener('DOMContentLoaded', function () {
                 const tabsWrap = document.getElementById('faithOlaTabs');
                 const slider = document.getElementById('faithTabSlider');
+                const productSwipers = [];
+
+                document.querySelectorAll('.faith-product-slider-wrap').forEach(wrap => {
+                    const el = wrap.querySelector('.faithProductSwiper');
+                    const prevBtn = wrap.querySelector('.faith-pslider-prev');
+                    const nextBtn = wrap.querySelector('.faith-pslider-next');
+                    if (el && typeof Swiper !== 'undefined') {
+                        productSwipers.push(new Swiper(el, {
+                            slidesPerView: 1.25,
+                            spaceBetween: 14,
+                            navigation: { prevEl: prevBtn, nextEl: nextBtn },
+                            breakpoints: {
+                                576: { slidesPerView: 2.2, spaceBetween: 16 },
+                                992: { slidesPerView: 3, spaceBetween: 18 },
+                                1200: { slidesPerView: 4, spaceBetween: 20 }
+                            }
+                        }));
+                    }
+                });
+
                 if (!tabsWrap || !slider) return;
 
                 const moveSlider = (btn) => {
@@ -635,7 +695,10 @@
                 moveSlider(activeBtn);
 
                 tabsWrap.querySelectorAll('.faith-ola-tab').forEach(btn => {
-                    btn.addEventListener('click', () => moveSlider(btn));
+                    btn.addEventListener('click', () => {
+                        moveSlider(btn);
+                        setTimeout(() => productSwipers.forEach(s => s.update()), 60);
+                    });
                 });
 
                 window.addEventListener('resize', () => {
