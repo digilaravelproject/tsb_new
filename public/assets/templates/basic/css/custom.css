@@ -6179,3 +6179,13 @@ body.tsb-drawer-open {
         padding: 9px 18px !important;
     }
 }
+
+.ola-header.faith-ola-header .ola-title,
+.ola-header.faith-ola-header .ola-title em {
+    font-family: var(--font-poppins) !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    font-size: 32px !important;
+    color: #0B0D14 !important;
+    line-height: 1.15 !important;
+}
