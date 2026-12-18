@@ -273,12 +273,21 @@
         const shopTrigger = document.getElementById('faithShopMenuTrigger');
         if (!header) return;
 
+        let lastScrollY = window.scrollY;
         const onScroll = () => {
-            if (window.scrollY > 40) {
+            const currentY = window.scrollY;
+            if (currentY > 40) {
                 header.classList.add('is-scrolled');
             } else {
                 header.classList.remove('is-scrolled');
             }
+
+            if (currentY > 120 && currentY > lastScrollY) {
+                header.classList.add('is-scroll-hidden');
+            } else {
+                header.classList.remove('is-scroll-hidden');
+            }
+            lastScrollY = currentY <= 0 ? 0 : currentY;
         };
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();

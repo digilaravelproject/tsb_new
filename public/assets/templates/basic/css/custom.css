@@ -5009,13 +5009,22 @@ body.tsb-drawer-open {
 
 @media (max-width: 767.98px) {
     .faith-header--overlay {
-        position: relative;
+        position: sticky;
         top: 0;
-        background: var(--faith-dark);
-        background-image: none;
+        background: var(--faith-white) !important;
+        background-image: none !important;
+        box-shadow: 0 2px 12px rgba(11, 13, 20, 0.06);
     }
     .faith-header {
-        height: 64px;
+        height: 68px;
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+    .faith-header.is-scroll-hidden {
+        transform: translateY(-100%) !important;
+    }
+    .faith-header .faith-mobile-btn,
+    .faith-header .faith-icon-btn {
+        color: var(--faith-dark) !important;
     }
 }
 
@@ -5098,33 +5107,27 @@ body.tsb-drawer-open {
 
 @media (max-width: 1199.98px) {
     .faith-header-grid {
-        display: grid !important;
-        grid-template-columns: 44px 1fr auto !important;
+        display: flex !important;
+        justify-content: space-between !important;
         align-items: center !important;
         position: relative;
     }
     .faith-col-left {
-        display: contents !important;
-    }
-    .faith-mobile-btn {
-        grid-column: 1;
-        justify-self: start;
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
     }
     .faith-brand-link {
-        grid-column: 2;
         position: static !important;
         left: auto !important;
         transform: none !important;
-        justify-self: center;
-        margin: 0 auto;
+        margin: 0 !important;
     }
     .faith-logo-img {
-        height: 40px;
-        max-width: 135px;
+        height: 46px !important;
+        max-width: 175px !important;
     }
     .faith-col-right {
-        grid-column: 3;
-        justify-self: end;
         gap: 12px;
     }
 }
@@ -7385,4 +7388,26 @@ body.modal-open {
     .tsb-v2-footer {
         padding-bottom: 84px !important;
     }
+}
+
+
+/* Override legacy .ola-grid.ola-grid-active 2-column & maroon tab rules */
+.ola-header.faith-ola-header .ola-tab-btn.faith-ola-tab,
+.ola-header.faith-ola-header .ola-tab-btn.faith-ola-tab:hover {
+    background: transparent !important;
+    color: #0B0D14 !important;
+    box-shadow: none !important;
+}
+
+.ola-header.faith-ola-header .ola-tab-btn.faith-ola-tab.active {
+    background: transparent !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+}
+
+.ola-section .ola-grid.ola-grid-active.faith-slider-panel,
+.ola-section .ola-grid.faith-slider-panel {
+    display: block !important;
+    grid-template-columns: none !important;
+    width: 100% !important;
 }
