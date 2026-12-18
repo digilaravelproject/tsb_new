@@ -6452,3 +6452,37 @@ body.tsb-drawer-open {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
+
+/* Running SVG Border Trace Animation on Category Strip Hover */
+.faith-cat-thumb-rect,
+.faith-cat-thumb-d,
+.faith-cat-shape {
+    position: relative;
+    border-color: rgba(11, 13, 20, 0.28) !important;
+}
+
+.faith-border-trace {
+    position: absolute;
+    inset: -1.5px;
+    width: calc(100% + 3px);
+    height: calc(100% + 3px);
+    pointer-events: none;
+    z-index: 4;
+}
+
+.faith-border-trace rect,
+.faith-border-trace path {
+    stroke: #0B0D14;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faith-cat-thumb-rect:hover .faith-border-trace rect,
+.faith-cat-thumb-d:hover .faith-border-trace path,
+.faith-cat-item:hover .faith-border-trace rect {
+    stroke-dashoffset: 0;
+}

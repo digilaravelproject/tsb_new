@@ -341,9 +341,15 @@
             <div class="faith-cat-media-group d-none d-lg-flex align-items-center gap-3">
                 <a href="{{ route('product.all') }}" class="faith-cat-thumb-rect">
                     <img src="{{ asset('assets/images/category/68ee17588d90d1760434008.png') }}" alt="Featured Style" loading="lazy">
+                    <svg class="faith-border-trace" viewBox="0 0 175 188" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                        <rect x="1.5" y="1.5" width="172" height="185" rx="14" pathLength="100"/>
+                    </svg>
                 </a>
                 <a href="{{ route('product.all') }}" class="faith-cat-thumb-d" aria-label="Explore Collection">
                     <img src="{{ asset('assets/images/category/68ee177a9a5181760434042.png') }}" alt="Collection Story" loading="lazy">
+                    <svg class="faith-border-trace" viewBox="0 0 285 188" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M16 1.5 H191 A92.5 92.5 0 0 1 283.5 94 A92.5 92.5 0 0 1 191 186.5 H16 A14.5 14.5 0 0 1 1.5 172 V16 A14.5 14.5 0 0 1 16 1.5 Z" pathLength="100"/>
+                    </svg>
                 </a>
             </div>
 
@@ -375,6 +381,9 @@
                     <a href="{{ $catUrl }}" class="faith-cat-item {{ $cIdx === 2 ? 'is-oval' : '' }}">
                         <div class="faith-cat-shape">
                             <img src="{{ $catImg }}" alt="{{ $catName }}" loading="lazy">
+                            <svg class="faith-border-trace" viewBox="0 0 {{ $cIdx === 2 ? '225 128' : '128 128' }}" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                                <rect x="1.5" y="1.5" width="{{ $cIdx === 2 ? '222' : '125' }}" height="125" rx="62.5" pathLength="100"/>
+                            </svg>
                         </div>
                         <span class="faith-cat-label">{{ $catName }}</span>
                     </a>
