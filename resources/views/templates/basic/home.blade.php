@@ -337,8 +337,8 @@
         @endphp
 
         <div class="faith-cat-strip-grid">
-            <!-- Left: Editorial Portrait + D-Shaped Video/Story Card -->
-            <div class="faith-cat-media-group d-none d-lg-flex align-items-center gap-3">
+            <!-- Left: Editorial Portrait + D-Shaped Story Card -->
+            <div class="faith-cat-media-group d-flex align-items-center gap-3">
                 <a href="{{ route('product.all') }}" class="faith-cat-thumb-rect">
                     <img src="{{ asset('assets/images/category/68ee17588d90d1760434008.png') }}" alt="Featured Style" loading="lazy">
                     <svg class="faith-border-trace" viewBox="0 0 175 188" fill="none" preserveAspectRatio="none" aria-hidden="true">
@@ -607,8 +607,12 @@
                         @endforeach
                     </div>
                 </div>
-                <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
-                <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
+                <div class="faith-pslider-arrows">
+                    <div class="faith-pslider-arrows">
+                        <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
+                        <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -624,8 +628,12 @@
                         @endforeach
                     </div>
                 </div>
-                <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
-                <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
+                <div class="faith-pslider-arrows">
+                    <div class="faith-pslider-arrows">
+                        <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
+                        <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -644,8 +652,10 @@
                             @endforeach
                         </div>
                     </div>
-                    <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
-                    <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
+                    <div class="faith-pslider-arrows">
+                        <button type="button" class="faith-pslider-nav faith-pslider-prev" aria-label="Previous">&#8598;</button>
+                        <button type="button" class="faith-pslider-nav faith-pslider-next" aria-label="Next">&#8599;</button>
+                    </div>
                 </div>
             </div>
         @endforeach

@@ -7173,3 +7173,105 @@ body.modal-open {
         font-size: 16px;
     }
 }
+
+
+/* ==========================================================================
+   11. FAITH DEMO MOBILE RESPONSIVENESS (<= 767.98px)
+   ========================================================================== */
+.faith-pslider-arrows {
+    display: contents;
+}
+
+@media (max-width: 767.98px) {
+    /* Mobile Category Strip (Screenshot 1) */
+    .faith-cat-strip-grid {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 22px;
+    }
+    .faith-cat-media-group {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 12px !important;
+    }
+    .faith-cat-thumb-rect {
+        width: 40%;
+        height: 145px;
+    }
+    .faith-cat-thumb-d {
+        width: 56%;
+        height: 145px;
+        border-radius: 14px 72px 72px 14px;
+    }
+    .faith-cat-circles {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    .faith-cat-circles::-webkit-scrollbar {
+        display: none;
+    }
+    .faith-cat-cta-col {
+        padding: 0 16px;
+        text-align: center;
+    }
+
+    /* Mobile Product Slider & Tabs (Screenshot 2) */
+    .ola-header.faith-ola-header {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 14px;
+    }
+    .ola-nav-tabs.faith-ola-tabs {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        max-width: 100%;
+        border-radius: 9999px !important;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        justify-content: flex-start !important;
+    }
+    .ola-nav-tabs.faith-ola-tabs::-webkit-scrollbar {
+        display: none;
+    }
+    .faith-pcard-eye,
+    .faith-pcard-sizebar {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+    .faith-pslider-arrows {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 20px;
+    }
+    .faith-pslider-nav {
+        position: static !important;
+        transform: none !important;
+        display: inline-flex !important;
+        width: 40px;
+        height: 40px;
+        box-shadow: none;
+        border: 1px solid #d1d5db;
+    }
+
+    /* Mobile QuickView Modal (Screenshot 3) */
+    .faith-qv-main-wrap img {
+        height: 320px !important;
+    }
+    #quickView .btn-close,
+    #quickView .modal-close-btn,
+    #quickView .close {
+        top: 12px;
+        right: 12px;
+        width: 34px;
+        height: 34px;
+    }
+    .faith-qv-share-box {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 14px;
+    }
+}
