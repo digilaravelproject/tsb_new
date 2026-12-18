@@ -332,43 +332,65 @@
             }
         @endphp
 
-        <div class="tsb-circle-marquee-wrapper">
-            <div class="tsb-circle-marquee-track">
-                @for ($loopCount = 0; $loopCount < 2; $loopCount++)
-                    <div class="tsb-circle-marquee-group" @if($loopCount == 1) aria-hidden="true" @endif>
-                        @foreach ($circleCategories as $cat)
-                            @php
-                                $catName = is_object($cat) ? $cat->name : @$cat['name'];
-                                $catSlug = is_object($cat) ? $cat->slug : @$cat['slug'];
-                                
-                                $catUrl = method_exists($cat, 'shopLink') 
-                                    ? $cat->shopLink() 
-                                    : (Route::has('product.by.category') ? route('product.by.category', $catSlug) : url('products/' . $catSlug));
+        @php
+            $faithStripCats = $circleCategories->take(4)->values();
+        @endphp
 
-                                // Image priority: Admin categoryImage -> fallbackMap -> icon -> default
-                                $catImg = null;
-                                if (method_exists($cat, 'categoryImage') && !empty($cat->image) && file_exists(public_path(getFilePath('category') . '/' . $cat->image))) {
-                                    $catImg = $cat->categoryImage();
-                                } elseif (isset($fallbackMap[$catSlug])) {
-                                    $catImg = $fallbackMap[$catSlug];
-                                } elseif (method_exists($cat, 'categoryIcon') && !empty($cat->icon)) {
-                                    $catImg = $cat->categoryIcon();
-                                } elseif (!empty($cat->image)) {
-                                    $catImg = getImage(getFilePath('category') . '/' . $cat->image);
-                                } else {
-                                    $catImg = asset('assets/images/category/68ee17588d90d1760434008.png');
-                                }
-                            @endphp
+        <div class="faith-cat-strip-grid">
+            <!-- Left: Editorial Portrait + D-Shaped Video/Story Card -->
+            <div class="faith-cat-media-group d-none d-lg-flex align-items-center gap-3">
+                <a href="{{ route('product.all') }}" class="faith-cat-thumb-rect">
+                    <img src="{{ asset('assets/images/category/68ee17588d90d1760434008.png') }}" alt="Featured Style" loading="lazy">
+                </a>
+                <a href="{{ route('product.all') }}" class="faith-cat-thumb-d" aria-label="Explore Collection">
+                    <img src="{{ asset('assets/images/category/68ee177a9a5181760434042.png') }}" alt="Collection Story" loading="lazy">
+                    <span class="faith-cat-play-btn">&#9654;</span>
+                </a>
+            </div>
 
-                            <a href="{{ $catUrl }}" class="tsb-circle-cat-item">
-                                <div class="tsb-circle-avatar-wrap">
-                                    <img src="{{ $catImg }}" alt="{{ $catName }}" class="tsb-circle-img" loading="lazy">
-                                </div>
-                                <span class="tsb-circle-pill-btn">{{ $catName }}</span>
-                            </a>
-                        @endforeach
-                    </div>
-                @endfor
+            <!-- Center: 4 Clean Bordered Categories (3rd is Wide Oval) -->
+            <div class="faith-cat-circles">
+                @foreach ($faithStripCats as $cIdx => $cat)
+                    @php
+                        $catName = is_object($cat) ? $cat->name : @$cat['name'];
+                        $catSlug = is_object($cat) ? $cat->slug : @$cat['slug'];
+
+                        $catUrl = method_exists($cat, 'shopLink')
+                            ? $cat->shopLink()
+                            : (Route::has('product.by.category') ? route('product.by.category', $catSlug) : url('products/' . $catSlug));
+
+                        $catImg = null;
+                        if (method_exists($cat, 'categoryImage') && !empty($cat->image) && file_exists(public_path(getFilePath('category') . '/' . $cat->image))) {
+                            $catImg = $cat->categoryImage();
+                        } elseif (isset($fallbackMap[$catSlug])) {
+                            $catImg = $fallbackMap[$catSlug];
+                        } elseif (method_exists($cat, 'categoryIcon') && !empty($cat->icon)) {
+                            $catImg = $cat->categoryIcon();
+                        } elseif (!empty($cat->image)) {
+                            $catImg = getImage(getFilePath('category') . '/' . $cat->image);
+                        } else {
+                            $catImg = asset('assets/images/category/68ee17588d90d1760434008.png');
+                        }
+                    @endphp
+
+                    <a href="{{ $catUrl }}" class="faith-cat-item {{ $cIdx === 2 ? 'is-oval' : '' }}">
+                        <div class="faith-cat-shape">
+                            <img src="{{ $catImg }}" alt="{{ $catName }}" loading="lazy">
+                        </div>
+                        <span class="faith-cat-label">{{ $catName }}</span>
+                    </a>
+                @endforeach
+            </div>
+
+            <!-- Right: Season Copy + Dark Pill CTA -->
+            <div class="faith-cat-cta-col">
+                <p class="faith-cat-copy">
+                    <strong>The season</strong> Lightweight layers, lingerie, sleepwear and essentials.
+                </p>
+                <a href="{{ route('product.all') }}" class="faith-cat-cta">
+                    <span>&#8599;</span>
+                    <span>Shop all</span>
+                </a>
             </div>
         </div>
     </div>
