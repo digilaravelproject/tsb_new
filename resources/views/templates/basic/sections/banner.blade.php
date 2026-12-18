@@ -3,23 +3,17 @@
     $sliders = getContent('banner.element', false, null, true);
 @endphp
 
-<div class="container-fluid banner-container @if (gs('homepage_layout') == 'full_width_banner') single-banner @endif p-0">
-    <div class="hero-section mb-60">
-        @if (gs('homepage_layout') == 'sidebar_menu')
-            @include('Template::partials.left_category_menu', ['limit' => 13])
-        @endif
-
-        <div class="hero-slider custom-hero-slider position-relative">
+<div class="container-fluid banner-container faith-hero-wrap p-0">
+    <div class="hero-section faith-hero-section">
+        <div class="hero-slider custom-hero-slider faith-hero-slider position-relative">
             {{-- Desktop Slider --}}
             <div class="desktop-slider d-none d-md-block">
                 <div class="banner-slider owl-carousel owl-theme">
                     @foreach ($sliders as $slider)
-                        <div class="banner-slider-item">
-                            <a href="{{ $slider->data_values->link ?? '#' }}" class="d-inline-block w-100">
-                                <img class="w-100 h-auto" 
-                                     src="{{ frontendImage('banner', $slider->data_values->slider, '1584x800') }}" 
-                                     alt="@lang('Banner Image')">
-                            </a>
+                        <div class="banner-slider-item faith-slide-item">
+                            <img class="faith-slide-img"
+                                 src="{{ frontendImage('banner', $slider->data_values->slider, '1584x800') }}"
+                                 alt="@lang('Banner Image')">
                         </div>
                     @endforeach
                 </div>
@@ -30,24 +24,65 @@
                 <div class="banner-slider owl-carousel owl-theme">
                     @foreach ($sliders as $slider)
                         @if(!empty($slider->data_values->mobile_slider))
-                        <div class="banner-slider-item">
-                            <a href="{{ $slider->data_values->link ?? '#' }}" class="d-inline-block w-100">
-                                <img class="w-100 h-auto" 
-                                     src="{{ frontendImage('banner', $slider->data_values->mobile_slider, '800x1129') }}" 
-                                     alt="@lang('Banner Image')">
-                            </a>
+                        <div class="banner-slider-item faith-slide-item">
+                            <img class="faith-slide-img"
+                                 src="{{ frontendImage('banner', $slider->data_values->mobile_slider, '800x1129') }}"
+                                 alt="@lang('Banner Image')">
                         </div>
                         @endif
                     @endforeach
                 </div>
             </div>
 
-            {{-- Categories --}}
-            @include('Template::partials.banner_categories')
+            {{-- Dark Gradient Overlay --}}
+            <div class="faith-hero-gradient" aria-hidden="true"></div>
 
-            <!-- Left and Right Buttons -->
-            <button class="custom-banner-nav left-nav">&lt;</button>
-            <button class="custom-banner-nav right-nav">&gt;</button>
+            {{-- Left-Aligned Hero Content Overlay (Faith Demo Style) --}}
+            <div class="faith-hero-overlay">
+                <div class="container-fluid px-3 px-md-4 px-xl-5">
+                    <div class="faith-hero-content">
+                        <h1 class="faith-hero-title">
+                            <span class="faith-title-solid">Discover Our</span>
+                            <span class="faith-title-outline">New Arrivals</span>
+                        </h1>
+                        <p class="faith-hero-subtitle">
+                            Everyday comfort, confident you. Soft fabrics, easy fits and timeless details crafted for every body.
+                        </p>
+                        <a href="{{ route('product.all') }}" class="faith-hero-cta">
+                            <span class="faith-cta-arrow">&#8599;</span>
+                            <span>New arrivals</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Bottom-Right Circular Prev/Next Buttons --}}
+            <div class="faith-hero-arrows">
+                <button type="button" class="faith-arrow-btn custom-banner-nav left-nav" aria-label="Previous slide">
+                    &#8601;
+                </button>
+                <button type="button" class="faith-arrow-btn custom-banner-nav right-nav" aria-label="Next slide">
+                    &#8599;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Bottom Lime-Green Moving Marquee Bar (Faith Demo Style) --}}
+    <div class="faith-marquee-bar" aria-label="Store Highlights">
+        <div class="faith-marquee-track">
+            <div class="faith-marquee-content">
+                <span class="faith-marquee-item"><span class="faith-star">&#9734;</span> Free delivery over &#8377;1499</span>
+                <span class="faith-marquee-item"><span class="faith-star">&#9734;</span> 100% Discreet plain packaging</span>
+                <span class="faith-marquee-item"><span class="faith-star">&#9734;</span> New arrivals every Thursday</span>
+                <span class="faith-marquee-item"><span class="faith-star">&#9734;</span> Flat 10% off first order &mdash; Code SECRET10</span>
+            </div>
+            <div class="faith-marquee-content" aria-hidden="true">
+                <span class="faith-marquee-item"><span class="faith-star">&#9734;</span> Free delivery over &#8377;1499</span>
+                <span class="faith-marquee-item"><span class="faith-star">&#9734;</span> 100% Discreet plain packaging</span>
+                <span class="faith-marquee-item"><span class="faith-star">&#9734;</span> New arrivals every Thursday</span>
+                <span class="faith-marquee-item"><span class="faith-star">&#9734;</span> Flat 10% off first order &mdash; Code SECRET10</span>
+            </div>
         </div>
     </div>
 </div>
@@ -59,9 +94,8 @@
 @push('script')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Initialize desktop slider
         var desktopSlider = document.querySelector('.desktop-slider .banner-slider');
-        if(desktopSlider && $(desktopSlider).hasClass('owl-carousel')) {
+        if (desktopSlider && $(desktopSlider).hasClass('owl-carousel')) {
             var owlDesktop = $(desktopSlider).owlCarousel({
                 items: 1,
                 loop: true,
@@ -81,9 +115,8 @@
             });
         }
 
-        // Initialize mobile slider
         var mobileSlider = document.querySelector('.mobile-slider .banner-slider');
-        if(mobileSlider && $(mobileSlider).hasClass('owl-carousel')) {
+        if (mobileSlider && $(mobileSlider).hasClass('owl-carousel')) {
             var owlMobile = $(mobileSlider).owlCarousel({
                 items: 1,
                 loop: true,
@@ -94,7 +127,6 @@
                 autoplayHoverPause: true
             });
 
-            // Use same navigation buttons for both sliders
             $('.custom-hero-slider .left-nav').click(function() {
                 owlMobile.trigger('prev.owl.carousel');
             });
@@ -106,27 +138,3 @@
     });
 </script>
 @endpush
-
-<style>
-    .overflow-hidden {
-        overflow: hidden !important;
-        padding: 0px 23px;
-    }
-
-    /* Hide desktop slider on mobile and vice versa */
-    .desktop-slider {
-        display: block;
-    }
-    .mobile-slider {
-        display: none;
-    }
-
-    @media (max-width: 767px) {
-        .desktop-slider {
-            display: none;
-        }
-        .mobile-slider {
-            display: block;
-        }
-    }
-</style>
