@@ -4410,7 +4410,8 @@ body.tsb-drawer-open {
    HAUTE COUTURE PRODUCT OFFER BANNER (ADMIN MANAGEABLE)
    ========================================================================== */
 .tsb-promo-offer-section {
-  padding: 40px 0 24px !important;
+  padding: 24px 0 0 !important;
+  margin-bottom: 0 !important;
   position: relative !important;
 }
 
@@ -4673,7 +4674,8 @@ body.tsb-drawer-open {
 
 @media (max-width: 767px) {
   .tsb-promo-offer-section {
-    padding: 28px 0 16px !important;
+    padding: 16px 0 0 !important;
+    margin-bottom: 0 !important;
   }
   .tsb-offer-editorial-card {
     padding: 24px 16px !important;
@@ -7464,7 +7466,7 @@ body.modal-open {
     background-color: #020714;
     overflow: hidden;
     isolation: isolate;
-    margin: 16px 0 56px;
+    margin: 0 0 56px;
 }
 
 .faith-sp-bg {
@@ -7634,7 +7636,7 @@ body.modal-open {
 @media (max-width: 749.98px) {
     .faith-sp-section {
         padding: 56px 0;
-        margin: 16px 0 40px;
+        margin: 0 0 40px;
     }
     .faith-sp-inner {
         height: auto;
