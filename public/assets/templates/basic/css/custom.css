@@ -7399,15 +7399,17 @@ body.modal-open {
 
 
 /* Override legacy .ola-grid.ola-grid-active 2-column & maroon tab rules */
-.ola-header.faith-ola-header .ola-nav-tabs.faith-ola-tabs {
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    padding: 6px !important;
-    overflow-x: auto !important;
-    flex-wrap: nowrap !important;
-    justify-content: flex-start !important;
-    scrollbar-width: none !important;
+@media (max-width: 767.98px) {
+    .ola-header.faith-ola-header .ola-nav-tabs.faith-ola-tabs {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 6px !important;
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        scrollbar-width: none !important;
+    }
 }
 
 .ola-header.faith-ola-header .ola-nav-tabs.faith-ola-tabs::-webkit-scrollbar {
