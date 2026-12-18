@@ -1222,11 +1222,11 @@
     }
 </style>
 
-<section class="tsb-v2-reviews">
+<section class="tsb-v2-reviews faith-rev-section">
     <div class="container">
-        <div class="tsb-v2-reviews-header">
-            <span class="tsb-v2-reviews-eyebrow">CLIENT REVIEWS &amp; LOVE NOTES</span>
-            <h2 class="tsb-v2-reviews-title">Voices of <span>Pure Elegance</span></h2>
+        <div class="faith-rev-header">
+            <h2 class="faith-rev-title">Customer <span class="faith-rev-lime">Reviews</span></h2>
+            <p class="faith-rev-sub">Every review here comes from a verified order, published exactly as it was written. We don't edit them, and we don't filter the middling ones out.</p>
         </div>
     </div>
 
