@@ -344,7 +344,6 @@
                 </a>
                 <a href="{{ route('product.all') }}" class="faith-cat-thumb-d" aria-label="Explore Collection">
                     <img src="{{ asset('assets/images/category/68ee177a9a5181760434042.png') }}" alt="Collection Story" loading="lazy">
-                    <span class="faith-cat-play-btn">&#9654;</span>
                 </a>
             </div>
 

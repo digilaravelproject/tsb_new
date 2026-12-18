@@ -5985,12 +5985,12 @@ body.tsb-drawer-open {
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.3s ease;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .faith-cat-thumb-rect:hover img,
 .faith-cat-thumb-d:hover img {
-    transform: scale(1.05);
+    transform: scale(1.07);
 }
 
 .faith-cat-play-btn {
@@ -6034,7 +6034,7 @@ body.tsb-drawer-open {
     border: 1.5px solid #0B0D14;
     overflow: hidden;
     background: #FFFFFF;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .faith-cat-item.is-oval .faith-cat-shape {
@@ -6043,8 +6043,8 @@ body.tsb-drawer-open {
 }
 
 .faith-cat-item:hover .faith-cat-shape {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(11, 13, 20, 0.12);
+    transform: translateY(-5px) scale(1.03);
+    box-shadow: 0 12px 26px rgba(11, 13, 20, 0.14);
 }
 
 .faith-cat-shape img {
@@ -6052,6 +6052,11 @@ body.tsb-drawer-open {
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faith-cat-item:hover .faith-cat-shape img {
+    transform: scale(1.07);
 }
 
 .faith-cat-label {
