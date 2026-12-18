@@ -5166,7 +5166,7 @@ body.tsb-drawer-open {
     inset: 0;
     display: flex;
     align-items: center;
-    z-index: 5;
+    z-index: 20 !important;
     pointer-events: none;
 }
 
@@ -5234,7 +5234,7 @@ body.tsb-drawer-open {
     display: flex;
     align-items: center;
     gap: 10px;
-    z-index: 10;
+    z-index: 25 !important;
 }
 
 .faith-arrow-btn {

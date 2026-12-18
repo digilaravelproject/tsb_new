@@ -58,10 +58,10 @@
 
             {{-- Bottom-Right Circular Prev/Next Buttons --}}
             <div class="faith-hero-arrows">
-                <button type="button" class="faith-arrow-btn custom-banner-nav left-nav" aria-label="Previous slide">
+                <button type="button" class="faith-arrow-btn left-nav" aria-label="Previous slide">
                     &#8601;
                 </button>
-                <button type="button" class="faith-arrow-btn custom-banner-nav right-nav" aria-label="Next slide">
+                <button type="button" class="faith-arrow-btn right-nav" aria-label="Next slide">
                     &#8599;
                 </button>
             </div>
