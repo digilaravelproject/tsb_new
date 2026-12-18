@@ -5001,8 +5001,25 @@ body.tsb-drawer-open {
     top: 0;
     left: 0;
     right: 0;
-    background-color: var(--faith-dark);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+    background-color: var(--faith-white);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.faith-header--solid .faith-nav-link,
+.faith-header.is-scrolled .faith-nav-link,
+.faith-header--solid .faith-icon-btn,
+.faith-header.is-scrolled .faith-icon-btn,
+.faith-header--solid .faith-mobile-btn,
+.faith-header.is-scrolled .faith-mobile-btn {
+    color: var(--faith-dark);
+}
+
+.faith-header--solid .faith-nav-link:hover,
+.faith-header.is-scrolled .faith-nav-link:hover,
+.faith-header--solid .faith-nav-link.is-active,
+.faith-header.is-scrolled .faith-nav-link.is-active {
+    color: var(--faith-dark);
+    font-weight: 600;
 }
 
 .faith-header-grid {
