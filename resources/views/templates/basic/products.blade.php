@@ -570,6 +570,98 @@
             });
 
             /* List view interactive variant selection (Color / Size / Fabric / etc.) */
+            function updateListRowVariant(row, clickedBtn) {
+                let variants = [];
+                try {
+                    variants = JSON.parse(row.dataset.variants || '[]');
+                } catch (_) {
+                    variants = [];
+                }
+
+                const getSelectedIds = () => Array.from(row.querySelectorAll('.faith-prow-opt.is-active'))
+                    .map(btn => parseInt(btn.dataset.valueId, 10))
+                    .filter(n => !isNaN(n))
+                    .sort((a, b) => a - b);
+
+                const findMatch = (ids) => {
+                    return variants.find(v => {
+                        const vIds = (v.attr_ids || []).slice().sort((a, b) => a - b);
+                        return vIds.length === ids.length && vIds.every((id, idx) => id === ids[idx]);
+                    }) || variants.find(v => {
+                        const vIds = v.attr_ids || [];
+                        return ids.every(id => vIds.includes(id));
+                    });
+                };
+
+                let selectedIds = getSelectedIds();
+                let matched = findMatch(selectedIds);
+
+                // If clicked combination doesn't exist, auto-snap to first valid variant containing the clicked option
+                if (!matched && clickedBtn) {
+                    const clickedId = parseInt(clickedBtn.dataset.valueId, 10);
+                    matched = variants.find(v => (v.attr_ids || []).includes(clickedId) && v.in_stock)
+                        || variants.find(v => (v.attr_ids || []).includes(clickedId))
+                        || null;
+                    if (matched) {
+                        const mIds = (matched.attr_ids || []).map(Number);
+                        row.querySelectorAll('.faith-prow-attr-group').forEach(grp => {
+                            let activeBtn = null;
+                            grp.querySelectorAll('.faith-prow-opt').forEach(btn => {
+                                const isAct = mIds.includes(parseInt(btn.dataset.valueId, 10));
+                                btn.classList.toggle('is-active', isAct);
+                                btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+                                if (isAct) activeBtn = btn;
+                            });
+                            const lbl = grp.querySelector('.faith-prow-attr-selected');
+                            if (lbl && activeBtn) {
+                                lbl.textContent = activeBtn.dataset.valueName || activeBtn.textContent.trim();
+                            }
+                        });
+                        selectedIds = getSelectedIds();
+                    }
+                }
+
+                // Fallback to first in-stock or first variant if product has variants
+                if (!matched && variants.length > 0) {
+                    matched = variants.find(v => v.in_stock) || variants[0];
+                }
+
+                const addBtn = row.querySelector('.faith-prow-add-btn');
+                const addText = row.querySelector('.faith-prow-add-text');
+                const priceWrap = row.querySelector('.faith-prow-price');
+                const mainImg = row.querySelector('.faith-prow-main-img');
+
+                if (matched) {
+                    if (addBtn) {
+                        addBtn.setAttribute('data-variant_id', String(matched.id));
+                        addBtn.setAttribute('data-attributes', JSON.stringify(selectedIds));
+                        if (window.jQuery) {
+                            window.jQuery(addBtn).data('variant_id', matched.id).data('attributes', selectedIds);
+                        }
+                        addBtn.disabled = !matched.in_stock;
+                    }
+                    if (addText) {
+                        addText.textContent = matched.in_stock ? 'Add to cart' : 'Out of stock';
+                    }
+                    if (priceWrap) {
+                        priceWrap.innerHTML = matched.sale_html
+                            ? '<span class="faith-prow-price-now">' + matched.sale_html + '</span><span class="faith-prow-price-compare">' + matched.regular_html + '</span>'
+                            : '<span class="faith-prow-price-now">' + matched.regular_html + '</span>';
+                    }
+                    if (mainImg && matched.image) {
+                        mainImg.src = matched.image;
+                    }
+                } else if (addBtn) {
+                    addBtn.removeAttribute('data-variant_id');
+                    addBtn.setAttribute('data-attributes', JSON.stringify(selectedIds));
+                    if (window.jQuery) {
+                        window.jQuery(addBtn).removeData('variant_id').data('attributes', selectedIds);
+                    }
+                    addBtn.disabled = variants.length > 0;
+                    if (addText) addText.textContent = variants.length > 0 ? 'Unavailable' : 'Add to cart';
+                }
+            }
+
             document.addEventListener('click', (e) => {
                 const opt = e.target.closest('.faith-prow-opt');
                 if (!opt) return;
@@ -589,54 +681,7 @@
                     selectedLabel.textContent = opt.dataset.valueName || opt.textContent.trim();
                 }
 
-                const selectedIds = Array.from(row.querySelectorAll('.faith-prow-opt.is-active'))
-                    .map(btn => parseInt(btn.dataset.valueId, 10))
-                    .filter(n => !isNaN(n))
-                    .sort((a, b) => a - b);
-
-                let variants = [];
-                try {
-                    variants = JSON.parse(row.dataset.variants || '[]');
-                } catch (_) {
-                    variants = [];
-                }
-
-                const matched = variants.find(v => {
-                    const vIds = (v.attr_ids || []).slice().sort((a, b) => a - b);
-                    return vIds.length === selectedIds.length && vIds.every((id, idx) => id === selectedIds[idx]);
-                }) || variants.find(v => {
-                    const vIds = v.attr_ids || [];
-                    return selectedIds.every(id => vIds.includes(id));
-                });
-
-                const addBtn = row.querySelector('.faith-prow-add-btn');
-                const addText = row.querySelector('.faith-prow-add-text');
-                const priceWrap = row.querySelector('.faith-prow-price');
-                const mainImg = row.querySelector('.faith-prow-main-img');
-
-                if (matched) {
-                    if (addBtn) {
-                        addBtn.setAttribute('data-variant_id', matched.id);
-                        addBtn.setAttribute('data-attributes', JSON.stringify(selectedIds));
-                        addBtn.disabled = !matched.in_stock;
-                    }
-                    if (addText) {
-                        addText.textContent = matched.in_stock ? 'Add to cart' : 'Out of stock';
-                    }
-                    if (priceWrap) {
-                        priceWrap.innerHTML = matched.sale_html
-                            ? '<span class="faith-prow-price-now">' + matched.sale_html + '</span><span class="faith-prow-price-compare">' + matched.regular_html + '</span>'
-                            : '<span class="faith-prow-price-now">' + matched.regular_html + '</span>';
-                    }
-                    if (mainImg && matched.image) {
-                        mainImg.src = matched.image;
-                    }
-                } else if (addBtn) {
-                    addBtn.removeAttribute('data-variant_id');
-                    addBtn.setAttribute('data-attributes', JSON.stringify(selectedIds));
-                    addBtn.disabled = false;
-                    if (addText) addText.textContent = 'Add to cart';
-                }
+                updateListRowVariant(row, opt);
             });
 
             /* 4. Custom Sort Dropdowns (sync desktop + mobile drawer) */

@@ -608,8 +608,8 @@
         }
 
         // Support direct 1-click Add to Cart from cards with default variant attributes
-        if (!variantId && attributeValues.length < 1 && $btn.data('attributes')) {
-            let directAttrs = $btn.data('attributes');
+        if (!variantId && attributeValues.length < 1 && $btn.attr('data-attributes')) {
+            let directAttrs = $btn.attr('data-attributes');
             if (typeof directAttrs === 'string') {
                 try { directAttrs = JSON.parse(directAttrs); } catch(e) {}
             }
