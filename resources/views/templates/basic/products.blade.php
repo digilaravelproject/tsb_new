@@ -4,968 +4,872 @@
     @php
         $request = request();
 
-        $currentRoute = Request::route();
-        $currentRouteName = $currentRoute ? $currentRoute->getName() : '';
+        $brandParam = $request->query('brand', []);
+        $selectedBrands = is_array($brandParam) ? $brandParam : array_filter(explode(',', (string) $brandParam));
 
-        if ($currentRouteName == 'product.by.category' || $currentRouteName == 'product.by.brand') {
-            $routeParameters = $currentRoute->parameters();
-            $firstParameter = reset($routeParameters);
-            $baseURL = route($currentRouteName, $firstParameter);
-        } else {
-            $baseURL = route($currentRouteName ?: 'product.all');
+        $attrParam = $request->query('attribute_values', []);
+        $selectedAttrValues = is_array($attrParam) ? array_map('strval', $attrParam) : array_filter(explode(',', (string) $attrParam));
+
+        $selectedAvailability = (string) $request->query('availability', '');
+
+        $fileHelper = function ($path) {
+            if (!$path) return false;
+            return file_exists($path) || file_exists(base_path('../' . $path)) || file_exists(public_path($path));
+        };
+
+        $fallbackBanner = asset('assets/images/category_banners/new-arrivals.jpg');
+        $activeBanner = null;
+
+        if (isset($category) && $category->header_banner && $fileHelper(getFilePath('headerBanner') . '/' . $category->header_banner)) {
+            $activeBanner = getImage(getFilePath('headerBanner') . '/' . $category->header_banner);
+        } elseif (isset($category) && method_exists($category, 'allParents')) {
+            foreach ($category->allParents() as $parent) {
+                if ($parent->header_banner && $fileHelper(getFilePath('headerBanner') . '/' . $parent->header_banner)) {
+                    $activeBanner = getImage(getFilePath('headerBanner') . '/' . $parent->header_banner);
+                    break;
+                }
+            }
         }
-        $brand = $request->has('brand') ? explode(',', $request->brand) : [];
-        $attributeValues = $request->has('attribute_values') ? explode(',', $request->attribute_values) : [];
-        $rating = $request->rating ?? null;
+
+        if (!$activeBanner && isset($productsPageBanner) && $productsPageBanner) {
+            $activeBanner = $productsPageBanner;
+        } elseif (!$activeBanner && isset($category) && $category->banner && $fileHelper(getFilePath('category') . '/' . $category->banner)) {
+            $activeBanner = getImage(getFilePath('category') . '/' . $category->banner);
+        } elseif (!$activeBanner && isset($category) && $category->image && $fileHelper('assets/images/category_banners/' . $category->image)) {
+            $activeBanner = asset('assets/images/category_banners/' . $category->image);
+        } elseif (!$activeBanner) {
+            $activeBanner = $fallbackBanner;
+        }
+
+        $bannerHeading = $pageTitle ?? 'All Products';
+        if ($request->filled('search')) {
+            $bannerHeading = __('Search: ') . '"' . $request->search . '"';
+        }
+
+        $sortLabels = [
+            'featured'   => __('Featured'),
+            'latest'     => __('Date, new to old'),
+            'oldest'     => __('Date, old to new'),
+            'price_lth'  => __('Price, low to high'),
+            'price_htl'  => __('Price, high to low'),
+            'alpha_asc'  => __('Alphabetically, A-Z'),
+            'alpha_desc' => __('Alphabetically, Z-A'),
+            'rating'     => __('Top rated'),
+        ];
+        $curSort = $request->query('sort_by', 'featured');
+        if (!isset($sortLabels[$curSort])) {
+            $curSort = 'featured';
+        }
+
+        $minBound = (int) floor($minPrice ?? 0);
+        $maxBound = (int) ceil($maxPrice ?? 10000);
+        if ($maxBound <= $minBound) {
+            $maxBound = $minBound + 1000;
+        }
+        $curMinVal = $request->filled('min_price') ? max($minBound, (int) $request->min_price) : $minBound;
+        $curMaxVal = $request->filled('max_price') ? min($maxBound, (int) $request->max_price) : $maxBound;
+        if ($curMinVal > $curMaxVal) {
+            $curMinVal = $minBound;
+        }
+
+        $firstItem = $products->firstItem() ?? 0;
+        $lastItem = $products->lastItem() ?? 0;
+        $totalItems = $products->total();
     @endphp
 
-    <div class="shopify-collection-page pb-4">
-
-        {{-- 1. Full-Width Category Banner (Admin-Managed, Natural Cover, Zero Distortion) --}}
-        @php
-            $fileHelper = function($path) {
-                if (!$path) return false;
-                return file_exists($path) || file_exists(base_path('../' . $path)) || file_exists(public_path($path));
-            };
-
-            $fallbackBanner = asset('assets/images/category_banners/new-arrivals.jpg');
-
-            // If user searched, check if keyword matches a category (e.g. panties, bra, shapewear)
-            if (!isset($category) && request()->filled('search')) {
-                $searchKey = trim(request()->search);
-                $matchedCat = \App\Models\Category::where('slug', 'like', "%{$searchKey}%")
-                    ->orWhere('name', 'like', "%{$searchKey}%")
-                    ->first();
-                if ($matchedCat) {
-                    $category = $matchedCat;
-                }
-            }
-
-            $activeBanner = null;
-
-            if (isset($category) && $category->header_banner && $fileHelper(getFilePath('headerBanner') . '/' . $category->header_banner)) {
-                $activeBanner = getImage(getFilePath('headerBanner') . '/' . $category->header_banner);
-            } elseif (isset($category) && method_exists($category, 'allParents')) {
-                foreach ($category->allParents() as $parent) {
-                    if ($parent->header_banner && $fileHelper(getFilePath('headerBanner') . '/' . $parent->header_banner)) {
-                        $activeBanner = getImage(getFilePath('headerBanner') . '/' . $parent->header_banner);
-                        break;
-                    }
-                }
-            }
-
-            if (!$activeBanner && isset($productsPageBanner) && $productsPageBanner) {
-                $activeBanner = $productsPageBanner;
-            } elseif (!$activeBanner && isset($category) && $category->banner && $fileHelper(getFilePath('category') . '/' . $category->banner)) {
-                $activeBanner = getImage(getFilePath('category') . '/' . $category->banner);
-            } elseif (!$activeBanner && isset($category) && $category->image && $fileHelper('assets/images/category_banners/' . $category->image)) {
-                $activeBanner = asset('assets/images/category_banners/' . $category->image);
-            } elseif (!$activeBanner) {
-                $activeBanner = $fallbackBanner;
-            }
-
-            $bannerHeading = $pageTitle ?? 'All Products';
-            if (request()->has('search')) {
-                $bannerHeading = __('Search: ') . '"' . request()->search . '"';
-            }
-        @endphp
-
-        {{-- Luxury Breadcrumb Banner (Integrated Compact Header) --}}
-        @if ($activeBanner)
-            <div class="breadcrumb-banner-section">
-                <div class="breadcrumb-banner-media">
-                    <img src="{{ $activeBanner }}" 
-                         alt="{{ $category->name ?? ($pageTitle ?? 'Collection Banner') }}"
-                         class="breadcrumb-banner-img"
-                         onerror="this.onerror=null;this.src='{{ $fallbackBanner }}';"
-                         loading="eager">
-                    <div class="breadcrumb-banner-overlay"></div>
-                </div>
-
-                <div class="breadcrumb-banner-content">
-                    <div class="container text-center">
-                        @if (!blank($breadcrumbs))
-                            <nav aria-label="breadcrumb" class="breadcrumb-nav mb-2">
-                                <ul class="breadcrumb-list justify-content-center">
-                                    @foreach ($breadcrumbs as $key => $link)
-                                        @if (!$loop->last)
-                                            <li class="breadcrumb-item">
-                                                <a href="{{ $link }}">{{ __($key) }}</a>
-                                                <span class="sep">/</span>
-                                            </li>
-                                        @else
-                                            <li class="breadcrumb-item active" aria-current="page">{{ __($key) }}</li>
-                                        @endif
-                                    @endforeach
-                                </ul>
-                            </nav>
-                        @endif
-
-                        <h1 class="breadcrumb-title type-h1">{{ __($bannerHeading) }}</h1>
-
-                        <div class="breadcrumb-meta">
-                            <span class="totalProductsCount">{{ $products->total() }}</span> @lang('curated pieces available')
-                        </div>
-                    </div>
-                </div>
+    <div class="faith-col-page">
+        {{-- 1. Faith Demo Collection Hero Banner --}}
+        <section class="faith-col-banner" aria-label="{{ __($bannerHeading) }}">
+            <div class="faith-col-banner-media">
+                <img src="{{ $activeBanner }}"
+                     alt="{{ __($bannerHeading) }}"
+                     onerror="this.onerror=null;this.src='{{ $fallbackBanner }}';"
+                     loading="eager">
+                <div class="faith-col-banner-overlay"></div>
             </div>
-        @endif
-
-        <div class="container">
-
-            {{-- Mobile-Only Filter & Sort Bar (Under 992px) --}}
-            <div class="shopify-mobile-toolbar d-flex d-lg-none justify-content-between align-items-center mb-3">
-                <button type="button" class="shopify-mobile-filter-btn filter-in">
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="me-1">
-                        <path d="M1.5 2.5h13a.5.5 0 0 1 .37.838l-4.87 5.48v5.182a.5.5 0 0 1-.74.436l-3-1.714A.5.5 0 0 1 6 12.286V8.818L1.13 3.338A.5.5 0 0 1 1.5 2.5z"/>
-                    </svg>
-                    <span>@lang('Filter')</span>
-                    <span class="shopify-filter-badge totalActiveFiltersCount" style="display: none;">0</span>
-                </button>
-                <div class="zest-mobile-count text-muted small">
-                    <span class="totalProductsCount">{{ $products->total() }}</span> @lang('products')
-                </div>
-            </div>
-
-            {{-- 5. Active Facet Chips Bar (Shopify Dawn Style) --}}
-            <div class="shopify-active-facets" id="activeFacetsList" style="display: none;">
-                {{-- Dynamic Chips Injected by JS --}}
-            </div>
-
-            {{-- 6. Main Content Layout (Desktop: Persistent Left Sidebar + 3-Column Products Grid) --}}
-            <div class="shopify-layout zest-collection-layout">
-
-                {{-- Mobile Drawer Backdrop Overlay --}}
-                <div class="shopify-drawer-overlay close-sidebar"></div>
-
-                {{-- Sidebar / Drawer --}}
-                <aside class="shopify-sidebar category-sidebar zest-sidebar">
-                    {{-- Mobile Drawer Header --}}
-                    <div class="shopify-drawer-header d-lg-none">
-                        <h4 class="shopify-drawer-title">
-                            @lang('Filter Products')
-                            <span class="badge bg-dark rounded-pill totalActiveFiltersCount ms-1" style="display: none;">0</span>
-                        </h4>
-                        <button type="button" class="shopify-drawer-close close-sidebar" aria-label="Close">
-                            <i class="las la-times"></i>
-                        </button>
-                    </div>
-
-                    <div class="shopify-drawer-content">
-                        <form action="" method="get" id="filterForm" class="product-filter-form">
-
-                            {{-- Accordion 1: PRODUCT TYPE (Categories) --}}
-                            @if (isset($categories) && count($categories))
-                                <div class="shopify-acc-item zest-acc-item">
-                                    <button type="button" class="shopify-acc-header zest-acc-header">
-                                        <span class="shopify-acc-title">@lang('PRODUCT TYPE')</span>
-                                        <span class="shopify-acc-toggle zest-acc-toggle">—</span>
-                                    </button>
-                                    <div class="shopify-acc-body">
-                                        <div class="shopify-filter-list shopify-cat-list zest-filter-list">
-                                            @foreach ($categories as $index => $item)
-                                                @php
-                                                    $isCurrentCategory = (isset($category) && $category->id == $item->id) || (isset($slug) && $slug == $item->slug);
-                                                    $prodCount = $item->all_products_count ?? $item->products_count ?? null;
-                                                @endphp
-                                                <div class="shopify-cat-row zest-cat-row {{ $loop->index >= 7 ? 'shopify-cat-extra d-none' : '' }} {{ $isCurrentCategory ? 'active' : '' }}">
-                                                    <a href="{{ route('product.by.category', $item->slug) }}" class="shopify-cat-link zest-cat-link">
-                                                        <span class="zest-checkbox-box {{ $isCurrentCategory ? 'checked' : '' }}"></span>
-                                                        <span class="shopify-cat-name {{ $isCurrentCategory ? 'fw-bold' : '' }}">
-                                                            {{ __($item->name) }}
-                                                            @if ($prodCount !== null)
-                                                                <span class="zest-cat-count">({{ $prodCount }})</span>
-                                                            @endif
-                                                        </span>
-                                                    </a>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                        @if (count($categories) > 7)
-                                            <button type="button" class="shopify-see-more-toggle zest-see-more-btn" data-target=".shopify-cat-extra">
-                                                <span class="see-more-label">+ @lang('SHOW MORE')</span>
-                                                <span class="see-less-label d-none">- @lang('SHOW LESS')</span>
-                                            </button>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endif
-
-                            {{-- Accordion 2: PRICE --}}
-                            <div class="shopify-acc-item zest-acc-item" id="accPrice">
-                                <button type="button" class="shopify-acc-header zest-acc-header">
-                                    <span class="shopify-acc-title">
-                                        @lang('PRICE')
-                                        <span class="shopify-acc-active-count priceActiveIndicator" style="display: none;">1</span>
-                                    </span>
-                                    <span class="shopify-acc-toggle zest-acc-toggle">—</span>
-                                </button>
-                                <div class="shopify-acc-body">
-                                    <div class="zest-slider-wrap mb-3">
-                                        <div id="slider-range" class="zest-slider-range"></div>
-                                    </div>
-                                    <div class="zest-price-inputs d-flex align-items-center justify-content-between">
-                                        <div class="zest-price-field">
-                                            <span class="zest-currency">₹</span>
-                                            <input type="number" 
-                                                   name="min_price" 
-                                                   id="minPriceInput" 
-                                                   min="0" 
-                                                   value="{{ getAmount($minPrice) }}" 
-                                                   placeholder="0">
-                                        </div>
-                                        <span class="zest-price-to">@lang('To')</span>
-                                        <div class="zest-price-field">
-                                            <span class="zest-currency">₹</span>
-                                            <input type="number" 
-                                                   name="max_price" 
-                                                   id="maxPriceInput" 
-                                                   min="0" 
-                                                   value="{{ getAmount($maxPrice) }}" 
-                                                   placeholder="{{ getAmount($maxPrice) }}">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {{-- Accordion: Brand Filter --}}
-                            @if (isset($brands) && count($brands))
-                                <div class="shopify-acc-item zest-acc-item" id="accBrand">
-                                    <button type="button" class="shopify-acc-header zest-acc-header">
-                                        <span class="shopify-acc-title">
-                                            @lang('BRAND')
-                                            <span class="shopify-acc-active-count brandActiveCount" style="display: none;">0</span>
-                                        </span>
-                                        <span class="shopify-acc-toggle zest-acc-toggle">—</span>
-                                    </button>
-                                    <div class="shopify-acc-body">
-                                        <div class="shopify-filter-list shopify-brand-list">
-                                            @foreach ($brands as $index => $item)
-                                                <label class="shopify-checkbox-label shopify-brand-row {{ $loop->index >= 7 ? 'shopify-brand-extra d-none' : '' }}" for="brand-{{ $loop->iteration }}">
-                                                    <span class="shopify-checkbox-inner">
-                                                        <input type="checkbox" 
-                                                               class="brand-item" 
-                                                               value="{{ $item->slug }}" 
-                                                               name="brand[]" 
-                                                               id="brand-{{ $loop->iteration }}" 
-                                                               data-name="{{ $item->name }}"
-                                                               @checked(in_array($item->slug, $brand))>
-                                                        <span class="zest-checkbox-box"></span>
-                                                        <span class="zest-filter-label">{{ __($item->name) }}</span>
-                                                    </span>
-                                                </label>
-                                            @endforeach
-                                        </div>
-                                        @if (count($brands) > 7)
-                                            <button type="button" class="shopify-see-more-toggle zest-see-more-btn" data-target=".shopify-brand-extra">
-                                                <span class="see-more-label">+ @lang('SHOW MORE')</span>
-                                                <span class="see-less-label d-none">- @lang('SHOW LESS')</span>
-                                            </button>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endif
-
-                            {{-- Accordion: Dynamic Attributes (Colors & Sizes) --}}
-                            @if (isset($attributes) && count($attributes))
-                                @foreach ($attributes as $attribute)
-                                    @if ($attribute->type == Status::ATTRIBUTE_TYPE_COLOR)
-                                        {{-- COLOR Accordion --}}
-                                        <div class="shopify-acc-item zest-acc-item acc-attribute" data-attr-id="{{ $attribute->id }}">
-                                            <button type="button" class="shopify-acc-header zest-acc-header">
-                                                <span class="shopify-acc-title">
-                                                    @lang('COLOR')
-                                                    <span class="shopify-acc-active-count attrActiveCount" style="display: none;">0</span>
-                                                </span>
-                                                <span class="shopify-acc-toggle zest-acc-toggle">—</span>
-                                            </button>
-                                            <div class="shopify-acc-body">
-                                                <div class="zest-color-grid">
-                                                    @foreach ($attribute->values as $index => $attributeValue)
-                                                        <label class="zest-color-swatch-item {{ $loop->index >= 7 ? 'zest-color-extra d-none' : '' }}" 
-                                                               for="attr-val-{{ $attributeValue->id }}" 
-                                                               title="{{ __($attributeValue->name) }}">
-                                                            <input class="attributes" 
-                                                                   type="checkbox" 
-                                                                   name="attribute_values[]" 
-                                                                   data-type="{{ $attribute->type }}" 
-                                                                   data-name="{{ $attributeValue->name }}"
-                                                                   data-group="{{ $attribute->name }}"
-                                                                   value="{{ $attributeValue->id }}" 
-                                                                   id="attr-val-{{ $attributeValue->id }}" 
-                                                                   @checked(in_array($attributeValue->id, $attributeValues))>
-                                                            <span class="zest-color-dot" 
-                                                                  style="background-color: #{{ $attributeValue->value }};"></span>
-                                                        </label>
-                                                    @endforeach
-                                                </div>
-                                                @if ($attribute->values->count() > 7)
-                                                    <button type="button" class="shopify-see-more-toggle zest-see-more-btn mt-2" data-target=".zest-color-extra">
-                                                        <span class="see-more-label">+ @lang('SHOW MORE')</span>
-                                                        <span class="see-less-label d-none">- @lang('SHOW LESS')</span>
-                                                    </button>
-                                                @endif
-                                            </div>
-                                        </div>
+            <div class="faith-col-banner-inner">
+                <div class="faith-col-banner-content">
+                    <h1 class="faith-col-banner-title">{{ __($bannerHeading) }}</h1>
+                    @if (!blank($breadcrumbs))
+                        <nav aria-label="breadcrumb" class="faith-col-breadcrumbs">
+                            <ol>
+                                @foreach ($breadcrumbs as $key => $link)
+                                    @if (!$loop->last && $link)
+                                        <li><a href="{{ $link }}">{{ __($key) }}</a></li>
                                     @else
-                                        {{-- SIZE & Other Attributes Accordion --}}
-                                        <div class="shopify-acc-item zest-acc-item acc-attribute" data-attr-id="{{ $attribute->id }}">
-                                            <button type="button" class="shopify-acc-header zest-acc-header">
-                                                <span class="shopify-acc-title">
-                                                    {{ strtoupper(__($attribute->name)) }}
-                                                    <span class="shopify-acc-active-count attrActiveCount" style="display: none;">0</span>
-                                                </span>
-                                                <span class="shopify-acc-toggle zest-acc-toggle">—</span>
-                                            </button>
-                                            <div class="shopify-acc-body">
-                                                <div class="shopify-filter-list">
-                                                    @foreach ($attribute->values as $index => $attributeValue)
-                                                        <label class="shopify-checkbox-label {{ $loop->index >= 7 ? 'zest-attr-extra d-none' : '' }}" 
-                                                               for="attr-val-{{ $attributeValue->id }}">
-                                                            <span class="shopify-checkbox-inner">
-                                                                <input class="attributes" 
-                                                                       type="checkbox" 
-                                                                       data-type="{{ $attribute->type }}" 
-                                                                       data-name="{{ $attributeValue->name }}"
-                                                                       data-group="{{ $attribute->name }}"
-                                                                       name="attribute_values[]" 
-                                                                       value="{{ $attributeValue->id }}" 
-                                                                       id="attr-val-{{ $attributeValue->id }}" 
-                                                                       @checked(in_array($attributeValue->id, $attributeValues))>
-                                                                <span class="zest-checkbox-box"></span>
-                                                                <span class="zest-filter-label">{{ __($attributeValue->name) }}</span>
-                                                            </span>
-                                                        </label>
-                                                    @endforeach
-                                                </div>
-                                                @if ($attribute->values->count() > 7)
-                                                    <button type="button" class="shopify-see-more-toggle zest-see-more-btn" data-target=".zest-attr-extra">
-                                                        <span class="see-more-label">+ @lang('SHOW MORE')</span>
-                                                        <span class="see-less-label d-none">- @lang('SHOW LESS')</span>
-                                                    </button>
-                                                @endif
-                                            </div>
-                                        </div>
+                                        <li aria-current="page">{{ __($key) }}</li>
                                     @endif
                                 @endforeach
-                            @endif
+                            </ol>
+                        </nav>
+                    @endif
+                </div>
+            </div>
+        </section>
 
-                            {{-- Accordion: AVAILABILITY --}}
-                            <div class="shopify-acc-item zest-acc-item" id="accAvailability">
-                                <button type="button" class="shopify-acc-header zest-acc-header">
-                                    <span class="shopify-acc-title">@lang('AVAILABILITY')</span>
-                                    <span class="shopify-acc-toggle zest-acc-toggle">—</span>
+        {{-- 2. Main Collection Layout (Sticky Sidebar + Toolbar + Grid/List + Load More) --}}
+        <section class="faith-col-section">
+            <div class="faith-col-container">
+                <div class="faith-col-layout">
+
+                    {{-- Backdrop Overlay for Mobile Filter Drawer --}}
+                    <div class="faith-drawer-backdrop" id="faithDrawerBackdrop"></div>
+
+                    {{-- Left Filter Sidebar (Desktop Sticky 260px / Mobile Left Slide-Over Drawer) --}}
+                    <aside class="faith-col-side" id="faithFiltersDrawer" aria-label="@lang('Filters')">
+                        <div class="faith-drawer-panel">
+                            {{-- Mobile Drawer Header --}}
+                            <div class="faith-drawer-head">
+                                <h2>@lang('Filter and sort')</h2>
+                                <button type="button" class="faith-drawer-close" id="faithDrawerClose" aria-label="@lang('Close filters')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                                 </button>
-                                <div class="shopify-acc-body">
-                                    <div class="shopify-filter-list">
-                                        <label class="shopify-checkbox-label">
-                                            <span class="shopify-checkbox-inner">
-                                                <input type="radio" class="availability-item" name="availability" value="" @checked(!request('availability'))>
-                                                <span class="zest-checkbox-box"></span>
-                                                <span class="zest-filter-label">@lang('All')</span>
-                                            </span>
-                                        </label>
-                                        <label class="shopify-checkbox-label">
-                                            <span class="shopify-checkbox-inner">
-                                                <input type="radio" class="availability-item" name="availability" value="in_stock" @checked(request('availability') == 'in_stock')>
-                                                <span class="zest-checkbox-box"></span>
-                                                <span class="zest-filter-label">@lang('In stock')</span>
-                                            </span>
-                                        </label>
-                                        <label class="shopify-checkbox-label">
-                                            <span class="shopify-checkbox-inner">
-                                                <input type="radio" class="availability-item" name="availability" value="out_of_stock" @checked(request('availability') == 'out_of_stock')>
-                                                <span class="zest-checkbox-box"></span>
-                                                <span class="zest-filter-label">@lang('Out of stock')</span>
-                                            </span>
-                                        </label>
-                                    </div>
-                                </div>
                             </div>
 
-                        </form>
-                    </div>
-
-                    {{-- Mobile Drawer Sticky Footer --}}
-                    <div class="shopify-drawer-footer">
-                        <button type="button" class="shopify-drawer-clear-btn" onclick="window.resetShopifyFilters()">
-                            @lang('Clear')
-                        </button>
-                        <button type="button" class="shopify-drawer-apply-btn close-sidebar">
-                            @lang('View Results') (<span class="totalProducts">{{ $products->total() }}</span>)
-                        </button>
-                    </div>
-                </aside>
-
-                {{-- Products Grid Section --}}
-                <div class="shopify-products-container w-100 position-relative">
-                    {{-- Zest Top Action Bar: [X] products on left, Sort on right --}}
-                    <div class="zest-products-toolbar d-flex align-items-center justify-content-between mb-4">
-                        <div class="zest-products-count d-none d-lg-block">
-                            <span class="totalProducts">{{ $products->total() }}</span> @lang('products')
-                        </div>
-                        <div class="zest-products-sort d-flex align-items-center">
-                            @php
-                                $sortLabels = [
-                                    'alpha_asc' => 'Alphabetically, A-Z',
-                                    'alpha_desc' => 'Alphabetically, Z-A',
-                                    'price_lth' => 'Price, low to high',
-                                    'price_htl' => 'Price, high to low',
-                                    'latest' => 'Date, new to old',
-                                    'oldest' => 'Date, old to new',
-                                ];
-                                $curSort = request('sort_by') ?? 'latest';
-                            @endphp
-                            <div class="zest-custom-dropdown position-relative" id="zestSortDropdown">
-                                <input type="hidden" id="sortBySelect" value="{{ $curSort }}">
-                                <button type="button" class="zest-dropdown-trigger" id="zestSortTrigger" aria-expanded="false">
-                                    <span class="zest-dropdown-label">{{ __($sortLabels[$curSort] ?? 'Date, new to old') }}</span>
-                                    <svg class="zest-dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="6 9 12 15 18 9"></polyline>
-                                    </svg>
-                                </button>
-                                <div class="zest-dropdown-menu" id="zestSortMenu">
-                                    <div class="zest-dropdown-item {{ $curSort == 'alpha_asc' ? 'is-active' : '' }}" data-value="alpha_asc">
-                                        <span>@lang('Alphabetically, A-Z')</span>
-                                        <i class="las la-check zest-item-check"></i>
-                                    </div>
-                                    <div class="zest-dropdown-item {{ $curSort == 'alpha_desc' ? 'is-active' : '' }}" data-value="alpha_desc">
-                                        <span>@lang('Alphabetically, Z-A')</span>
-                                        <i class="las la-check zest-item-check"></i>
-                                    </div>
-                                    <div class="zest-dropdown-item {{ $curSort == 'price_lth' ? 'is-active' : '' }}" data-value="price_lth">
-                                        <span>@lang('Price, low to high')</span>
-                                        <i class="las la-check zest-item-check"></i>
-                                    </div>
-                                    <div class="zest-dropdown-item {{ $curSort == 'price_htl' ? 'is-active' : '' }}" data-value="price_htl">
-                                        <span>@lang('Price, high to low')</span>
-                                        <i class="las la-check zest-item-check"></i>
-                                    </div>
-                                    <div class="zest-dropdown-item {{ $curSort == 'latest' ? 'is-active' : '' }}" data-value="latest">
-                                        <span>@lang('Date, new to old')</span>
-                                        <i class="las la-check zest-item-check"></i>
-                                    </div>
-                                    <div class="zest-dropdown-item {{ $curSort == 'oldest' ? 'is-active' : '' }}" data-value="oldest">
-                                        <span>@lang('Date, old to new')</span>
-                                        <i class="las la-check zest-item-check"></i>
+                            <div class="faith-drawer-body">
+                                {{-- Mobile Sort By inside Drawer --}}
+                                <div class="faith-panel-sort">
+                                    <label class="faith-panel-sort-label">@lang('Sort by')</label>
+                                    <div class="faith-custom-select" data-sort-select>
+                                        <button type="button" class="faith-cs-trigger" aria-expanded="false">
+                                            <span class="faith-cs-label">{{ $sortLabels[$curSort] }}</span>
+                                            <svg class="faith-cs-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                        </button>
+                                        <ul class="faith-cs-menu" role="listbox">
+                                            @foreach ($sortLabels as $sVal => $sLabel)
+                                                <li class="faith-cs-option {{ $curSort === $sVal ? 'is-selected' : '' }}" data-value="{{ $sVal }}" role="option" aria-selected="{{ $curSort === $sVal ? 'true' : 'false' }}">
+                                                    {{ $sLabel }}
+                                                </li>
+                                            @endforeach
+                                        </ul>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
 
-                    {{-- Preloader / Loading overlay --}}
-                    <div id="overlay">
-                        <div class="cv-spinner">
-                            <span class="spinner"></span>
-                        </div>
-                    </div>
-                    <div class="overlay-2" id="overlay2"></div>
+                                <form action="" method="get" id="faithFilterForm" class="faith-col-filters">
+                                    <input type="hidden" name="sort_by" id="faithSortInput" value="{{ $curSort }}">
+                                    @if ($request->filled('search'))
+                                        <input type="hidden" name="search" value="{{ $request->search }}">
+                                    @endif
 
-                    {{-- Skeleton Shimmer Placeholder Grid (Shows during AJAX loading) --}}
-                    <div class="shopify-skeleton-container" id="shopifySkeletonContainer" style="display: none;">
-                        <div class="row gx-1 gx-sm-2 gx-md-3 gy-3 gy-md-4">
-                            @for ($i = 0; $i < 8; $i++)
-                                <div class="col-6 grid-control col-md-4 col-lg-3">
-                                    <div class="shopify-skeleton-card">
-                                        <div class="shopify-skeleton-thumb"></div>
-                                        <div class="shopify-skeleton-body">
-                                            <div class="shopify-skeleton-line short"></div>
-                                            <div class="shopify-skeleton-line title"></div>
-                                            <div class="shopify-skeleton-line price"></div>
+                                    {{-- Card 1: Availability --}}
+                                    <details class="faith-acc-card" open>
+                                        <summary class="faith-acc-head">
+                                            <span>@lang('Availability')</span>
+                                            <span class="faith-acc-icon" aria-hidden="true">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                            </span>
+                                        </summary>
+                                        <div class="faith-acc-expand">
+                                            <div class="faith-acc-body">
+                                                <div class="faith-filter-list">
+                                                    <label class="faith-check-item {{ ($inStockCount ?? 0) === 0 ? 'is-disabled' : '' }}">
+                                                        <input type="checkbox" class="faith-avail-check" name="availability" value="in_stock" @checked($selectedAvailability === 'in_stock')>
+                                                        <span class="faith-check-label">@lang('In stock')</span>
+                                                        <span class="faith-check-count">({{ $inStockCount ?? 0 }})</span>
+                                                    </label>
+                                                    <label class="faith-check-item {{ ($outOfStockCount ?? 0) === 0 ? 'is-disabled' : '' }}">
+                                                        <input type="checkbox" class="faith-avail-check" name="availability" value="out_of_stock" @checked($selectedAvailability === 'out_of_stock')>
+                                                        <span class="faith-check-label">@lang('Out of stock')</span>
+                                                        <span class="faith-check-count">({{ $outOfStockCount ?? 0 }})</span>
+                                                    </label>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
-                            @endfor
-                        </div>
-                    </div>
+                                    </details>
 
-                    {{-- Dynamic Grid Content --}}
-                    <div class="page-main-content">
-                        @include('Template::partials.products_filter')
+                                    {{-- Card 2: Price (Dual-Range Slider + Pill Inputs) --}}
+                                    <details class="faith-acc-card" open>
+                                        <summary class="faith-acc-head">
+                                            <span>@lang('Price')</span>
+                                            <span class="faith-acc-icon" aria-hidden="true">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                            </span>
+                                        </summary>
+                                        <div class="faith-acc-expand">
+                                            <div class="faith-acc-body">
+                                                <div class="faith-price-range" data-min="{{ $minBound }}" data-max="{{ $maxBound }}">
+                                                    <div class="faith-price-value" id="faithPriceLabel">
+                                                        ₹{{ number_format($curMinVal, 0) }} &ndash; ₹{{ number_format($curMaxVal, 0) }}
+                                                    </div>
+                                                    <div class="faith-price-slider">
+                                                        <div class="faith-price-fill" id="faithPriceFill"></div>
+                                                        <input type="range" id="faithRangeMin" min="{{ $minBound }}" max="{{ $maxBound }}" value="{{ $curMinVal }}" aria-label="@lang('Minimum price')">
+                                                        <input type="range" id="faithRangeMax" min="{{ $minBound }}" max="{{ $maxBound }}" value="{{ $curMaxVal }}" aria-label="@lang('Maximum price')">
+                                                    </div>
+                                                    <div class="faith-price-inputs">
+                                                        <div class="faith-price-field">
+                                                            <label for="faithMinInput">@lang('Min price')</label>
+                                                            <div class="faith-price-control">
+                                                                <input type="number" id="faithMinInput" name="min_price" min="{{ $minBound }}" max="{{ $maxBound }}" value="{{ $curMinVal }}">
+                                                                <span>₹</span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="faith-price-field">
+                                                            <label for="faithMaxInput">@lang('Max price')</label>
+                                                            <div class="faith-price-control">
+                                                                <input type="number" id="faithMaxInput" name="max_price" min="{{ $minBound }}" max="{{ $maxBound }}" value="{{ $curMaxVal }}">
+                                                                <span>₹</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </details>
+
+                                    {{-- Card 3: Brand (Product type style) --}}
+                                    @if (isset($brands) && count($brands))
+                                        <details class="faith-acc-card" {{ count($selectedBrands) ? 'open' : '' }}>
+                                            <summary class="faith-acc-head">
+                                                <span>@lang('Product type')</span>
+                                                <span class="faith-acc-icon" aria-hidden="true">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                                </span>
+                                            </summary>
+                                            <div class="faith-acc-expand">
+                                                <div class="faith-acc-body">
+                                                    <div class="faith-filter-list">
+                                                        @foreach ($brands as $bItem)
+                                                            <label class="faith-check-item {{ $loop->index >= 8 ? 'faith-extra-brand d-none' : '' }}">
+                                                                <input type="checkbox" class="faith-brand-check" name="brand[]" value="{{ $bItem->slug }}" data-name="{{ $bItem->name }}" @checked(in_array($bItem->slug, $selectedBrands))>
+                                                                <span class="faith-check-label">{{ __($bItem->name) }}</span>
+                                                            </label>
+                                                        @endforeach
+                                                    </div>
+                                                    @if (count($brands) > 8)
+                                                        <button type="button" class="faith-see-more" data-target=".faith-extra-brand">
+                                                            <span class="sm-more">+ @lang('Show more')</span>
+                                                            <span class="sm-less d-none">&minus; @lang('Show less')</span>
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </details>
+                                    @endif
+
+                                    {{-- Card 4: Category --}}
+                                    @if (isset($categories) && count($categories))
+                                        <details class="faith-acc-card" {{ isset($category) ? 'open' : '' }}>
+                                            <summary class="faith-acc-head">
+                                                <span>@lang('Category')</span>
+                                                <span class="faith-acc-icon" aria-hidden="true">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                                </span>
+                                            </summary>
+                                            <div class="faith-acc-expand">
+                                                <div class="faith-acc-body">
+                                                    <div class="faith-filter-list">
+                                                        @foreach ($categories as $cItem)
+                                                            @php
+                                                                $isCurCat = isset($category) && $category->id === $cItem->id;
+                                                                $catCnt = $cItem->products_count ?? null;
+                                                            @endphp
+                                                            <a href="{{ route('product.by.category', $cItem->slug) }}"
+                                                               class="faith-check-item faith-cat-link {{ $isCurCat ? 'is-current' : '' }} {{ $loop->index >= 8 ? 'faith-extra-cat d-none' : '' }}">
+                                                                <span class="faith-cat-box {{ $isCurCat ? 'is-checked' : '' }}" aria-hidden="true"></span>
+                                                                <span class="faith-check-label">{{ __($cItem->name) }}</span>
+                                                                @if ($catCnt !== null)
+                                                                    <span class="faith-check-count">({{ $catCnt }})</span>
+                                                                @endif
+                                                            </a>
+                                                        @endforeach
+                                                    </div>
+                                                    @if (count($categories) > 8)
+                                                        <button type="button" class="faith-see-more" data-target=".faith-extra-cat">
+                                                            <span class="sm-more">+ @lang('Show more')</span>
+                                                            <span class="sm-less d-none">&minus; @lang('Show less')</span>
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </details>
+                                    @endif
+
+                                    {{-- Card 5+: Color & Size / Dynamic Attributes --}}
+                                    @if (isset($attributes) && count($attributes))
+                                        @foreach ($attributes as $attribute)
+                                            @php
+                                                $isColor = in_array($attribute->type, [Status::ATTRIBUTE_TYPE_COLOR, 2, 3, 'color', 'image']);
+                                                $hasSelectedInGroup = $attribute->values->pluck('id')->map(fn($id) => (string) $id)->intersect($selectedAttrValues)->isNotEmpty();
+                                            @endphp
+                                            <details class="faith-acc-card" {{ $hasSelectedInGroup ? 'open' : '' }}>
+                                                <summary class="faith-acc-head">
+                                                    <span>{{ __($attribute->name) }}</span>
+                                                    <span class="faith-acc-icon" aria-hidden="true">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                                    </span>
+                                                </summary>
+                                                <div class="faith-acc-expand">
+                                                    <div class="faith-acc-body">
+                                                        @if ($isColor)
+                                                            <div class="faith-swatch-list">
+                                                                @foreach ($attribute->values as $av)
+                                                                    <label class="faith-swatch-item" title="{{ __($av->name) }}">
+                                                                        <input type="checkbox" class="faith-attr-check" name="attribute_values[]" value="{{ $av->id }}" data-name="{{ $av->name }}" data-group="{{ $attribute->name }}" @checked(in_array((string) $av->id, $selectedAttrValues))>
+                                                                        <span class="faith-swatch-dot" style="background-color: #{{ ltrim($av->value, '#') }};"></span>
+                                                                    </label>
+                                                                @endforeach
+                                                            </div>
+                                                        @else
+                                                            <div class="faith-chip-list">
+                                                                @foreach ($attribute->values as $av)
+                                                                    <label class="faith-chip-item">
+                                                                        <input type="checkbox" class="faith-attr-check" name="attribute_values[]" value="{{ $av->id }}" data-name="{{ $av->name }}" data-group="{{ $attribute->name }}" @checked(in_array((string) $av->id, $selectedAttrValues))>
+                                                                        <span class="faith-chip">{{ __($av->name) }}</span>
+                                                                    </label>
+                                                                @endforeach
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </details>
+                                        @endforeach
+                                    @endif
+                                </form>
+                            </div>
+
+                            {{-- Mobile Drawer Sticky Footer --}}
+                            <div class="faith-drawer-foot">
+                                <button type="button" class="faith-drawer-apply" id="faithDrawerApply">
+                                    @lang('Apply')
+                                </button>
+                            </div>
+                        </div>
+                    </aside>
+
+                    {{-- Main Products Column --}}
+                    <div class="faith-col-main">
+                        {{-- Top Toolbar Card --}}
+                        <div class="faith-col-toolbar">
+                            {{-- Mobile Lime Filter Trigger --}}
+                            <button type="button" class="faith-mobile-filter-btn" id="faithFilterOpenBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+                                <span>@lang('Filter')</span>
+                                <span class="faith-filter-badge" id="faithMobileFilterBadge" style="display: none;">0</span>
+                            </button>
+
+                            {{-- Desktop Results Count --}}
+                            <p class="faith-col-count" id="faithToolbarCount">
+                                @if ($totalItems > 0)
+                                    @lang('Showing') <span id="tbFirst">{{ $firstItem }}</span>&ndash;<span id="tbLast">{{ $lastItem }}</span> @lang('of') <span id="tbTotal">{{ $totalItems }}</span> @lang('results')
+                                @else
+                                    @lang('Showing 0 results')
+                                @endif
+                            </p>
+
+                            {{-- Grid / List Toggle --}}
+                            <div class="faith-view-toggle" role="group" aria-label="@lang('View mode')">
+                                <button type="button" class="faith-view-btn" data-view="grid" aria-pressed="true" aria-label="@lang('Grid view')">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                                </button>
+                                <button type="button" class="faith-view-btn" data-view="list" aria-pressed="false" aria-label="@lang('List view')">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="5" rx="1.5"/><rect x="3" y="14" width="18" height="5" rx="1.5"/></svg>
+                                </button>
+                            </div>
+
+                            {{-- Desktop Sort By Dropdown --}}
+                            <div class="faith-col-sort">
+                                <span class="faith-col-sort-label">@lang('Sort by:')</span>
+                                <div class="faith-custom-select" data-sort-select>
+                                    <button type="button" class="faith-cs-trigger" aria-expanded="false">
+                                        <span class="faith-cs-label">{{ $sortLabels[$curSort] }}</span>
+                                        <svg class="faith-cs-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                    </button>
+                                    <ul class="faith-cs-menu" role="listbox">
+                                        @foreach ($sortLabels as $sVal => $sLabel)
+                                            <li class="faith-cs-option {{ $curSort === $sVal ? 'is-selected' : '' }}" data-value="{{ $sVal }}" role="option" aria-selected="{{ $curSort === $sVal ? 'true' : 'false' }}">
+                                                {{ $sLabel }}
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Active Filter Facets --}}
+                        <div class="faith-active-facets" id="faithActiveFacets" style="display: none;"></div>
+
+                        {{-- Skeleton Shimmer Grid (AJAX loading state) --}}
+                        <div class="faith-col-skeleton" id="faithColSkeleton" style="display: none;">
+                            <div class="faith-col-grid">
+                                @for ($i = 0; $i < 6; $i++)
+                                    <div class="faith-skel-card">
+                                        <div class="faith-skel-thumb"></div>
+                                        <div class="faith-skel-line w-40"></div>
+                                        <div class="faith-skel-line w-75"></div>
+                                        <div class="faith-skel-line w-55"></div>
+                                    </div>
+                                @endfor
+                            </div>
+                        </div>
+
+                        {{-- Product Grid / List + Load More --}}
+                        <div class="faith-col-results" id="faithColResults">
+                            @include('Template::partials.products_filter')
+                        </div>
                     </div>
                 </div>
-
             </div>
-
-        </div>
-    </div>
-
-    {{-- Mobile Sticky Floating Filter & Sort Button (Appears on scroll down on mobile only) --}}
-    <div class="shopify-mobile-floating-bar d-lg-none" id="mobileFloatingFilterBar">
-        <button type="button" class="shopify-floating-filter-btn filter-in" aria-label="@lang('Open Filters')">
-            <i class="las la-sliders-h"></i>
-            <span>@lang('Filters')</span>
-            <span class="shopify-filter-badge totalActiveFiltersCount" style="display: none;">0</span>
-        </button>
+        </section>
     </div>
 @endsection
 
-@push('style-lib')
-    <link rel="stylesheet" href="{{ asset($activeTemplateTrue . 'css/products-page.css') }}">
-    <link rel="stylesheet" href="{{ asset($activeTemplateTrue . 'css/shopify-products.css') }}?v={{ time() }}">
-@endpush
-
-@push('script-lib')
-    <script src="{{ asset('assets/global/js/jquery-ui.min.js') }}"></script>
-@endpush
-
 @push('script')
     <script>
-        (function($) {
+        (function () {
             "use strict";
 
-            var defaultMinPrice = {{ $minPrice ?? 0 }};
-            var defaultMaxPrice = {{ $maxPrice ?? 100000 }};
-            var currentMinPrice = {{ $request->min_price ?? $minPrice ?? 0 }};
-            var currentMaxPrice = {{ $request->max_price ?? $maxPrice ?? 100000 }};
+            const pageUrl = "{{ $request->fullUrl() }}";
+            const minBound = {{ $minBound }};
+            const maxBound = {{ $maxBound }};
 
-            // 1. Accordion Toggling (Zest style '-' and '+')
-            $(document).on('click', '.shopify-acc-header', function(e) {
-                e.preventDefault();
-                var parentItem = $(this).closest('.shopify-acc-item');
-                parentItem.toggleClass('collapsed');
-                var toggle = parentItem.find('.shopify-acc-toggle');
-                if (parentItem.hasClass('collapsed')) {
-                    toggle.text('+');
+            const form = document.getElementById('faithFilterForm');
+            const sortInput = document.getElementById('faithSortInput');
+            const drawer = document.getElementById('faithFiltersDrawer');
+            const backdrop = document.getElementById('faithDrawerBackdrop');
+            const openBtn = document.getElementById('faithFilterOpenBtn');
+            const closeBtn = document.getElementById('faithDrawerClose');
+            const applyBtn = document.getElementById('faithDrawerApply');
+            const resultsEl = document.getElementById('faithColResults');
+            const skelEl = document.getElementById('faithColSkeleton');
+            const activeFacetsEl = document.getElementById('faithActiveFacets');
+            const mobileBadge = document.getElementById('faithMobileFilterBadge');
+
+            const rangeMin = document.getElementById('faithRangeMin');
+            const rangeMax = document.getElementById('faithRangeMax');
+            const inputMin = document.getElementById('faithMinInput');
+            const inputMax = document.getElementById('faithMaxInput');
+            const priceFill = document.getElementById('faithPriceFill');
+            const priceLabel = document.getElementById('faithPriceLabel');
+
+            let currentView = localStorage.getItem('faithColView') === 'list' ? 'list' : 'grid';
+            let fetchAbort = null;
+
+            function formatINR(n) {
+                return '₹' + Number(n || 0).toLocaleString('en-IN');
+            }
+
+            /* 1. Smooth Accordion Expand / Collapse */
+            document.querySelectorAll('.faith-acc-card').forEach(details => {
+                const summary = details.querySelector('summary');
+                const expand = details.querySelector('.faith-acc-expand');
+                if (!summary || !expand) return;
+
+                if (details.open) {
+                    expand.style.height = 'auto';
                 } else {
-                    toggle.text('—');
+                    expand.style.height = '0px';
                 }
-            });
 
-            $(document).on('change', '#sortBySelect', function() {
-                fetchProducts();
-            });
-
-            // Custom Luxury Dropdown Toggle
-            $(document).on('click', '#zestSortTrigger', function(e) {
-                e.stopPropagation();
-                var isOpen = $('#zestSortDropdown').hasClass('is-open');
-                $('#zestSortDropdown').toggleClass('is-open');
-                $(this).attr('aria-expanded', !isOpen);
-            });
-
-            // Custom Luxury Dropdown Item Selection
-            $(document).on('click', '.zest-dropdown-item', function(e) {
-                e.stopPropagation();
-                var val = $(this).data('value');
-                var label = $(this).find('span').text();
-                $('#zestSortDropdown .zest-dropdown-label').text(label);
-                $('.zest-dropdown-item').removeClass('is-active');
-                $(this).addClass('is-active');
-                $('#zestSortDropdown').removeClass('is-open');
-                $('#zestSortTrigger').attr('aria-expanded', 'false');
-                $('#sortBySelect').val(val);
-                fetchProducts();
-            });
-
-            // Close Custom Dropdown on Outside Click
-            $(document).on('click', function(e) {
-                if (!$(e.target).closest('#zestSortDropdown').length) {
-                    $('#zestSortDropdown').removeClass('is-open');
-                    $('#zestSortTrigger').attr('aria-expanded', 'false');
-                }
-            });
-
-            $(document).on('change', '.availability-item', function() {
-                fetchProducts();
-            });
-
-            // 2. Mobile Drawer Open / Close
-            $('.filter-in').on('click', function() {
-                $('.shopify-sidebar').addClass('active');
-                $('.shopify-drawer-overlay').addClass('active');
-                $('body').css('overflow', 'hidden');
-            });
-
-            $('.close-sidebar, .shopify-drawer-overlay, .shopify-drawer-apply-btn').on('click', function() {
-                $('.shopify-sidebar').removeClass('active');
-                $('.shopify-drawer-overlay').removeClass('active');
-                $('body').css('overflow', '');
-            });
-
-            // 2.1 See More / Show Less Toggle (Categories & Brands)
-            $(document).on('click', '.shopify-see-more-toggle', function(e) {
-                e.preventDefault();
-                var target = $(this).data('target');
-                var $container = $(this).closest('.shopify-acc-body');
-                var $extraItems = $container.find(target);
-                var isExpanded = $(this).hasClass('expanded');
-
-                if (isExpanded) {
-                    $extraItems.addClass('d-none');
-                    $(this).removeClass('expanded');
-                    $(this).find('.see-more-label').removeClass('d-none');
-                    $(this).find('.see-less-label').addClass('d-none');
-                } else {
-                    $extraItems.removeClass('d-none');
-                    $(this).addClass('expanded');
-                    $(this).find('.see-more-label').addClass('d-none');
-                    $(this).find('.see-less-label').removeClass('d-none');
-                }
-            });
-
-            // 2.2 Mobile Sticky Floating Filter Bar on Scroll (Mobile only)
-            $(window).on('scroll', function() {
-                if ($(window).width() >= 992) {
-                    $('#mobileFloatingFilterBar').removeClass('visible');
-                    return;
-                }
-                var toolbar = $('.shopify-mobile-toolbar, .zest-products-toolbar').filter(':visible').first();
-                if (toolbar.length) {
-                    var triggerPoint = toolbar.offset().top + toolbar.outerHeight() - 50;
-                    if ($(window).scrollTop() > triggerPoint) {
-                        $('#mobileFloatingFilterBar').addClass('visible');
+                summary.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (details.open) {
+                        const startH = expand.scrollHeight;
+                        expand.style.height = startH + 'px';
+                        requestAnimationFrame(() => {
+                            expand.style.height = '0px';
+                        });
+                        expand.addEventListener('transitionend', function onEnd() {
+                            details.removeAttribute('open');
+                            expand.removeEventListener('transitionend', onEnd);
+                        }, { once: true });
                     } else {
-                        $('#mobileFloatingFilterBar').removeClass('visible');
+                        details.setAttribute('open', '');
+                        const targetH = expand.scrollHeight;
+                        expand.style.height = '0px';
+                        requestAnimationFrame(() => {
+                            expand.style.height = targetH + 'px';
+                        });
+                        expand.addEventListener('transitionend', function onEnd() {
+                            expand.style.height = 'auto';
+                            expand.removeEventListener('transitionend', onEnd);
+                        }, { once: true });
                     }
-                } else if ($(window).scrollTop() > 150) {
-                    $('#mobileFloatingFilterBar').addClass('visible');
-                } else {
-                    $('#mobileFloatingFilterBar').removeClass('visible');
-                }
+                });
             });
 
-            // 3. Grid View Enforcer (Zest 4-cols Desktop, 2-cols Mobile)
-            function applyGridView() {
-                var $gridView = $("#grid-view");
-                var $items = $("#grid-view .grid-control");
-                $gridView.removeClass("grid-cols-1 grid-cols-2 grid-cols-3 grid-cols-4 grid-cols-5");
-                $items.removeClass("col-6 col-md-6 col-lg-6 col-md-4 col-lg-4 col-xxl-3 col-lg-3 col-xl-2-4 col-lg-2-4 col-12 list-view-active");
-                $items.addClass("col-6 col-md-4 col-lg-3");
-                $items.find(".single_content").hide();
+            /* 2. Dual-Range Price Slider */
+            function syncPriceUI() {
+                if (!rangeMin || !rangeMax || !priceFill || !priceLabel) return;
+                let vMin = parseInt(rangeMin.value, 10);
+                let vMax = parseInt(rangeMax.value, 10);
+                if (vMin > vMax) {
+                    const tmp = vMin; vMin = vMax; vMax = tmp;
+                }
+                const pctMin = ((vMin - minBound) / (maxBound - minBound)) * 100;
+                const pctMax = ((vMax - minBound) / (maxBound - minBound)) * 100;
+                priceFill.style.left = pctMin + '%';
+                priceFill.style.width = Math.max(0, pctMax - pctMin) + '%';
+                priceLabel.textContent = formatINR(vMin) + ' – ' + formatINR(vMax);
+                if (inputMin) inputMin.value = vMin;
+                if (inputMax) inputMax.value = vMax;
             }
+            syncPriceUI();
 
-
-
-            // Initial apply on page ready
-            applyGridView();
-
-            // 4. jQuery UI Price Slider
-            $("#slider-range").slider({
-                range: true,
-                min: defaultMinPrice,
-                max: defaultMaxPrice,
-                values: [currentMinPrice, currentMaxPrice],
-                slide: function(event, ui) {
-                    $('#minPriceInput').val(ui.values[0]);
-                    $('#maxPriceInput').val(ui.values[1]);
-                },
-                change: function(event, ui) {
-                    if (event.originalEvent) {
+            if (rangeMin && rangeMax) {
+                rangeMin.addEventListener('input', () => {
+                    if (parseInt(rangeMin.value, 10) > parseInt(rangeMax.value, 10)) {
+                        rangeMin.value = rangeMax.value;
+                    }
+                    syncPriceUI();
+                });
+                rangeMax.addEventListener('input', () => {
+                    if (parseInt(rangeMax.value, 10) < parseInt(rangeMin.value, 10)) {
+                        rangeMax.value = rangeMin.value;
+                    }
+                    syncPriceUI();
+                });
+                rangeMin.addEventListener('change', () => fetchProducts());
+                rangeMax.addEventListener('change', () => fetchProducts());
+            }
+            if (inputMin && inputMax) {
+                [inputMin, inputMax].forEach(inp => {
+                    inp.addEventListener('change', () => {
+                        let lo = Math.max(minBound, Math.min(maxBound, parseInt(inputMin.value, 10) || minBound));
+                        let hi = Math.max(minBound, Math.min(maxBound, parseInt(inputMax.value, 10) || maxBound));
+                        if (lo > hi) lo = hi;
+                        rangeMin.value = lo;
+                        rangeMax.value = hi;
+                        syncPriceUI();
                         fetchProducts();
+                    });
+                });
+            }
+
+            /* 3. Grid / List View Toggle */
+            function applyViewMode(mode) {
+                currentView = mode === 'list' ? 'list' : 'grid';
+                localStorage.setItem('faithColView', currentView);
+                const grid = document.getElementById('faithProductGrid');
+                if (grid) {
+                    grid.classList.toggle('faith-col-grid--list', currentView === 'list');
+                }
+                document.querySelectorAll('.faith-view-btn').forEach(btn => {
+                    btn.setAttribute('aria-pressed', btn.dataset.view === currentView ? 'true' : 'false');
+                });
+            }
+            applyViewMode(currentView);
+
+            document.querySelectorAll('.faith-view-btn').forEach(btn => {
+                btn.addEventListener('click', () => applyViewMode(btn.dataset.view));
+            });
+
+            /* List view thumbnail click */
+            document.addEventListener('click', (e) => {
+                const thumb = e.target.closest('.faith-prow-thumb');
+                if (!thumb) return;
+                const row = thumb.closest('.faith-prow');
+                const mainImg = row?.querySelector('.faith-prow-main-img');
+                if (mainImg && thumb.dataset.src) {
+                    mainImg.src = thumb.dataset.src;
+                }
+                row?.querySelectorAll('.faith-prow-thumb').forEach(t => {
+                    t.classList.toggle('is-active', t === thumb);
+                    t.setAttribute('aria-pressed', t === thumb ? 'true' : 'false');
+                });
+            });
+
+            /* 4. Custom Sort Dropdowns (sync desktop + mobile drawer) */
+            document.querySelectorAll('[data-sort-select]').forEach(wrap => {
+                const trigger = wrap.querySelector('.faith-cs-trigger');
+                trigger?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const willOpen = !wrap.classList.contains('is-open');
+                    document.querySelectorAll('[data-sort-select]').forEach(w => {
+                        w.classList.remove('is-open');
+                        w.querySelector('.faith-cs-trigger')?.setAttribute('aria-expanded', 'false');
+                    });
+                    if (willOpen) {
+                        wrap.classList.add('is-open');
+                        trigger.setAttribute('aria-expanded', 'true');
                     }
+                });
+
+                wrap.querySelectorAll('.faith-cs-option').forEach(opt => {
+                    opt.addEventListener('click', () => {
+                        const val = opt.dataset.value;
+                        const label = opt.textContent.trim();
+                        if (sortInput) sortInput.value = val;
+                        document.querySelectorAll('[data-sort-select]').forEach(w => {
+                            const lbl = w.querySelector('.faith-cs-label');
+                            if (lbl) lbl.textContent = label;
+                            w.querySelectorAll('.faith-cs-option').forEach(o => {
+                                const sel = o.dataset.value === val;
+                                o.classList.toggle('is-selected', sel);
+                                o.setAttribute('aria-selected', sel ? 'true' : 'false');
+                            });
+                            w.classList.remove('is-open');
+                            w.querySelector('.faith-cs-trigger')?.setAttribute('aria-expanded', 'false');
+                        });
+                        fetchProducts();
+                    });
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('[data-sort-select]')) {
+                    document.querySelectorAll('[data-sort-select]').forEach(w => {
+                        w.classList.remove('is-open');
+                        w.querySelector('.faith-cs-trigger')?.setAttribute('aria-expanded', 'false');
+                    });
                 }
             });
 
-            // Inputs change handler for price
-            $('#minPriceInput, #maxPriceInput').on('change', function() {
-                var minVal = parseInt($('#minPriceInput').val()) || defaultMinPrice;
-                var maxVal = parseInt($('#maxPriceInput').val()) || defaultMaxPrice;
-                
-                if (minVal < defaultMinPrice) minVal = defaultMinPrice;
-                if (maxVal > defaultMaxPrice) maxVal = defaultMaxPrice;
-                if (minVal > maxVal) minVal = maxVal;
+            /* 5. Mobile Filter Drawer */
+            function openDrawer() {
+                drawer?.classList.add('is-open');
+                backdrop?.classList.add('is-open');
+                document.body.style.overflow = 'hidden';
+            }
+            function closeDrawer() {
+                drawer?.classList.remove('is-open');
+                backdrop?.classList.remove('is-open');
+                document.body.style.overflow = '';
+            }
+            openBtn?.addEventListener('click', openDrawer);
+            closeBtn?.addEventListener('click', closeDrawer);
+            backdrop?.addEventListener('click', closeDrawer);
+            applyBtn?.addEventListener('click', closeDrawer);
 
-                $("#slider-range").slider("values", [minVal, maxVal]);
-                fetchProducts();
+            /* 6. Show More / Less */
+            document.querySelectorAll('.faith-see-more').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.target;
+                    const body = btn.closest('.faith-acc-body');
+                    const extras = body?.querySelectorAll(target);
+                    const expanded = btn.classList.toggle('is-expanded');
+                    extras?.forEach(el => el.classList.toggle('d-none', !expanded));
+                    btn.querySelector('.sm-more')?.classList.toggle('d-none', expanded);
+                    btn.querySelector('.sm-less')?.classList.toggle('d-none', !expanded);
+                });
             });
 
-            // 5. Rating radio toggling
-            $('.form-check-input.rating').on('click', function() {
-                let isChecked = $(this).data('checked') || false;
-                if (isChecked) {
-                    $(this).prop('checked', false);
-                    $(this).data('checked', false);
-                } else {
-                    $('.form-check-input.rating').data('checked', false);
-                    $(this).prop('checked', true);
-                    $(this).data('checked', true);
-                }
-                fetchProducts();
+            /* 7. Mutually exclusive Availability checkboxes */
+            document.querySelectorAll('.faith-avail-check').forEach(chk => {
+                chk.addEventListener('change', () => {
+                    if (chk.checked) {
+                        document.querySelectorAll('.faith-avail-check').forEach(other => {
+                            if (other !== chk) other.checked = false;
+                        });
+                    }
+                    fetchProducts();
+                });
             });
 
-            // 6. Checkbox changes (Brands, Attributes)
-            $(document).on('change', '.brand-item, .attributes', function() {
-                fetchProducts();
+            document.querySelectorAll('.faith-brand-check, .faith-attr-check').forEach(chk => {
+                chk.addEventListener('change', () => fetchProducts());
             });
 
-            // 7. Sort and Per Page Change
-            $('#sortBySelect, #perPageSelect').on('change', function() {
-                fetchProducts();
-            });
-
-            // 7b. Luxury Custom Sort Dropdown Handler
-            const $sortWrap = $('#sortDropdownWrapper');
-            const $sortTrigger = $('#sortDropdownTrigger');
-            const $sortMenu = $('#sortDropdownMenu');
-            const $sortSelect = $('#sortBySelect');
-
-            $sortTrigger.on('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                $sortWrap.toggleClass('is-open');
-                $sortTrigger.attr('aria-expanded', $sortWrap.hasClass('is-open'));
-            });
-
-            $sortMenu.on('click', '.shopify-dropdown-item', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                const val = $(this).data('value');
-                const label = $(this).find('.shopify-item-text').text();
-
-                $sortWrap.find('.shopify-dropdown-label').text(label);
-                $sortMenu.find('.shopify-dropdown-item').removeClass('is-selected').attr('aria-selected', 'false');
-                $(this).addClass('is-selected').attr('aria-selected', 'true');
-                $sortWrap.removeClass('is-open');
-                $sortTrigger.attr('aria-expanded', 'false');
-
-                $sortSelect.val(val).trigger('change');
-            });
-
-            $(document).on('click', function(e) {
-                if (!$(e.target).closest('#sortDropdownWrapper').length) {
-                    $sortWrap.removeClass('is-open');
-                    $sortTrigger.attr('aria-expanded', 'false');
-                }
-            });
-
-            $(document).on('keydown', function(e) {
-                if (e.key === 'Escape' && $sortWrap.hasClass('is-open')) {
-                    $sortWrap.removeClass('is-open');
-                    $sortTrigger.attr('aria-expanded', 'false');
-                }
-            });
-
-            // 8. Pagination Clicks
-            $(document).on('click', 'a.page-link', function(e) {
-                e.preventDefault();
-                fetchProducts(this.href);
-            });
-
-            // 9. Active Facets Pills Generator
+            /* 8. Active Facets */
             function renderActiveFacets() {
-                var $container = $('#activeFacetsList');
-                $container.empty();
-                var activeCount = 0;
+                if (!activeFacetsEl) return;
+                activeFacetsEl.innerHTML = '';
+                let count = 0;
 
-                // Brands
-                var activeBrands = $('.brand-item:checked');
-                $('.brandActiveCount').text(activeBrands.length).toggle(activeBrands.length > 0);
-                activeBrands.each(function() {
-                    activeCount++;
-                    var name = $(this).data('name') || $(this).val();
-                    var val = $(this).val();
-                    $container.append(`
-                        <span class="shopify-facet-pill remove-facet" data-target=".brand-item[value='${val}']">
-                            <span>Brand: <strong>${name}</strong></span>
-                            <i class="las la-times"></i>
-                        </span>
-                    `);
-                });
-
-                // Attributes (Colors & Sizes)
-                var activeAttrs = $('.attributes:checked');
-                $('.attrActiveCount').each(function() {
-                    var count = $(this).closest('.acc-attribute').find('.attributes:checked').length;
-                    $(this).text(count).toggle(count > 0);
-                });
-                activeAttrs.each(function() {
-                    activeCount++;
-                    var name = $(this).data('name') || $(this).val();
-                    var group = $(this).data('group') || 'Option';
-                    var val = $(this).val();
-                    $container.append(`
-                        <span class="shopify-facet-pill remove-facet" data-target=".attributes[value='${val}']">
-                            <span>${group}: <strong>${name}</strong></span>
-                            <i class="las la-times"></i>
-                        </span>
-                    `);
-                });
-
-                // Rating
-                var activeRating = $('.rating:checked');
-                $('.ratingActiveCount').text(activeRating.length).toggle(activeRating.length > 0);
-                if (activeRating.length) {
-                    activeCount++;
-                    var rVal = activeRating.val();
-                    $container.append(`
-                        <span class="shopify-facet-pill remove-facet" data-target=".rating">
-                            <span>Rating: <strong>${rVal}★ & above</strong></span>
-                            <i class="las la-times"></i>
-                        </span>
-                    `);
+                const checkedAvail = document.querySelector('.faith-avail-check:checked');
+                if (checkedAvail) {
+                    count++;
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'faith-facet-pill';
+                    chip.innerHTML = (checkedAvail.value === 'in_stock' ? 'In stock' : 'Out of stock') + ' &times;';
+                    chip.addEventListener('click', () => { checkedAvail.checked = false; fetchProducts(); });
+                    activeFacetsEl.appendChild(chip);
                 }
 
-                // Price
-                var curMin = parseInt($('#minPriceInput').val()) || defaultMinPrice;
-                var curMax = parseInt($('#maxPriceInput').val()) || defaultMaxPrice;
-                var isPriceFiltered = (curMin > defaultMinPrice || curMax < defaultMaxPrice);
-                $('.priceActiveIndicator').toggle(isPriceFiltered);
-                if (isPriceFiltered) {
-                    activeCount++;
-                    $container.append(`
-                        <span class="shopify-facet-pill remove-price-facet">
-                            <span>Price: <strong>₹${curMin} - ₹${curMax}</strong></span>
-                            <i class="las la-times"></i>
-                        </span>
-                    `);
+                document.querySelectorAll('.faith-brand-check:checked').forEach(b => {
+                    count++;
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'faith-facet-pill';
+                    chip.textContent = (b.dataset.name || b.value) + ' ×';
+                    chip.addEventListener('click', () => { b.checked = false; fetchProducts(); });
+                    activeFacetsEl.appendChild(chip);
+                });
+
+                document.querySelectorAll('.faith-attr-check:checked').forEach(a => {
+                    count++;
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'faith-facet-pill';
+                    chip.textContent = (a.dataset.group ? a.dataset.group + ': ' : '') + (a.dataset.name || a.value) + ' ×';
+                    chip.addEventListener('click', () => { a.checked = false; fetchProducts(); });
+                    activeFacetsEl.appendChild(chip);
+                });
+
+                const lo = parseInt(inputMin?.value || minBound, 10);
+                const hi = parseInt(inputMax?.value || maxBound, 10);
+                if (lo > minBound || hi < maxBound) {
+                    count++;
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'faith-facet-pill';
+                    chip.textContent = formatINR(lo) + ' – ' + formatINR(hi) + ' ×';
+                    chip.addEventListener('click', () => {
+                        rangeMin.value = minBound;
+                        rangeMax.value = maxBound;
+                        syncPriceUI();
+                        fetchProducts();
+                    });
+                    activeFacetsEl.appendChild(chip);
                 }
 
-                // Update Total Counter Badges
-                $('.totalActiveFiltersCount').text(activeCount).toggle(activeCount > 0);
+                if (mobileBadge) {
+                    mobileBadge.textContent = count;
+                    mobileBadge.style.display = count > 0 ? 'inline-flex' : 'none';
+                }
 
-                if (activeCount > 0) {
-                    $container.append(`
-                        <button type="button" class="shopify-facet-clear-all" onclick="window.resetShopifyFilters()">
-                            @lang('Clear all')
-                        </button>
-                    `);
-                    $container.show();
+                if (count > 0) {
+                    const clearAll = document.createElement('button');
+                    clearAll.type = 'button';
+                    clearAll.className = 'faith-facet-clear';
+                    clearAll.textContent = 'Clear all';
+                    clearAll.addEventListener('click', () => window.resetFaithFilters());
+                    activeFacetsEl.appendChild(clearAll);
+                    activeFacetsEl.style.display = 'flex';
                 } else {
-                    $container.hide();
+                    activeFacetsEl.style.display = 'none';
                 }
             }
 
-            // Remove facet click handler
-            $(document).on('click', '.remove-facet', function() {
-                var targetSelector = $(this).data('target');
-                if (targetSelector === '.rating') {
-                    $('.rating').prop('checked', false).data('checked', false);
-                } else {
-                    $(targetSelector).prop('checked', false);
+            window.resetFaithFilters = function () {
+                document.querySelectorAll('.faith-avail-check, .faith-brand-check, .faith-attr-check').forEach(el => el.checked = false);
+                if (rangeMin && rangeMax) {
+                    rangeMin.value = minBound;
+                    rangeMax.value = maxBound;
+                    syncPriceUI();
                 }
-                fetchProducts();
-            });
-
-            $(document).on('click', '.remove-price-facet', function() {
-                $('#minPriceInput').val(defaultMinPrice);
-                $('#maxPriceInput').val(defaultMaxPrice);
-                $("#slider-range").slider("values", [defaultMinPrice, defaultMaxPrice]);
-                fetchProducts();
-            });
-
-            // Global Reset Function
-            window.resetShopifyFilters = function() {
-                $('.brand-item, .attributes').prop('checked', false);
-                $('.rating').prop('checked', false).data('checked', false);
-                $('#minPriceInput').val(defaultMinPrice);
-                $('#maxPriceInput').val(defaultMaxPrice);
-                $("#slider-range").slider("values", [defaultMinPrice, defaultMaxPrice]);
                 fetchProducts();
             };
 
-            // 10. Form Data Query Builder
-            function getFormDataAsQuery() {
-                let formData = $('#filterForm').serializeArray();
-                let queryParams = {};
+            function buildFilterUrl() {
+                const url = new URL(pageUrl.split('?')[0]);
+                const params = new URLSearchParams();
 
-                formData.forEach(function(field) {
-                    if (field.name.endsWith('[]')) {
-                        var fieldName = field.name.replace(/\[\]$/, '');
-                        queryParams[fieldName] = queryParams[fieldName] || [];
-                        queryParams[fieldName].push(field.value);
-                    } else {
-                        queryParams[field.name] = field.value;
-                    }
-                });
+                const searchVal = form?.querySelector('input[name="search"]')?.value;
+                if (searchVal) params.set('search', searchVal);
 
-                for (const [key, value] of Object.entries(queryParams)) {
-                    if (Array.isArray(value)) {
-                        queryParams[key] = value.join(',');
-                    }
+                const avail = document.querySelector('.faith-avail-check:checked')?.value;
+                if (avail) params.set('availability', avail);
+
+                const brands = Array.from(document.querySelectorAll('.faith-brand-check:checked')).map(b => b.value);
+                if (brands.length) params.set('brand', brands.join(','));
+
+                const attrs = Array.from(document.querySelectorAll('.faith-attr-check:checked')).map(a => a.value);
+                if (attrs.length) params.set('attribute_values', attrs.join(','));
+
+                const lo = parseInt(inputMin?.value || minBound, 10);
+                const hi = parseInt(inputMax?.value || maxBound, 10);
+                if (lo > minBound) params.set('min_price', lo);
+                if (hi < maxBound) params.set('max_price', hi);
+
+                if (sortInput?.value && sortInput.value !== 'featured') {
+                    params.set('sort_by', sortInput.value);
                 }
 
-                // Exclude min_price / max_price if equal to default bounds
-                var curMin = parseInt($('#minPriceInput').val());
-                var curMax = parseInt($('#maxPriceInput').val());
-                if (curMin === defaultMinPrice && curMax === defaultMaxPrice) {
-                    delete queryParams['min_price'];
-                    delete queryParams['max_price'];
-                }
-
-                return $.param(queryParams);
+                url.search = params.toString();
+                return url.toString();
             }
 
-            function decodeHtmlEntities(str) {
-                let txt = document.createElement('textarea');
-                txt.innerHTML = str;
-                return txt.value;
-            }
-
-            // 11. Core AJAX Fetch Function
-            function fetchProducts(url = `{{ $request->fullUrl() }}`) {
-                // Show instant shimmer skeleton placeholders
-                $('#shopifySkeletonContainer').show();
-                $('.page-main-content').hide();
-                $("#overlay, #overlay2").fadeIn(150);
-
-                url = decodeHtmlEntities(url);
-                let formData = getFormDataAsQuery();
-
-                let urlObject = new URL(url);
-                let params = new URLSearchParams(urlObject.search);
-
-                if (formData) {
-                    let newParams = new URLSearchParams(formData);
-                    for (let [key, value] of newParams.entries()) {
-                        params.set(key, decodeHtmlEntities(value));
-                    }
-                }
-
-                if ($('#sortBySelect').val()) {
-                    params.set('sort_by', decodeHtmlEntities($('#sortBySelect').val()));
+            function updateToolbarCount(first, last, total) {
+                const tc = document.getElementById('faithToolbarCount');
+                if (!tc) return;
+                if (total > 0) {
+                    tc.innerHTML = 'Showing <span id="tbFirst">' + first + '</span>–<span id="tbLast">' + last + '</span> of <span id="tbTotal">' + total + '</span> results';
                 } else {
-                    params.delete('sort_by');
+                    tc.textContent = 'Showing 0 results';
                 }
+            }
 
-                if ($('#perPageSelect').val()) {
-                    params.set('per_page', decodeHtmlEntities($('#perPageSelect').val()));
-                }
+            function fetchProducts() {
+                const url = buildFilterUrl();
+                if (fetchAbort) fetchAbort.abort();
+                fetchAbort = new AbortController();
 
-                urlObject.search = params.toString();
-                url = urlObject.toString();
+                if (skelEl) skelEl.style.display = 'block';
+                if (resultsEl) resultsEl.style.display = 'none';
 
-                $.ajax({
-                    url: url,
-                    method: "get",
-                    success: function(response) {
-                        $('.totalProducts, .totalProductsCount').text(response.total_products);
-                        $('.page-main-content').html(response.html);
-                        window.history.pushState(null, null, url);
-
-                        if (typeof lazyload === "function") {
-                            lazyload();
-                        }
-
-                        applyGridView();
-                        renderActiveFacets();
-                        scrollToTop();
-                    },
-                    error: function(xhr) {
-                        console.error("Failed to fetch products:", xhr);
-                    }
-                }).always(function() {
-                    $('#shopifySkeletonContainer').hide();
-                    $('.page-main-content').show();
-                    setTimeout(function() {
-                        $("#overlay, #overlay2").fadeOut(200);
-                    }, 100);
+                fetch(url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                    signal: fetchAbort.signal
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (resultsEl) resultsEl.innerHTML = data.html;
+                    window.history.replaceState({}, '', url);
+                    updateToolbarCount(data.first_item, data.last_item, data.total_products);
+                    applyViewMode(currentView);
+                    renderActiveFacets();
+                    if (typeof lazyload === 'function') lazyload();
+                })
+                .catch(err => {
+                    if (err.name !== 'AbortError') console.error('Filter error:', err);
+                })
+                .finally(() => {
+                    if (skelEl) skelEl.style.display = 'none';
+                    if (resultsEl) resultsEl.style.display = 'block';
                 });
             }
 
-            function scrollToTop() {
-                var collectionTop = $('.shopify-collection-page').offset().top - 80;
-                if ($(window).scrollTop() > collectionTop) {
-                    $('html, body').animate({
-                        scrollTop: collectionTop
-                    }, 300);
-                }
-            }
+            /* 9. Load More AJAX Append */
+            document.addEventListener('click', (e) => {
+                const btn = e.target.closest('#faithLoadMoreBtn');
+                if (!btn) return;
+                const nextUrl = btn.dataset.nextUrl;
+                if (!nextUrl) return;
 
-            // Initial render of active facets
+                btn.disabled = true;
+                const labelEl = btn.querySelector('.faith-lm-label');
+                const origText = labelEl ? labelEl.textContent : 'Load more';
+                if (labelEl) labelEl.textContent = 'Loading...';
+
+                const reqUrl = new URL(nextUrl);
+                reqUrl.searchParams.set('append', '1');
+
+                fetch(reqUrl.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                })
+                .then(r => r.json())
+                .then(data => {
+                    const grid = document.getElementById('faithProductGrid');
+                    if (grid && data.items_html) {
+                        const tmp = document.createElement('div');
+                        tmp.innerHTML = data.items_html;
+                        while (tmp.firstChild) {
+                            grid.appendChild(tmp.firstChild);
+                        }
+                    }
+
+                    const shownEl = document.getElementById('lmShownCount');
+                    const totalEl = document.getElementById('lmTotalCount');
+                    const barEl = document.getElementById('lmProgressBar');
+                    if (shownEl) shownEl.textContent = data.last_item;
+                    if (totalEl) totalEl.textContent = data.total_products;
+                    if (barEl && data.total_products > 0) {
+                        const ratio = Math.min(1, data.last_item / data.total_products);
+                        barEl.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+                    }
+                    updateToolbarCount(1, data.last_item, data.total_products);
+
+                    if (data.has_more && data.next_page_url) {
+                        btn.dataset.nextUrl = data.next_page_url;
+                        btn.disabled = false;
+                        if (labelEl) labelEl.textContent = origText;
+                    } else {
+                        btn.remove();
+                    }
+
+                    applyViewMode(currentView);
+                    if (typeof lazyload === 'function') lazyload();
+                })
+                .catch(err => {
+                    console.error('Load more error:', err);
+                    btn.disabled = false;
+                    if (labelEl) labelEl.textContent = origText;
+                });
+            });
+
             renderActiveFacets();
-
-        })(jQuery);
+        })();
     </script>
 @endpush

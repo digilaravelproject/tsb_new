@@ -23,19 +23,19 @@ class ProductController extends Controller
         protected RecentlyViewedService $recentlyViewed
     ) {}
 
-    public function products(Request $request): View
+    public function products(Request $request): View|JsonResponse
     {
         return $this->renderProductListing($request, 'All Products');
     }
 
-    public function productByCategory(Request $request, string $slug): View
+    public function productByCategory(Request $request, string $slug): View|JsonResponse
     {
         $category = Category::active()->where('slug', $slug)->firstOrFail();
 
         return $this->renderProductListing($request, $category->name, $category);
     }
 
-    public function productsByBrand(Request $request, string $slug): View
+    public function productsByBrand(Request $request, string $slug): View|JsonResponse
     {
         $brand = Brand::active()->where('slug', $slug)->firstOrFail();
 
@@ -47,21 +47,32 @@ class ProductController extends Controller
         string $pageTitle,
         ?Category $category = null,
         ?Brand $brand = null
-    ): View {
-        $query = Product::visibleInCatalog()
-            ->with(['categories', 'brand', 'productVariants', 'images', 'activeOffer'])
-            ->withCount('reviews')
-            ->withAvg('reviews', 'rating');
+    ): View|JsonResponse {
+        $baseScope = Product::visibleInCatalog();
 
         if ($category) {
             $childIds = $category->children()->pluck('id')->all();
             $catIds = array_merge([$category->id], $childIds);
-            $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $catIds));
+            $baseScope->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $catIds));
         }
 
         if ($brand) {
-            $query->where('brand_id', $brand->id);
+            $baseScope->where('brand_id', $brand->id);
         }
+
+        $inStockCount = (clone $baseScope)->where(function ($q) {
+            $q->where('track_inventory', false)
+                ->orWhere('in_stock', '>', 0);
+        })->count();
+
+        $outOfStockCount = (clone $baseScope)->where('track_inventory', true)
+            ->where('in_stock', '<=', 0)
+            ->count();
+
+        $query = (clone $baseScope)
+            ->with(['categories', 'brand', 'productVariants', 'attributeValues', 'attributes', 'images', 'activeOffer'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating');
 
         if ($search = trim((string) $request->query('search', ''))) {
             $escaped = $this->catalogService->escapeLike($search);
@@ -73,28 +84,78 @@ class ProductController extends Controller
         }
 
         if ($request->filled('brand')) {
-            $brandSlugs = array_values(array_filter((array) $request->query('brand'), 'is_scalar'));
+            $rawBrands = $request->query('brand');
+            $brandSlugs = is_array($rawBrands)
+                ? $rawBrands
+                : explode(',', (string) $rawBrands);
+            $brandSlugs = array_values(array_filter(array_map('trim', $brandSlugs)));
             if ($brandSlugs !== []) {
                 $query->whereHas('brand', fn ($q) => $q->whereIn('slug', $brandSlugs));
             }
         }
 
-        if ($request->filled('min_price')) {
-            $query->where('regular_price', '>=', (float) $request->query('min_price'));
-        }
-        if ($request->filled('max_price')) {
-            $query->where('regular_price', '<=', (float) $request->query('max_price'));
+        if ($request->filled('attribute_values')) {
+            $rawAttrs = $request->query('attribute_values');
+            $attrIds = is_array($rawAttrs)
+                ? $rawAttrs
+                : explode(',', (string) $rawAttrs);
+            $attrIds = array_values(array_filter(array_map('intval', $attrIds)));
+            if ($attrIds !== []) {
+                $query->whereHas('attributeValues', fn ($q) => $q->whereIn('attribute_values.id', $attrIds));
+            }
         }
 
-        $sortBy = $request->query('sort_by', 'latest');
+        $availability = $request->query('availability');
+        if ($availability === 'in_stock') {
+            $query->where(function ($q) {
+                $q->where('track_inventory', false)
+                    ->orWhere('in_stock', '>', 0);
+            });
+        } elseif ($availability === 'out_of_stock') {
+            $query->where('track_inventory', true)->where('in_stock', '<=', 0);
+        }
+
+        if ($request->filled('min_price')) {
+            $query->whereRaw('COALESCE(NULLIF(sale_price, 0), regular_price) >= ?', [(float) $request->query('min_price')]);
+        }
+        if ($request->filled('max_price')) {
+            $query->whereRaw('COALESCE(NULLIF(sale_price, 0), regular_price) <= ?', [(float) $request->query('max_price')]);
+        }
+
+        $sortBy = $request->query('sort_by', 'featured');
         match ($sortBy) {
-            'price_asc' => $query->orderByRaw('COALESCE(sale_price, regular_price) ASC'),
-            'price_desc' => $query->orderByRaw('COALESCE(sale_price, regular_price) DESC'),
+            'price_asc', 'price_lth' => $query->orderByRaw('COALESCE(NULLIF(sale_price, 0), regular_price) ASC'),
+            'price_desc', 'price_htl' => $query->orderByRaw('COALESCE(NULLIF(sale_price, 0), regular_price) DESC'),
+            'alpha_asc' => $query->orderBy('name', 'asc'),
+            'alpha_desc' => $query->orderBy('name', 'desc'),
+            'oldest' => $query->orderBy('id', 'asc'),
             'rating' => $query->orderByDesc('reviews_avg_rating'),
+            'featured', 'latest' => $query->latest(),
             default => $query->latest(),
         };
 
-        $products = $query->paginate(16)->withQueryString();
+        $perPage = (int) $request->query('per_page', 12);
+        if (! in_array($perPage, [9, 12, 16, 24], true)) {
+            $perPage = 12;
+        }
+
+        $products = $query->paginate($perPage)->withQueryString();
+
+        if ($request->ajax() || $request->wantsJson()) {
+            $appendOnly = $request->boolean('append');
+
+            return response()->json([
+                'html' => view('templates.basic.partials.products_filter', compact('products', 'appendOnly'))->render(),
+                'items_html' => view('templates.basic.partials.products_filter_items', compact('products'))->render(),
+                'total_products' => $products->total(),
+                'first_item' => $products->firstItem() ?? 0,
+                'last_item' => $products->lastItem() ?? 0,
+                'count' => $products->count(),
+                'has_more' => $products->hasMorePages(),
+                'next_page_url' => $products->nextPageUrl(),
+                'current_page' => $products->currentPage(),
+            ]);
+        }
 
         $breadcrumbs = ['Home' => route('home'), 'Products' => route('product.all')];
         if ($category) {
@@ -104,7 +165,12 @@ class ProductController extends Controller
         }
 
         $brands = Brand::active()->orderBy('name')->get();
-        $categories = Category::active()->whereNull('parent_id')->with('subcategories')->ordered()->get();
+        $categories = Category::active()
+            ->whereNull('parent_id')
+            ->withCount(['products' => fn ($q) => $q->visibleInCatalog()])
+            ->with('subcategories')
+            ->ordered()
+            ->get();
         $attributes = Attribute::with(['attributeValues', 'values'])->get();
         $minPrice = (float) (Product::visibleInCatalog()->min('regular_price') ?? 0);
         $maxPrice = (float) (Product::visibleInCatalog()->max('regular_price') ?? 10000);
@@ -119,7 +185,9 @@ class ProductController extends Controller
             'categories',
             'attributes',
             'minPrice',
-            'maxPrice'
+            'maxPrice',
+            'inStockCount',
+            'outOfStockCount'
         ));
     }
 
