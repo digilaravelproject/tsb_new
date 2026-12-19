@@ -100,7 +100,7 @@
                     <h3 class="faith-pdp-panel-title">@lang('Shipping &amp; Return Policy')</h3>
                     <div class="faith-pdp-shipping-list">
                         <div class="faith-pdp-shipping-item">
-                            <i class="las la-truck-fast"></i>
+                            <i class="las la-shipping-fast"></i>
                             <div>
                                 <strong>@lang('Fast &amp; Discreet Shipping')</strong>
                                 <p>@lang('All orders dispatch within 24 hours in plain, unmarked packaging. Free express shipping on all orders.')</p>

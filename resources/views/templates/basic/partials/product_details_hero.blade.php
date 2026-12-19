@@ -137,7 +137,7 @@
             @endif
 
             {{-- 7. High-Converting Purchase Action Block --}}
-            <div class="product-purchase-box p-3 rounded-3 mb-3">
+            <div class="product-purchase-box p-0 mb-3">
                 <div class="d-flex align-items-stretch gap-2 mb-2">
                     @if(!$product->is_downloadable)
                         <div class="sinderella-qty-wrapper">
@@ -184,7 +184,7 @@
             </div>
 
             {{-- 9. Pincode & Delivery Availability Checker --}}
-            <div class="luxury-delivery-card mb-4" style="background: transparent !important; border: 1px solid rgba(0, 0, 0, 0.08) !important; box-shadow: none !important;">
+            <div class="luxury-delivery-card mb-4">
                 <div class="delivery-card-header">
                     <span class="delivery-title">
                         <i class="las la-map-marker-alt text-plum me-1"></i>
@@ -204,7 +204,7 @@
             {{-- 10. Social Sharing --}}
             <div class="product-share-bar d-flex align-items-center justify-content-between">
                 <span class="text-muted fs-13 d-inline-flex align-items-center">
-                    <i class="las la-share-alt me-1.5 fs-15"></i>@lang('Share this product'):
+                    <i class="las la-share-alt me-2 fs-15"></i>@lang('Share this product'):
                 </span>
                 <div class="share-social-pills d-flex align-items-center gap-2">
                     <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" class="share-pill-btn" title="@lang('Share on Facebook')">
@@ -297,8 +297,23 @@
             });
         });
 
+        // Swap main image cleanly when clicking PDP gallery thumbnails (prevents raw image navigation)
+        $(document).off('click.faithPdpThumb', '.faith-pdp-hero .media-item-nav').on('click.faithPdpThumb', '.faith-pdp-hero .media-item-nav', function(e) {
+            e.preventDefault();
+            const $thumb = $(this);
+            const src = $thumb.attr('href') || $thumb.find('img').attr('src');
+            if (!src) return;
+            const $gallery = $thumb.closest('.product-gallery, #variantImages');
+            $gallery.find('.media-item-nav').removeClass('active');
+            $thumb.addClass('active');
+            const $main = $gallery.find('.main-zoom-image, #xzoom-magnific').first();
+            if ($main.length) {
+                $main.attr('src', src).attr('xoriginal', src);
+            }
+        });
+
         (function($) {
-            const recentlyViewedLimit = {{ gs('recently_viewed_items') }} * 1;
+            const recentlyViewedLimit = {{ (int) (gs('recently_viewed_items') ?? 0) }};
 
             @if (gs('recently_viewed_items') > 0)
                 const product = {

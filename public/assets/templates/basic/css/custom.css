@@ -10663,3 +10663,505 @@ main,
         font-size: 13.5px;
     }
 }
+
+
+/* ==========================================================================
+   12.11 FAITH PDP HERO SCOPED FIXES (Desktop + Mobile, #quickView untouched)
+   Styles product_details_hero.blade.php (.product-details-content + xzoom
+   .vertical-gallery-layout), prevents .scrollToTop overlap, contains pasted
+   rich-text HTML, and fixes mobile tab bar / button wrapping.
+   ========================================================================== */
+
+/* --- Gallery: vertical 84px thumb rail on desktop, horizontal strip on mobile --- */
+.faith-pdp-hero .vertical-gallery-layout {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    width: 100%;
+}
+
+.faith-pdp-hero .vertical-thumbnails {
+    order: 1;
+    max-height: 580px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+}
+
+.faith-pdp-hero .thumbnail-slider-track {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+}
+
+.faith-pdp-hero .media-item-nav {
+    display: block;
+    width: 84px;
+    aspect-ratio: 0.8;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    background: #F4F5F7;
+    opacity: 0.72;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.faith-pdp-hero .media-item-nav:hover,
+.faith-pdp-hero .media-item-nav.active {
+    border-color: var(--faith-dark, #0B0D14);
+    opacity: 1;
+}
+
+.faith-pdp-hero .media-item-nav img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    display: block;
+}
+
+.faith-pdp-hero .main-zoom-image-wrapper {
+    order: 2;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #F4F5F7;
+    aspect-ratio: 0.8;
+    width: 100%;
+}
+
+.faith-pdp-hero .main-zoom-image-wrapper .main-zoom-image {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    display: block;
+}
+
+/* --- Right Column Typography & Badges --- */
+.faith-pdp-hero .product-details-content {
+    padding-left: 8px;
+}
+
+.faith-pdp-hero .product-category-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #F4F5F7;
+    color: var(--faith-dark, #0B0D14);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.faith-pdp-hero .product-title {
+    font-family: var(--font-poppins, 'Poppins', sans-serif);
+    font-size: clamp(24px, 2.5vw, 36px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--faith-dark, #0B0D14);
+}
+
+.faith-pdp-hero .product-price {
+    font-family: var(--font-poppins, 'Poppins', sans-serif);
+    font-size: clamp(22px, 2vw, 28px);
+    font-weight: 700;
+    color: var(--faith-dark, #0B0D14);
+    line-height: 1.2;
+}
+
+.faith-pdp-hero .badge-social-verified {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #F1F8E9;
+    color: #1F5B2C;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.faith-pdp-hero .badge-savings-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--faith-lime, #B8F227);
+    color: var(--faith-dark, #0B0D14);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.faith-pdp-hero .tax-shipping-note {
+    font-size: 13px;
+    color: #6B7280;
+}
+
+.faith-pdp-hero .product-summary {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #4B5563;
+}
+
+/* --- Quantity, Add to Cart, Wishlist, Buy It Now --- */
+.faith-pdp-hero .product-purchase-box {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+
+.faith-pdp-hero .sinderella-qty-wrapper > div,
+.faith-pdp-hero .sinderella-qty-wrapper .quantity,
+.faith-pdp-hero .sinderella-qty-wrapper .product-quantity-input,
+.faith-pdp-hero .sinderella-qty-wrapper .cart-plus-minus {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 52px !important;
+    border: 1.5px solid #E2E5EC !important;
+    border-radius: 999px !important;
+    overflow: hidden;
+    background: #FFFFFF !important;
+    padding: 0 4px;
+}
+
+.faith-pdp-hero .sinderella-qty-wrapper button,
+.faith-pdp-hero .sinderella-qty-wrapper .qtyButton {
+    width: 36px;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: var(--faith-dark, #0B0D14);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.faith-pdp-hero .sinderella-qty-wrapper input {
+    width: 38px;
+    height: 100%;
+    border: none;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--faith-dark, #0B0D14);
+    background: transparent;
+    outline: none;
+}
+
+.faith-pdp-hero .sinderella-btn-cart {
+    height: 52px !important;
+    padding: 0 22px !important;
+    border-radius: 999px !important;
+    background: var(--faith-dark, #0B0D14) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    font-family: var(--font-poppins, 'Poppins', sans-serif);
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.faith-pdp-hero .sinderella-btn-cart:hover:not(:disabled) {
+    background: var(--faith-lime, #B8F227) !important;
+    color: var(--faith-dark, #0B0D14) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(184, 242, 39, 0.35);
+}
+
+.faith-pdp-hero .sinderella-btn-cart:disabled {
+    background: #C5C9D3 !important;
+    color: #FFFFFF !important;
+    cursor: not-allowed;
+}
+
+.faith-pdp-hero .sinderella-btn-wishlist {
+    width: 52px !important;
+    height: 52px !important;
+    border-radius: 50% !important;
+    border: 1.5px solid #E2E5EC !important;
+    background: #FFFFFF !important;
+    color: var(--faith-dark, #0B0D14) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.faith-pdp-hero .sinderella-btn-wishlist:hover,
+.faith-pdp-hero .sinderella-btn-wishlist.active {
+    border-color: #E11D48 !important;
+    color: #E11D48 !important;
+    background: #FFF1F2 !important;
+}
+
+.faith-pdp-hero .sinderella-btn-buynow {
+    height: 52px !important;
+    border-radius: 999px !important;
+    border: 1.5px solid var(--faith-dark, #0B0D14) !important;
+    background: var(--faith-lime, #B8F227) !important;
+    color: var(--faith-dark, #0B0D14) !important;
+    font-family: var(--font-poppins, 'Poppins', sans-serif);
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.faith-pdp-hero .sinderella-btn-buynow:hover:not(:disabled) {
+    background: var(--faith-dark, #0B0D14) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+}
+
+/* --- Trust Strip --- */
+.faith-pdp-hero .trust-badge-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 10px;
+    border-radius: 14px;
+    background: #F7F8FA;
+    border: 1px solid #ECEEF2;
+    height: 100%;
+}
+
+.faith-pdp-hero .trust-icon {
+    font-size: 24px;
+    color: var(--faith-dark, #0B0D14);
+}
+
+.faith-pdp-hero .trust-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+    line-height: 1.3;
+}
+
+/* --- Pincode Card --- */
+.faith-pdp-hero .luxury-delivery-card {
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: #F7F8FA;
+    border: 1px solid #ECEEF2;
+}
+
+.faith-pdp-hero .delivery-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.faith-pdp-hero .delivery-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--faith-dark, #0B0D14);
+}
+
+.faith-pdp-hero .dispatch-badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid #E2E5EC;
+    color: #1F5B2C;
+    white-space: nowrap;
+}
+
+.faith-pdp-hero .delivery-input-wrap {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.faith-pdp-hero .delivery-input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1.5px solid #E2E5EC;
+    background: #FFFFFF;
+    font-size: 14px;
+    color: var(--faith-dark, #0B0D14);
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.faith-pdp-hero .delivery-input:focus {
+    border-color: var(--faith-dark, #0B0D14);
+}
+
+.faith-pdp-hero .delivery-btn {
+    height: 44px;
+    padding: 0 24px;
+    border-radius: 999px;
+    border: none;
+    background: var(--faith-dark, #0B0D14);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.faith-pdp-hero .delivery-btn:hover {
+    background: var(--faith-lime, #B8F227);
+    color: var(--faith-dark, #0B0D14);
+}
+
+/* --- Share Bar --- */
+.faith-pdp-hero .product-share-bar {
+    padding-top: 14px;
+    border-top: 1px solid #ECEEF2;
+}
+
+.faith-pdp-hero .share-pill-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #E2E5EC;
+    background: #FFFFFF;
+    color: var(--faith-dark, #0B0D14);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.faith-pdp-hero .share-pill-btn:hover {
+    background: var(--faith-dark, #0B0D14);
+    color: #FFFFFF;
+    border-color: var(--faith-dark, #0B0D14);
+}
+
+/* --- Contain pasted rich-text HTML / <mark> / <li> inside Description cards --- */
+.faith-pdp-extra-item {
+    overflow: hidden;
+    word-break: break-word;
+}
+
+.faith-pdp-extra-item mark,
+.faith-pdp-desc-text mark {
+    background: transparent !important;
+    color: inherit !important;
+    padding: 0 !important;
+}
+
+.faith-pdp-extra-item li {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.faith-pdp-extra-item p {
+    margin: 0;
+}
+
+/* --- Lift .scrollToTop above PDP sticky bottom bar --- */
+body:has(.faith-pdp-page) .scrollToTop {
+    bottom: 92px !important;
+    right: 20px !important;
+    z-index: 960 !important;
+}
+
+/* --- Responsive: Tablet & Mobile --- */
+@media (max-width: 991.98px) {
+    .faith-pdp-hero .vertical-gallery-layout {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .faith-pdp-hero .main-zoom-image-wrapper {
+        order: 1;
+    }
+
+    .faith-pdp-hero .vertical-thumbnails {
+        order: 2;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 4px;
+    }
+
+    .faith-pdp-hero .thumbnail-slider-track {
+        flex-direction: row !important;
+    }
+
+    .faith-pdp-hero .media-item-nav {
+        width: 72px;
+    }
+
+    .faith-pdp-hero .product-details-content {
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .faith-pdp-hero .sinderella-btn-cart {
+        height: 48px !important;
+        padding: 0 14px !important;
+        font-size: 13.5px;
+    }
+
+    .faith-pdp-hero .sinderella-btn-buynow {
+        height: 48px !important;
+        font-size: 14px;
+    }
+
+    .faith-pdp-hero .sinderella-qty-wrapper > div,
+    .faith-pdp-hero .sinderella-qty-wrapper .quantity,
+    .faith-pdp-hero .sinderella-qty-wrapper .product-quantity-input,
+    .faith-pdp-hero .sinderella-qty-wrapper .cart-plus-minus {
+        height: 48px !important;
+    }
+
+    .faith-pdp-hero .sinderella-btn-wishlist {
+        width: 48px !important;
+        height: 48px !important;
+    }
+
+    .faith-pdp-tabs__bar {
+        gap: 2px;
+    }
+
+    .faith-pdp-tab-btn {
+        padding: 11px 10px;
+        font-size: 12.5px;
+        gap: 5px;
+        flex-shrink: 0;
+    }
+
+    .faith-pdp-tab-btn i {
+        font-size: 15px;
+    }
+
+    body:has(.faith-pdp-page) .scrollToTop {
+        bottom: 84px !important;
+        right: 14px !important;
+    }
+}
