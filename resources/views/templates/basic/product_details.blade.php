@@ -4,9 +4,9 @@
 <div class="faith-pdp-page">
     <div class="faith-pdp-wrap">
 
-        {{-- 1. Faith Two-Column Hero (Gallery + Product Info) --}}
+        {{-- 1. Product Detail Hero (Decoupled from Quick View modal) --}}
         <div class="faith-pdp-hero">
-            @include($activeTemplate . 'partials.quick_view')
+            @include($activeTemplate . 'partials.product_details_hero')
         </div>
 
         {{-- 2. Faith Product Tabs (Description / Information / Shipping & Return / Review) --}}
