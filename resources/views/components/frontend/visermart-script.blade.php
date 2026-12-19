@@ -475,9 +475,11 @@
             }
 
             // Build clean Faith-style main image + arrows + horizontal thumbnail strip
+            // (skip when the server-rendered Faith PDP gallery is already present)
             const buildFaithQvGallery = () => {
                 const $gal = $body.find('.sticky-image-gallery');
                 if ($gal.find('.faith-qv-gallery').length) return;
+                if ($gal.find('.faith-pdp-gallery').length || $gal.find('.faith-pdp-media').length) return;
                 const imgUrls = [];
                 $gal.find('img').each(function() {
                     const src = $(this).attr('data-src') || $(this).attr('src');
@@ -653,8 +655,8 @@
                 const $targetBag = $('.cart-button:visible').first();
                 const $cardScope = $btn.closest('.faith-pcard, .faith-prow, .product-details-container, .product-card-wrapper');
                 const $srcImg = $cardScope.length
-                    ? $cardScope.find('#faithQvMainImg, .faith-pcard-img, .faith-prow-main-img, .sinderella-main-img, img').filter(':visible').first()
-                    : $('.sinderella-main-img:visible, .faith-pcard-img:visible, .faith-prow-main-img:visible, .product-gallery img:visible').first();
+                    ? $cardScope.find('#faithQvMainImg, .faith-pdp-main-img, .faith-pcard-img, .faith-prow-main-img, .sinderella-main-img, img').filter(':visible').first()
+                    : $('.sinderella-main-img:visible, .faith-pdp-main-img:visible, .faith-pcard-img:visible, .faith-prow-main-img:visible, .product-gallery img:visible').first();
                 if ($targetBag.length && $btn.length) {
                     const btnRect = $btn[0].getBoundingClientRect();
                     const bagRect = $targetBag[0].getBoundingClientRect();
