@@ -1,28 +1,33 @@
-@php
-    $avgRating = round($product->reviews_avg_rating ?? 5, 1);
-    $reviewsCount = $product->reviews_count ?? 0;
-    $savingsPercent = 0;
-    // Product model has NO price_range relation: effective price already
-    // accounts for sale_price + active offer via effectivePrice().
-    $regPrice = $product->regular_price;
-    $salePr = $product->salePrice();
-    if ($regPrice && $salePr && $regPrice > $salePr) {
-        $savingsPercent = round((($regPrice - $salePr) / $regPrice) * 100);
-    }
-@endphp
-
-<div class="row g-4 g-xl-5 product-details-container product-details align-items-start faith-pdp-core">
-    {{-- LEFT COLUMN: Faith Media Gallery --}}
+<div class="row g-4 g-xl-5 product-details-container product-details align-items-start">
+    {{-- LEFT COLUMN: Compact Luxury Media Gallery --}}
     <div class="col-12 col-lg-5 col-xl-5 sticky-image-gallery" id="variantImages">
         @include($activeTemplate . 'partials.product_images')
     </div>
 
-    {{-- RIGHT COLUMN: Faith Product Info --}}
+    {{-- RIGHT COLUMN: Luxury Purchase & Information Form --}}
     <div class="col-12 col-lg-7 col-xl-7">
-        <div class="faith-pdp-content">
+        <div class="product-details-content ps-xl-2">
+            
+            {{-- 1. Category & SKU Tag --}}
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                @if ($product->categories && $product->categories->count())
+                    <a href="{{ $product->categories->first()->shopLink() }}" class="product-category-badge text-decoration-none">
+                        {{ __($product->categories->first()->name) }}
+                    </a>
+                @else
+                    <span class="product-category-badge">@lang('Boutique Collection')</span>
+                @endif
+                <span class="product-sku-tag text-muted small">@lang('SKU'): <span id="productSku" class="fw-medium text-dark">{{ $product->sku ?? 'TSB-' . $product->id }}</span></span>
+            </div>
 
+            {{-- 2. Product Title --}}
             <h1 class="product-title product-id mb-2" data-pdi="{{ $product->id }}">{{ __($product->name) }}</h1>
 
+            {{-- 3. Dynamic Rating & Reviews Summary --}}
+            @php
+                $avgRating = round($product->reviews_avg_rating ?? 5, 1);
+                $reviewsCount = $product->reviews_count ?? 0;
+            @endphp
             <div class="product-rating-row d-flex align-items-center flex-wrap gap-2 mb-3">
                 <div class="star-rating d-inline-flex align-items-center text-warning">
                     @for ($i = 1; $i <= 5; $i++)
@@ -39,21 +44,27 @@
                     <span class="fw-semibold text-dark">{{ $avgRating }}</span>
                     <span class="text-muted">({{ $reviewsCount }} {{ $reviewsCount == 1 ? __('review') : __('reviews') }})</span>
                 </a>
-                @if (!$quickView)
-                    <span class="badge-social-verified ms-auto">
-                        <i class="las la-check-circle text-success me-1"></i>@lang('Verified Quality')
-                    </span>
-                @endif
+                <span class="badge-social-verified ms-auto">
+                    <i class="las la-check-circle text-success me-1"></i>@lang('Verified Quality')
+                </span>
             </div>
 
+            {{-- 4. Price & Discount Status (with SAVE Pill Badge) --}}
+            @php
+                $savingsAmount = 0;
+                $savingsPercent = 0;
+                $regPrice = $product->price_range->max_regular_price ?? $product->price_range->regular_price ?? $product->regular_price;
+                $salePr = $product->price_range->min_price ?? $product->salePrice();
+                if ($regPrice && $salePr && $regPrice > $salePr) {
+                    $savingsAmount = $regPrice - $salePr;
+                    $savingsPercent = round(($savingsAmount / $regPrice) * 100);
+                }
+            @endphp
             <div class="product-price-section d-flex align-items-center flex-wrap gap-2 mb-1">
                 <div class="product-price" id="productPrice">
                     @php echo $product->formattedPrice(); @endphp
                 </div>
-                @if ($regPrice && $salePr && $regPrice > $salePr)
-                    <span class="product-old-price text-muted text-decoration-line-through">{{ showAmount($regPrice) }}</span>
-                @endif
-                <span id="saveBadge" class="badge-savings-pill @if(!$savingsPercent) d-none @endif">
+                <span id="saveBadge" class="badge-savings-pill @if(!$savingsAmount) d-none @endif">
                     @lang('SAVE') {{ $savingsPercent }}%
                 </span>
                 <span id="stockBadge"></span>
@@ -62,12 +73,16 @@
                 <i class="las la-check text-success me-1"></i>@lang('Tax included') • <span class="text-success fw-medium">@lang('Free Express Shipping')</span>
             </div>
 
+            {{-- 5. Product Summary (if available) --}}
             @if ($product->summary)
                 <div class="product-summary mb-3">
                     {{ __($product->summary) }}
                 </div>
             @endif
 
+            <hr class="product-divider my-3">
+
+            {{-- 6. Variant Attribute Selection (Color, Size) --}}
             @if ($product->product_type == Status::PRODUCT_TYPE_VARIABLE && $product->attributes->count())
                 <div class="product-attribute position-relative mb-3">
                     @foreach ($product->attributes as $attribute)
@@ -75,8 +90,8 @@
                             $attributeValues = $product->attributeValues->where('attribute_id', $attribute->id);
                             $isSize = str_contains(strtolower($attribute->name), 'size') || str_contains(strtolower($attribute->name), 'cup');
                             $firstVal = $attributeValues->first();
-                            $initialLabel = $attribute->type == Status::ATTRIBUTE_TYPE_COLOR
-                                ? ($firstVal->name ?? $firstVal->value ?? '')
+                            $initialLabel = $attribute->type == Status::ATTRIBUTE_TYPE_COLOR 
+                                ? ($firstVal->name ?? $firstVal->value ?? '') 
                                 : ($firstVal->value ?? $firstVal->name ?? '');
                         @endphp
 
@@ -100,17 +115,17 @@
                                             'type' => $attribute->type,
                                             'attribute_id' => $attribute->id,
                                         ];
-                                        $displayVal = $attribute->type == Status::ATTRIBUTE_TYPE_COLOR
-                                            ? ($attributeValue->name ?? $attributeValue->value)
+                                        $displayVal = $attribute->type == Status::ATTRIBUTE_TYPE_COLOR 
+                                            ? ($attributeValue->name ?? $attributeValue->value) 
                                             : ($attributeValue->value ?? $attributeValue->name);
                                     @endphp
-                                    <button type="button" class="attribute-value attributeBtn sinderella-variant-btn p-0 @if($loop->first) active @endif" data-attribute='@json($data)' data-media_id="{{ $attributeValue->pivot->product_image_id }}" data-label="{{ $displayVal }}" title="{{ $displayVal }}">
+                                    <button type="button" class="attribute-value attributeBtn sinderella-variant-btn p-0 @if($loop->first) active @endif" data-attribute='@json($data)' data-media_id="{{ $attributeValue->pivot->media_id }}" data-label="{{ $displayVal }}" title="{{ $displayVal }}">
                                         @if ($attribute->type == Status::ATTRIBUTE_TYPE_TEXT)
                                             <span class="text-attribute">{{ $attributeValue->value }}</span>
                                         @elseif($attribute->type == Status::ATTRIBUTE_TYPE_COLOR)
                                             <span class="color-attribute" style="background:#{{ $attributeValue->value }}"></span>
                                         @else
-                                            <span class="color-attribute bg--img" data-media_id="{{ $attributeValue->pivot->product_image_id }}" data-background="{{ getImage(getFilePath('attribute') . '/' . $attributeValue->value) }}"></span>
+                                            <span class="color-attribute bg--img" data-media_id="{{ $attributeValue->pivot->media_id }}" data-background="{{ getImage(getFilePath('attribute') . '/' . $attributeValue->value) }}"></span>
                                         @endif
                                     </button>
                                 @endforeach
@@ -120,7 +135,8 @@
                 </div>
             @endif
 
-            <div class="product-purchase-box p-0 mb-3">
+            {{-- 7. High-Converting Purchase Action Block (Directly below options!) --}}
+            <div class="product-purchase-box p-3 rounded-3 mb-3">
                 <div class="d-flex align-items-stretch gap-2 mb-2">
                     @if(!$product->is_downloadable)
                         <div class="sinderella-qty-wrapper">
@@ -130,59 +146,80 @@
                     <button class="btn sinderella-btn-cart addToCart flex-grow-1" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled(!$product->salePrice()) type="button">
                         <i class="las la-shopping-bag me-2"></i> @lang('Add to Cart')
                     </button>
-                    @if (gs('product_wishlist') && !$quickView)
+                    @if (gs('product_wishlist'))
                         <button type="button" class="btn sinderella-btn-wishlist addToWishlist @if (checkWishList($product->id)) active @endif" data-id="{{ $product->id }}" title="@lang('Save to Wishlist')">
                             <i class="{{ checkWishList($product->id) ? 'las' : 'lar' }} la-heart"></i>
                         </button>
                     @endif
                 </div>
 
+                {{-- Direct Buy Now button (Fast Checkout) --}}
                 <button type="button" class="btn sinderella-btn-buynow w-100 buyNowBtn" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled(!$product->salePrice())>
                     @lang('Buy It Now')
                 </button>
             </div>
 
-            @if (!$quickView)
-                <div class="luxury-trust-row my-4">
-                    <div class="row g-2 text-center">
-                        <div class="col-4">
-                            <div class="trust-badge-item">
-                                <i class="las la-box-open trust-icon"></i>
-                                <span class="trust-label">@lang('100% Discreet Box')</span>
-                            </div>
+            {{-- 8. Horizontal Micro-Trust Strip (Minimal, Airy & Modern Luxury) --}}
+            <div class="luxury-trust-row my-4">
+                <div class="row g-2 text-center">
+                    <div class="col-4">
+                        <div class="trust-badge-item">
+                            <i class="las la-box-open trust-icon"></i>
+                            <span class="trust-label">@lang('100% Discreet Box')</span>
                         </div>
-                        <div class="col-4">
-                            <div class="trust-badge-item">
-                                <i class="las la-shipping-fast trust-icon"></i>
-                                <span class="trust-label">@lang('Free Express Delivery')</span>
-                            </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="trust-badge-item">
+                            <i class="las la-shipping-fast trust-icon"></i>
+                            <span class="trust-label">@lang('Free Express Delivery')</span>
                         </div>
-                        <div class="col-4">
-                            <div class="trust-badge-item">
-                                <i class="las la-undo-alt trust-icon"></i>
-                                <span class="trust-label">@lang('7-Day Easy Returns')</span>
-                            </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="trust-badge-item">
+                            <i class="las la-undo-alt trust-icon"></i>
+                            <span class="trust-label">@lang('7-Day Easy Returns')</span>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <div class="luxury-delivery-card mb-4">
-                    <div class="delivery-card-header">
-                        <span class="delivery-title">
-                            <i class="las la-map-marker-alt text-plum me-1"></i>
-                            @lang('Check Delivery & COD Availability')
-                        </span>
-                        <span class="dispatch-badge">
-                            <i class="las la-bolt me-1"></i>@lang('Dispatches in 24h')
-                        </span>
-                    </div>
-                    <div class="delivery-input-wrap">
-                        <input type="text" id="pincodeInput" placeholder="@lang('Enter 6-digit Pincode')" maxlength="6" class="delivery-input">
-                        <button type="button" id="checkPincodeBtn" class="delivery-btn">@lang('Check')</button>
-                    </div>
-                    <div id="pincodeMessage" class="delivery-status-msg d-none mt-2 small"></div>
+            {{-- 9. Pincode & Delivery Availability Checker --}}
+            <style>
+                .sinderella-qty-wrapper,
+                .sinderella-qty-wrapper > div,
+                .sinderella-qty-wrapper .quantity,
+                .sinderella-qty-wrapper .cart-plus-minus,
+                .sinderella-qty-box,
+                .sinderella-btn-cart,
+                .sinderella-btn-buy-now,
+                .btn-buy-now,
+                .qty-box {
+                    border-radius: 6px !important;
+                }
+            </style>
+            <div class="luxury-delivery-card mb-4" style="background: transparent !important; border: 1px solid rgba(0, 0, 0, 0.08) !important; box-shadow: none !important;">
+                <div class="delivery-card-header">
+                    <span class="delivery-title">
+                        <i class="las la-map-marker-alt text-plum me-1"></i>
+                        @lang('Check Delivery & COD Availability')
+                    </span>
+                    <span class="dispatch-badge">
+                        <i class="las la-bolt me-1"></i>@lang('Dispatches in 24h')
+                    </span>
                 </div>
+                <div class="delivery-input-wrap">
+                    <input type="text" id="pincodeInput" placeholder="@lang('Enter 6-digit Pincode')" maxlength="6" class="delivery-input">
+                    <button type="button" id="checkPincodeBtn" class="delivery-btn">@lang('Check')</button>
+                </div>
+                <div id="pincodeMessage" class="delivery-status-msg d-none mt-2 small"></div>
+            </div>
 
+            {{-- 10. Social Sharing / Quick View Link --}}
+            @if ($quickView)
+                <div class="mt-4 text-center">
+                    <a class="btn btn-sm btn-outline-dark rounded-pill px-4" href="{{ $product->link() }}">@lang('View Full Details')</a>
+                </div>
+            @else
                 <div class="product-share-bar d-flex align-items-center justify-content-between">
                     <span class="text-muted fs-13 d-inline-flex align-items-center">
                         <i class="las la-share-alt me-1.5 fs-15"></i>@lang('Share this product'):
@@ -202,10 +239,6 @@
                         </a>
                     </div>
                 </div>
-            @else
-                <div class="mt-4 text-center">
-                    <a class="btn btn-sm btn-outline-dark rounded-pill px-4" href="{{ $product->link() }}">@lang('View Full Details')</a>
-                </div>
             @endif
 
         </div>
@@ -220,33 +253,17 @@
     <script>
         "use strict";
 
-        @php
-            $faithAllVariants = [];
-            if ($product->relationLoaded('productVariants')) {
-                foreach ($product->productVariants as $fv) {
-                    if (!$fv->is_published) continue;
-                    $faithAllVariants[] = [
-                        'id' => $fv->id,
-                        'attribute_values' => array_values((array) $fv->attribute_value_ids),
-                        'manage_stock' => (bool) $fv->manage_stock,
-                        'in_stock' => (int) $fv->in_stock,
-                        'image' => $fv->image,
-                    ];
-                }
-            }
-        @endphp
-
         $('.product-details-container').productDetails({
             productId: @json($product->id),
             totalAttributes: @json($product->attributes->count()),
             stockQuantity: @json($product->totalInStock()),
             trackInventory: @json($product->track_inventory == Status::YES),
-            showStockQuantity: @json((bool) ($product->show_stock ?? false) && $product->track_inventory && $product->product_type == Status::PRODUCT_TYPE_SIMPLE),
+            showStockQuantity: @json($product->show_stock && $product->track_inventory && $product->product_type == Status::PRODUCT_TYPE_SIMPLE),
             variantImageLoadUrl: "{{ route('product.variant.image', [':productId', ':attributeId']) }}",
             checkStockUrl: "{{ route('product.variant.stock', $product->slug) }}",
             addToCartUrl: "{{ route('cart.add', ['productId' => ':productId']) }}",
             csrfToken: "{{ csrf_token() }}",
-            allVariants: @json($faithAllVariants)
+            allVariants: @json($product->variants) 
         });
 
         // High-Converting Buy Now Handler
@@ -305,7 +322,7 @@
                 pdi: $('.product-id').data('pdi'),
                 pna: $('.product-title').text().trim(),
                 plink: window.location.href,
-                pima: $('.faith-pdp-main-img, .product-gallery img').attr('src'),
+                pima: $('.product-gallery img').attr('src'),
                 date: Date.now()
             };
 

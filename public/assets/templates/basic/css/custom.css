@@ -9849,15 +9849,39 @@ main,
     padding-bottom: 16px;
 }
 
-/* Variant Swatches */
-.faith-pdp-content .attribute-label-text {
-    font-size: 13.5px;
+/* Variant Swatches (scoped to PDP hero so #quickView stays untouched) */
+.faith-pdp-hero .attribute-value-wrapper,
+.faith-pdp-content .attribute-value-wrapper {
+    display: block;
+    width: 100%;
+    margin-bottom: 18px;
 }
 
+.faith-pdp-hero .attribute-label-text,
+.faith-pdp-content .attribute-label-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    line-height: 1.4;
+}
+
+.faith-pdp-hero .attribute-value-wrapper > .d-flex:first-child,
+.faith-pdp-content .attribute-value-wrapper > .d-flex:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 10px;
+}
+
+.faith-pdp-hero .sinderella-size-guide-btn,
 .faith-pdp-content .sinderella-size-guide-btn {
     background: none;
     border: none;
     padding: 0;
+    margin-left: 8px;
     font-size: 13px;
     font-weight: 600;
     color: var(--faith-dark, #0B0D14);
@@ -9866,39 +9890,67 @@ main,
     cursor: pointer;
     display: inline-flex;
     align-items: center;
+    gap: 6px;
+    white-space: nowrap;
 }
 
+.faith-pdp-hero .sinderella-size-guide-btn i,
+.faith-pdp-content .sinderella-size-guide-btn i {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.faith-pdp-hero .sinderella-size-guide-btn:hover,
 .faith-pdp-content .sinderella-size-guide-btn:hover {
     color: #4B5563;
 }
 
+.faith-pdp-hero .sinderella-variant-btn,
 .faith-pdp-content .sinderella-variant-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 44px;
+    min-width: 48px;
     height: 40px;
-    padding: 0 14px !important;
+    padding: 0 18px !important;
     border-radius: 999px;
     border: 1.5px solid #E2E5EC;
     background: #FFFFFF;
     color: var(--faith-dark, #0B0D14);
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
+    box-shadow: none !important;
     transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
+.faith-pdp-hero .sinderella-variant-btn .text-attribute,
+.faith-pdp-content .sinderella-variant-btn .text-attribute {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: inherit !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    line-height: 1.2 !important;
+}
+
+.faith-pdp-hero .sinderella-variant-btn:hover:not(.disabled),
 .faith-pdp-content .sinderella-variant-btn:hover:not(.disabled) {
     border-color: var(--faith-dark, #0B0D14);
 }
 
+.faith-pdp-hero .sinderella-variant-btn.active,
 .faith-pdp-content .sinderella-variant-btn.active {
     border-color: var(--faith-dark, #0B0D14);
     background: var(--faith-dark, #0B0D14);
     color: #FFFFFF;
 }
 
+.faith-pdp-hero .sinderella-variant-btn:has(.color-attribute),
 .faith-pdp-content .sinderella-variant-btn:has(.color-attribute) {
     min-width: 36px;
     width: 36px;
@@ -9908,11 +9960,13 @@ main,
     background: #FFFFFF;
 }
 
+.faith-pdp-hero .sinderella-variant-btn:has(.color-attribute).active,
 .faith-pdp-content .sinderella-variant-btn:has(.color-attribute).active {
     border: 2px solid var(--faith-dark, #0B0D14);
     background: #FFFFFF;
 }
 
+.faith-pdp-hero .color-attribute,
 .faith-pdp-content .color-attribute {
     display: block;
     width: 100%;
@@ -9921,6 +9975,8 @@ main,
     border: 1px solid rgba(11, 13, 20, 0.1);
 }
 
+.faith-pdp-hero .sinderella-variant-btn.disabled,
+.faith-pdp-hero .sinderella-variant-btn.unavailable,
 .faith-pdp-content .sinderella-variant-btn.disabled,
 .faith-pdp-content .sinderella-variant-btn.unavailable {
     opacity: 0.35;

@@ -9,141 +9,31 @@
         trackInventory,
         variantImageLoadUrl,
         checkStockUrl,
-        addToCartUrl,
+        addToCartUrl, 
         csrfToken,
         allVariants = []
     }) {
         allVariants = allVariants || [];
 
-        const addToCartButton = $(this).find($('.addToCart'));
+        const addToCartButton = $(this).find($(".addToCart"));
         var initialized = false;
-        let $scope = null;
-
-        /* -----------------------------------------------------------------
-         * Gallery (Faith PDP) — rebuild from JSON images array,
-         * wire thumbnail / arrow / zoom / lightbox interactions.
-         * ----------------------------------------------------------------- */
-        function buildFaithGallery(images) {
-            $scope = $('#variantImages');
-            if (!$scope.length || !images || !images.length) return;
-
-            let mainHtml = '';
-            images.forEach((img, i) => {
-                mainHtml += `<img class="faith-pdp-main-img" style="display:${i === 0 ? 'block' : 'none'}" src="${img.url}" alt="Product image ${i + 1}" data-img-idx="${i}">`;
-            });
-
-            let thumbHtml = '';
-            images.forEach((img, i) => {
-                thumbHtml += `<a href="${img.url}" class="media-item-nav faith-pdp-thumb ${i === 0 ? 'active' : ''}" data-media_id="${img.id}" data-img-idx="${i}"><img src="${img.url}" alt="thumbnail"></a>`;
-            });
-
-            $scope.html(`
-                <div class="faith-pdp-gallery">
-                    <div class="faith-pdp-main position-relative">
-                        <div class="faith-pdp-main-wrap position-relative overflow-hidden">
-                            ${mainHtml}
-                            <button type="button" class="faith-pdp-arrow faith-pdp-prev" aria-label="Previous image"><i class="las la-angle-left"></i></button>
-                            <button type="button" class="faith-pdp-arrow faith-pdp-next" aria-label="Next image"><i class="las la-angle-right"></i></button>
-                            <button type="button" class="faith-pdp-zoom-btn" aria-label="Zoom image"><i class="las la-search-plus"></i></button>
-                        </div>
-                        <div class="faith-pdp-lightbox" aria-hidden="true">
-                            <button type="button" class="faith-pdp-lightbox-close" aria-label="Close"><i class="las la-times"></i></button>
-                            <img class="faith-pdp-lightbox-img" src="" alt="">
-                        </div>
-                    </div>
-                    <div class="faith-pdp-thumbs">${thumbHtml}</div>
-                </div>`);
-
-            initFaithGalleryInteractions();
-        }
-
-        function initFaithGalleryInteractions() {
-            const $gal = $('#variantImages .faith-pdp-gallery');
-            if (!$gal.length) return;
-
-            const $thumbs = $gal.find('.faith-pdp-thumb');
-            const $mains = $gal.find('.faith-pdp-main-img');
-            const $wrap = $gal.find('.faith-pdp-main-wrap');
-
-            function setSlide(idx) {
-                const count = $mains.length;
-                if (!count) return;
-                idx = (idx + count) % count;
-                $mains.hide().eq(idx).show();
-                $thumbs.removeClass('active').eq(idx).addClass('active');
-                const active = $thumbs.eq(idx);
-                if (active.length && active[0].scrollIntoView) {
-                    active[0].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-                }
-                $gal.data('current-slide', idx);
-            }
-
-            $thumbs.off('click.faith').on('click.faith', function (e) {
-                e.preventDefault();
-                setSlide(parseInt($(this).data('img-idx'), 10) || 0);
-            });
-
-            $gal.find('.faith-pdp-prev').off('click.faith').on('click.faith', function () {
-                setSlide(($gal.data('current-slide') || 0) - 1);
-            });
-            $gal.find('.faith-pdp-next').off('click.faith').on('click.faith', function () {
-                setSlide(($gal.data('current-slide') || 0) + 1);
-            });
-
-            // Hover 2x cursor-tracking zoom on the main image (desktop only)
-            $wrap.off('mouseenter.faith mousemove.faith mouseleave.faith');
-            $wrap.on('mouseenter.faith', function () {
-                if (window.innerWidth < 992) return;
-                $mains.filter(':visible').css({
-                    transform: 'scale(2)',
-                    transition: 'transform 0.35s cubic-bezier(0.16,1,0.3,1)',
-                    transformOrigin: 'center center'
-                });
-            });
-            $wrap.on('mousemove.faith', function (e) {
-                if (window.innerWidth < 992) return;
-                const rect = $wrap[0].getBoundingClientRect();
-                const x = ((e.clientX - rect.left) / rect.width) * 100;
-                const y = ((e.clientY - rect.top) / rect.height) * 100;
-                $mains.filter(':visible').css('transformOrigin', `${x}% ${y}%`);
-            });
-            $wrap.on('mouseleave.faith', function () {
-                $mains.filter(':visible').css('transform', 'scale(1)');
-            });
-
-            // Lightbox (open via zoom button or double-click main image)
-            function openLightbox() {
-                const $cur = $mains.filter(':visible').first();
-                const lb = $gal.find('.faith-pdp-lightbox');
-                lb.find('.faith-pdp-lightbox-img').attr('src', $cur.attr('src'));
-                lb.addClass('is-open').attr('aria-hidden', 'false');
-                document.body.style.overflow = 'hidden';
-            }
-            function closeLightbox() {
-                const lb = $gal.find('.faith-pdp-lightbox');
-                lb.removeClass('is-open').attr('aria-hidden', 'true');
-                document.body.style.overflow = '';
-            }
-            $gal.find('.faith-pdp-zoom-btn').off('click.faith').on('click.faith', openLightbox);
-            $gal.find('.faith-pdp-lightbox-close').off('click.faith').on('click.faith', closeLightbox);
-            $gal.find('.faith-pdp-lightbox').off('click.faith').on('click.faith', function (e) {
-                if (e.target === this) closeLightbox();
-            });
-        }
 
         function init() {
             if (initialized) return;
             setStockBadge(trackInventory, stockQuantity, showStockQuantity);
             addEventListeners();
-            updateInitialAvailability();
-            initFaithGalleryInteractions();
+            updateInitialAvailability(); // Out of stock buttons ko disable karega
             initialized = true;
         }
 
+        // NEW FUNCTION: Sirf out of stock variants ko disable karo
         function updateInitialAvailability() {
             if (!allVariants || allVariants.length === 0) return;
-
+            
+            // Get all attribute buttons
             const allButtons = $(".attributeBtn");
+            
+            // Create a set of all available attribute IDs from variants that are in stock
             const availableAttrIds = new Set();
             allVariants.forEach(variant => {
                 if (variant.manage_stock ? variant.in_stock > 0 : true) {
@@ -153,11 +43,12 @@
                 }
             });
 
+            // Update button states based on availability
             allButtons.each(function() {
                 const button = $(this);
                 const attrData = button.data('attribute');
                 const isAvailable = availableAttrIds.has(attrData.id);
-
+                
                 if (!isAvailable) {
                     button.addClass("disabled unavailable").attr("disabled", true);
                 } else {
@@ -186,7 +77,7 @@
             let content;
             let badge;
 
-            if (stockQuantity > 0) {
+            if (stockQuantity > 1) {
                 content = showStockQuantity ? `In Stock: ${stockQuantity}` : 'Available in Stock';
                 badge = 'badge badge--success';
             } else {
@@ -205,17 +96,25 @@
 
         function loadVariantImages(attributeArray, productId) {
             const url = variantImageLoadUrl.replace(':productId', productId);
+            const previousMediaIds = [];
+
+            $(document).find(`.media-item-nav`).each((index, element) => {
+                previousMediaIds.push($(element).data('media_id'));
+            });
 
             $.get(url, { attribute_values: JSON.stringify(attributeArray) }).done((response) => {
-                if (!response.error && response.images && response.images.length) {
-                    buildFaithGallery(response.images);
+                if (!response.error) {
+                    if (JSON.stringify(response.media_ids) != JSON.stringify(previousMediaIds)) {
+                        $('#variantImages').html(response.images);
+                        initializeXZOOM();
+                        initImgSlider();
 
-                    const activeElements = $('.attributeBtn.active');
-                    const mediaId = activeElements.filter(function () {
-                        return $(this).data('media_id') > 0;
-                    }).data('media_id');
-                    if (mediaId) {
-                        $(document).find(`.media-item-nav[data-media_id=${mediaId}]`).click();
+                        let activeElements = $('.attributeBtn.active');
+                        let filteredElements = activeElements.filter(function () {
+                            return $(this).data('media_id') > 0;
+                        });
+
+                        $(document).find(`.media-item-nav[data-media_id=${filteredElements.data('media_id')}]`).click();
                     }
                 }
             });
@@ -259,7 +158,6 @@
 
             if (formattedPrice) {
                 $('#mobileStickyPrice').html(formattedPrice);
-                $('#faithDstickPrice').html(formattedPrice);
             }
         }
 
@@ -285,6 +183,7 @@
 
             updateAttributeAvailability(activeAttributes);
 
+            // === SIMPLE LOGIC: Sirf final variant check karo ===
             if (activeAttributes.length === (totalAttributes * 1)) {
                 $('#productPrice').css({ 'opacity': '0.55', 'transition': 'opacity 0.15s ease' });
 
@@ -311,6 +210,7 @@
                         } else {
                             setProductPrice(response.formatted_price);
 
+                            // Dynamically update SAVE pill badge
                             if (response.regular_price && response.price && (response.regular_price > response.price)) {
                                 let saveAmt = response.regular_price - response.price;
                                 let savePct = Math.round((saveAmt / response.regular_price) * 100);
@@ -319,16 +219,12 @@
                                 $('#saveBadge').addClass('d-none');
                             }
 
-                            const availStock = (response.in_stock !== undefined) ? parseInt(response.in_stock, 10) : parseInt(response.stock_quantity, 10);
-                            const isTracked = response.track_inventory !== undefined ? !!response.track_inventory : trackInventory;
-                            const hasStock = isNaN(availStock) ? true : availStock > 0;
-
-                            if (!isTracked) {
-                                setStockBadge(false);
-                                addToCartButton.attr('disabled', response.price == null);
+                            if (!response.track_inventory) {
+                                setStockBadge(response.track_inventory);
+                                addToCartButton.attr('disabled', false);
                             } else {
-                                setStockBadge(true, availStock, !!response.show_stock);
-                                addToCartButton.attr('disabled', response.price == null || !hasStock);
+                                setStockBadge(response.track_inventory, response.stock_quantity, response.show_stock);
+                                addToCartButton.attr('disabled', response.price == null);
                             }
 
                             syncStickyBars(
@@ -350,7 +246,7 @@
 
             $('.attributeValueArea').each(function () {
                 const attributeArea = $(this);
-                if (attributeArea.find('.attributeBtn.active').length > 0) return;
+                if (attributeArea.find('.attributeBtn.active').length > 0) return; // Skip attributes that are already selected
 
                 attributeArea.find('.attributeBtn').each(function () {
                     const button = $(this);
@@ -372,14 +268,18 @@
             });
         }
 
-        function addEventListeners() {
-            $(document).off('click', '.attributeBtn').on('click', '.attributeBtn', (e) => attributeClickHandler(e));
-        }
+                function addEventListeners() {
 
-        init();
+                    $(document).off('click', '.attributeBtn').on('click', '.attributeBtn', (e) => attributeClickHandler(e));
 
-        return this;
+                }
 
-    };
+        
 
-    })(jQuery);
+                init();
+
+                return this;
+
+            };
+
+        })(jQuery);
