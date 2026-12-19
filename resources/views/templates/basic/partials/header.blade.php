@@ -2,6 +2,7 @@
     $bannerContent = getContent('banner.content', true);
     $announcementText = @$bannerContent->data_values->announcement_text ?: 'Free shipping on orders over ₹1499';
     $isHome = request()->routeIs('home');
+    $isOverlayHeader = $isHome || request()->routeIs('product.all', 'product.by.category', 'product.by.brand');
 @endphp
 
 <!-- ==========================================================================
@@ -36,7 +37,7 @@
 <!-- ==========================================================================
      2. MAIN OVERLAY HEADER + FULL-WIDTH MEGA MENU (FAITH DEMO STYLE)
      ========================================================================== -->
-<header class="faith-header {{ $isHome ? 'faith-header--overlay' : 'faith-header--solid' }}" id="tsbMainHeader">
+<header class="faith-header {{ $isOverlayHeader ? 'faith-header--overlay' : 'faith-header--solid' }}" id="tsbMainHeader">
     <div class="container-fluid px-3 px-md-4 px-xl-5">
         <div class="faith-header-grid">
 
