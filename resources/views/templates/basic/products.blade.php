@@ -569,6 +569,76 @@
                 });
             });
 
+            /* List view interactive variant selection (Color / Size / Fabric / etc.) */
+            document.addEventListener('click', (e) => {
+                const opt = e.target.closest('.faith-prow-opt');
+                if (!opt) return;
+
+                const group = opt.closest('.faith-prow-attr-group');
+                const row = opt.closest('.faith-prow');
+                if (!group || !row) return;
+
+                group.querySelectorAll('.faith-prow-opt').forEach(btn => {
+                    const isAct = btn === opt;
+                    btn.classList.toggle('is-active', isAct);
+                    btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+                });
+
+                const selectedLabel = group.querySelector('.faith-prow-attr-selected');
+                if (selectedLabel) {
+                    selectedLabel.textContent = opt.dataset.valueName || opt.textContent.trim();
+                }
+
+                const selectedIds = Array.from(row.querySelectorAll('.faith-prow-opt.is-active'))
+                    .map(btn => parseInt(btn.dataset.valueId, 10))
+                    .filter(n => !isNaN(n))
+                    .sort((a, b) => a - b);
+
+                let variants = [];
+                try {
+                    variants = JSON.parse(row.dataset.variants || '[]');
+                } catch (_) {
+                    variants = [];
+                }
+
+                const matched = variants.find(v => {
+                    const vIds = (v.attr_ids || []).slice().sort((a, b) => a - b);
+                    return vIds.length === selectedIds.length && vIds.every((id, idx) => id === selectedIds[idx]);
+                }) || variants.find(v => {
+                    const vIds = v.attr_ids || [];
+                    return selectedIds.every(id => vIds.includes(id));
+                });
+
+                const addBtn = row.querySelector('.faith-prow-add-btn');
+                const addText = row.querySelector('.faith-prow-add-text');
+                const priceWrap = row.querySelector('.faith-prow-price');
+                const mainImg = row.querySelector('.faith-prow-main-img');
+
+                if (matched) {
+                    if (addBtn) {
+                        addBtn.setAttribute('data-variant_id', matched.id);
+                        addBtn.setAttribute('data-attributes', JSON.stringify(selectedIds));
+                        addBtn.disabled = !matched.in_stock;
+                    }
+                    if (addText) {
+                        addText.textContent = matched.in_stock ? 'Add to cart' : 'Out of stock';
+                    }
+                    if (priceWrap) {
+                        priceWrap.innerHTML = matched.sale_html
+                            ? '<span class="faith-prow-price-now">' + matched.sale_html + '</span><span class="faith-prow-price-compare">' + matched.regular_html + '</span>'
+                            : '<span class="faith-prow-price-now">' + matched.regular_html + '</span>';
+                    }
+                    if (mainImg && matched.image) {
+                        mainImg.src = matched.image;
+                    }
+                } else if (addBtn) {
+                    addBtn.removeAttribute('data-variant_id');
+                    addBtn.setAttribute('data-attributes', JSON.stringify(selectedIds));
+                    addBtn.disabled = false;
+                    if (addText) addText.textContent = 'Add to cart';
+                }
+            });
+
             /* 4. Custom Sort Dropdowns (sync desktop + mobile drawer) */
             document.querySelectorAll('[data-sort-select]').forEach(wrap => {
                 const trigger = wrap.querySelector('.faith-cs-trigger');

@@ -1,14 +1,51 @@
 @foreach ($products as $product)
     @php
-        $saleP = $product->salePrice();
-        $regP  = $product->regular_price;
-        $isOnSale = $saleP && $regP && $saleP < $regP;
+        $publishedVariants = $product->productVariants
+            ? $product->productVariants->where('is_published', true)->values()
+            : collect();
+        $isVariable = $product->product_type == Status::PRODUCT_TYPE_VARIABLE && $publishedVariants->isNotEmpty();
+
+        $variantPayload = $publishedVariants->map(function ($v) {
+            $attrIds = is_array($v->attribute_value_ids)
+                ? array_values(array_map('intval', $v->attribute_value_ids))
+                : [];
+            sort($attrIds);
+            $vReg = (float) ($v->regular_price ?? 0);
+            $vSale = ($v->sale_price !== null && (float) $v->sale_price > 0 && (float) $v->sale_price < $vReg)
+                ? (float) $v->sale_price
+                : null;
+            $vImg = $v->image ? getImage(getFilePath('product') . '/' . $v->image) : null;
+            $vInStock = !($v->track_inventory ?? false) || (int) ($v->in_stock ?? 0) > 0;
+
+            return [
+                'id' => $v->id,
+                'attr_ids' => $attrIds,
+                'regular_price' => $vReg,
+                'sale_price' => $vSale,
+                'regular_html' => showAmount($vReg),
+                'sale_html' => $vSale !== null ? showAmount($vSale) : null,
+                'in_stock' => $vInStock,
+                'image' => $vImg,
+            ];
+        })->values();
+
+        $activeVariant = $variantPayload->firstWhere('in_stock', true) ?? $variantPayload->first();
+        $activeAttrIds = $activeVariant['attr_ids'] ?? [];
+
+        if ($activeVariant) {
+            $displaySaleP = $activeVariant['sale_price'];
+            $displayRegP = $activeVariant['regular_price'];
+        } else {
+            $displaySaleP = $product->salePrice();
+            $displayRegP = (float) $product->regular_price;
+        }
+        $isOnSale = $displaySaleP !== null && $displaySaleP > 0 && $displayRegP > 0 && $displaySaleP < $displayRegP;
         $isBestseller = (bool) ($product->is_featured ?? false);
         $avgRating = round($product->reviews_avg_rating ?? $product->reviews()->avg('rating') ?? 0, 1);
         $revCount  = $product->reviews_count ?? $product->reviews()->count();
 
-        $mainImg = $product->mainImage();
-        $thumbs = collect([$mainImg]);
+        $mainImg = $activeVariant['image'] ?? $product->mainImage();
+        $thumbs = collect([$product->mainImage()]);
         if ($product->galleryImages && $product->galleryImages->count()) {
             foreach ($product->galleryImages as $gImg) {
                 if (!empty($gImg->path)) {
@@ -21,18 +58,27 @@
         }
         $thumbs = $thumbs->take(4)->values();
 
-        $colorValues = collect();
-        $sizeValues = collect();
-        if ($product->relationLoaded('attributeValues') || $product->attributeValues) {
-            $colorValues = $product->attributeValues->filter(function ($val) {
-                return $val->attribute && in_array($val->attribute->type, [2, 3, 'color', 'image']);
-            })->unique('value');
-            $sizeValues = $product->attributeValues->filter(function ($val) {
-                return $val->attribute && str_contains(strtolower($val->attribute->name ?? ''), 'size');
-            })->unique('name');
+        $groupedAttributes = collect();
+        if ($product->attributeValues && $product->attributeValues->count()) {
+            $groupedAttributes = $product->attributeValues
+                ->filter(fn ($val) => $val->attribute !== null)
+                ->groupBy(fn ($val) => $val->attribute->id)
+                ->map(function ($vals) {
+                    $attr = $vals->first()->attribute;
+                    $isColor = in_array($attr->type, [Status::ATTRIBUTE_TYPE_COLOR, 2, 3, 'color', 'image']);
+                    return [
+                        'id' => $attr->id,
+                        'name' => $attr->name,
+                        'is_color' => $isColor,
+                        'values' => $vals->unique('id')->values(),
+                    ];
+                })
+                ->sortBy(fn ($g) => $g['is_color'] ? 0 : (str_contains(strtolower($g['name']), 'size') ? 1 : 2))
+                ->values();
         }
-        $hasVariants = $product->product_type == Status::PRODUCT_TYPE_VARIABLE;
-        $summaryText = trim(strip_tags((string) ($product->summary ?? '')));
+        $isOutOfStockInitial = $activeVariant
+            ? !$activeVariant['in_stock']
+            : (($product->track_inventory ?? false) && (int) ($product->in_stock ?? 0) <= 0);
     @endphp
     <div class="faith-col-item">
         {{-- Grid View Card --}}
@@ -40,8 +86,10 @@
             @include('Template::partials.faith_product_card', ['product' => $product])
         </div>
 
-        {{-- List View Row Card (Faith Demo .prow) --}}
-        <article class="faith-prow" data-product-id="{{ $product->id }}">
+        {{-- List View Row Card (Interactive Faith Demo .prow) --}}
+        <article class="faith-prow"
+                 data-product-id="{{ $product->id }}"
+                 data-variants='@json($variantPayload)'>
             <div class="faith-prow-media">
                 @if ($thumbs->count() > 1)
                     <div class="faith-prow-thumbs" role="tablist" aria-label="{{ $product->name }} images">
@@ -64,10 +112,10 @@
                 <div class="faith-prow-top">
                     <div class="faith-prow-price">
                         @if ($isOnSale)
-                            <span class="faith-prow-price-now">{{ showAmount($saleP) }}</span>
-                            <span class="faith-prow-price-compare">{{ showAmount($regP) }}</span>
+                            <span class="faith-prow-price-now">{{ showAmount($displaySaleP) }}</span>
+                            <span class="faith-prow-price-compare">{{ showAmount($displayRegP) }}</span>
                         @else
-                            <span class="faith-prow-price-now">{{ showAmount($regP) }}</span>
+                            <span class="faith-prow-price-now">{{ showAmount($displayRegP) }}</span>
                         @endif
                     </div>
                     <div class="faith-prow-badges">
@@ -90,46 +138,62 @@
                             <span class="{{ $s <= round($avgRating) ? 'is-filled' : '' }}">&#9733;</span>
                         @endfor
                     </span>
-                    <span class="faith-prow-rating-text">{{ number_format($avgRating ?: 5, 1) }} ({{ $revCount }})</span>
+                    <span class="faith-prow-rating-text">&bull; {{ $revCount }} {{ Str::plural('review', $revCount) }}</span>
                 </div>
 
-                @if ($summaryText !== '')
-                    <p class="faith-prow-summary">{{ Str::limit($summaryText, 140) }}</p>
-                @endif
-
-                @if ($colorValues->isNotEmpty())
-                    <div class="faith-prow-swatches">
-                        @foreach ($colorValues->take(6) as $cIdx => $cv)
-                            <span class="faith-prow-swatch {{ $cIdx === 0 ? 'is-active' : '' }}"
-                                  title="{{ $cv->name }}"
-                                  style="background-color: #{{ ltrim($cv->value, '#') }};"></span>
-                        @endforeach
+                {{-- Interactive Attribute Pickers (Color, Size, Fabric, etc.) --}}
+                @foreach ($groupedAttributes as $group)
+                    @php
+                        $selectedVal = $group['values']->first(fn ($v) => in_array((int) $v->id, $activeAttrIds))
+                            ?? $group['values']->first();
+                    @endphp
+                    <div class="faith-prow-attr-group" data-attr-group="{{ $group['id'] }}">
+                        <div class="faith-prow-attr-label">
+                            <span>{{ __($group['name']) }}:</span>
+                            <strong class="faith-prow-attr-selected">{{ __($selectedVal->name ?? '') }}</strong>
+                        </div>
+                        @if ($group['is_color'])
+                            <div class="faith-prow-swatches">
+                                @foreach ($group['values'] as $val)
+                                    @php $isAct = $selectedVal && $selectedVal->id === $val->id; @endphp
+                                    <button type="button"
+                                            class="faith-prow-opt faith-prow-swatch {{ $isAct ? 'is-active' : '' }}"
+                                            data-value-id="{{ $val->id }}"
+                                            data-value-name="{{ __($val->name) }}"
+                                            aria-pressed="{{ $isAct ? 'true' : 'false' }}"
+                                            aria-label="{{ $group['name'] }}: {{ $val->name }}"
+                                            title="{{ __($val->name) }}"
+                                            style="background-color: #{{ ltrim($val->value, '#') }};"></button>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="faith-prow-sizes">
+                                @foreach ($group['values'] as $val)
+                                    @php $isAct = $selectedVal && $selectedVal->id === $val->id; @endphp
+                                    <button type="button"
+                                            class="faith-prow-opt faith-chip {{ $isAct ? 'is-active' : '' }}"
+                                            data-value-id="{{ $val->id }}"
+                                            data-value-name="{{ __($val->name) }}"
+                                            aria-pressed="{{ $isAct ? 'true' : 'false' }}">
+                                        {{ __($val->name) }}
+                                    </button>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
-                @endif
-
-                @if ($sizeValues->isNotEmpty())
-                    <div class="faith-prow-sizes">
-                        @foreach ($sizeValues->take(6) as $sIdx => $sv)
-                            <span class="faith-chip {{ $sIdx === 0 ? 'is-active' : '' }}">{{ $sv->name }}</span>
-                        @endforeach
-                    </div>
-                @endif
+                @endforeach
 
                 <div class="faith-prow-actions">
-                    @if ($hasVariants)
-                        <button type="button"
-                                class="faith-prow-add-btn quickViewBtn"
-                                data-product="{{ $product->slug }}">
-                            <span>@lang('Select options')</span>
-                        </button>
-                    @else
-                        <button type="button"
-                                class="faith-prow-add-btn addToCart"
-                                data-id="{{ $product->id }}"
-                                data-product_type="{{ $product->product_type }}">
-                            <span>@lang('Add to cart')</span>
-                        </button>
-                    @endif
+                    <button type="button"
+                            class="faith-prow-add-btn addToCart"
+                            data-id="{{ $product->id }}"
+                            data-product_type="{{ $product->product_type }}"
+                            @if ($activeVariant) data-variant_id="{{ $activeVariant['id'] }}" @endif
+                            data-attributes='@json($activeAttrIds)'
+                            @disabled($isOutOfStockInitial)>
+                        <span class="faith-prow-add-arrow" aria-hidden="true">&#8599;</span>
+                        <span class="faith-prow-add-text">{{ $isOutOfStockInitial ? __('Out of stock') : __('Add to cart') }}</span>
+                    </button>
                     <button type="button"
                             class="faith-prow-qv-btn quickViewBtn"
                             data-product="{{ $product->slug }}"

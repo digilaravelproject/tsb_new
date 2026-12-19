@@ -651,10 +651,10 @@
 
                 // Fly-to-cart animation from clicked Add to Cart button to Bag
                 const $targetBag = $('.cart-button:visible').first();
-                const $cardScope = $btn.closest('.faith-pcard, .product-details-container, .product-card-wrapper');
+                const $cardScope = $btn.closest('.faith-pcard, .faith-prow, .product-details-container, .product-card-wrapper');
                 const $srcImg = $cardScope.length
-                    ? $cardScope.find('#faithQvMainImg, .faith-pcard-img, .sinderella-main-img, img').filter(':visible').first()
-                    : $('.sinderella-main-img:visible, .faith-pcard-img:visible, .product-gallery img:visible').first();
+                    ? $cardScope.find('#faithQvMainImg, .faith-pcard-img, .faith-prow-main-img, .sinderella-main-img, img').filter(':visible').first()
+                    : $('.sinderella-main-img:visible, .faith-pcard-img:visible, .faith-prow-main-img:visible, .product-gallery img:visible').first();
                 if ($targetBag.length && $btn.length) {
                     const btnRect = $btn[0].getBoundingClientRect();
                     const bagRect = $targetBag[0].getBoundingClientRect();
