@@ -3982,6 +3982,19 @@ html {
     font-size: 24px !important;
     box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4) !important;
   }
+
+  /* PDP page and modal-open: hide dock */
+  body:has(.faith-pdp-page) .sind-mobile-dock,
+  body.modal-open .sind-mobile-dock {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  body:has(.faith-pdp-page) {
+    padding-bottom: 0 !important;
+  }
 }
 
 /* REMOVE MUSTARD CHAT WIDGET EVERYWHERE (DESKTOP & MOBILE - TAWK.TO) */

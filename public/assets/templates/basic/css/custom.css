@@ -1287,6 +1287,28 @@ main,
   }
 }
 
+/* ==========================================================================
+   DOCK VISIBILITY OVERRIDES
+   1. PDP page — hide dock (sticky CTA bar replaces it)
+   2. Any modal open (Size Guide, Quick View, Login) — hide dock
+   ========================================================================== */
+@media (max-width: 991px) {
+  /* PDP page: use CSS :has() to detect page context without JS or body class */
+  body:has(.faith-pdp-page) .sind-mobile-dock,
+  body.modal-open .sind-mobile-dock {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(120%) !important;
+  }
+
+  /* Remove the dock's body padding on PDP (sticky bar handles bottom clearance) */
+  body:has(.faith-pdp-page) {
+    padding-bottom: 0 !important;
+  }
+}
+
 /* Drawer Backdrop Scroll Lock */
 body.scroll-hide-sm,
 html.tsb-drawer-open,
@@ -11452,6 +11474,12 @@ body:has(.faith-pdp-page) .scrollToTop {
         overflow-x: auto;
         overflow-y: hidden;
         padding-bottom: 4px;
+        scrollbar-width: none;        /* Firefox */
+        -ms-overflow-style: none;     /* IE 11 */
+    }
+
+    .faith-pdp-hero .vertical-thumbnails::-webkit-scrollbar {
+        display: none;                /* Chrome / Safari / Android */
     }
 
     .faith-pdp-hero .thumbnail-slider-track {
