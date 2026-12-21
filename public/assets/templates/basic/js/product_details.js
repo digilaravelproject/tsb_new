@@ -77,7 +77,7 @@
             let content;
             let badge;
 
-            if (stockQuantity > 1) {
+            if (stockQuantity > 0) {
                 content = showStockQuantity ? `In Stock: ${stockQuantity}` : 'Available in Stock';
                 badge = 'badge badge--success';
             } else {
