@@ -104,27 +104,41 @@
                                 <p class="text-[11px] text-ink-muted mt-1">Lower number = shown first.</p>
                             </div>
 
+                            @php
+                                $placementSizeHints = [
+                                    'home_hero' => ['desktop' => '1920 × 705 px (2.724:1)', 'mobile' => '800 × 1129 px (portrait)'],
+                                    'home_offer' => ['desktop' => '1024 × 400 px', 'mobile' => '800 × 274 px'],
+                                    'lgbtq_hero' => ['desktop' => '1600 × 900 px', 'mobile' => '800 × 1040 px'],
+                                    'auth_page' => ['desktop' => '1200 × 1400 px (portrait)', 'mobile' => '800 × 1200 px'],
+                                    'category_promo' => ['desktop' => '1200 × 600 px', 'mobile' => '800 × 400 px'],
+                                ];
+                                $sizeHint = $placementSizeHints[$banner->placement] ?? $placementSizeHints['home_hero'];
+                            @endphp
                             <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Desktop Image</label>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Desktop Image</label>
+                                    <p class="text-[11px] font-medium text-plum mb-1.5">Recommended: {{ $sizeHint['desktop'] }}</p>
                                     <div class="mb-2">
-                                        @if ($banner->desktop_image)
-                                            <img id="desktop-current-img-{{ $banner->id }}" src="{{ asset($banner->desktop_image) }}" alt="Current" class="mb-2 max-h-6 w-full object-contain rounded-sm border border-border-subtle bg-gray-100">
-                                        @endif
-                                        <img id="desktop-preview-img-{{ $banner->id }}" src="#" alt="Preview" class="hidden mb-2 max-h-6 w-full object-contain rounded-sm border border-border-subtle bg-gray-100">
+                                        <img id="desktop-img-{{ $banner->id }}"
+                                             src="{{ $banner->desktop_image ? asset($banner->desktop_image) : '' }}"
+                                             alt="Desktop banner preview"
+                                             style="max-height: 80px; width: auto; max-width: 100%; object-fit: contain;"
+                                             class="{{ $banner->desktop_image ? '' : 'hidden' }} rounded-lg border border-border-subtle bg-gray-50">
                                     </div>
-                                    <input type="file" name="desktop_image_file" accept="image/*" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer" onchange="previewImage(this, 'desktop-preview-img-{{ $banner->id }}', 'desktop-current-img-{{ $banner->id }}')">
+                                    <input type="file" name="desktop_image_file" accept="image/*" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer" onchange="previewImage(this, 'desktop-img-{{ $banner->id }}')">
                                     <p class="text-[11px] text-ink-muted mt-1">Upload to replace; leave empty to keep current.</p>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Mobile Image (optional)</label>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">Mobile Image (optional)</label>
+                                    <p class="text-[11px] font-medium text-plum mb-1.5">Recommended: {{ $sizeHint['mobile'] }}</p>
                                     <div class="mb-2">
-                                        @if ($banner->mobile_image)
-                                            <img id="mobile-current-img-{{ $banner->id }}" src="{{ asset($banner->mobile_image) }}" alt="Current" class="mb-2 max-h-40 w-full object-contain rounded-lg border border-border-subtle bg-gray-50">
-                                        @endif
-                                        <img id="mobile-preview-img-{{ $banner->id }}" src="#" alt="Preview" class="hidden mb-2 max-h-40 w-full object-contain rounded-lg border border-border-subtle bg-gray-50">
+                                        <img id="mobile-img-{{ $banner->id }}"
+                                             src="{{ $banner->mobile_image ? asset($banner->mobile_image) : '' }}"
+                                             alt="Mobile banner preview"
+                                             style="max-height: 80px; width: auto; max-width: 100%; object-fit: contain;"
+                                             class="{{ $banner->mobile_image ? '' : 'hidden' }} rounded-lg border border-border-subtle bg-gray-50">
                                     </div>
-                                    <input type="file" name="mobile_image_file" accept="image/*" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer" onchange="previewImage(this, 'mobile-preview-img-{{ $banner->id }}', 'mobile-current-img-{{ $banner->id }}')">
+                                    <input type="file" name="mobile_image_file" accept="image/*" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer" onchange="previewImage(this, 'mobile-img-{{ $banner->id }}')">
                                     <p class="text-[11px] text-ink-muted mt-1">Leave empty to keep current / use desktop image.</p>
                                 </div>
                             </div>
@@ -187,12 +201,18 @@
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Desktop Image</label>
-                    <input type="file" name="desktop_image_file" accept="image/*" required class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer">
+                    <div class="mb-2">
+                        <img id="add-desktop-img" src="" alt="Desktop banner preview" style="max-height: 80px; width: auto; max-width: 100%; object-fit: contain;" class="hidden rounded-lg border border-border-subtle bg-gray-50">
+                    </div>
+                    <input type="file" name="desktop_image_file" accept="image/*" required onchange="previewImage(this, 'add-desktop-img')" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer">
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Mobile Image (optional)</label>
-                    <input type="file" name="mobile_image_file" accept="image/*" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer">
+                    <div class="mb-2">
+                        <img id="add-mobile-img" src="" alt="Mobile banner preview" style="max-height: 80px; width: auto; max-width: 100%; object-fit: contain;" class="hidden rounded-lg border border-border-subtle bg-gray-50">
+                    </div>
+                    <input type="file" name="mobile_image_file" accept="image/*" onchange="previewImage(this, 'add-mobile-img')" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer">
                     <p class="text-xs text-ink-muted mt-1">If omitted on Login/Register, Desktop image is used on mobile too.</p>
                 </div>
 
@@ -235,18 +255,15 @@
             }
         })();
 
-        window.previewImage = function(input, previewElementId, currentImageId) {
+        window.previewImage = function(input, imgId) {
             if (!input.files || !input.files[0]) return;
             const reader = new FileReader();
             reader.onload = function(e) {
-                const previewEl = document.getElementById(previewElementId);
-                const currentEl = document.getElementById(currentImageId);
-                if (previewEl) {
-                    previewEl.src = e.target.result;
-                    previewEl.classList.remove('hidden');
-                }
-                if (currentEl) {
-                    currentEl.style.opacity = '0.3';
+                const imgEl = document.getElementById(imgId);
+                if (imgEl) {
+                    imgEl.src = e.target.result;
+                    imgEl.style.opacity = '1';
+                    imgEl.classList.remove('hidden');
                 }
             };
             reader.readAsDataURL(input.files[0]);
