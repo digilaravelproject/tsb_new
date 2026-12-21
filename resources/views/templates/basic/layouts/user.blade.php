@@ -1,4 +1,4 @@
-@extends('Template::layouts.master')
+﻿@extends('Template::layouts.master')
 
 @section('content')
     <div class="tsb-account-shell py-4 py-lg-5">
@@ -70,14 +70,14 @@
         .tsb-account-shell {
             background: #FFF5F3;
             min-height: 75vh;
-            font-family: 'Jost', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--tsb-ink);
         }
 
         .tsb-serif,
         .tsb-page-title,
         .tsb-card-title {
-            font-family: 'Cormorant', Georgia, serif;
+            font-family: 'Poppins', Georgia, serif;
         }
 
         .tsb-account-grid {
@@ -137,7 +137,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Cormorant', Georgia, serif;
+            font-family: 'Poppins', Georgia, serif;
             font-size: 1.5rem;
             font-weight: 600;
             letter-spacing: 0.04em;
@@ -145,7 +145,7 @@
         }
 
         .tsb-sidebar-name {
-            font-family: 'Cormorant', Georgia, serif;
+            font-family: 'Poppins', Georgia, serif;
             font-size: 1.35rem;
             font-weight: 600;
             color: #FFFFFF;

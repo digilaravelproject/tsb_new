@@ -1,4 +1,4 @@
-@extends('Template::layouts.user')
+﻿@extends('Template::layouts.user')
 
 @section('panel')
     @php
@@ -305,7 +305,7 @@
         }
 
         .tsb-stat-value {
-            font-family: 'Cormorant', Georgia, serif;
+            font-family: 'Poppins', Georgia, serif;
             font-size: 1.85rem;
             font-weight: 700;
             line-height: 1;

@@ -329,6 +329,25 @@
             }
         });
 
+        // Faith-style prev/next arrows on PDP gallery (cycle through thumbnails)
+        $(document).on('click', '.faith-pdp-gal-arrow', function() {
+            const $btn = $(this);
+            const $gallery = $btn.closest('#variantImages, .product-gallery, .product-details');
+            const $thumbs = $gallery.find('.media-item-nav');
+            if (!$thumbs.length) return;
+            const current = $thumbs.filter('.active');
+            let idx = current.length ? current.index() : -1;
+            if ($btn.hasClass('faith-pdp-gal-arrow--next')) {
+                idx = (idx + 1) % $thumbs.length;
+            } else {
+                idx = (idx - 1 + $thumbs.length) % $thumbs.length;
+            }
+            const $target = $thumbs.eq(idx);
+            if (!$target.length) return;
+            // Reuse thumbnail click behavior (swaps main image + active state)
+            $target.trigger('click');
+        });
+
         (function($) {
             const recentlyViewedLimit = {{ (int) (gs('recently_viewed_items') ?? 0) }};
 

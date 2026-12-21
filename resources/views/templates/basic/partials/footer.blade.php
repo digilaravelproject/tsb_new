@@ -1,4 +1,4 @@
-@php
+﻿@php
     $footer = getContent('footer.content', true);
     $footer = @$footer->data_values;
     $socials = getContent('social_icon.element', orderById: true);
@@ -91,7 +91,7 @@
     .tsb-v2-footer {
         background-color: #080808;
         color: #d4d4d4;
-        font-family: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         font-size: 14px;
         line-height: 1.6;
         padding: 0;
@@ -150,7 +150,7 @@
 
     .tsb-v2-brand-name {
         color: #ffffff;
-        font-family: 'Cormorant', 'Cormorant Garamond', Georgia, serif;
+        font-family: 'Poppins', Poppins, Georgia, serif;
         font-size: 26px;
         font-weight: 600;
         letter-spacing: 0.14em;

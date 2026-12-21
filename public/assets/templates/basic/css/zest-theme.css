@@ -32,8 +32,8 @@
   --zest-yellow-accent: #F2BD50;   /* Bright Gold */
 
   /* Fonts - Exact Luxury Typography (sinderella.in Peek tokens) */
-  --font-cormorant: Cormorant, serif;
-  --font-m-body-font: M-Body-Font, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-cormorant: Poppins, serif;
+  --font-m-body-font: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-serif: var(--font-cormorant);
   --font-sans: var(--font-m-body-font);
   --heading-font: var(--font-cormorant);
@@ -1662,7 +1662,7 @@ layered-images,
 }
 
 .z-collection-title {
-  font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+  font-family: var(--font-serif, Poppins, sans-serif);
   font-size: clamp(2.2rem, 3.8vw, 3.2rem);
   font-weight: 400;
   color: #111111;
@@ -1673,7 +1673,7 @@ layered-images,
 
 .z-collection-title em {
   font-style: italic;
-  font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+  font-family: var(--font-serif, Poppins, sans-serif);
 }
 
 .z-collection-desc {
@@ -1769,7 +1769,7 @@ layered-images,
 }
 
 .z-img-card-heading {
-  font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+  font-family: var(--font-serif, Poppins, sans-serif);
   font-size: clamp(28px, 2.8vw, 38px);
   font-weight: 400;
   letter-spacing: 0.08em;
@@ -1872,7 +1872,7 @@ layered-images,
 }
 
 .z-marquee-text {
-  font-family: 'Playfair Display', 'Cormorant Garamond', 'Didot', 'Bodoni MT', Georgia, serif !important;
+  font-family: 'Poppins', sans-serif !important;
   font-size: 20px;
   font-weight: 400;
   letter-spacing: 0.06em;
@@ -1884,7 +1884,7 @@ layered-images,
 }
 
 .z-marquee-text.is-italic {
-  font-family: 'Playfair Display', 'Cormorant Garamond', 'Didot', 'Bodoni MT', Georgia, serif !important;
+  font-family: 'Poppins', sans-serif !important;
   font-style: italic !important;
   font-weight: 400;
   letter-spacing: 0.05em;
@@ -2019,7 +2019,7 @@ layered-images,
 }
 
 .z-testi-title {
-  font-family: var(--font-serif, 'Playfair Display', Georgia, serif) !important;
+  font-family: var(--font-serif, Poppins, sans-serif) !important;
   font-size: clamp(2rem, 3.2vw, 2.75rem);
   font-weight: 400;
   color: #111111;
@@ -2031,7 +2031,7 @@ layered-images,
 .z-testi-title span,
 .z-testi-title em {
   font-style: italic;
-  font-family: var(--font-serif, 'Playfair Display', Georgia, serif) !important;
+  font-family: var(--font-serif, Poppins, sans-serif) !important;
   color: #caa055;
   font-weight: 400;
 }
@@ -2109,7 +2109,7 @@ layered-images,
 }
 
 .z-bubble-author {
-  font-family: var(--font-serif, 'Playfair Display', Georgia, serif) !important;
+  font-family: var(--font-serif, Poppins, sans-serif) !important;
   font-size: 17px;
   font-weight: 600;
   color: #111111;
@@ -2258,7 +2258,7 @@ layered-images,
 }
 
 .z-sale-headline {
-  font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+  font-family: var(--font-serif, Poppins, sans-serif);
   font-size: clamp(2rem, 3.2vw, 2.75rem);
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -2286,7 +2286,7 @@ layered-images,
 }
 
 .z-sale-title {
-  font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+  font-family: var(--font-serif, Poppins, sans-serif);
   font-size: clamp(1.85rem, 2.8vw, 2.45rem);
   font-weight: 400;
   color: #ffffff;
@@ -2296,7 +2296,7 @@ layered-images,
 
 .z-sale-title em {
   font-style: italic;
-  font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+  font-family: var(--font-serif, Poppins, sans-serif);
 }
 
 .z-sale-desc {
@@ -2639,7 +2639,7 @@ html {
 }
 
 .sind-brand-text {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: Poppins, sans-serif;
   font-size: clamp(1.3rem, 2.2vw, 1.85rem);
   font-weight: 500;
   letter-spacing: 0.18em;
@@ -2870,7 +2870,7 @@ html {
 }
 
 .sind-hero-title {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: Poppins, sans-serif;
   font-size: clamp(2.2rem, 4.2vw, 3.8rem);
   font-weight: 400;
   line-height: 1.15;
@@ -3038,7 +3038,7 @@ html {
 }
 
 .ola-title {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: Poppins, sans-serif;
   font-size: clamp(2rem, 3.4vw, 2.75rem);
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -3048,7 +3048,7 @@ html {
 }
 
 .ola-title em {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: Poppins, sans-serif;
   font-style: italic;
   font-weight: 400;
 }
@@ -3443,7 +3443,7 @@ html {
 }
 
 .tsb-footer-vip-title {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: Poppins, sans-serif;
   font-size: 1.25rem;
   font-weight: 500;
   color: #ffffff;

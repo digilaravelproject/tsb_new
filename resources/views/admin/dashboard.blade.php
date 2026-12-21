@@ -375,7 +375,7 @@
     <script>
         (function () {
             if (typeof Chart === 'undefined') return;
-            Chart.defaults.font.family = 'Jost, sans-serif';
+            Chart.defaults.font.family = 'Inter, sans-serif';
             Chart.defaults.color = '#6B7280';
 
             const labels = @json($chartLabels ?? []);

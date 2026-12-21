@@ -1,4 +1,4 @@
-@php
+﻿@php
     $content = getContent('login_page.content', true)->data_values;
     $idPrefix = isset($idPrefix) ? $idPrefix : '';
     $loginMode = gs('user_login_mode', 'otp_only');
@@ -193,7 +193,7 @@
             filter: brightness(0) invert(1);
         }
         .tsb-login-brand-headline {
-            font-family: var(--font-serif, 'Cormorant', Georgia, serif);
+            font-family: var(--font-serif, 'Poppins', Georgia, serif);
             font-size: 1.45rem;
             font-weight: 600;
             color: #ffffff;
@@ -258,7 +258,7 @@
             min-width: 0;
         }
         .tsb-auth-title {
-            font-family: var(--font-serif, 'Cormorant', Georgia, serif);
+            font-family: var(--font-serif, 'Poppins', Georgia, serif);
             font-size: 1.55rem;
             font-weight: 700;
             color: #1f1216;

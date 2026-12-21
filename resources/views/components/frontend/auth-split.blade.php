@@ -1,4 +1,4 @@
-@php
+﻿@php
     $authBanner = \App\Models\Banner::placement('auth_page')->active()->ordered()->first();
     $desktopAuthImg = $authBanner && $authBanner->desktop_image
         ? getImage($authBanner->desktop_image)
@@ -65,7 +65,7 @@
             max-width: 390px;
         }
         .tsb-split-logo { height: 86px; max-height: 86px; max-width: 280px; width: auto; object-fit: contain; display: block; margin: 0 auto; }
-        .tsb-split-title { font-family: var(--font-serif, 'Cormorant', Georgia, serif); font-size: 2.15rem; font-weight: 500; color: #1a1214; letter-spacing: 0.01em; }
+        .tsb-split-title { font-family: var(--font-serif, 'Poppins', Georgia, serif); font-size: 2.15rem; font-weight: 500; color: #1a1214; letter-spacing: 0.01em; }
         .tsb-split-subtitle { font-size: 0.85rem; color: #6e6366; }
         .tsb-split-label { display: block; font-size: 0.78rem; font-weight: 600; color: #3a2e32; margin-bottom: 0.35rem; }
         .tsb-split-input { border-radius: 2px !important; border: 1px solid #d5cdd0 !important; padding: 0.72rem 0.9rem !important; font-size: 0.92rem !important; background: #FFFAF8 !important; color: #1a1214 !important; box-shadow: none !important; }

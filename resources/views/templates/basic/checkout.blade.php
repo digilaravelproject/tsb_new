@@ -1,4 +1,4 @@
-@extends('Template::layouts.master')
+﻿@extends('Template::layouts.master')
 
 @push('style')
     <style>
@@ -15,7 +15,7 @@
         }
 
         .tsb-checkout-title {
-            font-family: 'Cormorant', serif;
+            font-family: 'Poppins', serif;
             font-size: clamp(1.9rem, 3vw, 2.5rem);
             font-weight: 600;
             color: #590018;
@@ -64,7 +64,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            font-family: 'Cormorant', serif;
+            font-family: 'Poppins', serif;
             font-size: 1.45rem;
             font-weight: 600;
             color: #590018;
@@ -77,7 +77,7 @@
             border-radius: 50%;
             background: #78051F;
             color: #ffffff;
-            font-family: 'Jost', sans-serif;
+            font-family: 'Inter', sans-serif;
             font-size: 0.82rem;
             font-weight: 600;
             display: inline-flex;

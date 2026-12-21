@@ -1,8 +1,17 @@
 <div class="xzoom-container product-gallery vertical-gallery-layout">
     
-    <!-- 1. Main Large Image with Zoom & Badges -->
+    <!-- 1. Main Large Image with Zoom & Badges + Faith-style Prev/Next Arrows -->
     <div class="main-zoom-image-wrapper position-relative">
         <img class="@if ($product->is_downloadable) downloadable_image @else xzoom5 @endif main-zoom-image" id="xzoom-magnific" src="{{ $images->first()?->full_url ?? asset('assets/images/default.png') }}" xoriginal="{{ $images->first()?->full_url }}" alt="{{ $product->name }}" />
+        
+        @if ($images->count() > 1)
+            <button type="button" class="faith-pdp-gal-arrow faith-pdp-gal-arrow--prev" aria-label="Previous image">
+                <i class="las la-chevron-left"></i>
+            </button>
+            <button type="button" class="faith-pdp-gal-arrow faith-pdp-gal-arrow--next" aria-label="Next image">
+                <i class="las la-chevron-right"></i>
+            </button>
+        @endif
         
         <div class="gallery-badge-wrapper position-absolute top-0 start-0 m-3 d-flex flex-column gap-1">
             @if ($product->salePrice() && $product->price > $product->salePrice())

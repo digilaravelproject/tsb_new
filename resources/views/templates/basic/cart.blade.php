@@ -1,4 +1,4 @@
-@extends($activeTemplate . 'layouts.checkout')
+﻿@extends($activeTemplate . 'layouts.checkout')
 @section('blade')
     <style>
         #tsbCartPage .tsb-cart-items-panel {
@@ -87,7 +87,7 @@
             min-width: 0 !important;
         }
         #tsbCartPage .cart-body .single-product-item .title {
-            font-family: 'Cormorant', Georgia, serif !important;
+            font-family: 'Poppins', Georgia, serif !important;
             font-size: 1.32rem !important;
             font-weight: 600 !important;
             color: #23181C !important;
@@ -212,7 +212,7 @@
             }
         }
         #tsbCartPage .tsb-summary-title {
-            font-family: 'Cormorant', Georgia, serif !important;
+            font-family: 'Poppins', Georgia, serif !important;
             font-size: 1.55rem !important;
             font-weight: 600 !important;
             color: #590018 !important;
@@ -438,7 +438,7 @@
                 <div class="mb-3" style="width: 72px; height: 72px; border-radius: 999px; background: #FFF5F3; border: 1px solid #EAD8D4; display: inline-flex; align-items: center; justify-content: center; color: #78051F; font-size: 30px;">
                     <i class="las la-shopping-bag"></i>
                 </div>
-                <h5 style="font-family: 'Cormorant', Georgia, serif; font-size: 1.8rem; font-weight: 600; color: #23181C;">@lang('Your shopping bag is empty')</h5>
+                <h5 style="font-family: 'Poppins', Georgia, serif; font-size: 1.8rem; font-weight: 600; color: #23181C;">@lang('Your shopping bag is empty')</h5>
                 <p class="text-muted mb-4" style="font-size: 0.94rem;">@lang('Explore our curated silhouettes and add your favourites to continue.')</p>
                 <a href="{{ route('product.all') }}" class="tsb-checkout-cta-btn" style="display: inline-flex; width: auto;">@lang('Browse Collection')</a>
             </div>

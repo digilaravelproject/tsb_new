@@ -43,7 +43,7 @@
         .auth-form__head h4,
         .auth-form__head h5,
         .auth-form .modal-title {
-            font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+            font-family: var(--font-poppins, Poppins, sans-serif);
             color: #1f1216;
             font-weight: 700;
         }

@@ -5,24 +5,24 @@
    ========================================================================== */
 
 @font-face {
-  font-family: 'M-Body-Font';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 400;
-  src: local('Jost Regular'), local('Jost-Regular'), local('Jost');
+  src: local('Inter Regular'), local('Inter-Regular'), local('Inter');
   font-display: swap;
 }
 @font-face {
-  font-family: 'M-Body-Font';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 500;
-  src: local('Jost Medium'), local('Jost-Medium'), local('Jost');
+  src: local('Inter Medium'), local('Inter-Medium'), local('Inter');
   font-display: swap;
 }
 @font-face {
-  font-family: 'M-Body-Font';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 600;
-  src: local('Jost SemiBold'), local('Jost-SemiBold'), local('Jost');
+  src: local('Inter SemiBold'), local('Inter-SemiBold'), local('Inter');
   font-display: swap;
 }
 
@@ -35,19 +35,27 @@
   --color-bg-main: #FFF5F3;
   --color-bg-light: #FFFAF5;
 
-  /* Typography – Raw tokens from sinderella.in (Peek Engine) */
-  --font-cormorant: 'Cormorant', Garamond, 'Times New Roman', serif;
-  --font-m-body-font: 'M-Body-Font', 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: var(--font-cormorant);
+  /* Typography – Faith Demo (Peek) Tokens */
+  --font-poppins: 'Poppins', sans-serif;
+  --font-inter: 'Inter', sans-serif;
+  --font-cormorant: 'Poppins', sans-serif;   /* legacy var name, now resolves to Poppins */
+  --font-m-body-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: var(--font-poppins);
   --font-sans: var(--font-m-body-font);
-  --heading-font: var(--font-cormorant);
+  --heading-font: var(--font-poppins);
   --body-font: var(--font-m-body-font);
 
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-13: 13px;
   --text-14: 14px;
   --text-15: 15px;
   --text-16: 16px;
-  --text-32: 32px;
-  --text-42: 42px;
+  --text-18: 18px;
+  --text-20: 20px;
+  --text-40: 40px;
+  --text-48: 48px;
+  --tracking-0-72: 0.72px;
 
   /* Vibrant Intimate Palette */
   --tsb-bg-dominant: #FFF5F3;          /* Soft Blush - Main website background */
@@ -70,22 +78,27 @@
 }
 
 /* ==========================================================================
-   GLOBAL SITE-WIDE TYPOGRAPHY (Sinderella Peek Tokens)
-   Applies across the ENTIRE website: Headers, Body, Navigation, Cards, etc.
+   GLOBAL SITE-WIDE TYPOGRAPHY (Faith Demo Peek Tokens)
+   Headings → Poppins 600 | Body → Inter 400/500
    ========================================================================== */
 html, body {
   font-family: var(--font-m-body-font) !important;
   background-color: var(--color-bg-main, #FFF5F3) !important;
 }
 
-/* All Headings across entire website use Cormorant */
+/* Prevent any page-level horizontal scrollbar (mobile + desktop) */
+html { overflow-x: hidden; width: 100%; }
+body { overflow-x: hidden; min-width: 0; max-width: 100vw; }
+
+/* All Headings across entire website use Poppins */
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6,
 .heading, .title, .section-title, .section-heading,
 .shopify-collection-title, .ola-title, .z-hero-title,
 .product-title, .entry-title,
 .type-h1, .type-h3, .type-h3-32 {
-  font-family: var(--font-cormorant) !important;
+  font-family: var(--font-poppins) !important;
+  font-weight: 600;
 }
 
 /* Product Card Names & Titles - Exact Sinderella Token */
@@ -4549,7 +4562,7 @@ body.tsb-drawer-open {
 }
 
 .tsb-offer-main-title {
-  font-family: var(--tsb-font-heading, 'Cormorant Garamond', serif) !important;
+  font-family: var(--tsb-font-heading, Poppins, serif) !important;
   font-size: 40px !important;
   line-height: 1.15 !important;
   font-weight: 600 !important;
@@ -9868,10 +9881,11 @@ main,
 
 .faith-pdp-panel-title {
     font-family: var(--font-poppins, 'Poppins', sans-serif);
-    font-size: clamp(20px, 1.8vw, 26px);
-    font-weight: 700;
+    font-size: clamp(22px, 2vw, 30px);
+    font-weight: 600;
+    line-height: 1.15;
     color: var(--faith-dark, #0B0D14);
-    margin-bottom: 16px;
+    margin-bottom: 20px;
 }
 
 .faith-pdp-desc-text {
@@ -9902,7 +9916,7 @@ main,
 .faith-pdp-extra-item strong {
     display: block;
     color: var(--faith-dark, #0B0D14);
-    margin-bottom: 4px;
+    margin-bottom: 20px;
 }
 
 .faith-pdp-standard-card {
@@ -10041,7 +10055,7 @@ main,
     font-size: 15.5px;
     font-weight: 700;
     color: var(--faith-dark, #0B0D14);
-    margin-bottom: 4px;
+    margin-bottom: 20px;
 }
 
 .faith-pdp-shipping-item p {
@@ -11020,6 +11034,42 @@ main,
 /* --- Right Column Typography & Badges --- */
 .faith-pdp-hero .product-details-content {
     padding-left: 8px;
+    padding-top: 12px;
+}
+
+/* Faith-style PDP gallery arrows (left/right on main image) */
+.faith-pdp-gal-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(11, 13, 20, 0.08);
+    color: var(--faith-dark, #0B0D14);
+    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 6;
+    box-shadow: 0 4px 14px rgba(11, 13, 20, 0.10);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.faith-pdp-gal-arrow:hover {
+    background: var(--faith-dark, #0B0D14);
+    color: #FFFFFF;
+}
+
+.faith-pdp-gal-arrow--prev { left: 14px; }
+.faith-pdp-gal-arrow--next { right: 14px; }
+
+@media (max-width: 575.98px) {
+    .faith-pdp-gal-arrow { width: 38px; height: 38px; font-size: 16px; }
+    .faith-pdp-gal-arrow--prev { left: 10px; }
+    .faith-pdp-gal-arrow--next { right: 10px; }
 }
 
 .faith-pdp-hero .product-category-badge {
@@ -11037,11 +11087,12 @@ main,
 
 .faith-pdp-hero .product-title {
     font-family: var(--font-poppins, 'Poppins', sans-serif);
-    font-size: clamp(24px, 2.5vw, 36px);
-    font-weight: 700;
-    line-height: 1.2;
+    font-size: clamp(28px, 3.4vw, 44px);
+    font-weight: 600;
+    line-height: 1.12;
     letter-spacing: -0.02em;
     color: var(--faith-dark, #0B0D14);
+    margin-bottom: 20px;
 }
 
 .faith-pdp-hero .product-price {

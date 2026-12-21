@@ -1,4 +1,4 @@
-<div class="cart-items-wrapper d-flex flex-column gap-3">
+﻿<div class="cart-items-wrapper d-flex flex-column gap-3">
     @forelse ($wishlist as $wishlistitem)
         @php
             $wProduct = $wishlistitem->product;
@@ -40,7 +40,7 @@
             <div class="mb-3 mx-auto" style="width: 64px; height: 64px; border-radius: 999px; background: #FFF5F3; border: 1px solid #EAD8D4; display: inline-flex; align-items: center; justify-content: center; color: #78051F; font-size: 26px;">
                 <i class="lar la-heart"></i>
             </div>
-            <h6 class="mb-1" style="font-family: 'Cormorant', Georgia, serif; font-size: 1.4rem; font-weight: 600; color: #23181C;">@lang('Your wishlist is empty')</h6>
+            <h6 class="mb-1" style="font-family: 'Poppins', Georgia, serif; font-size: 1.4rem; font-weight: 600; color: #23181C;">@lang('Your wishlist is empty')</h6>
             <p class="text-muted mb-4" style="font-size: 13px;">@lang('Save your favourite silhouettes here to revisit them anytime.')</p>
             <a href="{{ route('product.all') }}" class="btn text-white fw-semibold px-4 py-2" style="background: linear-gradient(135deg, #78051F 0%, #590018 100%); border-radius: 999px; font-size: 13px;">
                 @lang('Explore Collection')

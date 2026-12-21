@@ -4,8 +4,8 @@
 :root {
   --h-height: 68px;
 
-  --heading-font: Cormorant, serif;
-  --body-font: M-Body-Font, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --heading-font: Poppins, serif;
+  --body-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --base-h: 12;
   --base-s: 89%;
   --base-l: 56%;

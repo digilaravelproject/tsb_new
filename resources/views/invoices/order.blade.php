@@ -8,11 +8,11 @@
     <link rel="shortcut icon" href="{{ asset('assets/images/logo_icon/favicon.png') }}" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         @page { margin: 0; padding: 0; }
         body {
-            font-family: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             line-height: 1.6;
             color: #333;
             background: #fff;
@@ -24,7 +24,7 @@
             width: 80px; height: 80px; background: linear-gradient(135deg, #78051F 0%, #A93226 100%);
             border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
         }
-        .logo-text { font-size: 24px; font-weight: 700; color: #78051F; font-family: "Jost", sans-serif; }
+        .logo-text { font-size: 24px; font-weight: 700; color: #78051F; font-family: "Inter", sans-serif; }
         .company-name { font-size: 18px; font-weight: 600; color: #1F2937; margin-bottom: 4px; }
         .company-address { font-size: 14px; color: #6B7280; line-height: 1.5; }
         .invoice-info { text-align: right; }
