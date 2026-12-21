@@ -158,6 +158,7 @@
 
             if (formattedPrice) {
                 $('#mobileStickyPrice').html(formattedPrice);
+                $('#faithDstickPrice').html(formattedPrice);
             }
         }
 

@@ -251,6 +251,40 @@
 
 {{-- Mobile Sticky Bottom Action Bar --}}
 <div class="faith-pdp-mobile-sticky d-lg-none" id="faithMobileStickyBar">
+    @if ($product->product_type == Status::PRODUCT_TYPE_VARIABLE && $product->attributes->count())
+        {{-- Variant Pills Row (Mobile) --}}
+        <div class="faith-pdp-mstick-variants">
+            @foreach ($product->attributes as $attribute)
+                @php
+                    $attributeValues = $product->attributeValues->where('attribute_id', $attribute->id);
+                @endphp
+                <div class="faith-pdp-mvar-group" data-attribute-id="{{ $attribute->id }}">
+                    @foreach ($attributeValues as $attributeValue)
+                        @php
+                            $data = [
+                                'id' => $attributeValue->id,
+                                'type' => $attribute->type,
+                                'attribute_id' => $attribute->id,
+                            ];
+                            $displayVal = $attribute->type == Status::ATTRIBUTE_TYPE_COLOR
+                                ? ($attributeValue->name ?? $attributeValue->value)
+                                : ($attributeValue->value ?? $attributeValue->name);
+                        @endphp
+                        <button type="button" class="faith-sticky-variant-btn @if($loop->first) active @endif" data-attribute='@json($data)' data-attr-id="{{ $attributeValue->id }}" data-label="{{ $displayVal }}" data-media_id="{{ $attributeValue->pivot->product_image_id }}" title="{{ $displayVal }}">
+                            @if ($attribute->type == Status::ATTRIBUTE_TYPE_TEXT)
+                                <span class="text-attribute">{{ $attributeValue->value }}</span>
+                            @elseif($attribute->type == Status::ATTRIBUTE_TYPE_COLOR)
+                                <span class="color-attribute" style="background:#{{ $attributeValue->value }}"></span>
+                            @else
+                                <span class="color-attribute bg--img" data-media_id="{{ $attributeValue->pivot->product_image_id }}" data-background="{{ getImage(getFilePath('attribute') . '/' . $attributeValue->value) }}"></span>
+                            @endif
+                        </button>
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
+    @endif
+    
     <div class="faith-pdp-mstick-inner">
         <div class="faith-pdp-qty-control" aria-label="Quantity">
             <button type="button" onclick="tsbStickyQty(-1)" aria-label="@lang('Decrease quantity')">&minus;</button>
@@ -274,6 +308,41 @@
                 <div class="faith-pdp-dstick-price" id="faithDstickPrice">@php echo $product->formattedPrice(); @endphp</div>
             </div>
         </div>
+        
+        @if ($product->product_type == Status::PRODUCT_TYPE_VARIABLE && $product->attributes->count())
+            {{-- Variant Pills (Desktop) --}}
+            <div class="faith-pdp-dstick-variants">
+                @foreach ($product->attributes as $attribute)
+                    @php
+                        $attributeValues = $product->attributeValues->where('attribute_id', $attribute->id);
+                    @endphp
+                    <div class="faith-pdp-dvar-group" data-attribute-id="{{ $attribute->id }}">
+                        @foreach ($attributeValues as $attributeValue)
+                            @php
+                                $data = [
+                                    'id' => $attributeValue->id,
+                                    'type' => $attribute->type,
+                                    'attribute_id' => $attribute->id,
+                                ];
+                                $displayVal = $attribute->type == Status::ATTRIBUTE_TYPE_COLOR
+                                    ? ($attributeValue->name ?? $attributeValue->value)
+                                    : ($attributeValue->value ?? $attributeValue->name);
+                            @endphp
+                            <button type="button" class="faith-sticky-variant-btn @if($loop->first) active @endif" data-attribute='@json($data)' data-attr-id="{{ $attributeValue->id }}" data-label="{{ $displayVal }}" data-media_id="{{ $attributeValue->pivot->product_image_id }}" title="{{ $displayVal }}">
+                                @if ($attribute->type == Status::ATTRIBUTE_TYPE_TEXT)
+                                    <span class="text-attribute">{{ $attributeValue->value }}</span>
+                                @elseif($attribute->type == Status::ATTRIBUTE_TYPE_COLOR)
+                                    <span class="color-attribute" style="background:#{{ $attributeValue->value }}"></span>
+                                @else
+                                    <span class="color-attribute bg--img" data-media_id="{{ $attributeValue->pivot->product_image_id }}" data-background="{{ getImage(getFilePath('attribute') . '/' . $attributeValue->value) }}"></span>
+                                @endif
+                            </button>
+                        @endforeach
+                    </div>
+                @endforeach
+            </div>
+        @endif
+        
         <div class="faith-pdp-dstick-right">
             <div class="faith-pdp-dstick-qty">
                 <button type="button" onclick="tsbStickyQty(-1)" aria-label="@lang('Decrease quantity')">&minus;</button>
@@ -525,6 +594,74 @@
         }
         window.addEventListener('scroll', updateFaithStickyBars, { passive: true });
         $(document).ready(updateFaithStickyBars);
+
+        /* ------------------------------------------------------------------
+         * 2-WAY VARIANT SYNC: Top Hero ⇄ Bottom Sticky Bars
+         * Mirrors active + disabled/unavailable state both ways
+         * ------------------------------------------------------------------ */
+        function tsbSyncStickyVariantStates() {
+            const $topBtns = $('.faith-pdp-hero .attributeBtn');
+            if (!$topBtns.length) return;
+
+            $topBtns.each(function() {
+                const $topBtn = $(this);
+                const attrData = $topBtn.data('attribute');
+                const attrId = attrData && attrData.id !== undefined ? String(attrData.id) : null;
+                if (!attrId) return;
+
+                const isActive = $topBtn.hasClass('active');
+                const isDisabled = $topBtn.hasClass('disabled') || $topBtn.hasClass('unavailable') || $topBtn.prop('disabled');
+
+                $(`.faith-sticky-variant-btn[data-attr-id="${attrId}"]`)
+                    .toggleClass('active', isActive)
+                    .toggleClass('disabled unavailable', isDisabled)
+                    .prop('disabled', isDisabled);
+            });
+        }
+        window.tsbSyncStickyVariantStates = tsbSyncStickyVariantStates;
+
+        function tsbSync2WayVariants() {
+            // Initial sync after product_details.js runs updateInitialAvailability()
+            $(function() {
+                tsbSyncStickyVariantStates();
+                setTimeout(tsbSyncStickyVariantStates, 50);
+
+                // Keep sticky pills synced whenever hero attribute button classes/disabled change
+                const attrContainer = document.querySelector('.faith-pdp-hero .product-attribute');
+                if (attrContainer && window.MutationObserver) {
+                    const observer = new MutationObserver(tsbSyncStickyVariantStates);
+                    observer.observe(attrContainer, {
+                        subtree: true,
+                        attributes: true,
+                        attributeFilter: ['class', 'disabled']
+                    });
+                }
+            });
+
+            // Top → Sticky fallback on click
+            $(document).on('click', '.faith-pdp-hero .attributeBtn', function() {
+                setTimeout(tsbSyncStickyVariantStates, 0);
+            });
+
+            // Sticky → Top: trigger matching hero button (respects disabled/unavailable state)
+            $(document).on('click', '.faith-sticky-variant-btn', function() {
+                const $stickyBtn = $(this);
+                if ($stickyBtn.hasClass('disabled') || $stickyBtn.hasClass('unavailable') || $stickyBtn.prop('disabled')) {
+                    return;
+                }
+                const attrId = $stickyBtn.attr('data-attr-id');
+                if (!attrId) return;
+
+                const $topBtn = $('.faith-pdp-hero .attributeBtn').filter(function() {
+                    const d = $(this).data('attribute');
+                    return d && String(d.id) === String(attrId);
+                }).first();
+
+                if (!$topBtn.length || $topBtn.hasClass('disabled') || $topBtn.prop('disabled')) return;
+                $topBtn.trigger('click');
+            });
+        }
+        tsbSync2WayVariants();
 
         /* ------------------------------------------------------------------
          * AJAX Reviews loader (kept functional inside Review tab)
