@@ -9423,13 +9423,17 @@ main,
 .faith-pdp-hero .sinderella-size-guide-btn,
 .faith-pdp-content .sinderella-size-guide-btn {
     background: none;
-    border: none;
-    padding: 0;
+    border: 1px solid var(--faith-dark, #0B0D14);
+    border-radius: 999px;
+    padding: 7px 16px;
     margin-left: 8px;
+    font-family: var(--font-poppins, 'Poppins', sans-serif);
     font-size: 13px;
     font-weight: 600;
     color: var(--faith-dark, #0B0D14);
-    text-decoration: underline;
+    text-decoration: none;
+    line-height: 1;
+    transition: background 0.2s ease, color 0.2s ease;
     text-underline-offset: 3px;
     cursor: pointer;
     display: inline-flex;
@@ -9438,15 +9442,15 @@ main,
     white-space: nowrap;
 }
 
-.faith-pdp-hero .sinderella-size-guide-btn i,
-.faith-pdp-content .sinderella-size-guide-btn i {
-    font-size: 16px;
-    line-height: 1;
-}
-
 .faith-pdp-hero .sinderella-size-guide-btn:hover,
 .faith-pdp-content .sinderella-size-guide-btn:hover {
-    color: #4B5563;
+    background: var(--faith-dark, #0B0D14);
+    color: #FFFFFF;
+}
+
+.faith-pdp-hero .sinderella-size-guide-btn i,
+.faith-pdp-content .sinderella-size-guide-btn i {
+    font-size: 14px;
 }
 
 .faith-pdp-hero .sinderella-variant-btn,
@@ -10430,14 +10434,27 @@ main,
 
 .faith-pdp-dstick-qty button,
 .faith-pdp-qty-control button {
-    width: 36px;
-    height: 100%;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    margin: 2px;
     border: none;
-    background: transparent;
+    border-radius: 50%;
+    background: rgba(2, 7, 20, 0.05);
     color: var(--faith-dark, #0B0D14);
     font-size: 17px;
     font-weight: 600;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s ease;
+}
+
+.faith-pdp-dstick-qty button:hover,
+.faith-pdp-qty-control button:hover {
+    background: rgba(2, 7, 20, 0.12);
 }
 
 .faith-pdp-dstick-qty span,
@@ -10515,12 +10532,97 @@ main,
     border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 24px 64px rgba(11, 13, 20, 0.2);
+    position: relative;
+}
+
+/* Faith-style Size Guide modal: wide centered panel with fixed header + scrollable body */
+.faith-pdp-modal-wide {
+    max-width: 1196px !important;
+}
+
+.faith-pdp-modal-head {
+    display: flex;
+    align-items: center;
+    padding: 20px 26px;
+    min-height: 64px;
+    border-bottom: 1px solid #ECEEF2;
+    background: #FFFFFF;
+}
+
+.faith-pdp-modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1.5px solid #E2E5EC;
+    background: #FFFFFF;
+    color: var(--faith-dark, #0B0D14);
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    z-index: 5;
+}
+
+.faith-pdp-modal-close:hover {
+    background: var(--faith-dark, #0B0D14);
+    color: #FFFFFF;
+    border-color: var(--faith-dark, #0B0D14);
+}
+
+.faith-pdp-modal-body {
+    padding: 26px;
+    max-height: calc(100vh - 240px);
+    overflow-y: auto;
+}
+
+@media (max-width: 575.98px) {
+    .faith-pdp-modal-head {
+        padding: 16px 20px;
+    }
+
+    .faith-pdp-modal-body {
+        padding: 16px 20px;
+    }
+
+    .faith-pdp-modal-close {
+        top: 16px;
+        right: 16px;
+        width: 36px;
+        height: 36px;
+    }
+
+    .faith-pdp-modal-title {
+        font-size: 20px;
+    }
+
+    .faith-pdp-size-table {
+        font-size: 12.5px;
+    }
+
+    .faith-pdp-size-table thead th,
+    .faith-pdp-size-table tbody td {
+        padding: 9px 10px;
+    }
+}
+
+/* Size chart table scroll wrapper (inner horizontal scroll on mobile, like Faith demo) */
+.faith-pdp-size-chart-scroll {
+    overflow-x: auto;
+    border: 1px solid #ECEEF2;
+    border-radius: 12px;
 }
 
 .faith-pdp-modal-title {
     font-family: var(--font-poppins, 'Poppins', sans-serif);
     font-weight: 700;
+    font-size: 24px;
     color: var(--faith-dark, #0B0D14);
+    margin: 0;
 }
 
 .faith-pdp-modal-note {

@@ -359,16 +359,14 @@
 
 {{-- Size Guide Modal --}}
 <div class="modal fade" id="sizeGuideModal" tabindex="-1" aria-labelledby="sizeGuideModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-dialog-centered modal-xl faith-pdp-modal-wide">
         <div class="modal-content faith-pdp-modal-content">
-            <div class="modal-header border-0">
-                <h5 class="modal-title faith-pdp-modal-title" id="sizeGuideModalLabel">
-                    <i class="las la-ruler-horizontal me-2"></i>@lang('Size &amp; Fit Guide')
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button type="button" class="faith-pdp-modal-close" data-bs-dismiss="modal" aria-label="@lang('Close')">&#10005;</button>
+            <div class="faith-pdp-modal-head">
+                <h2 class="faith-pdp-modal-title" id="sizeGuideModalLabel">@lang('Size Guide')</h2>
             </div>
-            <div class="modal-body p-4">
-                <p class="faith-pdp-modal-note">@lang('Find your ideal fit below. If you fall between two sizes, we suggest choosing the larger size for a relaxed and comfortable fit.')</p>
+            <div class="faith-pdp-modal-body">
+                <p class="faith-pdp-modal-note">@lang('Measurements are taken over everyday wear. Bust: around the fullest part of the bust. Waist: at the narrowest point of the waist. Hips: around the widest part of the hips.') @lang('If you are between two sizes, we suggest choosing the larger size for a relaxed and comfortable fit.') </p>
 
                 <ul class="nav faith-pdp-sgpills mb-3" id="sizeGuideTabs" role="tablist">
                     <li class="nav-item" role="presentation">
@@ -381,7 +379,7 @@
 
                 <div class="tab-content" id="sizeGuideTabsContent">
                     <div class="tab-pane fade show active" id="inches-pane" role="tabpanel">
-                        <div class="table-responsive">
+                        <div class="faith-pdp-size-chart-scroll">
                             <table class="table faith-pdp-size-table align-middle">
                                 <thead>
                                     <tr>
@@ -401,7 +399,7 @@
                         </div>
                     </div>
                     <div class="tab-pane fade" id="cm-pane" role="tabpanel">
-                        <div class="table-responsive">
+                        <div class="faith-pdp-size-chart-scroll">
                             <table class="table faith-pdp-size-table align-middle">
                                 <thead>
                                     <tr>
