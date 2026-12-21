@@ -1274,7 +1274,10 @@ main,
 
 @media (max-width: 767px) {
   .tsb-hero-section .sindHeroSwiper {
-    height: 520px !important;
+    height: auto !important;
+    aspect-ratio: 0.7086; /* 800 × 1129 — matches mobile banner recommendation */
+    min-height: 400px;
+    max-height: 650px;
   }
   .tsb-hero-controls {
     bottom: 12px !important;
@@ -1286,7 +1289,9 @@ main,
 
 @media (max-width: 480px) {
   .tsb-hero-section .sindHeroSwiper {
-    height: 500px !important;
+    aspect-ratio: 0.7086;
+    min-height: 360px;
+    max-height: 560px;
   }
 }
 

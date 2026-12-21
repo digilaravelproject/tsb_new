@@ -19,8 +19,8 @@
         <div id="banner-size-hint" class="rounded-xl bg-gold-soft/75 border border-gold/30 px-3.5 py-2.5 text-xs text-ink leading-relaxed">
             <strong>Recommended Image Size (Desktop &amp; Mobile):</strong>
             <div id="banner-size-text" class="text-ink-muted mt-1 space-y-0.5">
-                <div><strong>Desktop:</strong> 1584 &times; 800 px (Width: 100%, Height: 560–780px)</div>
-                <div><strong>Mobile:</strong> 800 &times; 1129 px (Width: 100%, Height: 500–520px)</div>
+                <div><strong>Desktop:</strong> 1920 × 705 px (ratio 2.724:1) — fills all widths without side crop</div>
+                <div><strong>Mobile:</strong> 800 × 1129 px (Width: 100%, Height: 500–520px)</div>
             </div>
         </div>
 
@@ -96,7 +96,7 @@
         const widthInput = document.getElementById('banner-width-input');
         const heightInput = document.getElementById('banner-height-input');
         const sizes = {
-            home_hero: '<div><strong>Desktop:</strong> 1584 &times; 800 px (Width: 100%, Height: 560–780px)</div><div><strong>Mobile:</strong> 800 &times; 1129 px (Width: 100%, Height: 500–520px)</div>',
+            home_hero: '<div><strong>Desktop:</strong> 1920 × 705 px (ratio 2.724:1) — fills all widths without side crop</div><div><strong>Mobile:</strong> 800 × 1129 px (Width: 100%, Height: 500–520px)</div>',
             home_offer: '<div><strong>Desktop:</strong> 1024 &times; 400 px (Width: 100%, Height: 400px)</div><div><strong>Mobile:</strong> 800 &times; 274 px (Width: 100%, Height: 274px)</div>',
             lgbtq_hero: '<div><strong>Desktop:</strong> 1600 &times; 900 px (Width: 100%)</div><div><strong>Mobile:</strong> 800 &times; 1040 px (Width: 100%)</div>',
             auth_page: '<div><strong>Desktop (60% Split):</strong> 1200 &times; 1400 px (Portrait)</div><div><strong>Mobile (Full BG):</strong> 800 &times; 1200 px</div>',
