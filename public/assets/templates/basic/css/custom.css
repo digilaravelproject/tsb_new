@@ -11457,6 +11457,63 @@ body:has(.faith-pdp-page) .scrollToTop {
     z-index: 960 !important;
 }
 
+/* === MOBILE HAMBURGER, LOGO & THUMBNAIL ENHANCEMENTS === */
+@media (max-width: 991.98px) {
+    /* Mobile hamburger menu (.primary-menu-button) — larger touch target & bolder bars */
+    .primary-menu-button {
+        width: 44px;
+        height: 44px;
+        padding: 11px 9px;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 1000;
+    }
+
+    .primary-menu-button span {
+        width: 26px;
+        height: 3px;
+        border-radius: 2px;
+        background-color: #111;
+    }
+
+    /* Mobile logo — left aligned & slightly larger */
+    .header-middle .header-wrapper .logo {
+        flex: 0 0 auto;
+        text-align: left;
+    }
+
+    .header-middle .header-wrapper .logo a {
+        width: auto;
+        max-width: 165px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .header-middle .header-wrapper .logo img {
+        max-height: 44px;
+        width: auto;
+        object-fit: contain;
+        display: block;
+    }
+
+    /* Thumbnail smooth touch scrolling & last-image collapse fix */
+    .faith-pdp-hero .vertical-thumbnails {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .faith-pdp-hero .media-item-nav {
+        flex-shrink: 0;
+    }
+
+    .faith-pdp-hero .vertical-thumbnails img {
+        max-width: 100%;
+        height: auto;
+        flex-shrink: 0;
+    }
+}
+
 /* --- Responsive: Tablet & Mobile --- */
 @media (max-width: 991.98px) {
     .faith-pdp-hero .vertical-gallery-layout {
