@@ -109,9 +109,9 @@
                                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Desktop Image</label>
                                     <div class="mb-2">
                                         @if ($banner->desktop_image)
-                                            <img id="desktop-current-img-{{ $banner->id }}" src="{{ asset($banner->desktop_image) }}" alt="Current" class="mb-2 h-12 w-18 object-cover rounded-lg border border-border-subtle">
+                                            <img id="desktop-current-img-{{ $banner->id }}" src="{{ asset($banner->desktop_image) }}" alt="Current" class="mb-2 max-h-40 w-full object-contain rounded-lg border border-border-subtle bg-gray-50">
                                         @endif
-                                        <img id="desktop-preview-img-{{ $banner->id }}" src="#" alt="Preview" class="hidden mb-2 h-12 w-18 object-cover rounded-lg border border-border-subtle">
+                                        <img id="desktop-preview-img-{{ $banner->id }}" src="#" alt="Preview" class="hidden mb-2 max-h-40 w-full object-contain rounded-lg border border-border-subtle bg-gray-50">
                                     </div>
                                     <input type="file" name="desktop_image_file" accept="image/*" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer" onchange="previewImage(this, 'desktop-preview-img-{{ $banner->id }}', 'desktop-current-img-{{ $banner->id }}')">
                                     <p class="text-[11px] text-ink-muted mt-1">Upload to replace; leave empty to keep current.</p>
@@ -120,9 +120,9 @@
                                     <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Mobile Image (optional)</label>
                                     <div class="mb-2">
                                         @if ($banner->mobile_image)
-                                            <img id="mobile-current-img-{{ $banner->id }}" src="{{ asset($banner->mobile_image) }}" alt="Current" class="mb-2 h-12 w-18 object-cover rounded-lg border border-border-subtle">
+                                            <img id="mobile-current-img-{{ $banner->id }}" src="{{ asset($banner->mobile_image) }}" alt="Current" class="mb-2 max-h-40 w-full object-contain rounded-lg border border-border-subtle bg-gray-50">
                                         @endif
-                                        <img id="mobile-preview-img-{{ $banner->id }}" src="#" alt="Preview" class="hidden mb-2 h-12 w-18 object-cover rounded-lg border border-border-subtle">
+                                        <img id="mobile-preview-img-{{ $banner->id }}" src="#" alt="Preview" class="hidden mb-2 max-h-40 w-full object-contain rounded-lg border border-border-subtle bg-gray-50">
                                     </div>
                                     <input type="file" name="mobile_image_file" accept="image/*" class="w-full text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:transition-colors file:cursor-pointer" onchange="previewImage(this, 'mobile-preview-img-{{ $banner->id }}', 'mobile-current-img-{{ $banner->id }}')">
                                     <p class="text-[11px] text-ink-muted mt-1">Leave empty to keep current / use desktop image.</p>

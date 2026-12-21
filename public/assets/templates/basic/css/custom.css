@@ -818,19 +818,17 @@ main,
 
 .tsb-hero-section .sindHeroSwiper {
   width: 100%;
-  height: clamp(560px, 78vh, 780px) !important;
   position: relative;
 }
 
 /* Permanent fix: lock desktop hero to a fixed ratio so one image
-   (1920×705 ≈ 2.724:1) fits every desktop screen without side crop.
-   Mobile keeps its own fixed heights (see 767px/480px media queries). */
+   (1920×705 ≈ 2.724:1) fits every desktop screen without side crop. */
 @media (min-width: 768px) {
   .tsb-hero-section .sindHeroSwiper {
     height: auto !important;
-    aspect-ratio: 2.724; /* 1525.6 / 560 — matches live container ratio */
-    min-height: 420px;
-    max-height: 800px;
+    min-height: unset !important;
+    max-height: 800px !important;
+    aspect-ratio: 2.724 / 1 !important;
   }
 }
 
