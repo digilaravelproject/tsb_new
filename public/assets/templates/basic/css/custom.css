@@ -9636,6 +9636,14 @@ main,
     transform: translateY(-1px);
 }
 
+.faith-pdp-content .sinderella-btn-buynow:disabled {
+    background: #C5C9D3;
+    color: #FFFFFF;
+    border-color: #C5C9D3;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
 /* Trust Strip */
 .faith-pdp-content .trust-badge-item {
     display: flex;
@@ -10925,6 +10933,21 @@ main,
     background: var(--faith-dark, #0B0D14) !important;
     color: #FFFFFF !important;
     transform: translateY(-1px);
+}
+
+.faith-pdp-hero .sinderella-btn-buynow:disabled {
+    background: #C5C9D3 !important;
+    color: #FFFFFF !important;
+    border-color: #C5C9D3 !important;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* Disabled quantity wrapper when out of stock */
+.faith-pdp-hero .sinderella-qty-wrapper.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* --- Trust Strip --- */

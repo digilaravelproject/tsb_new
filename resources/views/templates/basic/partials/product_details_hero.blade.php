@@ -137,15 +137,28 @@
             @endif
 
             {{-- 7. High-Converting Purchase Action Block --}}
+            @php
+                $isOutOfStock = false;
+                if ($product->track_inventory == Status::YES) {
+                    $totalStock = $product->totalInStock();
+                    $isOutOfStock = ($totalStock <= 0);
+                }
+                $disableButtons = !$product->salePrice() || $isOutOfStock;
+            @endphp
             <div class="product-purchase-box p-0 mb-3">
                 <div class="d-flex align-items-stretch gap-2 mb-2">
                     @if(!$product->is_downloadable)
-                        <div class="sinderella-qty-wrapper">
+                        <div class="sinderella-qty-wrapper @if($isOutOfStock) disabled @endif">
                             <x-frontend.quantity-input :isDigital="$product->is_downloadable" data-update="no" />
                         </div>
                     @endif
-                    <button class="btn sinderella-btn-cart addToCart flex-grow-1" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled(!$product->salePrice()) type="button">
-                        <i class="las la-shopping-bag me-2"></i> @lang('Add to Cart')
+                    <button class="btn sinderella-btn-cart addToCart flex-grow-1" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled($disableButtons) type="button">
+                        <i class="las la-shopping-bag me-2"></i> 
+                        @if($isOutOfStock)
+                            @lang('Out of Stock')
+                        @else
+                            @lang('Add to Cart')
+                        @endif
                     </button>
                     @if (gs('product_wishlist'))
                         <button type="button" class="btn sinderella-btn-wishlist addToWishlist @if (checkWishList($product->id)) active @endif" data-id="{{ $product->id }}" title="@lang('Save to Wishlist')">
@@ -154,8 +167,12 @@
                     @endif
                 </div>
 
-                <button type="button" class="btn sinderella-btn-buynow w-100 buyNowBtn" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled(!$product->salePrice())>
-                    @lang('Buy It Now')
+                <button type="button" class="btn sinderella-btn-buynow w-100 buyNowBtn" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type }}" @disabled($disableButtons)>
+                    @if($isOutOfStock)
+                        @lang('Out of Stock')
+                    @else
+                        @lang('Buy It Now')
+                    @endif
                 </button>
             </div>
 
