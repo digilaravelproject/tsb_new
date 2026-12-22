@@ -95,7 +95,8 @@
         font-size: 14px;
         line-height: 1.6;
         padding: 0;
-        margin-top: 64px;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
         border-top: 1px solid #1f1f1f;
     }
 
