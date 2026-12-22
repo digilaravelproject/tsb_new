@@ -270,13 +270,13 @@
                                 ? ($attributeValue->name ?? $attributeValue->value)
                                 : ($attributeValue->value ?? $attributeValue->name);
                         @endphp
-                        <button type="button" class="faith-sticky-variant-btn @if($loop->first) active @endif" data-attribute='@json($data)' data-attr-id="{{ $attributeValue->id }}" data-label="{{ $displayVal }}" data-media_id="{{ $attributeValue->pivot->product_image_id }}" title="{{ $displayVal }}">
+                        <button type="button" class="faith-sticky-variant-btn @if($loop->first) active @endif" data-attribute='@json($data)' data-attr-id="{{ $attributeValue->id }}" data-label="{{ $displayVal }}" data-media_id="{{ $attributeValue->pivot?->product_image_id }}" title="{{ $displayVal }}">
                             @if ($attribute->type == Status::ATTRIBUTE_TYPE_TEXT)
                                 <span class="text-attribute">{{ $attributeValue->value }}</span>
                             @elseif($attribute->type == Status::ATTRIBUTE_TYPE_COLOR)
                                 <span class="color-attribute" style="background:#{{ $attributeValue->value }}"></span>
                             @else
-                                <span class="color-attribute bg--img" data-media_id="{{ $attributeValue->pivot->product_image_id }}" data-background="{{ getImage(getFilePath('attribute') . '/' . $attributeValue->value) }}"></span>
+                                <span class="color-attribute bg--img" data-media_id="{{ $attributeValue->pivot?->product_image_id }}" data-background="{{ getImage(getFilePath('attribute') . '/' . $attributeValue->value) }}"></span>
                             @endif
                         </button>
                     @endforeach
@@ -328,13 +328,13 @@
                                     ? ($attributeValue->name ?? $attributeValue->value)
                                     : ($attributeValue->value ?? $attributeValue->name);
                             @endphp
-                            <button type="button" class="faith-sticky-variant-btn @if($loop->first) active @endif" data-attribute='@json($data)' data-attr-id="{{ $attributeValue->id }}" data-label="{{ $displayVal }}" data-media_id="{{ $attributeValue->pivot->product_image_id }}" title="{{ $displayVal }}">
+                            <button type="button" class="faith-sticky-variant-btn @if($loop->first) active @endif" data-attribute='@json($data)' data-attr-id="{{ $attributeValue->id }}" data-label="{{ $displayVal }}" data-media_id="{{ $attributeValue->pivot?->product_image_id }}" title="{{ $displayVal }}">
                                 @if ($attribute->type == Status::ATTRIBUTE_TYPE_TEXT)
                                     <span class="text-attribute">{{ $attributeValue->value }}</span>
                                 @elseif($attribute->type == Status::ATTRIBUTE_TYPE_COLOR)
                                     <span class="color-attribute" style="background:#{{ $attributeValue->value }}"></span>
                                 @else
-                                    <span class="color-attribute bg--img" data-media_id="{{ $attributeValue->pivot->product_image_id }}" data-background="{{ getImage(getFilePath('attribute') . '/' . $attributeValue->value) }}"></span>
+                                    <span class="color-attribute bg--img" data-media_id="{{ $attributeValue->pivot?->product_image_id }}" data-background="{{ getImage(getFilePath('attribute') . '/' . $attributeValue->value) }}"></span>
                                 @endif
                             </button>
                         @endforeach

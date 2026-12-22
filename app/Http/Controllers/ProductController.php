@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Constants\Status;
 use App\Models\Attribute;
+use App\Models\AttributeValue;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -210,6 +212,8 @@ class ProductController extends Controller
             ->withAvg('reviews', 'rating')
             ->firstOrFail();
 
+        $this->hydrateMissingAttributes($product);
+
         $pageTitle = $product->meta_title ?: $product->name;
         $images = $product->images;
         $quickView = $request->boolean('quick_view', false);
@@ -253,6 +257,55 @@ class ProductController extends Controller
             'otherProducts',
             'seoContents'
         ));
+    }
+
+    /**
+     * Backfill missing attribute_product / attribute_value_product relations in memory
+     * so existing variable products with variants always render their option selectors.
+     */
+    protected function hydrateMissingAttributes(Product $product): void
+    {
+        $publishedVariants = $product->productVariants->where('is_published', true);
+        if ($publishedVariants->isEmpty() && $product->attributeValues->isEmpty()) {
+            return;
+        }
+
+        if ($product->attributeValues->isEmpty()) {
+            $valueIds = $publishedVariants
+                ->flatMap(fn ($variant) => (array) ($variant->attribute_value_ids ?? []))
+                ->map(fn ($id) => (int) $id)
+                ->filter(fn (int $id) => $id > 0)
+                ->unique()
+                ->values()
+                ->all();
+
+            if (! empty($valueIds)) {
+                $values = AttributeValue::with('attribute')
+                    ->whereIn('id', $valueIds)
+                    ->get();
+                $product->setRelation('attributeValues', $values);
+            }
+        }
+
+        if ($product->attributes->isEmpty() && $product->attributeValues->isNotEmpty()) {
+            $attributeIds = $product->attributeValues
+                ->pluck('attribute_id')
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+
+            if (! empty($attributeIds)) {
+                $attributes = Attribute::with('attributeValues')
+                    ->whereIn('id', $attributeIds)
+                    ->get();
+                $product->setRelation('attributes', $attributes);
+            }
+        }
+
+        if ($publishedVariants->isNotEmpty() && $product->attributes->isNotEmpty() && $product->product_type !== Status::PRODUCT_TYPE_VARIABLE) {
+            $product->product_type = Status::PRODUCT_TYPE_VARIABLE;
+        }
     }
 
     /**

@@ -101,6 +101,7 @@ class ProductController extends Controller
 
                 $this->storeGalleryImages($request, $product);
                 $this->syncVariants($request, $product);
+                $this->syncAttributesFromValuesAndVariants($product, (array) $request->input('attribute_value_ids', []));
 
                 return $product;
             });
@@ -170,6 +171,7 @@ class ProductController extends Controller
 
                 $this->storeGalleryImages($request, $product);
                 $this->syncVariants($request, $product);
+                $this->syncAttributesFromValuesAndVariants($product, (array) $request->input('attribute_value_ids', []));
             });
 
             if ($request->input('after_save') === 'stay') {
@@ -246,6 +248,7 @@ class ProductController extends Controller
         }
 
         $product->update(['product_type' => 'variable']);
+        $this->syncAttributesFromValuesAndVariants($product, $valueIds);
 
         return redirect()
             ->route('admin.products.edit', $product->id)
@@ -266,6 +269,7 @@ class ProductController extends Controller
 
             $clone->categories()->sync($product->categories->pluck('id')->all());
             $clone->attributeValues()->sync($product->attributeValues->pluck('id')->all());
+            $this->syncAttributesFromValuesAndVariants($clone, $product->attributeValues->pluck('id')->all());
 
             foreach ($product->images as $image) {
                 ProductImage::create([
@@ -860,6 +864,44 @@ class ProductController extends Controller
             $totalStock = (int) $product->productVariants()->where('is_published', true)->sum('in_stock');
             $product->update(['in_stock' => $totalStock]);
         }
+    }
+
+    /**
+     * Keep attribute_product and attribute_value_product in sync with selected
+     * attribute values and existing product variants so storefront PDPs render options.
+     *
+     * @param  array<int, mixed>  $attributeValueIds
+     */
+    private function syncAttributesFromValuesAndVariants(Product $product, array $attributeValueIds = []): void
+    {
+        $valueIds = collect($attributeValueIds)
+            ->merge(
+                $product->productVariants()
+                    ->get(['attribute_value_ids'])
+                    ->flatMap(fn (ProductVariant $v) => (array) ($v->attribute_value_ids ?? []))
+            )
+            ->map(fn ($id) => (int) $id)
+            ->filter(fn (int $id) => $id > 0)
+            ->unique()
+            ->values()
+            ->all();
+
+        if (empty($valueIds)) {
+            $product->attributes()->sync([]);
+
+            return;
+        }
+
+        $product->attributeValues()->syncWithoutDetaching($valueIds);
+
+        $attributeIds = AttributeValue::whereIn('id', $valueIds)
+            ->pluck('attribute_id')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $product->attributes()->sync($attributeIds);
     }
 
     private function sanitizeCsvCell(mixed $value): mixed
