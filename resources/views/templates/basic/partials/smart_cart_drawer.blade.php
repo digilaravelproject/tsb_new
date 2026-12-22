@@ -167,7 +167,9 @@
         width: 78px;
         height: 98px;
         border-radius: 10px;
-        object-fit: cover;
+        display: block;
+        object-fit: cover !important;
+        object-position: top center;
         flex-shrink: 0;
         background: #F4F5F7;
         border: 1px solid #ECEEF2;
@@ -307,7 +309,7 @@
                     : ($product ? $product->mainImage(true) : asset('assets/images/default.png'));
             @endphp
             <div class="d-flex gap-3 py-3 border-bottom align-items-start tsb-cart-item" data-cart-id="{{ $item->id }}" style="overflow: hidden; max-width: 100%; border-color: #ECEEF2 !important;">
-                <img src="{{ $thumb }}" alt="{{ $product?->name }}" class="rounded-2 object-fit-cover" style="width: 64px; height: 80px; flex-shrink: 0; border: 1px solid #ECEEF2;">
+                <img src="{{ $thumb }}" alt="{{ $product?->name }}" class="rounded-2" style="width: 64px; height: 80px; flex-shrink: 0; display: block; object-fit: cover !important; object-position: top center; border: 1px solid #ECEEF2;">
                 <div class="flex-grow-1" style="min-width: 0; overflow: hidden;">
                     <div class="fw-semibold text-truncate" style="font-size: 13px; color: #0B0D14; max-width: 100%;">{{ $product?->name ?? 'Product' }}</div>
                     @if ($item->variant)
@@ -349,7 +351,7 @@
                         @endphp
                         <div class="text-center pb-3 border-bottom" style="border-color: #ECEEF2 !important;">
                             <a href="{{ $up->link() }}" class="d-block mb-2">
-                                <img src="{{ $up->mainImage(true) }}" alt="{{ $up->name }}" class="w-100 rounded-2 object-fit-cover" style="height: 245px; aspect-ratio: 4 / 5; object-position: top center; background: #F4F5F7; border: 1px solid #ECEEF2;">
+                                <img src="{{ $up->mainImage(true) }}" alt="{{ $up->name }}" class="w-100 rounded-2" style="width: 100%; height: 245px; display: block; object-fit: cover !important; object-position: top center; background: #F4F5F7; border: 1px solid #ECEEF2;">
                             </a>
                             <a href="{{ $up->link() }}" class="d-block text-decoration-none text-truncate fw-semibold mb-1" style="font-size: 12.5px; color: #0B0D14;">{{ $up->name }}</a>
                             <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
