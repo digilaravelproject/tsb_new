@@ -934,7 +934,7 @@
                 </div>
 
                 {{-- 8. Fresh Arrivals Section --}}
-                <div id="tab-panel-home_fresh_arrivals" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-6" style="overflow-x: hidden; max-width: 100%;">
+                <div id="tab-panel-home_fresh_arrivals" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-6" style="max-width: 100%;">
                     @php
                         $faSolidVal = old('home_fresh_arrivals_heading_solid', $settings['home_fresh_arrivals_heading_solid'] ?? 'Fresh');
                         $faStrokeVal = old('home_fresh_arrivals_heading_stroke', $settings['home_fresh_arrivals_heading_stroke'] ?? 'Arrivals');
@@ -1100,7 +1100,7 @@
                                        placeholder="Type product name or SKU to search..."
                                        class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                                 <div id="fa-product-dropdown" class="hidden"
-                                     style="position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40; max-height: 240px; overflow-y: auto; background: #ffffff; border: 1px solid #DEC8C3; border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.12);">
+                                     style="margin-top: 6px; max-height: 220px; overflow-y: auto; background: #ffffff; border: 1px solid #DEC8C3; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.08);">
                                 </div>
                             </div>
 
@@ -1163,7 +1163,7 @@
                                        placeholder="Type category name to search..."
                                        class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                                 <div id="fa-category-dropdown" class="hidden"
-                                     style="position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40; max-height: 240px; overflow-y: auto; background: #ffffff; border: 1px solid #DEC8C3; border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.12);">
+                                     style="margin-top: 6px; max-height: 220px; overflow-y: auto; background: #ffffff; border: 1px solid #DEC8C3; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.08);">
                                 </div>
                             </div>
                         </div>
@@ -1171,7 +1171,7 @@
                 </div>
 
                 {{-- 9. This Week's Favourites Carousel Section --}}
-                <div id="tab-panel-home_week_fav" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-6" style="overflow-x: hidden; max-width: 100%;">
+                <div id="tab-panel-home_week_fav" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-6" style="max-width: 100%;">
                     @php
                         $wfHeadingVal = old('home_week_fav_heading', $settings['home_week_fav_heading'] ?? "This Week's");
                         $wfAccentVal = old('home_week_fav_heading_accent', $settings['home_week_fav_heading_accent'] ?? 'Favourites');
@@ -1268,7 +1268,7 @@
                                        placeholder="Type product name or SKU to search..."
                                        class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                                 <div id="wf-product-dropdown" class="hidden"
-                                     style="position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40; max-height: 240px; overflow-y: auto; background: #ffffff; border: 1px solid #DEC8C3; border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.12);">
+                                     style="margin-top: 6px; max-height: 220px; overflow-y: auto; background: #ffffff; border: 1px solid #DEC8C3; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.08);">
                                 </div>
                             </div>
 
@@ -1330,7 +1330,7 @@
                                        placeholder="Type category name to search..."
                                        class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
                                 <div id="wf-category-dropdown" class="hidden"
-                                     style="position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40; max-height: 240px; overflow-y: auto; background: #ffffff; border: 1px solid #DEC8C3; border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.12);">
+                                     style="margin-top: 6px; max-height: 220px; overflow-y: auto; background: #ffffff; border: 1px solid #DEC8C3; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.08);">
                                 </div>
                             </div>
                         </div>
