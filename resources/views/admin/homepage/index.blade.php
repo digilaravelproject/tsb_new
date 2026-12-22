@@ -1,14 +1,437 @@
 @extends('layouts.admin')
 
 @section('header-actions')
-    <a href="{{ url('/') }}" target="_blank" rel="noopener"
-       class="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg border border-border-subtle bg-surface text-xs font-medium text-ink hover:border-plum/40 hover:text-plum hover:bg-plum-soft/40 transition-colors">
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+    <a href="{{ url('/') }}" target="_blank" rel="noopener" class="hp-preview-btn">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
         </svg>
         <span>View Live Home</span>
     </a>
 @endsection
+
+@push('styles')
+<style>
+    /* =====================================================================
+       HOME PAGE SETUP STUDIO — EXPLICIT SELF-CONTAINED CSS
+       Immune to missing Tailwind arbitrary classes in compiled bundles.
+       ===================================================================== */
+    .hp-studio {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+        width: 100%;
+    }
+
+    @media (max-width: 1023px) {
+        .hp-studio {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 16px;
+        }
+    }
+
+    /* Top Preview Button */
+    .hp-preview-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1px solid #e2d8d5;
+        background: #ffffff;
+        color: #1f1b1d;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: border-color 140ms ease, background 140ms ease, color 140ms ease, transform 100ms ease;
+    }
+    .hp-preview-btn:hover {
+        border-color: #78051f;
+        color: #78051f;
+        background: #fcf4f6;
+    }
+    .hp-preview-btn:active {
+        transform: scale(0.97);
+    }
+
+    /* Intro Strip */
+    .hp-intro {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding: 14px 18px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 1px solid #e9e2df;
+    }
+    .hp-intro-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #181316;
+        margin: 0;
+        line-height: 1.3;
+    }
+    .hp-intro-sub {
+        font-size: 12.5px;
+        color: #6b6266;
+        margin: 2px 0 0;
+    }
+    .hp-intro-stats {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 500;
+        color: #5b5357;
+        background: #f7f4f3;
+        padding: 6px 12px;
+        border-radius: 999px;
+    }
+    .hp-intro-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #059669;
+    }
+
+    /* Left Sticky Rail */
+    .hp-rail {
+        background: #ffffff;
+        border: 1px solid #e9e2df;
+        border-radius: 16px;
+        padding: 14px;
+        position: sticky;
+        top: 84px;
+        box-shadow: 0 1px 2px rgba(24, 19, 22, 0.04);
+    }
+    @media (max-width: 1023px) {
+        .hp-rail {
+            position: static;
+        }
+    }
+
+    .hp-rail-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2px 8px 8px;
+    }
+    .hp-rail-kicker {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #7c7276;
+        margin: 0;
+    }
+    .hp-rail-hint {
+        font-size: 11px;
+        color: #8f8589;
+    }
+
+    .hp-rail-divider {
+        height: 1px;
+        background: #efe9e7;
+        margin: 12px 0;
+    }
+
+    /* Header Nav Pinned Button */
+    .hp-pinned-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 10px;
+        border-radius: 11px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #1c1719;
+        text-align: left;
+        cursor: pointer;
+        transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .hp-pinned-btn:hover {
+        background: #f7f4f3;
+    }
+    .hp-pinned-btn.is-active {
+        background: #faf0f2;
+        border-color: rgba(120, 5, 31, 0.2);
+        color: #78051f;
+    }
+    .hp-pinned-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: #f3efee;
+        color: #4f4649;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .hp-pinned-btn.is-active .hp-pinned-icon {
+        background: #78051f;
+        color: #ffffff;
+    }
+    .hp-pinned-text {
+        min-width: 0;
+        flex: 1;
+    }
+    .hp-pinned-title {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .hp-pinned-sub {
+        display: block;
+        font-size: 11.5px;
+        color: #7a7074;
+        margin-top: 2px;
+    }
+
+    /* Draggable Section List */
+    .hp-section-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .hp-draggable-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 6px 8px 6px 4px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, opacity 120ms ease;
+    }
+    .hp-draggable-row:hover {
+        background: #f8f5f4;
+    }
+    .hp-draggable-row.is-active {
+        background: #faf0f2;
+        border-color: rgba(120, 5, 31, 0.24);
+    }
+    .hp-draggable-row.is-dragging {
+        opacity: 0.45;
+        box-shadow: 0 8px 20px rgba(24, 19, 22, 0.12);
+    }
+    .hp-draggable-row.is-drag-over {
+        border-color: #78051f;
+        background: #fdf6f7;
+    }
+
+    .hp-drag-handle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 28px;
+        color: #b4a9ad;
+        cursor: grab;
+        flex-shrink: 0;
+        border-radius: 6px;
+    }
+    .hp-drag-handle:hover {
+        color: #5c5256;
+        background: rgba(0, 0, 0, 0.04);
+    }
+    .hp-drag-handle:active {
+        cursor: grabbing;
+    }
+
+    .hp-order-badge {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        background: #f1ecea;
+        color: #6b6266;
+        font-size: 11px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+    }
+    .hp-draggable-row.is-active .hp-order-badge {
+        background: #78051f;
+        color: #ffffff;
+    }
+
+    .hp-rail-btn {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        border: 0;
+        padding: 4px 2px;
+        text-align: left;
+        cursor: pointer;
+    }
+    .hp-rail-label {
+        display: block;
+        font-size: 12.75px;
+        font-weight: 500;
+        color: #241e21;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .hp-draggable-row.is-active .hp-rail-label {
+        color: #78051f;
+        font-weight: 600;
+    }
+    .hp-rail-label.is-off {
+        color: #9e9498;
+        text-decoration: line-through;
+    }
+
+    /* Crisp Apple-style Sliding Toggle Switch (Guaranteed pixel position) */
+    .hp-switch {
+        position: relative;
+        width: 36px;
+        height: 20px;
+        border-radius: 999px;
+        border: 0;
+        padding: 0;
+        background: #d5ced1;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hp-switch[aria-checked="true"] {
+        background: #78051f;
+    }
+    .hp-switch:focus-visible {
+        outline: 2px solid rgba(120, 5, 31, 0.35);
+        outline-offset: 2px;
+    }
+    .hp-switch-thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+        transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hp-switch[aria-checked="true"] .hp-switch-thumb {
+        transform: translateX(16px);
+    }
+
+    /* Right Editor Column */
+    .hp-editor {
+        min-width: 0;
+    }
+    .hp-editor .bg-surface.border {
+        border-radius: 16px !important;
+        border-color: #e9e2df !important;
+        box-shadow: 0 1px 3px rgba(24, 19, 22, 0.04) !important;
+    }
+
+    /* Sticky Save Bar */
+    .hp-save-bar {
+        position: sticky;
+        bottom: 16px;
+        z-index: 15;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-top: 18px;
+        padding: 12px 18px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid #e4dcda;
+        box-shadow: 0 8px 24px rgba(24, 19, 22, 0.08);
+    }
+    .hp-save-note {
+        font-size: 12.5px;
+        color: #6b6266;
+        margin: 0;
+    }
+    .hp-save-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 22px;
+        border-radius: 10px;
+        border: 0;
+        background: #78051f;
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-left: auto;
+        transition: background 140ms ease, transform 100ms ease;
+    }
+    .hp-save-btn:hover {
+        background: #5f0418;
+    }
+    .hp-save-btn:active {
+        transform: scale(0.97);
+    }
+
+    /* Toast Notification */
+    .hp-toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 60;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 16px;
+        border-radius: 12px;
+        background: #181316;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 500;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    }
+    .hp-toast.is-visible {
+        display: inline-flex;
+    }
+    .hp-toast-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #34d399;
+    }
+    .hp-toast-dot.is-error {
+        background: #fb7185;
+    }
+
+    @media (max-width: 639px) {
+        .hp-save-note {
+            display: none;
+        }
+        .hp-save-btn {
+            width: 100%;
+        }
+    }
+</style>
+@endpush
 
 @section('content')
     @php
@@ -17,94 +440,98 @@
         if (! in_array($initialActive, $validPanels, true)) {
             $initialActive = 'navigation';
         }
+        $enabledCount = collect($sectionVisibility)->filter(fn ($v) => (bool) $v)->count();
+        $totalCount = count($sectionMeta);
     @endphp
 
-    {{-- Toast Notification --}}
-    <div id="hpToast"
-         class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 rounded-xl bg-ink px-4 py-3 text-xs font-medium text-white shadow-lg"
-         role="status" aria-live="polite">
-        <span id="hpToastDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span id="hpToastMsg">Saved</span>
+    {{-- Friendly Top Summary Strip --}}
+    <div class="hp-intro">
+        <div>
+            <p class="hp-intro-title">Customize your entire storefront home page</p>
+            <p class="hp-intro-sub">Click any section on the left to edit it, switch it off to hide it, or drag rows to change the order.</p>
+        </div>
+        <div class="hp-intro-stats" id="hpStatsPill">
+            <span class="hp-intro-dot"></span>
+            <span><strong id="hpEnabledCount">{{ $enabledCount }}</strong> of {{ $totalCount }} sections visible</span>
+        </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)] gap-6 items-start">
-        {{-- LEFT RAIL: Navigation + Draggable Home Sections --}}
-        <aside class="bg-surface border border-border-subtle rounded-xl p-3 lg:sticky lg:top-20 space-y-3" aria-label="Home Page Sections">
-            {{-- Pinned Header Section --}}
-            <div>
-                <p class="px-2.5 pt-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">Header</p>
-                <button type="button"
-                        data-hp-tab="navigation"
-                        onclick="switchHpTab('navigation')"
-                        class="hp-rail-item w-full min-h-[44px] flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg text-left transition-colors cursor-pointer {{ $initialActive === 'navigation' ? 'bg-plum-soft text-plum font-semibold' : 'text-ink hover:bg-canvas' }}">
-                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+    {{-- Split Studio Layout --}}
+    <div class="hp-studio">
+        {{-- LEFT RAIL --}}
+        <aside class="hp-rail" aria-label="Home Page Sections">
+            <div class="hp-rail-head">
+                <p class="hp-rail-kicker">Header</p>
+            </div>
+            <button type="button"
+                    data-hp-tab="navigation"
+                    onclick="switchHpTab('navigation')"
+                    class="hp-pinned-btn {{ $initialActive === 'navigation' ? 'is-active' : '' }}">
+                <span class="hp-pinned-icon">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
                     </svg>
-                    <span class="flex-1 min-w-0">
-                        <span class="block text-sm leading-tight truncate">Navigation &amp; Mega Menu</span>
-                        <span class="block text-[11px] text-ink-muted font-normal truncate mt-0.5">Top bar, columns &amp; promo</span>
-                    </span>
-                </button>
+                </span>
+                <span class="hp-pinned-text">
+                    <span class="hp-pinned-title">Navigation &amp; Mega Menu</span>
+                    <span class="hp-pinned-sub">Top menu bar, columns &amp; promo</span>
+                </span>
+            </button>
+
+            <div class="hp-rail-divider"></div>
+
+            <div class="hp-rail-head">
+                <p class="hp-rail-kicker">Page Sections</p>
+                <span class="hp-rail-hint">Drag to reorder</span>
             </div>
 
-            <div class="border-t border-border-subtle pt-3">
-                <div class="flex items-center justify-between px-2.5 pb-2">
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">Home Sections</p>
-                    <span class="text-[11px] text-ink-muted">Drag to reorder</span>
-                </div>
+            <ul id="hpSectionList" class="hp-section-list">
+                @foreach($sectionOrder as $loopIdx => $sKey)
+                    @php
+                        $meta = $sectionMeta[$sKey];
+                        $isEnabled = (bool) ($sectionVisibility[$sKey] ?? true);
+                        $isActive = $initialActive === $sKey;
+                    @endphp
+                    <li class="hp-draggable-row {{ $isActive ? 'is-active' : '' }}"
+                        draggable="true"
+                        data-section-key="{{ $sKey }}">
+                        <span class="hp-drag-handle" title="Drag to move up or down" aria-label="Reorder {{ $meta['label'] }}">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                                <circle cx="5" cy="3.5" r="1.2"/>
+                                <circle cx="11" cy="3.5" r="1.2"/>
+                                <circle cx="5" cy="8" r="1.2"/>
+                                <circle cx="11" cy="8" r="1.2"/>
+                                <circle cx="5" cy="12.5" r="1.2"/>
+                                <circle cx="11" cy="12.5" r="1.2"/>
+                            </svg>
+                        </span>
 
-                <ul id="hpSectionList" class="space-y-1">
-                    @foreach($sectionOrder as $sKey)
-                        @php
-                            $meta = $sectionMeta[$sKey];
-                            $isEnabled = (bool) ($sectionVisibility[$sKey] ?? true);
-                            $isActive = $initialActive === $sKey;
-                        @endphp
-                        <li class="hp-draggable-row group flex items-center gap-1.5 min-h-[44px] px-2 py-1.5 rounded-lg border transition-colors {{ $isActive ? 'bg-plum-soft/70 border-plum/30' : 'bg-transparent border-transparent hover:bg-canvas' }}"
-                            draggable="true"
-                            data-section-key="{{ $sKey }}">
-                            {{-- Drag Handle --}}
-                            <span class="hp-drag-handle p-1 text-ink-muted/60 hover:text-ink cursor-grab active:cursor-grabbing shrink-0"
-                                  title="Drag to reorder" aria-label="Drag {{ $meta['label'] }}">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                    <circle cx="9" cy="6" r="1" fill="currentColor" stroke="none"/>
-                                    <circle cx="15" cy="6" r="1" fill="currentColor" stroke="none"/>
-                                    <circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/>
-                                    <circle cx="15" cy="12" r="1" fill="currentColor" stroke="none"/>
-                                    <circle cx="9" cy="18" r="1" fill="currentColor" stroke="none"/>
-                                    <circle cx="15" cy="18" r="1" fill="currentColor" stroke="none"/>
-                                </svg>
-                            </span>
+                        <span class="hp-order-badge">{{ $loopIdx + 1 }}</span>
 
-                            {{-- Section Select Button --}}
-                            <button type="button"
-                                    data-hp-tab="{{ $sKey }}"
-                                    onclick="switchHpTab('{{ $sKey }}')"
-                                    class="hp-rail-item flex-1 min-w-0 text-left py-1 cursor-pointer focus-visible:outline-none">
-                                <span class="hp-rail-label block text-[13px] leading-tight truncate {{ $isActive ? 'text-plum font-semibold' : ($isEnabled ? 'text-ink font-medium' : 'text-ink-muted font-medium line-through') }}">
-                                    {{ $meta['label'] }}
-                                </span>
-                            </button>
+                        <button type="button"
+                                data-hp-tab="{{ $sKey }}"
+                                onclick="switchHpTab('{{ $sKey }}')"
+                                class="hp-rail-btn">
+                            <span class="hp-rail-label {{ $isEnabled ? '' : 'is-off' }}">{{ $meta['label'] }}</span>
+                        </button>
 
-                            {{-- Visibility Switch --}}
-                            <button type="button"
-                                    role="switch"
-                                    aria-checked="{{ $isEnabled ? 'true' : 'false' }}"
-                                    aria-label="Toggle {{ $meta['label'] }}"
-                                    data-toggle-section="{{ $sKey }}"
-                                    onclick="event.stopPropagation(); toggleHpSection('{{ $sKey }}', this)"
-                                    class="hp-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum/40 {{ $isEnabled ? 'bg-plum' : 'bg-slate-300' }}">
-                                <span class="hp-switch-thumb inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform {{ $isEnabled ? 'translate-x-[18px]' : 'translate-x-[3px]' }}"></span>
-                            </button>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
+                        <button type="button"
+                                role="switch"
+                                aria-checked="{{ $isEnabled ? 'true' : 'false' }}"
+                                aria-label="Show or hide {{ $meta['label'] }}"
+                                data-toggle-section="{{ $sKey }}"
+                                onclick="event.stopPropagation(); toggleHpSection('{{ $sKey }}', this)"
+                                class="hp-switch">
+                            <span class="hp-switch-thumb"></span>
+                        </button>
+                    </li>
+                @endforeach
+            </ul>
         </aside>
 
-        {{-- RIGHT PANEL: Active Section Editor --}}
-        <div class="min-w-0 space-y-6">
-            {{-- Inline Banner Managers (separate forms for Hero & Offer Banner CRUD) --}}
+        {{-- RIGHT EDITOR PANEL --}}
+        <div class="hp-editor">
+            {{-- Inline Banner CRUD Panels --}}
             <div id="hp-panel-hero" class="hp-panel {{ $initialActive === 'hero' ? '' : 'hidden' }}">
                 @include('admin.homepage.partials.hero')
             </div>
@@ -113,12 +540,12 @@
                 @include('admin.homepage.partials.promo_banner')
             </div>
 
-            {{-- Unified Settings Form for Navigation + Other 7 Sections --}}
+            {{-- Main Unified Form --}}
             <form id="hpMainForm"
                   action="{{ route('admin.homepage.update') }}"
                   method="POST"
                   enctype="multipart/form-data"
-                  class="space-y-6 {{ in_array($initialActive, ['hero', 'promo_banner'], true) ? 'hidden' : '' }}">
+                  class="{{ in_array($initialActive, ['hero', 'promo_banner'], true) ? 'hidden' : '' }}">
                 @csrf
                 <input type="hidden" name="active_section" id="hpActiveSectionInput" value="{{ $initialActive }}">
 
@@ -154,12 +581,10 @@
                     @include('admin.homepage.partials.instagram_gallery')
                 </div>
 
-                {{-- Sticky Save Bar --}}
-                <div class="sticky bottom-4 z-10 flex items-center justify-between gap-4 rounded-xl border border-border-subtle bg-surface/95 backdrop-blur-sm px-5 py-3.5 shadow-sm">
-                    <p class="text-xs text-ink-muted hidden sm:block">Changes apply to your live storefront immediately after saving.</p>
-                    <button type="submit"
-                            class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-plum hover:bg-plum/90 text-white text-sm font-semibold transition-colors cursor-pointer ms-auto">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <div class="hp-save-bar">
+                    <p class="hp-save-note">Changes go live immediately after you save.</p>
+                    <button type="submit" class="hp-save-btn">
+                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                         </svg>
                         <span>Save Changes</span>
@@ -167,6 +592,12 @@
                 </div>
             </form>
         </div>
+    </div>
+
+    {{-- Floating Toast --}}
+    <div id="hpToast" class="hp-toast" role="status" aria-live="polite">
+        <span id="hpToastDot" class="hp-toast-dot"></span>
+        <span id="hpToastMsg">Saved</span>
     </div>
 @endsection
 
@@ -183,17 +614,24 @@
         const text = document.getElementById('hpToastMsg');
         if (!el || !text) return;
         text.textContent = msg;
-        if (dot) {
-            dot.className = 'w-2 h-2 rounded-full ' + (isError ? 'bg-rose-400' : 'bg-emerald-400');
-        }
-        el.classList.remove('hidden');
-        el.classList.add('flex');
+        if (dot) dot.classList.toggle('is-error', isError);
+        el.classList.add('is-visible');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-            el.classList.add('hidden');
-            el.classList.remove('flex');
-        }, 2600);
+        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2600);
     };
+
+    function refreshOrderBadges() {
+        document.querySelectorAll('#hpSectionList .hp-draggable-row').forEach((row, i) => {
+            const badge = row.querySelector('.hp-order-badge');
+            if (badge) badge.textContent = String(i + 1);
+        });
+    }
+
+    function refreshEnabledCount() {
+        const onCount = document.querySelectorAll('#hpSectionList .hp-switch[aria-checked="true"]').length;
+        const el = document.getElementById('hpEnabledCount');
+        if (el) el.textContent = String(onCount);
+    }
 
     window.switchHpTab = function (key) {
         document.querySelectorAll('.hp-panel').forEach(p => p.classList.add('hidden'));
@@ -203,29 +641,13 @@
         const mainForm = document.getElementById('hpMainForm');
         const activeInput = document.getElementById('hpActiveSectionInput');
         if (activeInput) activeInput.value = key;
-        if (mainForm) {
-            mainForm.classList.toggle('hidden', bannerPanels.has(key));
-        }
+        if (mainForm) mainForm.classList.toggle('hidden', bannerPanels.has(key));
 
-        // Update active rail styles
-        document.querySelectorAll('aside [data-hp-tab]').forEach(btn => {
-            const isMatch = btn.getAttribute('data-hp-tab') === key;
-            const row = btn.closest('.hp-draggable-row');
-            if (row) {
-                row.classList.toggle('bg-plum-soft/70', isMatch);
-                row.classList.toggle('border-plum/30', isMatch);
-                row.classList.toggle('border-transparent', !isMatch);
-                const lbl = row.querySelector('.hp-rail-label');
-                if (lbl) {
-                    lbl.classList.toggle('text-plum', isMatch);
-                    lbl.classList.toggle('font-semibold', isMatch);
-                }
-            } else {
-                btn.classList.toggle('bg-plum-soft', isMatch);
-                btn.classList.toggle('text-plum', isMatch);
-                btn.classList.toggle('font-semibold', isMatch);
-                btn.classList.toggle('text-ink', !isMatch);
-            }
+        const navBtn = document.querySelector('.hp-pinned-btn');
+        if (navBtn) navBtn.classList.toggle('is-active', key === 'navigation');
+
+        document.querySelectorAll('#hpSectionList .hp-draggable-row').forEach(row => {
+            row.classList.toggle('is-active', row.dataset.sectionKey === key);
         });
 
         try {
@@ -236,8 +658,8 @@
     };
 
     window.toggleHpSection = function (sectionKey, btn) {
-        const currentlyOn = btn.getAttribute('aria-checked') === 'true';
-        const nextOn = !currentlyOn;
+        const nextOn = btn.getAttribute('aria-checked') !== 'true';
+        btn.disabled = true;
 
         fetch('{{ route('admin.homepage.toggle') }}', {
             method: 'POST',
@@ -251,30 +673,21 @@
         .then(r => r.json())
         .then(data => {
             if (!data.status) {
-                showHpToast(data.message || 'Could not update visibility.', true);
+                showHpToast(data.message || 'Could not update section visibility.', true);
                 return;
             }
             const on = !!data.enabled;
             btn.setAttribute('aria-checked', on ? 'true' : 'false');
-            btn.classList.toggle('bg-plum', on);
-            btn.classList.toggle('bg-slate-300', !on);
-            const thumb = btn.querySelector('.hp-switch-thumb');
-            if (thumb) {
-                thumb.classList.toggle('translate-x-[18px]', on);
-                thumb.classList.toggle('translate-x-[3px]', !on);
-            }
-            const row = btn.closest('.hp-draggable-row');
-            const lbl = row?.querySelector('.hp-rail-label');
-            if (lbl) {
-                lbl.classList.toggle('line-through', !on);
-                lbl.classList.toggle('text-ink-muted', !on);
-            }
-            showHpToast(data.message || (on ? 'Section enabled.' : 'Section hidden.'));
+            const lbl = btn.closest('.hp-draggable-row')?.querySelector('.hp-rail-label');
+            if (lbl) lbl.classList.toggle('is-off', !on);
+            refreshEnabledCount();
+            showHpToast(data.message || (on ? 'Section is now visible.' : 'Section is now hidden.'));
         })
-        .catch(() => showHpToast('Network error while updating.', true));
+        .catch(() => showHpToast('Network error. Please try again.', true))
+        .finally(() => { btn.disabled = false; });
     };
 
-    // HTML5 Drag-and-Drop Reordering
+    // Drag-and-Drop Reordering
     const list = document.getElementById('hpSectionList');
     let dragged = null;
 
@@ -283,17 +696,15 @@
             const row = e.target.closest('.hp-draggable-row');
             if (!row) return;
             dragged = row;
-            row.classList.add('opacity-50');
+            row.classList.add('is-dragging');
             e.dataTransfer.effectAllowed = 'move';
             e.dataTransfer.setData('text/plain', row.dataset.sectionKey || '');
         });
 
         list.addEventListener('dragend', () => {
-            if (dragged) {
-                dragged.classList.remove('opacity-50');
-                dragged = null;
-            }
-            list.querySelectorAll('.hp-draggable-row').forEach(r => r.classList.remove('ring-1', 'ring-plum/40'));
+            if (dragged) dragged.classList.remove('is-dragging');
+            dragged = null;
+            list.querySelectorAll('.hp-draggable-row').forEach(r => r.classList.remove('is-drag-over'));
         });
 
         list.addEventListener('dragover', e => {
@@ -301,6 +712,8 @@
             if (!dragged) return;
             const target = e.target.closest('.hp-draggable-row');
             if (!target || target === dragged) return;
+            list.querySelectorAll('.hp-draggable-row').forEach(r => r.classList.remove('is-drag-over'));
+            target.classList.add('is-drag-over');
             const rect = target.getBoundingClientRect();
             const after = (e.clientY - rect.top) > (rect.height / 2);
             list.insertBefore(dragged, after ? target.nextSibling : target);
@@ -308,6 +721,8 @@
 
         list.addEventListener('drop', e => {
             e.preventDefault();
+            list.querySelectorAll('.hp-draggable-row').forEach(r => r.classList.remove('is-drag-over'));
+            refreshOrderBadges();
             const order = Array.from(list.querySelectorAll('.hp-draggable-row')).map(r => r.dataset.sectionKey);
             fetch('{{ route('admin.homepage.reorder') }}', {
                 method: 'POST',
@@ -323,14 +738,13 @@
                 if (data.status) {
                     showHpToast('Section order saved.');
                 } else {
-                    showHpToast('Could not save section order.', true);
+                    showHpToast(data.message || 'Could not save section order.', true);
                 }
             })
             .catch(() => showHpToast('Failed to save order.', true));
         });
     }
 
-    // Respect ?section= query param on load
     const params = new URLSearchParams(window.location.search);
     const qSection = params.get('section');
     if (qSection && document.getElementById('hp-panel-' + qSection)) {

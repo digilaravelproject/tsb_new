@@ -6,11 +6,18 @@
 
     {{-- Existing Slides --}}
     <div class="space-y-4">
-        @forelse($heroBanners as $banner)
+        @forelse($heroBanners as $hIdx => $banner)
             <form action="{{ route('admin.homepage.banners.update', $banner) }}" method="POST" enctype="multipart/form-data"
                   class="rounded-xl border border-border-subtle bg-canvas/30 p-4 space-y-4">
                 @csrf
                 @method('PUT')
+
+                <div class="flex items-center justify-between border-b border-border-subtle pb-2.5">
+                    <span class="text-xs font-semibold text-ink">Slide {{ $hIdx + 1 }}{{ $banner->title ? ' — ' . Str::limit($banner->title, 36) : '' }}</span>
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded-full {{ $banner->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                        {{ $banner->is_active ? 'Visible' : 'Hidden' }}
+                    </span>
+                </div>
 
                 <div class="flex flex-col sm:flex-row gap-4">
                     <div class="flex gap-2 shrink-0">
@@ -93,13 +100,15 @@
         @endforelse
     </div>
 
-    {{-- Add New Slide Form --}}
-    <form action="{{ route('admin.homepage.banners.store') }}" method="POST" enctype="multipart/form-data"
-          class="rounded-xl border border-dashed border-plum/30 bg-plum-soft/20 p-4 space-y-4">
-        @csrf
-        <input type="hidden" name="placement" value="home_hero">
-        <input type="hidden" name="is_active" value="1">
-        <h3 class="text-sm font-semibold text-ink">Add New Hero Slide</h3>
+    {{-- Add New Slide Collapsible Form --}}
+    <details class="rounded-xl border border-dashed border-plum/30 bg-plum-soft/20 p-4" @if($heroBanners->isEmpty()) open @endif>
+        <summary class="text-sm font-semibold text-plum cursor-pointer select-none flex items-center gap-2">
+            <span>+ Add a New Hero Slide</span>
+        </summary>
+        <form action="{{ route('admin.homepage.banners.store') }}" method="POST" enctype="multipart/form-data" class="mt-4 space-y-4">
+            @csrf
+            <input type="hidden" name="placement" value="home_hero">
+            <input type="hidden" name="is_active" value="1">
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -145,5 +154,6 @@
                 Add Slide
             </button>
         </div>
-    </form>
+        </form>
+    </details>
 </div>
