@@ -10,8 +10,12 @@
         $tsbUpsellContext = ['type' => 'home', 'id' => 0, 'slug' => ''];
         if (isset($product) && $product instanceof \App\Models\Product) {
             $tsbUpsellContext = ['type' => 'product', 'id' => (int) $product->id, 'slug' => (string) $product->slug];
+        } elseif (request()->routeIs('product.detail')) {
+            $tsbUpsellContext = ['type' => 'product', 'id' => 0, 'slug' => (string) request()->route('slug')];
         } elseif (isset($category) && $category instanceof \App\Models\Category) {
             $tsbUpsellContext = ['type' => 'category', 'id' => (int) $category->id, 'slug' => (string) $category->slug];
+        } elseif (request()->routeIs('product.by.category')) {
+            $tsbUpsellContext = ['type' => 'category', 'id' => 0, 'slug' => (string) request()->route('slug')];
         } elseif (request()->routeIs('product.all', 'product.by.brand')) {
             $tsbUpsellContext = ['type' => 'products', 'id' => 0, 'slug' => ''];
         }

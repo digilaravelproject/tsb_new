@@ -56,26 +56,57 @@
         };
     };
 
+    let tsbMobileUpsellTimer = null;
+
     const initMobileUpsellDots = () => {
+        if (tsbMobileUpsellTimer) {
+            clearInterval(tsbMobileUpsellTimer);
+            tsbMobileUpsellTimer = null;
+        }
+
         const track = document.getElementById('tsbMobileUpsellTrack');
         const dotsWrap = document.getElementById('tsbMobileUpsellDots');
+        const prevBtn = document.getElementById('tsbMobileUpsellPrev');
+        const nextBtn = document.getElementById('tsbMobileUpsellNext');
         if (!track || !dotsWrap) return;
         const dots = Array.from(dotsWrap.querySelectorAll('.tsb-mobile-upsell-dot'));
-        if (!dots.length) return;
+        if (dots.length <= 1) return;
 
+        let currentIdx = 0;
+        let paused = false;
+
+        const getWidth = () => track.clientWidth || 1;
         const syncDots = () => {
-            const width = track.clientWidth || 1;
-            const idx = Math.max(0, Math.min(dots.length - 1, Math.round(track.scrollLeft / width)));
+            const idx = Math.max(0, Math.min(dots.length - 1, Math.round(track.scrollLeft / getWidth())));
+            currentIdx = idx;
             dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
         };
 
+        const goTo = (idx) => {
+            const target = ((idx % dots.length) + dots.length) % dots.length;
+            currentIdx = target;
+            track.scrollTo({ left: target * getWidth(), behavior: 'smooth' });
+            dots.forEach((d, i) => d.classList.toggle('is-active', i === target));
+        };
+
         track.addEventListener('scroll', syncDots, { passive: true });
+        track.addEventListener('touchstart', () => { paused = true; }, { passive: true });
+        track.addEventListener('touchend', () => { setTimeout(() => { paused = false; }, 1200); }, { passive: true });
+        track.addEventListener('mouseenter', () => { paused = true; });
+        track.addEventListener('mouseleave', () => { paused = false; });
+
         dots.forEach((dot) => {
-            dot.addEventListener('click', () => {
-                const idx = Number(dot.dataset.slideIndex || 0);
-                track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' });
-            });
+            dot.addEventListener('click', () => goTo(Number(dot.dataset.slideIndex || 0)));
         });
+
+        if (prevBtn) prevBtn.addEventListener('click', () => goTo(currentIdx - 1));
+        if (nextBtn) nextBtn.addEventListener('click', () => goTo(currentIdx + 1));
+
+        tsbMobileUpsellTimer = setInterval(() => {
+            if (!paused && track.offsetParent !== null) {
+                goTo(currentIdx + 1);
+            }
+        }, 3500);
     };
 
     const refreshSmartCart = () => {

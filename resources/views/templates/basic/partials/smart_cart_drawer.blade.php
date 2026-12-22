@@ -119,6 +119,29 @@
         width: 22px;
         background: #0B0D14;
     }
+    .tsb-mu-nav-btn {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 1px solid #E5E7EB;
+        background: #FFFFFF;
+        color: #0B0D14;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        line-height: 1;
+        padding: 0;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: all 0.16s ease;
+    }
+    .tsb-mu-nav-btn:hover,
+    .tsb-mu-nav-btn:active {
+        background: #0B0D14;
+        border-color: #0B0D14;
+        color: #B8F227;
+    }
     .tsb-mobile-upsell-track {
         display: flex;
         overflow-x: auto;
@@ -356,13 +379,23 @@
             <div class="d-flex align-items-center justify-content-between">
                 <h6 class="mb-0 fw-bold" style="font-size: 15px; color: #0B0D14;">@lang('You may also like')</h6>
                 @if ($upsells->count() > 1)
-                    <div class="tsb-mobile-upsell-dots" id="tsbMobileUpsellDots">
-                        @foreach ($upsells as $dotIdx => $dotItem)
-                            <button type="button"
-                                    class="tsb-mobile-upsell-dot {{ $dotIdx === 0 ? 'is-active' : '' }}"
-                                    data-slide-index="{{ $dotIdx }}"
-                                    aria-label="@lang('Slide') {{ $dotIdx + 1 }}"></button>
-                        @endforeach
+                    <div class="d-inline-flex align-items-center gap-2">
+                        <div class="tsb-mobile-upsell-dots" id="tsbMobileUpsellDots">
+                            @foreach ($upsells as $dotIdx => $dotItem)
+                                <button type="button"
+                                        class="tsb-mobile-upsell-dot {{ $dotIdx === 0 ? 'is-active' : '' }}"
+                                        data-slide-index="{{ $dotIdx }}"
+                                        aria-label="@lang('Slide') {{ $dotIdx + 1 }}"></button>
+                            @endforeach
+                        </div>
+                        <div class="d-inline-flex align-items-center gap-1">
+                            <button type="button" class="tsb-mu-nav-btn" id="tsbMobileUpsellPrev" aria-label="@lang('Previous product')">
+                                <i class="las la-angle-left"></i>
+                            </button>
+                            <button type="button" class="tsb-mu-nav-btn" id="tsbMobileUpsellNext" aria-label="@lang('Next product')">
+                                <i class="las la-angle-right"></i>
+                            </button>
+                        </div>
                     </div>
                 @endif
             </div>

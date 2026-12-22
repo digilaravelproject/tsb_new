@@ -3,6 +3,7 @@
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\CartService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -45,6 +46,8 @@ it('returns category-specific upsell products when viewing a category page', fun
     expect($html)->toContain('Seamless Cotton Bra')
         ->and($html)->toContain('tsb-upsell-close')
         ->and($html)->toContain('tsbMobileUpsellTrack')
+        ->and($html)->toContain('tsbMobileUpsellPrev')
+        ->and($html)->toContain('tsbMobileUpsellNext')
         ->and($html)->toContain('#0B0D14')
         ->and($html)->toContain('#B8F227');
 });
@@ -135,4 +138,39 @@ it('prioritizes categories of items already in cart for upsells', function () {
     $response->assertOk();
     $html = (string) $response->json('partialCartData');
     expect($html)->toContain('Seamless Cheeky Brief');
+});
+
+it('prioritizes active category page products over unrelated cart item category', function () {
+    $bras = Category::create(['name' => 'Bras', 'slug' => 'bras', 'is_active' => true]);
+    $active = Category::create(['name' => 'Activewear', 'slug' => 'activewear', 'is_active' => true]);
+
+    $cartSport = Product::create([
+        'name' => 'Tri-Color Block Sports Bra',
+        'slug' => 'tri-color-sports',
+        'product_type' => 'simple',
+        'regular_price' => 100000,
+        'in_stock' => 10,
+        'is_published' => true,
+    ]);
+    $cartSport->categories()->sync([$active->id]);
+
+    $bra1 = Product::create([
+        'name' => 'Everyday Comfort Bra',
+        'slug' => 'everyday-comfort-bra',
+        'product_type' => 'simple',
+        'regular_price' => 500,
+        'in_stock' => 10,
+        'is_published' => true,
+    ]);
+    $bra1->categories()->sync([$bras->id]);
+
+    $cartService = app(CartService::class);
+    $summary = ['items' => collect([(object) ['product_id' => $cartSport->id, 'product' => $cartSport]])];
+    $upsells = $cartService->resolveUpsells($summary, [
+        'type' => 'category',
+        'slug' => 'bras',
+    ], 6);
+
+    expect($upsells->pluck('id')->all())->not->toContain($cartSport->id)
+        ->and($upsells->first()?->id)->toBe($bra1->id);
 });

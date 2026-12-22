@@ -321,79 +321,83 @@ class CartService
             }
         };
 
-        // 1. Prioritize categories of products already in cart
-        $cartCatIds = collect($cartItems)
-            ->flatMap(fn ($item) => $item->product?->categories?->pluck('id') ?? [])
-            ->map(fn ($id) => (int) $id)
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
+        // 1. Prioritize active page context when browsing a specific category or product page
+        if ($ctxType === 'product' && $ctxId > 0) {
+            $productCatIds = Product::whereKey($ctxId)->first()?->categories()->pluck('categories.id')->all() ?? [];
+            if (! empty($productCatIds)) {
+                $sameCat = $baseQuery()
+                    ->whereNotIn('id', $excludeIds)
+                    ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $productCatIds))
+                    ->orderByDesc('is_featured')
+                    ->latest('id')
+                    ->limit($limit)
+                    ->get();
+                $appendUnique($sameCat);
+            }
+        } elseif ($ctxType === 'category' && ($ctxId > 0 || $ctxSlug !== '')) {
+            $category = $ctxId > 0
+                ? Category::active()->find($ctxId)
+                : Category::active()->where('slug', $ctxSlug)->first();
 
-        if (! empty($cartCatIds)) {
-            $cartRelated = $baseQuery()
-                ->whereNotIn('id', $excludeIds)
-                ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $cartCatIds))
-                ->orderByDesc('is_featured')
-                ->latest('id')
-                ->limit($limit)
-                ->get();
-            $appendUnique($cartRelated);
+            if ($category) {
+                $childIds = $category->children()->pluck('id')->all();
+                $catIds = array_merge([$category->id], $childIds);
+
+                $catProducts = $baseQuery()
+                    ->whereNotIn('id', $excludeIds)
+                    ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $catIds))
+                    ->orderByDesc('is_featured')
+                    ->latest('id')
+                    ->limit($limit)
+                    ->get();
+                $appendUnique($catProducts);
+            }
         }
 
-        // 2. Context-based products when more slots are needed
+        // 2. Then prioritize categories of products already in cart
         if ($selected->count() < $limit) {
-            if ($ctxType === 'product' && $ctxId > 0) {
-                $productCatIds = Product::whereKey($ctxId)->first()?->categories()->pluck('categories.id')->all() ?? [];
-                if (! empty($productCatIds)) {
-                    $sameCat = $baseQuery()
-                        ->whereNotIn('id', $excludeIds)
-                        ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $productCatIds))
-                        ->orderByDesc('is_featured')
-                        ->latest('id')
-                        ->limit($limit)
-                        ->get();
-                    $appendUnique($sameCat);
-                }
-            } elseif ($ctxType === 'category' && ($ctxId > 0 || $ctxSlug !== '')) {
-                $category = $ctxId > 0
-                    ? Category::active()->find($ctxId)
-                    : Category::active()->where('slug', $ctxSlug)->first();
+            $cartCatIds = collect($cartItems)
+                ->flatMap(fn ($item) => $item->product?->categories?->pluck('id') ?? [])
+                ->map(fn ($id) => (int) $id)
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
 
-                if ($category) {
-                    $childIds = $category->children()->pluck('id')->all();
-                    $catIds = array_merge([$category->id], $childIds);
+            if (! empty($cartCatIds)) {
+                $cartRelated = $baseQuery()
+                    ->whereNotIn('id', $excludeIds)
+                    ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $cartCatIds))
+                    ->orderByDesc('is_featured')
+                    ->latest('id')
+                    ->limit($limit - $selected->count())
+                    ->get();
+                $appendUnique($cartRelated);
+            }
+        }
 
-                    $catProducts = $baseQuery()
-                        ->whereNotIn('id', $excludeIds)
-                        ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $catIds))
-                        ->orderByDesc('is_featured')
-                        ->latest('id')
-                        ->limit($limit)
-                        ->get();
-                    $appendUnique($catProducts);
-                }
-            } elseif ($ctxType === 'products') {
+        // 3. Products listing / Home featured context
+        if ($selected->count() < $limit) {
+            if ($ctxType === 'products') {
                 $catalogProducts = $baseQuery()
                     ->where('show_in_products_page', true)
                     ->whereNotIn('id', $excludeIds)
                     ->latest('id')
-                    ->limit($limit)
+                    ->limit($limit - $selected->count())
                     ->get();
                 $appendUnique($catalogProducts);
-            } else {
-                // Home or fallback: featured first, then latest
+            } elseif ($ctxType === 'home') {
                 $homeProducts = $baseQuery()
                     ->whereNotIn('id', $excludeIds)
                     ->orderByDesc('is_featured')
                     ->latest('id')
-                    ->limit($limit)
+                    ->limit($limit - $selected->count())
                     ->get();
                 $appendUnique($homeProducts);
             }
         }
 
-        // 3. Backfill with published featured/latest products so the panel/carousel is never sparse
+        // 4. Backfill with published featured/latest products so the panel/carousel is never sparse
         if ($selected->count() < $limit) {
             $fallback = $baseQuery()
                 ->whereNotIn('id', $excludeIds)
