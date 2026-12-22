@@ -27,6 +27,15 @@
                     </div>
                 </button>
 
+                <button type="button" data-settings-tab="home_latest" onclick="switchSettingsTab('home_latest')"
+                        class="settings-tab-btn w-full text-left px-3.5 py-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3">
+                    <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
+                    <div>
+                        <p class="text-sm font-semibold leading-tight">Our Latest Arrivals</p>
+                        <p class="text-xs text-ink-muted mt-0.5">Manage category tabs &amp; order</p>
+                    </div>
+                </button>
+
                 <button type="button" data-settings-tab="checkout" onclick="switchSettingsTab('checkout')"
                         class="settings-tab-btn w-full text-left px-3.5 py-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3">
                     <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
@@ -759,6 +768,73 @@
                     </div>
                 </div>
 
+                {{-- 7. Our Latest Arrivals Category Tabs --}}
+                <div id="tab-panel-home_latest" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
+                    @php
+                        $latestCatsList = old('home_latest_categories_items', $homeLatestCategories ?? []);
+                        if (! is_array($latestCatsList)) {
+                            $latestCatsList = [];
+                        }
+                        $rootCatOptions = collect($allRootCategories ?? []);
+                    @endphp
+                    <input type="hidden" name="home_latest_categories_present" value="1">
+                    <div class="border-b border-border-subtle pb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-serif text-lg font-semibold text-ink">Our Latest Arrivals &mdash; Category Tabs</h2>
+                            <p class="text-sm text-ink-muted mt-0.5">Add, remove, enable/disable, or reorder the category tabs shown beside <strong>New</strong> and <strong>Best Sellers</strong> on the homepage.</p>
+                        </div>
+                        <button type="button" onclick="addLatestCategoryRow()"
+                                class="inline-flex items-center gap-1.5 rounded-xl bg-plum-soft hover:bg-plum hover:text-white text-plum border border-plum/20 text-xs font-semibold px-3.5 py-2 transition-colors cursor-pointer">
+                            + Add Category Tab
+                        </button>
+                    </div>
+
+                    <div id="latest-categories-list" class="space-y-3">
+                        @forelse($latestCatsList as $idx => $catConfig)
+                            <div class="latest-category-row rounded-xl border border-border-subtle bg-canvas/40 p-4 flex flex-wrap sm:flex-nowrap items-end gap-3" data-index="{{ $idx }}">
+                                <div class="flex-1 min-w-[200px]">
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">Category</label>
+                                    <select name="home_latest_categories_items[{{ $idx }}][id]"
+                                            class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                                        <option value="">Select a category</option>
+                                        @foreach($rootCatOptions as $rootCat)
+                                            <option value="{{ $rootCat->id }}" @selected((int) ($catConfig['id'] ?? 0) === (int) $rootCat->id)>
+                                                {{ $rootCat->name }} ({{ (int) ($rootCat->products_count ?? 0) }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="w-24">
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">Order</label>
+                                    <input type="number" min="0" max="999" name="home_latest_categories_items[{{ $idx }}][sort_order]"
+                                           value="{{ $catConfig['sort_order'] ?? $idx }}"
+                                           class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                                </div>
+                                <div class="flex items-center gap-3 pb-2 shrink-0">
+                                    <label class="inline-flex items-center gap-1.5 text-xs font-medium text-ink cursor-pointer">
+                                        <input type="hidden" name="home_latest_categories_items[{{ $idx }}][enabled]" value="0">
+                                        <input type="checkbox" name="home_latest_categories_items[{{ $idx }}][enabled]" value="1"
+                                               @checked(filter_var($catConfig['enabled'] ?? true, FILTER_VALIDATE_BOOLEAN))
+                                               class="rounded border-border-subtle text-plum">
+                                        <span>Enabled</span>
+                                    </label>
+                                    <button type="button" onclick="removeLatestCategoryRow(this)"
+                                            class="text-xs font-semibold text-rose-700 hover:text-rose-900 cursor-pointer">
+                                        Remove
+                                    </button>
+                                </div>
+                            </div>
+                        @empty
+                            <div id="latest-categories-empty" class="rounded-xl border border-dashed border-border-subtle bg-canvas/30 p-6 text-center">
+                                <p class="text-sm text-ink-muted">No custom category tabs configured.</p>
+                                <p class="text-xs text-ink-muted mt-1">If never saved, the homepage automatically falls back to the first 3 categories with published products. Click <strong>+ Add Category Tab</strong> above to customize.</p>
+                            </div>
+                        @endforelse
+                    </div>
+
+                    <p class="text-[11px] text-ink-muted">Note: Categories with 0 published products are automatically hidden on the storefront. Saving an empty list hides all category tabs (leaving only <strong>New</strong> and <strong>Best Sellers</strong>).</p>
+                </div>
+
                 <div class="flex justify-end">
                     <button type="submit" class="rounded-xl bg-plum hover:bg-plum-dark text-white text-sm font-semibold px-7 py-2.5 transition-colors cursor-pointer shadow-sm">
                         Save Settings
@@ -924,10 +1000,82 @@
             if (strokePrev && strokeInput) strokePrev.textContent = strokeInput.value || '';
         }
 
+        const latestRootCategories = @json(collect($allRootCategories ?? [])->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'products_count' => (int) ($c->products_count ?? 0)])->values());
+        let latestCategoryNextIndex = {{ count(old('home_latest_categories_items', $homeLatestCategories ?? [])) }};
+
+        function buildLatestCategoryOptionsHtml() {
+            let html = '<option value="">Select a category</option>';
+            latestRootCategories.forEach(cat => {
+                const safeName = String(cat.name)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+                html += `<option value="${cat.id}">${safeName} (${cat.products_count})</option>`;
+            });
+            return html;
+        }
+
+        function addLatestCategoryRow() {
+            const list = document.getElementById('latest-categories-list');
+            if (!list) return;
+
+            const emptyState = document.getElementById('latest-categories-empty');
+            if (emptyState) emptyState.remove();
+
+            const i = latestCategoryNextIndex++;
+            const currentCount = list.querySelectorAll('.latest-category-row').length;
+            const row = document.createElement('div');
+            row.className = 'latest-category-row rounded-xl border border-border-subtle bg-canvas/40 p-4 flex flex-wrap sm:flex-nowrap items-end gap-3';
+            row.dataset.index = i;
+            row.innerHTML = `
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">Category</label>
+                    <select name="home_latest_categories_items[${i}][id]"
+                            class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                        ${buildLatestCategoryOptionsHtml()}
+                    </select>
+                </div>
+                <div class="w-24">
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">Order</label>
+                    <input type="number" min="0" max="999" name="home_latest_categories_items[${i}][sort_order]"
+                           value="${currentCount}"
+                           class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                </div>
+                <div class="flex items-center gap-3 pb-2 shrink-0">
+                    <label class="inline-flex items-center gap-1.5 text-xs font-medium text-ink cursor-pointer">
+                        <input type="hidden" name="home_latest_categories_items[${i}][enabled]" value="0">
+                        <input type="checkbox" name="home_latest_categories_items[${i}][enabled]" value="1" checked class="rounded border-border-subtle text-plum">
+                        <span>Enabled</span>
+                    </label>
+                    <button type="button" onclick="removeLatestCategoryRow(this)"
+                            class="text-xs font-semibold text-rose-700 hover:text-rose-900 cursor-pointer">
+                        Remove
+                    </button>
+                </div>
+            `;
+            list.appendChild(row);
+        }
+
+        function removeLatestCategoryRow(btn) {
+            const list = document.getElementById('latest-categories-list');
+            const row = btn.closest('.latest-category-row');
+            if (row) row.remove();
+            if (list && list.querySelectorAll('.latest-category-row').length === 0) {
+                list.innerHTML = `
+                    <div id="latest-categories-empty" class="rounded-xl border border-dashed border-border-subtle bg-canvas/30 p-6 text-center">
+                        <p class="text-sm text-ink-muted">No custom category tabs configured.</p>
+                        <p class="text-xs text-ink-muted mt-1">Click <strong>Save Settings</strong> to hide all category tabs, or <strong>+ Add Category Tab</strong> above to add one.</p>
+                    </div>
+                `;
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const hashMap = {
                 '#identity': 'identity',
                 '#home-marquee': 'home_marquee',
+                '#home-latest': 'home_latest',
                 '#checkout': 'checkout',
                 '#razorpay': 'razorpay',
                 '#shiprocket-config': 'shiprocket',

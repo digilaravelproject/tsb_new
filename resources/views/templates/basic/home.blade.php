@@ -709,20 +709,16 @@
     <div class="ola-container">
         
         @php
-            $dynamicTabCategories = App\Models\Category::whereNull('parent_id')
-                ->withCount(['products' => fn($q) => $q->published()])
-                ->having('products_count', '>', 0)
-                ->orderBy('id', 'asc')
-                ->take(3)
-                ->get();
+            $dynamicTabCategories = $dynamicTabCategories ?? collect();
+            $latestCategoryProducts = $latestCategoryProducts ?? [];
         @endphp
 
         <!-- Header with Title & Faith-Style Pill Tabs -->
         <div class="ola-header faith-ola-header">
             <h2 class="ola-title">Our Latest <em>Arrivals</em></h2>
-            <div class="ola-nav-tabs faith-ola-tabs" id="faithOlaTabs">
+            <div class="ola-nav-tabs faith-ola-tabs" id="faithOlaTabs" style="max-width: 100%; overflow-x: auto;">
                 <span class="faith-tab-slider" id="faithTabSlider" aria-hidden="true"></span>
-                <button type="button" class="ola-tab-btn faith-ola-tab active" data-ola-target="#ola-grid-latest">New in ({{ $newArrivals->count() }})</button>
+                <button type="button" class="ola-tab-btn faith-ola-tab active" data-ola-target="#ola-grid-latest">New ({{ $newArrivals->count() }})</button>
                 <button type="button" class="ola-tab-btn faith-ola-tab" data-ola-target="#ola-grid-trending">Best Sellers ({{ $bestSellers->count() }})</button>
                 @foreach($dynamicTabCategories as $dCat)
                     <button type="button" class="ola-tab-btn faith-ola-tab" data-ola-target="#ola-grid-cat-{{ $dCat->id }}">{{ $dCat->name }} ({{ $dCat->products_count }})</button>
@@ -770,7 +766,7 @@
 
         @foreach($dynamicTabCategories as $dCat)
             @php
-                $catProducts = $dCat->products()->published()->latest()->take(10)->get();
+                $catProducts = $latestCategoryProducts[$dCat->id] ?? collect();
             @endphp
             <div class="ola-grid ola-grid-hidden faith-slider-panel" id="ola-grid-cat-{{ $dCat->id }}" style="display: none; opacity: 0;">
                 <div class="faith-product-slider-wrap position-relative">
@@ -1645,7 +1641,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (activeGrid) {
                 activeGrid.classList.remove('ola-grid-hidden');
                 activeGrid.classList.add('ola-grid-active');
-                activeGrid.style.display = 'grid';
+                activeGrid.style.display = activeGrid.classList.contains('faith-slider-panel') ? 'block' : 'grid';
                 setTimeout(() => {
                     activeGrid.style.opacity = '1';
                 }, 20);

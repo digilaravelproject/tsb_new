@@ -17,6 +17,7 @@ use App\Services\RecentlyViewedService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
@@ -76,6 +77,19 @@ class SiteController extends Controller
             'stroke' => trim((string) Setting::getValue('home_marquee_stroke_text', 'SEASONAL EDITS')),
         ];
 
+        $dynamicTabCategories = $this->resolveLatestArrivalCategories();
+        $latestCategoryProducts = [];
+        foreach ($dynamicTabCategories as $tabCategory) {
+            $latestCategoryProducts[$tabCategory->id] = $tabCategory->products()
+                ->published()
+                ->with(['brand', 'categories', 'images', 'activeOffer', 'productVariants'])
+                ->withCount('reviews')
+                ->withAvg('reviews', 'rating')
+                ->latest()
+                ->take(10)
+                ->get();
+        }
+
         return view('templates.basic.home', compact(
             'pageTitle',
             'bannerSliders',
@@ -86,8 +100,55 @@ class SiteController extends Controller
             'bestSellers',
             'recentlyViewed',
             'bestSellingProducts',
-            'homeMarquee'
+            'homeMarquee',
+            'dynamicTabCategories',
+            'latestCategoryProducts'
         ));
+    }
+
+    /**
+     * @return Collection<int, Category>
+     */
+    private function resolveLatestArrivalCategories()
+    {
+        $rawSetting = Setting::getValue('home_latest_categories', null);
+
+        if ($rawSetting === null) {
+            return Category::active()
+                ->whereNull('parent_id')
+                ->withCount(['products' => fn ($q) => $q->published()])
+                ->having('products_count', '>', 0)
+                ->orderBy('id', 'asc')
+                ->take(3)
+                ->get();
+        }
+
+        $configs = json_decode((string) $rawSetting, true);
+        if (! is_array($configs) || empty($configs)) {
+            return collect();
+        }
+
+        $orderedIds = collect($configs)
+            ->filter(fn ($row) => is_array($row) && filter_var($row['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN) && (int) ($row['id'] ?? 0) > 0)
+            ->sortBy(fn ($row) => (int) ($row['sort_order'] ?? 0))
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        if (empty($orderedIds)) {
+            return collect();
+        }
+
+        return Category::active()
+            ->whereNull('parent_id')
+            ->whereIn('id', $orderedIds)
+            ->withCount(['products' => fn ($q) => $q->published()])
+            ->having('products_count', '>', 0)
+            ->get()
+            ->sortBy(fn (Category $cat) => array_search($cat->id, $orderedIds, true))
+            ->values();
     }
 
     public function lgbtq(): View

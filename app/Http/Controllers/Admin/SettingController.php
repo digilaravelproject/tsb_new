@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Setting;
 use App\Models\SmsLog;
 use App\Services\GoKwikService;
@@ -81,6 +82,7 @@ class SettingController extends Controller
         'home_marquee_enabled' => 'home',
         'home_marquee_solid_text' => 'home',
         'home_marquee_stroke_text' => 'home',
+        'home_latest_categories' => 'home',
     ];
 
     /** @var array<int, string> */
@@ -109,11 +111,24 @@ class SettingController extends Controller
     public function index(SmsService $smsService): View
     {
         $settings = Setting::query()->pluck('value', 'key')->all();
+        $allRootCategories = Category::active()
+            ->whereNull('parent_id')
+            ->withCount(['products' => fn ($q) => $q->published()])
+            ->ordered()
+            ->get(['id', 'name']);
+
+        $rawLatestCats = Setting::getValue('home_latest_categories', '[]');
+        $homeLatestCategories = json_decode((string) $rawLatestCats, true);
+        if (! is_array($homeLatestCategories)) {
+            $homeLatestCategories = [];
+        }
 
         return view('admin.settings.index', [
             'pageTitle' => 'Store Settings',
             'settings' => $settings,
             'smsTemplates' => $smsService->getTemplates(),
+            'allRootCategories' => $allRootCategories,
+            'homeLatestCategories' => $homeLatestCategories,
         ]);
     }
 
@@ -148,13 +163,16 @@ class SettingController extends Controller
             'smart_cart_upsell_title' => ['nullable', 'string', 'max:150'],
             'home_marquee_solid_text' => ['nullable', 'string', 'max:80'],
             'home_marquee_stroke_text' => ['nullable', 'string', 'max:80'],
+            'home_latest_categories_items' => ['nullable', 'array'],
+            'home_latest_categories_items.*.id' => ['nullable', 'integer', 'exists:categories,id'],
+            'home_latest_categories_items.*.sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
         ], [
             'sms_custom_url.regex' => 'Custom API URL must start with http:// or https://.',
         ]);
 
         try {
             DB::transaction(function () use ($request): void {
-                foreach ($request->except(['_token', '_method', 'sms_templates_items', 'sms_templates_present']) as $key => $value) {
+                foreach ($request->except(['_token', '_method', 'sms_templates_items', 'sms_templates_present', 'home_latest_categories_items', 'home_latest_categories_present']) as $key => $value) {
                     if (! array_key_exists($key, self::$groupMap)) {
                         continue;
                     }
@@ -195,6 +213,32 @@ class SettingController extends Controller
                     }
 
                     Setting::setValue('sms_templates', json_encode($templates, JSON_UNESCAPED_UNICODE), 'sms');
+                }
+
+                if ($request->boolean('home_latest_categories_present')) {
+                    $items = [];
+                    $seenIds = [];
+
+                    foreach ((array) $request->input('home_latest_categories_items', []) as $idx => $item) {
+                        if (! is_array($item)) {
+                            continue;
+                        }
+
+                        $catId = (int) ($item['id'] ?? 0);
+                        if ($catId <= 0 || in_array($catId, $seenIds, true)) {
+                            continue;
+                        }
+                        $seenIds[] = $catId;
+
+                        $items[] = [
+                            'id' => $catId,
+                            'sort_order' => (int) ($item['sort_order'] ?? $idx),
+                            'enabled' => filter_var($item['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                        ];
+                    }
+
+                    usort($items, fn (array $a, array $b) => $a['sort_order'] <=> $b['sort_order']);
+                    Setting::setValue('home_latest_categories', json_encode($items, JSON_UNESCAPED_UNICODE), 'home');
                 }
             });
 
