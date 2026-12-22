@@ -1,4 +1,4 @@
-﻿@php
+@php
     $content = getContent('login_page.content', true)->data_values;
     $idPrefix = isset($idPrefix) ? $idPrefix : '';
     $loginMode = gs('user_login_mode', 'otp_only');

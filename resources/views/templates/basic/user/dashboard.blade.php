@@ -1,4 +1,4 @@
-﻿@extends('Template::layouts.user')
+@extends('Template::layouts.user')
 
 @section('panel')
     @php

@@ -1,4 +1,4 @@
-﻿@extends($activeTemplate . 'layouts.checkout')
+@extends($activeTemplate . 'layouts.checkout')
 @section('blade')
     <style>
         #tsbCartPage .tsb-cart-items-panel {

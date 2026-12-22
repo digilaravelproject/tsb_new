@@ -1,4 +1,4 @@
-﻿@extends('Template::layouts.master')
+@extends('Template::layouts.master')
 
 @push('style')
     <style>

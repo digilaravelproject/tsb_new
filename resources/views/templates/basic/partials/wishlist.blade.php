@@ -1,4 +1,4 @@
-﻿<div class="cart-items-wrapper d-flex flex-column gap-3">
+<div class="cart-items-wrapper d-flex flex-column gap-3">
     @forelse ($wishlist as $wishlistitem)
         @php
             $wProduct = $wishlistitem->product;

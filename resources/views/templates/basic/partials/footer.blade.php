@@ -1,4 +1,4 @@
-﻿@php
+@php
     $footer = getContent('footer.content', true);
     $footer = @$footer->data_values;
     $socials = getContent('social_icon.element', orderById: true);

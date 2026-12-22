@@ -1,4 +1,4 @@
-﻿@extends('Template::layouts.master')
+@extends('Template::layouts.master')
 
 @section('content')
     <div class="tsb-account-shell py-4 py-lg-5">
