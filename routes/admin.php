@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\HomePageSetupController;
 use App\Http\Controllers\Admin\LgbtqController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\OfferController;
@@ -91,6 +92,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('lgbtq/banners/{banner}', [LgbtqController::class, 'destroyPromoBanner'])->name('lgbtq.banners.destroy');
 
         Route::resource('pages', PageController::class)->only(['index', 'store', 'destroy']);
+
+        Route::get('home-page-setup', [HomePageSetupController::class, 'index'])->name('homepage.index');
+        Route::post('home-page-setup', [HomePageSetupController::class, 'update'])->name('homepage.update');
+        Route::post('home-page-setup/reorder', [HomePageSetupController::class, 'reorder'])->name('homepage.reorder');
+        Route::post('home-page-setup/toggle', [HomePageSetupController::class, 'toggle'])->name('homepage.toggle');
+        Route::post('home-page-setup/banners', [HomePageSetupController::class, 'storeBanner'])->name('homepage.banners.store');
+        Route::put('home-page-setup/banners/{banner}', [HomePageSetupController::class, 'updateBanner'])->name('homepage.banners.update');
+        Route::delete('home-page-setup/banners/{banner}', [HomePageSetupController::class, 'destroyBanner'])->name('homepage.banners.destroy');
 
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('settings', [SettingController::class, 'update'])->name('settings.update');

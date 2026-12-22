@@ -1,6 +1,10 @@
 @extends('layouts.admin')
 
 @section('content')
+    <div class="mb-5 rounded-xl border border-plum/20 bg-plum-soft/30 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink">
+        <span>Home Page Hero Slider &amp; Promotional Offer Banner can now be managed directly inside <strong>Home Page Setup</strong>.</span>
+        <a href="{{ route('admin.homepage.index', ['section' => 'hero']) }}" class="font-semibold text-plum hover:underline">Open Home Page Setup &rarr;</a>
+    </div>
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div class="lg:col-span-2 bg-surface border border-border-subtle rounded-2xl shadow-[0_4px_20px_-6px_rgba(120,5,31,0.06)] overflow-hidden">
             <div class="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-gradient-to-r from-plum-soft/30 to-surface">

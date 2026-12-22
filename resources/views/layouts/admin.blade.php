@@ -137,6 +137,7 @@
                         'label' => 'Storefront',
                         'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>',
                         'items' => [
+                            $navLink('admin.homepage.index', 'Home Page Setup', 'admin.homepage.*'),
                             $navLink('admin.banners.index', 'Banners & Sliders', 'admin.banners.*'),
                             $navLink('admin.lgbtq.index', 'LGBTQ+ Collection', 'admin.lgbtq.*'),
                             $navLink('admin.settings.index', 'Store Settings', 'admin.settings.*'),

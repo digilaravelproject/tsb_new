@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Subscriber;
 use App\Services\RecentlyViewedService;
+use App\Support\HomePageSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -114,6 +115,10 @@ class SiteController extends Controller
 
         $homeFreshArrivals = $this->resolveFreshArrivalsData($newArrivals, $bestSellers);
         $homeWeekFav = $this->resolveWeekFavData($bestSellingProducts, $featuredProducts, $newArrivals);
+        $homeSectionOrder = HomePageSettings::sectionOrder();
+        $homeSectionVisibility = HomePageSettings::sectionVisibility();
+        $homeReviewsConfig = HomePageSettings::reviewsConfig();
+        $homeInstagramConfig = HomePageSettings::instagramConfig();
 
         return view('templates.basic.home', compact(
             'pageTitle',
@@ -131,7 +136,11 @@ class SiteController extends Controller
             'dynamicTabCategories',
             'latestCategoryProducts',
             'homeFreshArrivals',
-            'homeWeekFav'
+            'homeWeekFav',
+            'homeSectionOrder',
+            'homeSectionVisibility',
+            'homeReviewsConfig',
+            'homeInstagramConfig'
         ));
     }
 
@@ -314,8 +323,8 @@ class SiteController extends Controller
         if ($rawSetting === null) {
             return Category::active()
                 ->whereNull('parent_id')
+                ->whereHas('products', fn ($q) => $q->published())
                 ->withCount(['products' => fn ($q) => $q->published()])
-                ->having('products_count', '>', 0)
                 ->orderBy('id', 'asc')
                 ->take(3)
                 ->get();

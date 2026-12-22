@@ -33,16 +33,14 @@ function renderHeaderNavFragment(): string
     return Blade::render($snippet, ['isHome' => true]);
 }
 
-it('shows header and mega menu tab in admin settings with presets and compact promo preview', function () {
+it('shows header and mega menu panel in home page setup with presets', function () {
     $admin = actingAsAdminForNavigation();
 
-    $response = $this->actingAs($admin, 'admin')->get(route('admin.settings.index'));
+    $response = $this->actingAs($admin, 'admin')->get(route('admin.homepage.index'));
 
     $response->assertSuccessful();
-    $response->assertSee('Header &amp; Mega Menu', false);
-    $response->assertSee('Quick add page:', false);
-    $response->assertSee('600 &times; 380 px', false);
-    $response->assertSee('width: 240px; max-width: 100%; height: 150px;', false);
+    $response->assertSee('Navigation &amp; Mega Menu', false);
+    $response->assertSee('Quick add:', false);
     $response->assertSee('name="megamenu_promo_file"', false);
 });
 
