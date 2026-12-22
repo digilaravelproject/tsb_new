@@ -349,7 +349,7 @@
                         @endphp
                         <div class="text-center pb-3 border-bottom" style="border-color: #ECEEF2 !important;">
                             <a href="{{ $up->link() }}" class="d-block mb-2">
-                                <img src="{{ $up->mainImage(true) }}" alt="{{ $up->name }}" class="w-100 rounded-2 object-fit-cover" style="height: 150px; background: #F4F5F7; border: 1px solid #ECEEF2;">
+                                <img src="{{ $up->mainImage(true) }}" alt="{{ $up->name }}" class="w-100 rounded-2 object-fit-cover" style="height: 245px; aspect-ratio: 4 / 5; object-position: top center; background: #F4F5F7; border: 1px solid #ECEEF2;">
                             </a>
                             <a href="{{ $up->link() }}" class="d-block text-decoration-none text-truncate fw-semibold mb-1" style="font-size: 12.5px; color: #0B0D14;">{{ $up->name }}</a>
                             <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
