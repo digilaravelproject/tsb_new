@@ -2,16 +2,17 @@
 @section('blade')
     <style>
         #tsbCartPage .tsb-cart-items-panel {
-            background: #FFFAF8 !important;
-            border: 1px solid #EAD8D4 !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E5E7EB !important;
             border-radius: 16px !important;
             overflow: hidden !important;
-            box-shadow: 0 10px 30px rgba(89, 0, 24, 0.05) !important;
+            box-shadow: 0 10px 30px rgba(11, 13, 20, 0.05) !important;
         }
         #tsbCartPage .tsb-cart-panel-head {
             padding: 15px 24px !important;
-            background: linear-gradient(135deg, #78051F 0%, #590018 100%) !important;
+            background: #0B0D14 !important;
             color: #FFFFFF !important;
+            border-bottom: 3px solid #B8F227 !important;
             display: flex !important;
             flex-wrap: wrap !important;
             gap: 8px !important;
@@ -27,7 +28,7 @@
             flex-direction: column !important;
             padding: 0 !important;
             margin: 0 !important;
-            background: #FFFAF8 !important;
+            background: #FFFFFF !important;
         }
         #tsbCartPage .cart-body .single-product-item.cartItem {
             display: flex !important;
@@ -35,9 +36,9 @@
             gap: 20px !important;
             padding: 22px 24px !important;
             margin: 0 !important;
-            background: #FFFAF8 !important;
+            background: #FFFFFF !important;
             border: none !important;
-            border-bottom: 1px solid #F0E3DF !important;
+            border-bottom: 1px solid #ECEEF2 !important;
             border-radius: 0 !important;
             box-shadow: none !important;
             transition: background-color 0.2s ease !important;
@@ -46,7 +47,7 @@
             border-bottom: none !important;
         }
         #tsbCartPage .cart-body .single-product-item.cartItem:hover {
-            background: #FFF2EE !important;
+            background: #F9FAFB !important;
         }
         #tsbCartPage .cart-body .single-product-item .thumb {
             width: 100px !important;
@@ -54,8 +55,8 @@
             flex-shrink: 0 !important;
             border-radius: 12px !important;
             overflow: hidden !important;
-            background: #FFF5F3 !important;
-            border: 1px solid #EAD8D4 !important;
+            background: #F4F5F7 !important;
+            border: 1px solid #E5E7EB !important;
             padding: 0 !important;
             margin: 0 !important;
         }
@@ -63,6 +64,7 @@
             width: 100% !important;
             height: 100% !important;
             object-fit: cover !important;
+            object-position: top center !important;
             display: block !important;
         }
         #tsbCartPage .cart-body .content {
@@ -90,17 +92,17 @@
             font-family: 'Poppins', Georgia, serif !important;
             font-size: 1.32rem !important;
             font-weight: 600 !important;
-            color: #23181C !important;
+            color: #0B0D14 !important;
             text-decoration: none !important;
             display: block !important;
             margin-bottom: 4px !important;
             line-height: 1.25 !important;
         }
         #tsbCartPage .cart-body .single-product-item .title:hover {
-            color: #78051F !important;
+            color: #4d7c0f !important;
         }
         #tsbCartPage .cart-body .single-product-item .text-muted {
-            color: #6E5A60 !important;
+            color: #6B7280 !important;
             font-size: 0.84rem !important;
             line-height: 1.45 !important;
         }
@@ -115,18 +117,18 @@
             width: 40px !important;
             height: 40px !important;
             border-radius: 999px !important;
-            border: 1px solid #EAD8D4 !important;
-            background: #FFF5F3 !important;
-            color: #78051F !important;
+            border: 1px solid #E5E7EB !important;
+            background: #F4F5F7 !important;
+            color: #0B0D14 !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
             transition: all 0.2s ease !important;
         }
         #tsbCartPage .cart-body .cart-item-action button:hover {
-            border-color: #78051F !important;
-            background: #78051F !important;
-            color: #FFFFFF !important;
+            border-color: #0B0D14 !important;
+            background: #0B0D14 !important;
+            color: #B8F227 !important;
         }
         #tsbCartPage .cart-body .content-bottom {
             display: flex !important;
@@ -137,7 +139,7 @@
             width: 100% !important;
             padding: 10px 0 0 !important;
             margin: 0 !important;
-            border-top: 1px solid #F5EAE7 !important;
+            border-top: 1px solid #ECEEF2 !important;
         }
         #tsbCartPage .cart-body .quantity-input,
         #tsbCartPage .cart-body .quantity {
@@ -146,9 +148,9 @@
             height: 44px !important;
             padding: 0 6px !important;
             gap: 4px !important;
-            border: 1px solid rgba(120, 5, 31, 0.24) !important;
+            border: 1px solid #D1D5DB !important;
             border-radius: 999px !important;
-            background: #FFF5F3 !important;
+            background: #F4F5F7 !important;
             overflow: hidden !important;
         }
         #tsbCartPage .cart-body .quantity-input button,
@@ -158,8 +160,8 @@
             height: 32px !important;
             border-radius: 999px !important;
             border: none !important;
-            background: #FFFAF8 !important;
-            color: #590018 !important;
+            background: #FFFFFF !important;
+            color: #0B0D14 !important;
             font-size: 15px !important;
             font-weight: 600 !important;
             display: inline-flex !important;
@@ -172,8 +174,8 @@
         #tsbCartPage .cart-body .quantity-input button:hover:not(:disabled),
         #tsbCartPage .cart-body .quantity button:hover:not(:disabled),
         #tsbCartPage .cart-body .qtyButton:hover:not(:disabled) {
-            background: #78051F !important;
-            color: #FFFFFF !important;
+            background: #0B0D14 !important;
+            color: #B8F227 !important;
         }
         #tsbCartPage .cart-body .quantity-input input,
         #tsbCartPage .cart-body .quantity input,
@@ -187,23 +189,23 @@
             text-align: center !important;
             font-size: 0.95rem !important;
             font-weight: 600 !important;
-            color: #23181C !important;
+            color: #0B0D14 !important;
             padding: 0 !important;
             margin: 0 !important;
         }
         #tsbCartPage .cart-body .total-price-text {
             font-size: 1.12rem !important;
             font-weight: 700 !important;
-            color: #590018 !important;
+            color: #0B0D14 !important;
         }
 
         /* Right Order Summary Card */
         #tsbCartPage .tsb-cart-summary-card {
-            background: #FFFAF8 !important;
-            border: 1px solid #EAD8D4 !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E5E7EB !important;
             border-radius: 16px !important;
             padding: 24px !important;
-            box-shadow: 0 10px 30px rgba(89, 0, 24, 0.05) !important;
+            box-shadow: 0 10px 30px rgba(11, 13, 20, 0.05) !important;
         }
         @media (min-width: 992px) {
             #tsbCartPage .tsb-cart-summary-card {
@@ -215,15 +217,15 @@
             font-family: 'Poppins', Georgia, serif !important;
             font-size: 1.55rem !important;
             font-weight: 600 !important;
-            color: #590018 !important;
+            color: #0B0D14 !important;
             padding-bottom: 12px !important;
             margin: 0 0 18px !important;
-            border-bottom: 1px solid #F0E3DF !important;
+            border-bottom: 1px solid #ECEEF2 !important;
         }
         #tsbCartPage .tsb-cart-summary-card .coupon-content {
             padding: 0 0 16px !important;
             margin: 0 0 16px !important;
-            border-bottom: 1px solid #F0E3DF !important;
+            border-bottom: 1px solid #ECEEF2 !important;
             display: flex !important;
             flex-direction: column !important;
             align-items: stretch !important;
@@ -238,25 +240,26 @@
             flex: 1 !important;
             min-width: 0 !important;
             border-radius: 999px !important;
-            border: 1px solid #DEC8C3 !important;
+            border: 1px solid #D1D5DB !important;
             padding: 10px 16px !important;
             font-size: 0.88rem !important;
-            background: #FFFAF8 !important;
-            color: #23181C !important;
+            background: #FFFFFF !important;
+            color: #0B0D14 !important;
         }
         #tsbCartPage .tsb-cart-summary-card .apply-coupon-code button {
             min-height: 44px !important;
             border-radius: 999px !important;
-            background: #78051F !important;
+            background: #0B0D14 !important;
             color: #FFFFFF !important;
             border: none !important;
             padding: 0 20px !important;
             font-size: 0.84rem !important;
             font-weight: 600 !important;
-            transition: background-color 0.2s ease !important;
+            transition: background-color 0.2s ease, color 0.2s ease !important;
         }
         #tsbCartPage .tsb-cart-summary-card .apply-coupon-code button:hover:not(:disabled) {
-            background: #590018 !important;
+            background: #B8F227 !important;
+            color: #0B0D14 !important;
         }
         #tsbCartPage .tsb-cart-summary-card .subtotal-wrapper {
             display: flex !important;
@@ -281,13 +284,13 @@
             width: 100% !important;
             padding: 14px 0 0 !important;
             margin: 4px 0 0 !important;
-            border-top: 1px solid #EAD8D4 !important;
+            border-top: 1px solid #E5E7EB !important;
             font-size: 1.12rem !important;
             font-weight: 600 !important;
-            color: #23181C !important;
+            color: #0B0D14 !important;
         }
         #tsbCartPage .tsb-cart-summary-card .cart-total-wrapper .amount {
-            color: #590018 !important;
+            color: #0B0D14 !important;
             font-size: 1.32rem !important;
             font-weight: 700 !important;
         }
@@ -297,22 +300,22 @@
             align-items: center !important;
             justify-content: center !important;
             gap: 8px !important;
-            background: linear-gradient(135deg, #78051F 0%, #590018 100%) !important;
-            color: #FFFFFF !important;
+            background: #B8F227 !important;
+            color: #0B0D14 !important;
             border: none !important;
             border-radius: 999px !important;
             padding: 14px 28px !important;
             font-size: 0.95rem !important;
-            font-weight: 600 !important;
-            letter-spacing: 0.03em !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.02em !important;
             text-decoration: none !important;
-            box-shadow: 0 8px 22px rgba(120, 5, 31, 0.26) !important;
-            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+            box-shadow: 0 8px 20px rgba(184, 242, 39, 0.35) !important;
+            transition: transform 0.2s ease, background-color 0.2s ease !important;
         }
         #tsbCartPage .tsb-checkout-cta-btn:hover {
             transform: translateY(-2px) !important;
-            box-shadow: 0 12px 28px rgba(120, 5, 31, 0.36) !important;
-            color: #FFFFFF !important;
+            background: #a7df1c !important;
+            color: #0B0D14 !important;
         }
         #tsbCartPage .tsb-gokwik-btn {
             display: flex !important;
@@ -320,42 +323,41 @@
             align-items: center !important;
             justify-content: center !important;
             gap: 8px !important;
-            background: linear-gradient(135deg, #4A1525 0%, #722138 100%) !important;
+            background: #0B0D14 !important;
             color: #FFFFFF !important;
-            border: 1px solid rgba(114, 33, 56, 0.35) !important;
+            border: 1px solid #0B0D14 !important;
             border-radius: 999px !important;
             padding: 13px 24px !important;
             font-size: 0.92rem !important;
             font-weight: 600 !important;
             letter-spacing: 0.02em !important;
             cursor: pointer !important;
-            box-shadow: 0 6px 18px rgba(74, 21, 37, 0.2) !important;
-            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+            transition: transform 0.2s ease, opacity 0.2s ease !important;
         }
         #tsbCartPage .tsb-gokwik-btn:hover {
             transform: translateY(-2px) !important;
-            box-shadow: 0 10px 24px rgba(74, 21, 37, 0.28) !important;
-            color: #FFFFFF !important;
+            opacity: 0.92 !important;
+            color: #B8F227 !important;
         }
         #tsbCartPage .tsb-cart-trust-list {
             margin-top: 18px !important;
             padding: 14px 16px !important;
             border-radius: 12px !important;
-            background: #FFF5F3 !important;
-            border: 1px solid #F0E3DF !important;
+            background: #F4F6F0 !important;
+            border: 1px solid #E5E7EB !important;
             display: flex !important;
             flex-direction: column !important;
             gap: 8px !important;
             font-size: 0.82rem !important;
-            color: #590018 !important;
+            color: #0B0D14 !important;
         }
         #tsbCartPage .tsb-cart-trust-list i {
-            color: #78051F !important;
+            color: #4d7c0f !important;
             font-size: 1rem !important;
         }
         #tsbCartPage .tsb-empty-cart-card {
-            background: #FFFAF8 !important;
-            border: 1px solid #EAD8D4 !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E5E7EB !important;
             border-radius: 18px !important;
             padding: 64px 24px !important;
             text-align: center !important;
@@ -435,10 +437,10 @@
             </div>
         @else
             <div class="tsb-empty-cart-card">
-                <div class="mb-3" style="width: 72px; height: 72px; border-radius: 999px; background: #FFF5F3; border: 1px solid #EAD8D4; display: inline-flex; align-items: center; justify-content: center; color: #78051F; font-size: 30px;">
+                <div class="mb-3" style="width: 72px; height: 72px; border-radius: 999px; background: #F4F5F7; border: 1px solid #E5E7EB; display: inline-flex; align-items: center; justify-content: center; color: #0B0D14; font-size: 30px;">
                     <i class="las la-shopping-bag"></i>
                 </div>
-                <h5 style="font-family: 'Poppins', Georgia, serif; font-size: 1.8rem; font-weight: 600; color: #23181C;">@lang('Your shopping bag is empty')</h5>
+                <h5 style="font-family: 'Poppins', Georgia, serif; font-size: 1.8rem; font-weight: 600; color: #0B0D14;">@lang('Your shopping bag is empty')</h5>
                 <p class="text-muted mb-4" style="font-size: 0.94rem;">@lang('Explore our curated silhouettes and add your favourites to continue.')</p>
                 <a href="{{ route('product.all') }}" class="tsb-checkout-cta-btn" style="display: inline-flex; width: auto;">@lang('Browse Collection')</a>
             </div>
