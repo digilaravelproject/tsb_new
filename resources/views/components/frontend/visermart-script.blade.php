@@ -47,19 +47,67 @@
         if (typeof lazyload === 'function') lazyload();
     }
 
+    const getUpsellContextPayload = () => {
+        const ctx = window.tsbUpsellContext || {};
+        return {
+            ctx_type: ctx.type || 'home',
+            ctx_id: ctx.id || 0,
+            ctx_slug: ctx.slug || '',
+        };
+    };
+
+    const initMobileUpsellDots = () => {
+        const track = document.getElementById('tsbMobileUpsellTrack');
+        const dotsWrap = document.getElementById('tsbMobileUpsellDots');
+        if (!track || !dotsWrap) return;
+        const dots = Array.from(dotsWrap.querySelectorAll('.tsb-mobile-upsell-dot'));
+        if (!dots.length) return;
+
+        const syncDots = () => {
+            const width = track.clientWidth || 1;
+            const idx = Math.max(0, Math.min(dots.length - 1, Math.round(track.scrollLeft / width)));
+            dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+        };
+
+        track.addEventListener('scroll', syncDots, { passive: true });
+        dots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+                const idx = Number(dot.dataset.slideIndex || 0);
+                track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' });
+            });
+        });
+    };
+
     const refreshSmartCart = () => {
-        $.get("{{ route('cart.partial') }}").done((res) => {
+        $.get("{{ route('cart.partial') }}", getUpsellContextPayload()).done((res) => {
             if (res && res.partialCartData !== undefined) {
                 $('.cart--products').html(res.partialCartData);
                 if (typeof setCartCount === 'function') setCartCount(res.cartItemCount);
                 if (typeof setCartSubtotal === 'function') setCartSubtotal(res.cartSubtotal);
                 if (typeof lazyload === 'function') lazyload();
+                initMobileUpsellDots();
             }
         });
     };
 
     $(document).ready(() => {
+        initMobileUpsellDots();
         refreshSmartCart();
+    });
+
+    // Desktop Upsell Side Panel Close Button (overrides Bootstrap d-lg-flex)
+    $(document).on('click', '.tsb-upsell-close', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const panel = document.getElementById('tsbYouMightLikePanel');
+        if (panel) panel.classList.add('is-dismissed');
+    });
+
+    // Mobile Upsell Swatch / Size Chip Selection
+    $(document).on('click', '.tsb-mu-swatch, .tsb-mu-size', function(e) {
+        e.preventDefault();
+        $(this).closest('.tsb-mu-attr-group').find('.is-selected').removeClass('is-selected');
+        $(this).addClass('is-selected');
     });
 
     $(document).on('click', '.tsb-qty-btn', function() {
@@ -76,17 +124,42 @@
     });
 
     $(document).on('click', '.tsb-upsell-add', function() {
-        const productId = $(this).data('product-id');
+        const $btn = $(this);
+        const productId = $btn.data('product-id');
+        const productType = Number($btn.data('product-type') || 1);
+        const productUrl = $btn.data('product-url') || '';
+        const $card = $btn.closest('[data-product-card]');
+        const attrValues = $card.length
+            ? $card.find('.tsb-mu-attr-group .is-selected').map((_, el) => Number($(el).data('attr-value-id'))).get().filter(Boolean)
+            : [];
+
+        if (productType === 2 && attrValues.length === 0 && productUrl) {
+            window.location.href = productUrl;
+            return;
+        }
+
         const url = "{{ route('cart.add', ':id') }}".replace(':id', productId);
-        $.post(url, { _token: "{{ csrf_token() }}", quantity: 1 }).done((res) => {
+        const payload = Object.assign(
+            { _token: "{{ csrf_token() }}", quantity: 1, attribute_values: attrValues },
+            getUpsellContextPayload()
+        );
+        $.post(url, payload).done((res) => {
             if (res.partialCartData) {
                 setPartialCart(res.partialCartData);
                 if (typeof setCartCount === 'function') setCartCount(res.cartItemCount);
                 if (typeof setCartSubtotal === 'function') setCartSubtotal(res.cartSubtotal);
+                initMobileUpsellDots();
             } else {
                 refreshSmartCart();
             }
             notify('success', res.message || 'Added to cart');
+        }).fail((xhr) => {
+            if (productType === 2 && productUrl) {
+                window.location.href = productUrl;
+                return;
+            }
+            const msg = xhr?.responseJSON?.message || 'Could not add product to cart.';
+            notify('error', msg);
         });
     });
 

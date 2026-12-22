@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Cart;
+use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
@@ -255,6 +256,155 @@ class CartService
     public function removeCoupon(): void
     {
         session()->forget('applied_coupon_code');
+    }
+
+    /**
+     * Resolve context-aware upsell products for the Smart Cart Drawer.
+     *
+     * Priority:
+     * 1. Categories of items already in the cart
+     * 2. Current page context (product detail, category page, products listing, home)
+     * 3. Featured / best-selling / latest published products as backfill
+     *
+     * @param  array<string, mixed>  $summary
+     * @param  array<string, mixed>  $context
+     * @return Collection<int, Product>
+     */
+    public function resolveUpsells(array $summary, array $context = [], int $limit = 6): Collection
+    {
+        $cartItems = $summary['items'] ?? collect();
+        $excludeIds = collect($cartItems)
+            ->pluck('product_id')
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $ctxType = (string) ($context['type'] ?? 'home');
+        $ctxId = (int) ($context['id'] ?? 0);
+        $ctxSlug = trim((string) ($context['slug'] ?? ''));
+
+        if ($ctxType === 'product' && $ctxId > 0) {
+            $excludeIds[] = $ctxId;
+        } elseif ($ctxType === 'product' && $ctxSlug !== '') {
+            $currentProduct = Product::where('slug', $ctxSlug)->with('categories:id')->first();
+            if ($currentProduct) {
+                $ctxId = (int) $currentProduct->id;
+                $excludeIds[] = $ctxId;
+            }
+        }
+
+        $excludeIds = array_values(array_unique(array_filter($excludeIds)));
+        $selected = new Collection;
+
+        $baseQuery = fn () => Product::published()
+            ->with([
+                'images',
+                'activeOffer',
+                'productVariants' => fn ($q) => $q->where('is_published', true),
+                'attributes.attributeValues',
+                'attributeValues',
+                'categories:id',
+            ])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating');
+
+        $appendUnique = function (Collection $candidates) use (&$selected, &$excludeIds, $limit): void {
+            foreach ($candidates as $candidate) {
+                if ($selected->count() >= $limit) {
+                    break;
+                }
+                if (in_array((int) $candidate->id, $excludeIds, true)) {
+                    continue;
+                }
+                $selected->push($candidate);
+                $excludeIds[] = (int) $candidate->id;
+            }
+        };
+
+        // 1. Prioritize categories of products already in cart
+        $cartCatIds = collect($cartItems)
+            ->flatMap(fn ($item) => $item->product?->categories?->pluck('id') ?? [])
+            ->map(fn ($id) => (int) $id)
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        if (! empty($cartCatIds)) {
+            $cartRelated = $baseQuery()
+                ->whereNotIn('id', $excludeIds)
+                ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $cartCatIds))
+                ->orderByDesc('is_featured')
+                ->latest('id')
+                ->limit($limit)
+                ->get();
+            $appendUnique($cartRelated);
+        }
+
+        // 2. Context-based products when more slots are needed
+        if ($selected->count() < $limit) {
+            if ($ctxType === 'product' && $ctxId > 0) {
+                $productCatIds = Product::whereKey($ctxId)->first()?->categories()->pluck('categories.id')->all() ?? [];
+                if (! empty($productCatIds)) {
+                    $sameCat = $baseQuery()
+                        ->whereNotIn('id', $excludeIds)
+                        ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $productCatIds))
+                        ->orderByDesc('is_featured')
+                        ->latest('id')
+                        ->limit($limit)
+                        ->get();
+                    $appendUnique($sameCat);
+                }
+            } elseif ($ctxType === 'category' && ($ctxId > 0 || $ctxSlug !== '')) {
+                $category = $ctxId > 0
+                    ? Category::active()->find($ctxId)
+                    : Category::active()->where('slug', $ctxSlug)->first();
+
+                if ($category) {
+                    $childIds = $category->children()->pluck('id')->all();
+                    $catIds = array_merge([$category->id], $childIds);
+
+                    $catProducts = $baseQuery()
+                        ->whereNotIn('id', $excludeIds)
+                        ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $catIds))
+                        ->orderByDesc('is_featured')
+                        ->latest('id')
+                        ->limit($limit)
+                        ->get();
+                    $appendUnique($catProducts);
+                }
+            } elseif ($ctxType === 'products') {
+                $catalogProducts = $baseQuery()
+                    ->where('show_in_products_page', true)
+                    ->whereNotIn('id', $excludeIds)
+                    ->latest('id')
+                    ->limit($limit)
+                    ->get();
+                $appendUnique($catalogProducts);
+            } else {
+                // Home or fallback: featured first, then latest
+                $homeProducts = $baseQuery()
+                    ->whereNotIn('id', $excludeIds)
+                    ->orderByDesc('is_featured')
+                    ->latest('id')
+                    ->limit($limit)
+                    ->get();
+                $appendUnique($homeProducts);
+            }
+        }
+
+        // 3. Backfill with published featured/latest products so the panel/carousel is never sparse
+        if ($selected->count() < $limit) {
+            $fallback = $baseQuery()
+                ->whereNotIn('id', $excludeIds)
+                ->orderByDesc('is_featured')
+                ->latest('id')
+                ->limit($limit - $selected->count())
+                ->get();
+            $appendUnique($fallback);
+        }
+
+        return $selected;
     }
 
     protected function eligibleSubtotal(Coupon $coupon, Collection $items, float $subtotal): ?float

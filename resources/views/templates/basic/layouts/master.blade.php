@@ -6,30 +6,54 @@
         @yield('content')
     </main>
 
+    @php
+        $tsbUpsellContext = ['type' => 'home', 'id' => 0, 'slug' => ''];
+        if (isset($product) && $product instanceof \App\Models\Product) {
+            $tsbUpsellContext = ['type' => 'product', 'id' => (int) $product->id, 'slug' => (string) $product->slug];
+        } elseif (isset($category) && $category instanceof \App\Models\Category) {
+            $tsbUpsellContext = ['type' => 'category', 'id' => (int) $category->id, 'slug' => (string) $category->slug];
+        } elseif (request()->routeIs('product.all', 'product.by.brand')) {
+            $tsbUpsellContext = ['type' => 'products', 'id' => 0, 'slug' => ''];
+        }
+        $tsbCartService = app(\App\Services\CartService::class);
+        $tsbCartSummary = $tsbCartService->getSummary();
+        $tsbCartUpsells = $tsbCartService->resolveUpsells($tsbCartSummary, $tsbUpsellContext, 6);
+    @endphp
+    <script>
+        window.tsbUpsellContext = @json($tsbUpsellContext);
+    </script>
     <style>
         #cart-sidebar-area.site-sidebar {
             width: 430px !important;
             max-width: 100vw !important;
             padding: 0 !important;
-            background: #FFFAF8 !important;
+            background: #FFFFFF !important;
         }
         #cart-sidebar-area:not(.active):not(.show) #tsbYouMightLikePanel {
             display: none !important;
         }
+        #tsbYouMightLikePanel.is-dismissed {
+            display: none !important;
+        }
+        #cart-sidebar-area .sidebar-close-btn:hover,
+        #wish-sidebar-area .sidebar-close-btn:hover {
+            background: #B8F227 !important;
+            color: #0B0D14 !important;
+        }
     </style>
     <div class="site-sidebar cart-sidebar-area" id="cart-sidebar-area">
-        <div class="top-content d-flex align-items-center justify-content-between px-3 py-3" style="background: #5c0f1b; color: #ffffff;">
+        <div class="top-content d-flex align-items-center justify-content-between px-3 py-3" style="background: #0B0D14; color: #FFFFFF; border-bottom: 1px solid rgba(255,255,255,0.08);">
             <div class="d-flex align-items-baseline gap-2">
-                <h5 class="cart-sidebar-area__title mb-0" style="font-size: 17px; font-weight: 600; color: #ffffff; font-family: inherit;">@lang('Shopping Cart')</h5>
+                <h5 class="cart-sidebar-area__title mb-0" style="font-size: 17px; font-weight: 600; color: #FFFFFF; font-family: inherit;">@lang('Shopping Cart')</h5>
             </div>
-            <button type="button" class="sidebar-close-btn" aria-label="@lang('Close shopping cart')" style="position: static !important; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.15); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer;">
+            <button type="button" class="sidebar-close-btn" aria-label="@lang('Close shopping cart')" style="position: static !important; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.14); color: #FFFFFF; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; transition: all 0.2s ease;">
                 <i class="las la-times"></i>
             </button>
         </div>
         <div class="cart-products cart--products">
             @include('Template::partials.smart_cart_drawer', [
-                'summary' => app(\App\Services\CartService::class)->getSummary(),
-                'upsells' => \App\Models\Product::published()->where('product_type', 'simple')->latest('id')->limit(6)->get(),
+                'summary' => $tsbCartSummary,
+                'upsells' => $tsbCartUpsells,
             ])
         </div>
     </div>
@@ -40,16 +64,16 @@
                 width: 430px !important;
                 max-width: 100vw !important;
                 padding: 0 !important;
-                background: #FFFAF8 !important;
+                background: #FFFFFF !important;
             }
         </style>
         <div class="site-sidebar cart-sidebar-area wishlist-sidebar" id="wish-sidebar-area">
-            <div class="top-content d-flex align-items-center justify-content-between px-3 py-3" style="background: #5c0f1b; color: #ffffff;">
+            <div class="top-content d-flex align-items-center justify-content-between px-3 py-3" style="background: #0B0D14; color: #FFFFFF; border-bottom: 1px solid rgba(255,255,255,0.08);">
                 <div class="d-flex align-items-center gap-2">
-                    <h5 class="cart-sidebar-area__title mb-0" style="font-size: 17px; font-weight: 600; color: #ffffff; font-family: inherit;">@lang('My Wishlist')</h5>
-                    <a href="{{ route('wishlist.page') }}" style="font-size: 11px; color: #ffffff; background: rgba(255,255,255,0.16); padding: 3px 10px; border-radius: 999px; text-decoration: none; font-weight: 500;">@lang('View All')</a>
+                    <h5 class="cart-sidebar-area__title mb-0" style="font-size: 17px; font-weight: 600; color: #FFFFFF; font-family: inherit;">@lang('My Wishlist')</h5>
+                    <a href="{{ route('wishlist.page') }}" style="font-size: 11px; color: #0B0D14; background: #B8F227; padding: 3px 10px; border-radius: 999px; text-decoration: none; font-weight: 600;">@lang('View All')</a>
                 </div>
-                <button type="button" class="sidebar-close-btn" aria-label="@lang('Close shopping cart')" style="position: static !important; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.15); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer;">
+                <button type="button" class="sidebar-close-btn" aria-label="@lang('Close shopping cart')" style="position: static !important; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.14); color: #FFFFFF; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; transition: all 0.2s ease;">
                     <i class="las la-times"></i>
                 </button>
             </div>

@@ -35,32 +35,48 @@ class CartController extends Controller
         ]);
     }
 
-    public function partial(): JsonResponse
+    public function partial(Request $request): JsonResponse
     {
         $summary = $this->cartService->getSummary();
+        $context = $this->extractUpsellContext($request);
 
         return response()->json([
             'status' => true,
             'cartItemCount' => $summary['count'],
             'cartSubtotal' => $summary['subtotal'],
-            'partialCartData' => $this->renderPartialCart($summary),
+            'partialCartData' => $this->renderPartialCart($summary, $context),
         ]);
     }
 
-    protected function renderPartialCart(array $summary): string
+    /**
+     * @param  array<string, mixed>  $summary
+     * @param  array<string, mixed>  $context
+     */
+    protected function renderPartialCart(array $summary, array $context = []): string
     {
-        $inCartIds = ($summary['items'] ?? collect())->pluck('product_id')->filter()->all();
-        $upsells = Product::published()
-            ->when($inCartIds, fn ($q) => $q->whereNotIn('id', $inCartIds))
-            ->where('product_type', 'simple')
-            ->latest('id')
-            ->limit(6)
-            ->get();
+        $upsells = $this->cartService->resolveUpsells($summary, $context, 6);
 
         return view('templates.basic.partials.smart_cart_drawer', [
             'summary' => $summary,
             'upsells' => $upsells,
         ])->render();
+    }
+
+    /**
+     * @return array{type: string, id: int, slug: string}
+     */
+    protected function extractUpsellContext(Request $request): array
+    {
+        $type = strtolower(trim((string) $request->input('ctx_type', 'home')));
+        if (! in_array($type, ['home', 'products', 'category', 'product'], true)) {
+            $type = 'home';
+        }
+
+        return [
+            'type' => $type,
+            'id' => max(0, (int) $request->input('ctx_id', 0)),
+            'slug' => trim((string) $request->input('ctx_slug', '')),
+        ];
     }
 
     public function add(Request $request, ?int $productId = null): JsonResponse|RedirectResponse
@@ -104,7 +120,7 @@ class CartController extends Controller
                     'cartItemCount' => $summary['count'],
                     'subtotal' => $summary['subtotal'],
                     'cartSubtotal' => $summary['subtotal'],
-                    'partialCartData' => $this->renderPartialCart($summary),
+                    'partialCartData' => $this->renderPartialCart($summary, $this->extractUpsellContext($request)),
                 ]);
             }
 
