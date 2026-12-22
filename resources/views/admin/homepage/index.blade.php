@@ -17,16 +17,18 @@
        ===================================================================== */
     .hp-studio {
         display: grid;
-        grid-template-columns: 300px minmax(0, 1fr);
-        gap: 24px;
+        grid-template-columns: 320px minmax(0, 1fr);
+        gap: 32px;
         align-items: start;
         width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
     }
 
-    @media (max-width: 1023px) {
+    @media (max-width: 1199px) {
         .hp-studio {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 16px;
+            grid-template-columns: 280px minmax(0, 1fr);
+            gap: 20px;
         }
     }
 
@@ -61,24 +63,26 @@
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 18px;
-        padding: 14px 18px;
-        border-radius: 14px;
+        gap: 16px;
+        margin-bottom: 28px;
+        padding: 20px 24px;
+        border-radius: 20px;
         background: #ffffff;
         border: 1px solid #e9e2df;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.02);
     }
     .hp-intro-title {
-        font-size: 14px;
-        font-weight: 600;
+        font-size: 18px;
+        font-weight: 700;
         color: #181316;
         margin: 0;
-        line-height: 1.3;
+        letter-spacing: -0.02em;
     }
     .hp-intro-sub {
-        font-size: 12.5px;
+        font-size: 13.5px;
         color: #6b6266;
-        margin: 2px 0 0;
+        margin: 4px 0 0;
+        max-width: 600px;
     }
     .hp-intro-stats {
         display: inline-flex;
@@ -102,11 +106,11 @@
     .hp-rail {
         background: #ffffff;
         border: 1px solid #e9e2df;
-        border-radius: 16px;
-        padding: 14px;
+        border-radius: 20px;
+        padding: 18px;
         position: sticky;
-        top: 84px;
-        box-shadow: 0 1px 2px rgba(24, 19, 22, 0.04);
+        top: 100px;
+        box-shadow: 0 4px 20px rgba(24, 19, 22, 0.03);
     }
     @media (max-width: 1023px) {
         .hp-rail {
@@ -144,23 +148,28 @@
         width: 100%;
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 10px 10px;
-        border-radius: 11px;
-        border: 1px solid transparent;
-        background: transparent;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 14px;
+        border: 1.5px solid #f3efee;
+        background: #ffffff;
         color: #1c1719;
         text-align: left;
         cursor: pointer;
-        transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+        transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+        margin-bottom: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.02);
     }
     .hp-pinned-btn:hover {
-        background: #f7f4f3;
+        border-color: #e2d8d5;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.04);
     }
     .hp-pinned-btn.is-active {
         background: #faf0f2;
-        border-color: rgba(120, 5, 31, 0.2);
+        border-color: #78051f;
         color: #78051f;
+        box-shadow: 0 4px 15px rgba(120, 5, 31, 0.1);
     }
     .hp-pinned-icon {
         width: 32px;
@@ -210,20 +219,23 @@
     .hp-draggable-row {
         display: flex;
         align-items: center;
-        gap: 6px;
-        min-height: 44px;
-        padding: 6px 8px 6px 4px;
-        border-radius: 10px;
+        gap: 8px;
+        min-height: 48px;
+        padding: 8px 10px;
+        border-radius: 12px;
         border: 1px solid transparent;
-        background: transparent;
-        transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, opacity 120ms ease;
+        background: #ffffff;
+        margin-bottom: 2px;
+        transition: all 180ms ease;
     }
     .hp-draggable-row:hover {
-        background: #f8f5f4;
+        background: #fdfaf9;
+        border-color: #e9e2df;
     }
     .hp-draggable-row.is-active {
-        background: #faf0f2;
-        border-color: rgba(120, 5, 31, 0.24);
+        background: #fdf6f7;
+        border-color: rgba(120, 5, 31, 0.15);
+        box-shadow: inset 0 0 0 1px rgba(120, 5, 31, 0.05);
     }
     .hp-draggable-row.is-dragging {
         opacity: 0.45;

@@ -78,7 +78,7 @@
                                        class="w-full h-9 rounded-lg border border-border-subtle bg-white px-3 text-xs font-mono text-ink focus:border-plum focus:outline-none">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-medium text-ink-muted mb-1">Replace Image</label>
+                                <label class="block text-[11px] font-medium text-ink-muted mb-1">Replace Image (600x600)</label>
                                 <input type="file" name="home_instagram_items_list[{{ $gIdx }}][image_file]" accept="image/*"
                                        class="w-full text-xs text-ink-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-plum-soft file:text-plum file:font-semibold file:cursor-pointer">
                             </div>
@@ -121,7 +121,7 @@ window.hpAddIgTile = function () {
                        class="w-full h-9 rounded-lg border border-border-subtle bg-white px-3 text-xs font-mono text-ink focus:border-plum focus:outline-none">
             </div>
             <div>
-                <label class="block text-[11px] font-medium text-ink-muted mb-1">Upload Image</label>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Upload Image (600x600 Square)</label>
                 <input type="file" name="home_instagram_items_list[${idx}][image_file]" accept="image/*"
                        class="w-full text-xs text-ink-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-plum-soft file:text-plum file:font-semibold file:cursor-pointer">
             </div>

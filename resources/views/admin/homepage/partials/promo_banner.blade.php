@@ -35,16 +35,16 @@
                     <input type="text" name="link" value="{{ $offerBanner->link }}" placeholder="/products"
                            class="w-full h-10 rounded-lg border border-border-subtle bg-white px-3 text-sm text-ink focus:border-plum focus:outline-none">
                 </div>
-                <div>
-                    <label class="block text-xs font-medium text-ink-muted mb-1">Width (e.g. 100% or 1400px)</label>
-                    <input type="text" name="width" value="{{ $offerBanner->width ?: '100%' }}"
-                           class="w-full h-10 rounded-lg border border-border-subtle bg-white px-3 text-sm text-ink focus:border-plum focus:outline-none">
-                </div>
                 <div class="flex items-end">
                     <label class="inline-flex items-center gap-2 h-10 px-3 rounded-lg border border-border-subtle bg-canvas/40 text-xs font-medium text-ink cursor-pointer">
                         <input type="checkbox" name="is_active" value="1" @checked($offerBanner->is_active) class="rounded text-plum focus:ring-plum">
                         <span>Banner Active</span>
                     </label>
+                </div>
+                <div class="sm:col-span-2">
+                    <p class="text-[11px] text-plum font-medium bg-plum-soft/30 px-3 py-1.5 rounded-lg border border-plum/10 mb-3">
+                        Recommended Sizes: <strong>Desktop (2400 x 1200px)</strong> | <strong>Mobile (800 x 1129px)</strong>. Optimized for 2:1 aspect ratio on desktop.
+                    </p>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-ink-muted mb-1">Upload New Desktop Image</label>
@@ -83,12 +83,12 @@
                            class="w-full h-10 rounded-lg border border-border-subtle bg-white px-3 text-sm text-ink focus:border-plum focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-ink-muted mb-1">Desktop Image</label>
+                    <label class="block text-xs font-medium text-ink-muted mb-1">Desktop Image (2400x1200)</label>
                     <input type="file" name="desktop_image_file" accept="image/*" required
                            class="w-full text-xs text-ink-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-plum-soft file:text-plum file:font-semibold file:cursor-pointer">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-ink-muted mb-1">Mobile Image (optional)</label>
+                    <label class="block text-xs font-medium text-ink-muted mb-1">Mobile Image (800x1129)</label>
                     <input type="file" name="mobile_image_file" accept="image/*"
                            class="w-full text-xs text-ink-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-plum-soft file:text-plum file:font-semibold file:cursor-pointer">
                 </div>

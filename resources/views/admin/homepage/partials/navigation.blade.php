@@ -162,9 +162,10 @@
                            class="w-full h-10 rounded-lg border border-border-subtle bg-white px-3 text-sm text-ink focus:border-plum focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-ink-muted mb-1">Upload New Image</label>
+                    <label class="block text-xs font-medium text-ink-muted mb-1">Upload New Image (600x380)</label>
                     <input type="file" name="megamenu_promo_file" accept="image/*"
                            class="w-full text-xs text-ink-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-plum-soft file:text-plum file:font-semibold file:cursor-pointer">
+                    <p class="text-[10px] text-ink-muted mt-1">Recommended: 600 x 380px for optimal clarity.</p>
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-medium text-ink-muted mb-1">Short Description</label>

@@ -63,6 +63,11 @@
                                 <span>Active</span>
                             </label>
                         </div>
+                        <div class="sm:col-span-2">
+                            <p class="text-[11px] text-plum font-medium bg-plum-soft/30 px-3 py-1.5 rounded-lg border border-plum/10">
+                                Recommended Sizes: <strong>Desktop (1584 x 800px)</strong> | <strong>Mobile (800 x 1129px)</strong>. Keep subjects centered.
+                            </p>
+                        </div>
                         <div>
                             <label class="block text-xs font-medium text-ink-muted mb-1">Replace Desktop Image</label>
                             <input type="file" name="desktop_image_file" accept="image/*"
@@ -135,6 +140,11 @@
                 <label class="block text-xs font-medium text-ink-muted mb-1">Priority</label>
                 <input type="number" name="sort_order" value="{{ $heroBanners->count() + 1 }}"
                        class="w-full h-10 rounded-lg border border-border-subtle bg-white px-3 text-sm text-ink focus:border-plum focus:outline-none">
+            </div>
+            <div class="sm:col-span-2">
+                <p class="text-[11px] text-plum font-medium bg-plum-soft/30 px-3 py-1.5 rounded-lg border border-plum/10">
+                    Recommended Sizes: <strong>Desktop (1584 x 800px)</strong> | <strong>Mobile (800 x 1129px)</strong>.
+                </p>
             </div>
             <div>
                 <label class="block text-xs font-medium text-ink-muted mb-1">Desktop Image (1584x800)</label>

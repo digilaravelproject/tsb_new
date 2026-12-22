@@ -23,6 +23,7 @@
             <div class="rounded-lg overflow-hidden border border-border-subtle bg-canvas h-28">
                 <img src="{{ $faBgUrl }}" alt="Fresh Arrivals background" class="w-full h-full object-cover" loading="lazy">
             </div>
+            <label class="block text-[11px] font-medium text-plum mb-1">Size: 800x1200 (Portrait)</label>
             <input type="file" name="home_fresh_arrivals_bg_file" accept="image/*"
                    class="w-full text-xs text-ink-muted file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-plum-soft file:text-plum file:font-semibold file:cursor-pointer">
             @if($faBg !== '')

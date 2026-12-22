@@ -505,7 +505,6 @@ class HomePageSetupController extends Controller
                 'link' => ['nullable', 'string', 'max:255'],
                 'desktop_image_file' => ['nullable', 'image', 'max:5120'],
                 'mobile_image_file' => ['nullable', 'image', 'max:5120'],
-                'width' => ['nullable', 'string', 'max:32'],
                 'sort_order' => ['nullable', 'integer'],
             ]);
 
@@ -521,7 +520,7 @@ class HomePageSetupController extends Controller
 
             unset($validated['desktop_image_file'], $validated['mobile_image_file']);
 
-            $validated['width'] = trim((string) ($validated['width'] ?? '')) ?: '100%';
+            $validated['width'] = '100%';
             $validated['height'] = $validated['placement'] === 'home_offer' ? '400px' : null;
             $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
             $validated['is_active'] = $request->boolean('is_active', true);
@@ -557,7 +556,6 @@ class HomePageSetupController extends Controller
                 'link' => ['nullable', 'string', 'max:255'],
                 'desktop_image_file' => ['nullable', 'image', 'max:5120'],
                 'mobile_image_file' => ['nullable', 'image', 'max:5120'],
-                'width' => ['nullable', 'string', 'max:32'],
                 'sort_order' => ['nullable', 'integer'],
             ]);
 
@@ -571,9 +569,6 @@ class HomePageSetupController extends Controller
 
             unset($validated['desktop_image_file'], $validated['mobile_image_file']);
 
-            if ($request->has('width')) {
-                $validated['width'] = trim((string) $validated['width']) ?: '100%';
-            }
             if ($request->has('sort_order')) {
                 $validated['sort_order'] = (int) $validated['sort_order'];
             }
