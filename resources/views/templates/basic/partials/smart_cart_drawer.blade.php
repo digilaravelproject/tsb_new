@@ -147,21 +147,28 @@
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         scroll-behavior: smooth;
-        gap: 12px;
+        gap: 0;
         padding-bottom: 4px;
         scrollbar-width: none;
         -ms-overflow-style: none;
+        width: 100%;
     }
     .tsb-mobile-upsell-track::-webkit-scrollbar {
         display: none;
     }
     .tsb-mobile-upsell-card {
         flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
         scroll-snap-align: start;
         display: flex;
         gap: 12px;
         align-items: flex-start;
         padding-top: 10px;
+        padding-right: 4px;
+        overflow: hidden;
     }
     .tsb-mobile-upsell-thumb {
         width: 78px;
@@ -421,7 +428,7 @@
                         <a href="{{ $up->link() }}" class="shrink-0">
                             <img src="{{ $up->mainImage(true) }}" alt="{{ $up->name }}" class="tsb-mobile-upsell-thumb">
                         </a>
-                        <div class="flex-grow-1" style="min-width: 0;">
+                        <div class="flex-grow-1" style="min-width: 0; overflow: hidden;">
                             <div class="d-flex align-items-center gap-1 mb-1" style="font-size: 11px; color: #0B0D14;">
                                 <span style="color: #F59E0B;">
                                     @for ($s = 1; $s <= 5; $s++)

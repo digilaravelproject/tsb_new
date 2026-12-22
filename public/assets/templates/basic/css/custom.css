@@ -9106,15 +9106,22 @@ main {
 
 @media (max-width: 749.98px) {
     .faith-col-banner {
-        min-height: 340px;
+        min-height: 185px;
+        height: 185px;
+        max-height: 210px;
+    }
+
+    .faith-col-banner-media img {
+        object-fit: cover;
+        object-position: top center;
     }
 
     .faith-col-banner-inner {
-        padding: 32px 20px;
+        padding: 20px 18px;
     }
 
     .faith-col-banner-title {
-        font-size: clamp(34.7px, 5.5vw, 56px);
+        font-size: clamp(26px, 7vw, 34px);
     }
 
     .faith-col-section {
