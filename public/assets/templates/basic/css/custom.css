@@ -7485,12 +7485,29 @@ main,
 /* ==========================================================================
    14. FOOTER FONT SIZE INCREASE & SEAMLESS TOP JOIN (NO WHITE GAP)
    ========================================================================== */
+main {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+
 .tsb-v2-reviews.faith-rev-section {
     margin-bottom: 0 !important;
 }
 
+.faith-gl-section,
+.faith-gl-section .faith-gl-body,
+.faith-gl-section .faithInstagramSwiper,
+.faith-gl-section .swiper-wrapper,
+.faith-gl-section .swiper-slide,
+.faith-gl-section .faith-gl-tile {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+
 .tsb-v2-footer {
     margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    border-top: none !important;
     background-color: #020714 !important;
     font-family: var(--font-inter) !important;
 }
