@@ -17,16 +17,45 @@
             return file_exists($path) || file_exists(base_path('../' . $path)) || file_exists(public_path($path));
         };
 
+        $resolveCategoryBanner = function (?string $raw) use ($fileHelper): ?string {
+            $raw = trim((string) $raw);
+            if ($raw === '') {
+                return null;
+            }
+            if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
+                return $raw;
+            }
+            $clean = ltrim($raw, '/');
+            if (str_contains($clean, '/') && $fileHelper($clean)) {
+                return getImage($clean);
+            }
+            $legacy = getFilePath('headerBanner') . '/' . $clean;
+            if ($fileHelper($legacy)) {
+                return getImage($legacy);
+            }
+            if (str_starts_with($clean, 'storage/') || str_starts_with($clean, 'assets/')) {
+                return getImage($clean);
+            }
+
+            return null;
+        };
+
         $fallbackBanner = asset('assets/images/category_banners/new-arrivals.jpg');
         $activeBanner = null;
 
-        if (isset($category) && $category->header_banner && $fileHelper(getFilePath('headerBanner') . '/' . $category->header_banner)) {
-            $activeBanner = getImage(getFilePath('headerBanner') . '/' . $category->header_banner);
-        } elseif (isset($category) && method_exists($category, 'allParents')) {
-            foreach ($category->allParents() as $parent) {
-                if ($parent->header_banner && $fileHelper(getFilePath('headerBanner') . '/' . $parent->header_banner)) {
-                    $activeBanner = getImage(getFilePath('headerBanner') . '/' . $parent->header_banner);
-                    break;
+        if (isset($category)) {
+            $activeBanner = $resolveCategoryBanner($category->header_banner);
+
+            if (!$activeBanner) {
+                $ancestor = $category->parent;
+                $guard = 0;
+                while ($ancestor && $guard < 5) {
+                    $activeBanner = $resolveCategoryBanner($ancestor->header_banner);
+                    if ($activeBanner) {
+                        break;
+                    }
+                    $ancestor = $ancestor->parent;
+                    $guard++;
                 }
             }
         }

@@ -2,6 +2,7 @@
 
 use App\Models\Attribute;
 use App\Models\AttributeValue;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -92,4 +93,19 @@ it('renders variant options in quick view when attribute_product pivot is missin
     $response->assertOk();
     $response->assertSee('Color', false);
     $response->assertSee('Blush Pink', false);
+});
+
+it('renders uploaded category header_banner stored in storage path on category listing page', function () {
+    $category = Category::create([
+        'name' => 'Bras',
+        'slug' => 'bras',
+        'header_banner' => 'storage/categories/banners/bras-hero.jpg',
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+
+    $response = $this->get(route('product.by.category', $category->slug));
+
+    $response->assertOk();
+    $response->assertSee('storage/categories/banners/bras-hero.jpg', false);
 });
