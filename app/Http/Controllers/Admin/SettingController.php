@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Product;
 use App\Models\Setting;
 use App\Models\SmsLog;
 use App\Services\GoKwikService;
@@ -14,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class SettingController extends Controller
@@ -87,6 +89,15 @@ class SettingController extends Controller
         'home_latest_heading' => 'home',
         'home_latest_heading_accent' => 'home',
         'home_latest_categories' => 'home',
+        'home_fresh_arrivals_heading_solid' => 'home',
+        'home_fresh_arrivals_heading_stroke' => 'home',
+        'home_fresh_arrivals_subtitle' => 'home',
+        'home_fresh_arrivals_cta_text' => 'home',
+        'home_fresh_arrivals_cta_url' => 'home',
+        'home_fresh_arrivals_bg_image' => 'home',
+        'home_fresh_arrivals_source_mode' => 'home',
+        'home_fresh_arrivals_product_ids' => 'home',
+        'home_fresh_arrivals_category_id' => 'home',
     ];
 
     /** @var array<int, string> */
@@ -141,6 +152,22 @@ class SettingController extends Controller
             $homeTrustMarqueeItems = [];
         }
 
+        $allFreshCategories = Category::active()
+            ->withCount(['products' => fn ($q) => $q->published()])
+            ->ordered()
+            ->get(['id', 'name', 'parent_id']);
+
+        $allFreshProducts = Product::visibleInCatalog()
+            ->orderBy('name')
+            ->get(['id', 'name', 'sku']);
+
+        $rawFreshProductIds = Setting::getValue('home_fresh_arrivals_product_ids', '[]');
+        $homeFreshProductIds = json_decode((string) $rawFreshProductIds, true);
+        if (! is_array($homeFreshProductIds)) {
+            $homeFreshProductIds = [];
+        }
+        $homeFreshProductIds = array_values(array_unique(array_map('intval', $homeFreshProductIds)));
+
         return view('admin.settings.index', [
             'pageTitle' => 'Store Settings',
             'settings' => $settings,
@@ -148,6 +175,9 @@ class SettingController extends Controller
             'allRootCategories' => $allRootCategories,
             'homeLatestCategories' => $homeLatestCategories,
             'homeTrustMarqueeItems' => $homeTrustMarqueeItems,
+            'allFreshCategories' => $allFreshCategories,
+            'allFreshProducts' => $allFreshProducts,
+            'homeFreshProductIds' => $homeFreshProductIds,
         ]);
     }
 
@@ -189,13 +219,49 @@ class SettingController extends Controller
             'home_latest_categories_items' => ['nullable', 'array'],
             'home_latest_categories_items.*.id' => ['nullable', 'integer', 'exists:categories,id'],
             'home_latest_categories_items.*.sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'home_fresh_arrivals_heading_solid' => ['nullable', 'string', 'max:60'],
+            'home_fresh_arrivals_heading_stroke' => ['nullable', 'string', 'max:60'],
+            'home_fresh_arrivals_subtitle' => ['nullable', 'string', 'max:300'],
+            'home_fresh_arrivals_cta_text' => ['nullable', 'string', 'max:80'],
+            'home_fresh_arrivals_cta_url' => [
+                'nullable',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $url = trim((string) $value);
+                    if ($url === '') {
+                        return;
+                    }
+                    if (! str_starts_with($url, '/') && ! preg_match('/^https?:\/\/.+/i', $url)) {
+                        $fail('The button link must start with /, http://, or https://.');
+                    }
+                },
+            ],
+            'home_fresh_arrivals_source_mode' => ['nullable', 'in:products,category'],
+            'home_fresh_arrivals_category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'home_fresh_arrivals_product_ids_list' => ['nullable', 'array'],
+            'home_fresh_arrivals_product_ids_list.*' => ['integer', 'exists:products,id'],
+            'home_fresh_arrivals_bg_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ], [
             'sms_custom_url.regex' => 'Custom API URL must start with http:// or https://.',
         ]);
 
         try {
             DB::transaction(function () use ($request): void {
-                foreach ($request->except(['_token', '_method', 'sms_templates_items', 'sms_templates_present', 'home_latest_categories_items', 'home_latest_categories_present', 'home_trust_marquee_items_list', 'home_trust_marquee_present']) as $key => $value) {
+                foreach ($request->except([
+                    '_token',
+                    '_method',
+                    'sms_templates_items',
+                    'sms_templates_present',
+                    'home_latest_categories_items',
+                    'home_latest_categories_present',
+                    'home_trust_marquee_items_list',
+                    'home_trust_marquee_present',
+                    'home_fresh_arrivals_bg_file',
+                    'home_fresh_arrivals_remove_bg',
+                    'home_fresh_arrivals_products_present',
+                    'home_fresh_arrivals_product_ids_list',
+                ]) as $key => $value) {
                     if (! array_key_exists($key, self::$groupMap)) {
                         continue;
                     }
@@ -281,6 +347,34 @@ class SettingController extends Controller
                     }
 
                     Setting::setValue('home_trust_marquee_items', json_encode($trustItems, JSON_UNESCAPED_UNICODE), 'home');
+                }
+
+                if ($request->boolean('home_fresh_arrivals_products_present')) {
+                    $selectedProductIds = collect((array) $request->input('home_fresh_arrivals_product_ids_list', []))
+                        ->map(fn ($id) => (int) $id)
+                        ->filter(fn (int $id) => $id > 0)
+                        ->unique()
+                        ->values()
+                        ->all();
+
+                    Setting::setValue('home_fresh_arrivals_product_ids', json_encode($selectedProductIds), 'home');
+                }
+
+                if ($request->boolean('home_fresh_arrivals_remove_bg') && ! $request->hasFile('home_fresh_arrivals_bg_file')) {
+                    $existingBg = (string) Setting::getValue('home_fresh_arrivals_bg_image', '');
+                    if (str_starts_with($existingBg, 'storage/home/fresh-arrivals/')) {
+                        Storage::disk('public')->delete(substr($existingBg, strlen('storage/')));
+                    }
+                    Setting::setValue('home_fresh_arrivals_bg_image', '', 'home');
+                }
+
+                if ($request->hasFile('home_fresh_arrivals_bg_file')) {
+                    $existingBg = (string) Setting::getValue('home_fresh_arrivals_bg_image', '');
+                    if (str_starts_with($existingBg, 'storage/home/fresh-arrivals/')) {
+                        Storage::disk('public')->delete(substr($existingBg, strlen('storage/')));
+                    }
+                    $storedPath = $request->file('home_fresh_arrivals_bg_file')->store('home/fresh-arrivals', 'public');
+                    Setting::setValue('home_fresh_arrivals_bg_image', 'storage/'.$storedPath, 'home');
                 }
             });
 

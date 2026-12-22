@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('content')
-    <form action="{{ Route::has('admin.settings.update') ? route('admin.settings.update') : '#' }}" method="POST">
+    <form action="{{ Route::has('admin.settings.update') ? route('admin.settings.update') : '#' }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -33,6 +33,15 @@
                     <div>
                         <p class="text-sm font-semibold leading-tight">Our Latest Arrivals</p>
                         <p class="text-xs text-ink-muted mt-0.5">Manage category tabs &amp; order</p>
+                    </div>
+                </button>
+
+                <button type="button" data-settings-tab="home_fresh_arrivals" onclick="switchSettingsTab('home_fresh_arrivals')"
+                        class="settings-tab-btn w-full text-left px-3.5 py-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3">
+                    <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
+                    <div>
+                        <p class="text-sm font-semibold leading-tight">Fresh Arrivals</p>
+                        <p class="text-xs text-ink-muted mt-0.5">Background, text, link &amp; products</p>
                     </div>
                 </button>
 
@@ -915,6 +924,193 @@
                     <p class="text-[11px] text-ink-muted">Note: Categories with 0 published products are automatically hidden on the storefront. Saving an empty list hides all category tabs (leaving only <strong>New</strong> and <strong>Best Sellers</strong>).</p>
                 </div>
 
+                {{-- 8. Fresh Arrivals Section --}}
+                <div id="tab-panel-home_fresh_arrivals" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-6">
+                    @php
+                        $faSolidVal = old('home_fresh_arrivals_heading_solid', $settings['home_fresh_arrivals_heading_solid'] ?? 'Fresh');
+                        $faStrokeVal = old('home_fresh_arrivals_heading_stroke', $settings['home_fresh_arrivals_heading_stroke'] ?? 'Arrivals');
+                        $faSubtitleVal = old('home_fresh_arrivals_subtitle', $settings['home_fresh_arrivals_subtitle'] ?? 'Two columns, always moving. Add anything to your bag without leaving the page.');
+                        $faCtaTextVal = old('home_fresh_arrivals_cta_text', $settings['home_fresh_arrivals_cta_text'] ?? 'View all products');
+                        $faCtaUrlVal = old('home_fresh_arrivals_cta_url', $settings['home_fresh_arrivals_cta_url'] ?? '');
+                        $faCustomBg = trim((string) ($settings['home_fresh_arrivals_bg_image'] ?? ''));
+                        $faDefaultBgUrl = asset('assets/templates/basic/images/fresh-arrivals-bg.jpg');
+                        $faPreviewBgUrl = $faCustomBg !== '' ? asset($faCustomBg) : $faDefaultBgUrl;
+                        $faSourceMode = old('home_fresh_arrivals_source_mode', $settings['home_fresh_arrivals_source_mode'] ?? 'products');
+                        if (! in_array($faSourceMode, ['products', 'category'], true)) {
+                            $faSourceMode = 'products';
+                        }
+                        $faSelectedCategoryId = (int) old('home_fresh_arrivals_category_id', $settings['home_fresh_arrivals_category_id'] ?? 0);
+                        $faSelectedProductIds = old('home_fresh_arrivals_product_ids_list', $homeFreshProductIds ?? []);
+                        if (! is_array($faSelectedProductIds)) {
+                            $faSelectedProductIds = [];
+                        }
+                        $faSelectedProductIds = array_map('intval', $faSelectedProductIds);
+                        $faCategories = collect($allFreshCategories ?? []);
+                        $faProducts = collect($allFreshProducts ?? []);
+                    @endphp
+                    <input type="hidden" name="home_fresh_arrivals_products_present" value="1">
+
+                    <div class="border-b border-border-subtle pb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-serif text-lg font-semibold text-ink">Fresh Arrivals Section</h2>
+                            <p class="text-sm text-ink-muted mt-0.5">Customize the background image, headings, subtitle, button link, and which products scroll in this homepage section.</p>
+                        </div>
+                        <span class="text-xs font-semibold text-plum bg-plum-soft border border-plum/20 px-2.5 py-0.5 rounded-full">Homepage</span>
+                    </div>
+
+                    {{-- Background Image Upload --}}
+                    <div class="rounded-xl border border-border-subtle bg-canvas/40 p-4 space-y-4">
+                        <div class="flex flex-wrap items-start gap-4">
+                            <div class="w-44 sm:w-52 aspect-[16/10] rounded-xl overflow-hidden border border-border-subtle bg-[#020714] shrink-0 relative">
+                                <img id="fa-bg-preview" src="{{ $faPreviewBgUrl }}" alt="Fresh Arrivals background preview" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-[#020714]/45 flex items-end p-2">
+                                    <span id="fa-bg-badge" class="text-[10px] font-semibold text-white bg-black/50 backdrop-blur-sm px-2 py-0.5 rounded-full">
+                                        {{ $faCustomBg !== '' ? 'Custom Image' : 'Default Image' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-[220px] space-y-2">
+                                <label for="home_fresh_arrivals_bg_file" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted">Background Image</label>
+                                <input id="home_fresh_arrivals_bg_file" type="file" name="home_fresh_arrivals_bg_file"
+                                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                       onchange="previewFreshArrivalsBg(this)"
+                                       class="block w-full text-xs text-ink file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:cursor-pointer cursor-pointer">
+                                <p class="text-[11px] text-ink-muted leading-relaxed">
+                                    <strong>Recommended size:</strong> 1920 &times; 950 px (landscape, ~2:1 aspect ratio; minimum 1440 &times; 950 px). Accepts JPG, PNG, or WebP up to 4 MB. Darker or moody visuals look sharpest beneath the dark overlay.
+                                </p>
+                                @if($faCustomBg !== '')
+                                    <label class="inline-flex items-center gap-2 text-xs text-rose-700 font-medium cursor-pointer pt-1">
+                                        <input type="checkbox" name="home_fresh_arrivals_remove_bg" value="1" class="rounded border-border-subtle text-rose-600">
+                                        <span>Remove custom image &amp; revert to default</span>
+                                    </label>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Editable Text Content & CTA --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="home_fresh_arrivals_heading_solid" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Heading (Solid Line)</label>
+                            <input id="home_fresh_arrivals_heading_solid" type="text" name="home_fresh_arrivals_heading_solid" maxlength="60"
+                                   value="{{ $faSolidVal }}"
+                                   placeholder="Fresh"
+                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            <p class="text-[11px] text-ink-muted mt-1">Top bold solid heading line. Max 60 characters.</p>
+                        </div>
+                        <div>
+                            <label for="home_fresh_arrivals_heading_stroke" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Heading (Outlined Line)</label>
+                            <input id="home_fresh_arrivals_heading_stroke" type="text" name="home_fresh_arrivals_heading_stroke" maxlength="60"
+                                   value="{{ $faStrokeVal }}"
+                                   placeholder="Arrivals"
+                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            <p class="text-[11px] text-ink-muted mt-1">Second outlined/stroke heading line. Max 60 characters.</p>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="home_fresh_arrivals_subtitle" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Subtext / Description</label>
+                            <textarea id="home_fresh_arrivals_subtitle" name="home_fresh_arrivals_subtitle" rows="2" maxlength="300"
+                                      placeholder="Two columns, always moving. Add anything to your bag without leaving the page."
+                                      class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">{{ $faSubtitleVal }}</textarea>
+                            <p class="text-[11px] text-ink-muted mt-1">Short supporting copy displayed under the heading. Max 300 characters.</p>
+                        </div>
+                        <div>
+                            <label for="home_fresh_arrivals_cta_text" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Button Text</label>
+                            <input id="home_fresh_arrivals_cta_text" type="text" name="home_fresh_arrivals_cta_text" maxlength="80"
+                                   value="{{ $faCtaTextVal }}"
+                                   placeholder="View all products"
+                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="home_fresh_arrivals_cta_url" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Button Link / URL</label>
+                            <input id="home_fresh_arrivals_cta_url" type="text" name="home_fresh_arrivals_cta_url" maxlength="255"
+                                   value="{{ $faCtaUrlVal }}"
+                                   placeholder="/products or https://..."
+                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            <p class="text-[11px] text-ink-muted mt-1">Leave blank to use the default <strong>All Products</strong> page link.</p>
+                        </div>
+                    </div>
+
+                    {{-- Product Source Selector --}}
+                    <div class="pt-4 border-t border-border-subtle space-y-4">
+                        <div>
+                            <h3 class="font-serif text-base font-semibold text-ink">Product Source</h3>
+                            <p class="text-xs text-ink-muted mt-0.5">Choose whether to hand-pick specific products or pull products automatically from a single category.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="fa-mode-card flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-colors {{ $faSourceMode === 'products' ? 'border-plum bg-plum-soft/40' : 'border-border-subtle bg-canvas/40 hover:border-plum/40' }}">
+                                <input type="radio" name="home_fresh_arrivals_source_mode" value="products"
+                                       @checked($faSourceMode === 'products')
+                                       onchange="toggleFreshArrivalsSourceMode('products')"
+                                       class="mt-0.5 text-plum focus:ring-plum">
+                                <div>
+                                    <span class="font-semibold text-sm text-ink block">Option A &mdash; Specific Products</span>
+                                    <span class="text-xs text-ink-muted">Manually pick exact products to display in the scrolling columns.</span>
+                                </div>
+                            </label>
+                            <label class="fa-mode-card flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-colors {{ $faSourceMode === 'category' ? 'border-plum bg-plum-soft/40' : 'border-border-subtle bg-canvas/40 hover:border-plum/40' }}">
+                                <input type="radio" name="home_fresh_arrivals_source_mode" value="category"
+                                       @checked($faSourceMode === 'category')
+                                       onchange="toggleFreshArrivalsSourceMode('category')"
+                                       class="mt-0.5 text-plum focus:ring-plum">
+                                <div>
+                                    <span class="font-semibold text-sm text-ink block">Option B &mdash; Single Category</span>
+                                    <span class="text-xs text-ink-muted">Pick one category and display its latest published products automatically.</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        {{-- Option A Panel: Specific Products Multi-Select --}}
+                        <div id="fa-source-products-panel" class="{{ $faSourceMode === 'products' ? '' : 'hidden' }} rounded-xl border border-border-subtle bg-canvas/30 p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="fa-product-search" class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Select Products</label>
+                                <span id="fa-selected-products-count" class="text-xs font-semibold text-plum bg-plum-soft px-2.5 py-0.5 rounded-full">
+                                    {{ count($faSelectedProductIds) }} selected
+                                </span>
+                            </div>
+                            <input id="fa-product-search" type="search" oninput="filterFreshArrivalsProducts(this.value)"
+                                   placeholder="Search products by name or SKU..."
+                                   class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-xs text-ink focus:border-plum focus:outline-none">
+                            <div id="fa-products-list" class="max-h-64 overflow-y-auto rounded-lg border border-border-subtle bg-white divide-y divide-border-subtle/60">
+                                @forelse($faProducts as $prod)
+                                    @php $isChecked = in_array((int) $prod->id, $faSelectedProductIds, true); @endphp
+                                    <label class="fa-product-item flex items-center gap-3 px-3 py-2.5 hover:bg-canvas/50 cursor-pointer text-sm"
+                                           data-search="{{ strtolower($prod->name.' '.($prod->sku ?? '')) }}">
+                                        <input type="checkbox" name="home_fresh_arrivals_product_ids_list[]" value="{{ $prod->id }}"
+                                               @checked($isChecked)
+                                               onchange="updateFreshArrivalsProductCount()"
+                                               class="rounded border-border-subtle text-plum">
+                                        <span class="flex-1 min-w-0">
+                                            <span class="block text-ink font-medium truncate">{{ $prod->name }}</span>
+                                            @if(!empty($prod->sku))
+                                                <span class="block text-[11px] font-mono text-ink-muted">{{ $prod->sku }}</span>
+                                            @endif
+                                        </span>
+                                    </label>
+                                @empty
+                                    <p class="p-4 text-xs text-ink-muted text-center">No visible products found in catalog.</p>
+                                @endforelse
+                            </div>
+                            <p class="text-[11px] text-ink-muted">If no products are selected, the section safely falls back to the latest New Arrivals.</p>
+                        </div>
+
+                        {{-- Option B Panel: Single Category Dropdown --}}
+                        <div id="fa-source-category-panel" class="{{ $faSourceMode === 'category' ? '' : 'hidden' }} rounded-xl border border-border-subtle bg-canvas/30 p-4 space-y-2">
+                            <label for="home_fresh_arrivals_category_id" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted">Select Category</label>
+                            <select id="home_fresh_arrivals_category_id" name="home_fresh_arrivals_category_id"
+                                    class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                                <option value="">Choose a category...</option>
+                                @foreach($faCategories as $cat)
+                                    <option value="{{ $cat->id }}" @selected($faSelectedCategoryId === (int) $cat->id)>
+                                        {{ $cat->parent_id ? '— ' : '' }}{{ $cat->name }} ({{ (int) ($cat->products_count ?? 0) }} products)
+                                    </option>
+                                @endforeach
+                            </select>
+                            <p class="text-[11px] text-ink-muted">Shows up to 12 latest published products from this category. Falls back to New Arrivals if the category is empty or unselected.</p>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="flex justify-end">
                     <button type="submit" class="rounded-xl bg-plum hover:bg-plum-dark text-white text-sm font-semibold px-7 py-2.5 transition-colors cursor-pointer shadow-sm">
                         Save Settings
@@ -1190,11 +1386,54 @@
             }
         }
 
+        function previewFreshArrivalsBg(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const preview = document.getElementById('fa-bg-preview');
+            const badge = document.getElementById('fa-bg-badge');
+            const reader = new FileReader();
+            reader.onload = e => {
+                if (preview) preview.src = e.target.result;
+                if (badge) badge.textContent = 'Unsaved Preview';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function toggleFreshArrivalsSourceMode(mode) {
+            const productsPanel = document.getElementById('fa-source-products-panel');
+            const categoryPanel = document.getElementById('fa-source-category-panel');
+            if (productsPanel) productsPanel.classList.toggle('hidden', mode !== 'products');
+            if (categoryPanel) categoryPanel.classList.toggle('hidden', mode !== 'category');
+            document.querySelectorAll('.fa-mode-card').forEach(card => {
+                const radio = card.querySelector('input[type="radio"]');
+                const active = radio && radio.value === mode;
+                card.classList.toggle('border-plum', active);
+                card.classList.toggle('bg-plum-soft/40', active);
+                card.classList.toggle('border-border-subtle', !active);
+                card.classList.toggle('bg-canvas/40', !active);
+            });
+        }
+
+        function filterFreshArrivalsProducts(query) {
+            const q = String(query || '').trim().toLowerCase();
+            document.querySelectorAll('#fa-products-list .fa-product-item').forEach(item => {
+                const hay = item.dataset.search || '';
+                item.classList.toggle('hidden', q !== '' && !hay.includes(q));
+            });
+        }
+
+        function updateFreshArrivalsProductCount() {
+            const checked = document.querySelectorAll('#fa-products-list input[type="checkbox"]:checked').length;
+            const badge = document.getElementById('fa-selected-products-count');
+            if (badge) badge.textContent = `${checked} selected`;
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const hashMap = {
                 '#identity': 'identity',
                 '#home-marquee': 'home_marquee',
                 '#home-latest': 'home_latest',
+                '#home-fresh-arrivals': 'home_fresh_arrivals',
                 '#checkout': 'checkout',
                 '#razorpay': 'razorpay',
                 '#shiprocket-config': 'shiprocket',

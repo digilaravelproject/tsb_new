@@ -112,6 +112,8 @@ class SiteController extends Controller
                 ->get();
         }
 
+        $homeFreshArrivals = $this->resolveFreshArrivalsData($newArrivals, $bestSellers);
+
         return view('templates.basic.home', compact(
             'pageTitle',
             'bannerSliders',
@@ -126,8 +128,103 @@ class SiteController extends Controller
             'homeTrustMarquee',
             'homeLatestHeading',
             'dynamicTabCategories',
-            'latestCategoryProducts'
+            'latestCategoryProducts',
+            'homeFreshArrivals'
         ));
+    }
+
+    /**
+     * @param  Collection<int, Product>  $newArrivals
+     * @param  Collection<int, Product>  $bestSellers
+     * @return array{
+     *     heading_solid: string,
+     *     heading_stroke: string,
+     *     subtitle: string,
+     *     cta_text: string,
+     *     cta_url: string,
+     *     bg_image_url: string,
+     *     source_mode: string,
+     *     products: Collection<int, Product>
+     * }
+     */
+    private function resolveFreshArrivalsData(Collection $newArrivals, Collection $bestSellers): array
+    {
+        $headingSolid = trim((string) Setting::getValue('home_fresh_arrivals_heading_solid', 'Fresh'));
+        $headingStroke = trim((string) Setting::getValue('home_fresh_arrivals_heading_stroke', 'Arrivals'));
+        $subtitle = trim((string) Setting::getValue(
+            'home_fresh_arrivals_subtitle',
+            'Two columns, always moving. Add anything to your bag without leaving the page.'
+        ));
+        $ctaText = trim((string) Setting::getValue('home_fresh_arrivals_cta_text', 'View all products'));
+        $rawCtaUrl = trim((string) Setting::getValue('home_fresh_arrivals_cta_url', ''));
+        $ctaUrl = ($rawCtaUrl !== '' && (str_starts_with($rawCtaUrl, '/') || preg_match('/^https?:\/\/.+/i', $rawCtaUrl)))
+            ? $rawCtaUrl
+            : route('product.all');
+
+        $rawBgImage = trim((string) Setting::getValue('home_fresh_arrivals_bg_image', ''));
+        $bgImageUrl = $rawBgImage !== ''
+            ? asset($rawBgImage)
+            : asset('assets/templates/basic/images/fresh-arrivals-bg.jpg');
+
+        $sourceMode = (string) Setting::getValue('home_fresh_arrivals_source_mode', 'products');
+        if (! in_array($sourceMode, ['products', 'category'], true)) {
+            $sourceMode = 'products';
+        }
+
+        $products = collect();
+        if ($sourceMode === 'category') {
+            $categoryId = (int) Setting::getValue('home_fresh_arrivals_category_id', 0);
+            if ($categoryId > 0) {
+                $products = Product::visibleInCatalog()
+                    ->whereHas('categories', fn ($q) => $q->where('categories.id', $categoryId))
+                    ->with(['brand', 'categories', 'images', 'activeOffer', 'productVariants'])
+                    ->withCount('reviews')
+                    ->withAvg('reviews', 'rating')
+                    ->latest()
+                    ->take(12)
+                    ->get();
+            }
+        } else {
+            $rawProductIds = Setting::getValue('home_fresh_arrivals_product_ids', '[]');
+            $productIds = json_decode((string) $rawProductIds, true);
+            if (is_array($productIds) && ! empty($productIds)) {
+                $orderedIds = collect($productIds)
+                    ->map(fn ($id) => (int) $id)
+                    ->filter(fn (int $id) => $id > 0)
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                if (! empty($orderedIds)) {
+                    $products = Product::visibleInCatalog()
+                        ->whereIn('id', $orderedIds)
+                        ->with(['brand', 'categories', 'images', 'activeOffer', 'productVariants'])
+                        ->withCount('reviews')
+                        ->withAvg('reviews', 'rating')
+                        ->get()
+                        ->sortBy(fn (Product $p) => array_search($p->id, $orderedIds, true))
+                        ->values();
+                }
+            }
+        }
+
+        if ($products->isEmpty()) {
+            $products = collect($newArrivals->all());
+            if ($products->count() < 8) {
+                $products = $products->concat($bestSellers->all())->unique('id')->values();
+            }
+        }
+
+        return [
+            'heading_solid' => $headingSolid !== '' ? $headingSolid : 'Fresh',
+            'heading_stroke' => $headingStroke,
+            'subtitle' => $subtitle,
+            'cta_text' => $ctaText !== '' ? $ctaText : 'View all products',
+            'cta_url' => $ctaUrl,
+            'bg_image_url' => $bgImageUrl,
+            'source_mode' => $sourceMode,
+            'products' => $products,
+        ];
     }
 
     /**

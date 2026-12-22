@@ -948,8 +948,20 @@
      FAITH DEMO: FRESH ARRIVALS (2 VERTICAL OPPOSITE-SCROLLING PRODUCT COLUMNS)
      ========================================================================== -->
 @php
-    $spAll = collect($newArrivals->all());
-    if ($spAll->count() < 8 && isset($bestSellers)) {
+    $faData = $homeFreshArrivals ?? [];
+    $faHeadingSolid = trim((string) ($faData['heading_solid'] ?? 'Fresh'));
+    $faHeadingStroke = trim((string) ($faData['heading_stroke'] ?? 'Arrivals'));
+    $faSubtitle = trim((string) ($faData['subtitle'] ?? 'Two columns, always moving. Add anything to your bag without leaving the page.'));
+    $faCtaText = trim((string) ($faData['cta_text'] ?? 'View all products'));
+    $faCtaUrl = trim((string) ($faData['cta_url'] ?? route('product.all')));
+    if ($faCtaUrl === '') {
+        $faCtaUrl = route('product.all');
+    }
+    $faBgImageUrl = trim((string) ($faData['bg_image_url'] ?? asset('assets/templates/basic/images/fresh-arrivals-bg.jpg')));
+    $faAriaLabel = trim($faHeadingSolid.' '.$faHeadingStroke) ?: 'Fresh Arrivals';
+
+    $spAll = isset($faData['products']) ? collect($faData['products']->all()) : collect($newArrivals->all());
+    if (! isset($faData['products']) && $spAll->count() < 8 && isset($bestSellers)) {
         $spAll = $spAll->concat($bestSellers->all())->unique('id')->values();
     }
     $spHalf = (int) ceil($spAll->count() / 2);
@@ -969,25 +981,31 @@
 @endphp
 
 @if($spAll->isNotEmpty())
-<section class="faith-sp-section" aria-label="Fresh Arrivals">
+<section class="faith-sp-section" aria-label="{{ $faAriaLabel }}">
     <div class="faith-sp-bg" aria-hidden="true">
-        <img src="{{ asset('assets/templates/basic/images/fresh-arrivals-bg.jpg') }}" alt="" loading="lazy">
+        <img src="{{ $faBgImageUrl }}" alt="" loading="lazy">
     </div>
 
     <div class="faith-sp-inner">
         <!-- Left Sticky/Centered Content -->
         <div class="faith-sp-content">
             <h2 class="faith-sp-heading">
-                <span class="faith-sp-solid">Fresh</span>
-                <span class="faith-sp-stroke">Arrivals</span>
+                @if($faHeadingSolid !== '')
+                    <span class="faith-sp-solid">{{ $faHeadingSolid }}</span>
+                @endif
+                @if($faHeadingStroke !== '')
+                    <span class="faith-sp-stroke">{{ $faHeadingStroke }}</span>
+                @endif
             </h2>
-            <p class="faith-sp-subtitle">
-                Two columns, always moving. Add anything to your bag without leaving the page.
-            </p>
+            @if($faSubtitle !== '')
+                <p class="faith-sp-subtitle">
+                    {{ $faSubtitle }}
+                </p>
+            @endif
             <div>
-                <a href="{{ route('product.all') }}" class="faith-sp-cta">
+                <a href="{{ $faCtaUrl }}" class="faith-sp-cta">
                     <span>&#8599;</span>
-                    <span>View all products</span>
+                    <span>{{ $faCtaText }}</span>
                 </a>
             </div>
         </div>
