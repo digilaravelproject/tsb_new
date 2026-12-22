@@ -100,7 +100,7 @@
                             </div>
                             <input id="new-cat-banner-file" type="file" name="header_banner_file" accept="image/*" class="hidden"
                                    onchange="previewCatMedia(this, 'new-cat-banner-preview', 'new-cat-banner-placeholder')">
-                            <p class="text-[11px] text-ink-muted mt-1">Recommended: <strong>1600&times;250 px</strong> (Slim Wide Header)</p>
+                            <p class="text-[11px] text-ink-muted mt-1">Recommended: <strong>2200&times;800 px</strong> (Same as Home Hero)</p>
                         </div>
                     </div>
                 </div>
@@ -249,7 +249,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Header Banner (1600x250 px)</label>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Header Banner (2200x800 px)</label>
                             <div onclick="document.getElementById('edit-cat-banner-file').click()"
                                  class="relative group w-full h-24 rounded-xl border border-dashed border-border-subtle bg-canvas/60 hover:border-plum transition-colors flex items-center justify-center overflow-hidden cursor-pointer">
                                 <img id="edit-cat-banner-preview" src="" alt="" class="hidden w-full h-full object-cover">
@@ -263,6 +263,7 @@
                             </div>
                             <input id="edit-cat-banner-file" type="file" name="header_banner_file" accept="image/*" class="hidden"
                                    onchange="previewCatMedia(this, 'edit-cat-banner-preview', 'edit-cat-banner-placeholder')">
+                            <p class="text-[11px] text-ink-muted mt-1">Recommended: <strong>2200&times;800 px</strong> (Same as Home Hero)</p>
                         </div>
                     </div>
                 </div>
