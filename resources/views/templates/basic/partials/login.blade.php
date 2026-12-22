@@ -40,7 +40,7 @@
             <div id="kwikpass-sso-container" logo="{{ $gkLoginService->pdpBaseUrl() }}/kwikpass/assets/icons/kwik_pass_logo.svg" class="mb-2"></div>
             <button type="button" onclick="window.tsbOpenKwikPassLogin()"
                     class="btn w-100 fw-semibold text-white mb-2"
-                    style="background: linear-gradient(135deg, #4A1525, #722138); border-radius: 8px; padding: 10px 14px;">
+                    style="background: #0B0D14; border-radius: 10px; padding: 10px 14px;">
                 @lang('Instant Login with KwikPass OTP')
             </button>
             <div class="text-center small text-muted mb-2">@lang('or continue below')</div>
@@ -48,7 +48,7 @@
     @endif
 
     @if ($loginMode === 'both')
-        <ul class="nav nav-pills nav-fill mb-3 p-1 rounded-pill" style="background:#fdf6f7;border:1px solid #eedce0;" role="tablist">
+        <ul class="nav nav-pills nav-fill mb-3 p-1 rounded-pill" style="background:#F4F5F7;border:1px solid #E5E7EB;" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active rounded-pill py-1.5 small fw-semibold" id="{{$idPrefix}}modal-otp-tab" data-bs-toggle="pill" data-bs-target="#{{$idPrefix}}modal-otp-pane" type="button" role="tab">
                     @if ($otpChannel === 'email')
@@ -162,9 +162,9 @@
         }
         #loginModal .modal-content.tsb-split-login-content {
             border: none !important;
-            border-radius: 16px !important;
-            box-shadow: 0 24px 60px rgba(35, 10, 18, 0.28) !important;
-            background-color: #FFFAF8 !important;
+            border-radius: 18px !important;
+            box-shadow: 0 24px 60px rgba(11, 13, 20, 0.30) !important;
+            background-color: #FFFFFF !important;
             overflow: hidden !important;
             padding: 0 !important;
         }
@@ -174,8 +174,8 @@
             min-height: 360px;
         }
         .tsb-login-brand-pane {
-            background: linear-gradient(155deg, #1E050C 0%, #590018 55%, #78051F 100%);
-            color: #ffffff;
+            background: #0B0D14;
+            color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -183,32 +183,43 @@
             padding: 2.25rem 1.75rem;
             position: relative;
         }
+        .tsb-login-brand-pane::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #B8F227;
+        }
         .tsb-login-brand-logo {
-            max-height: 62px;
+            max-height: 60px;
             max-width: 210px;
             width: auto;
             object-fit: contain;
             margin: 0 auto 1.25rem;
             display: block;
-            filter: brightness(0) invert(1);
+            background: #FFFFFF;
+            padding: 8px 14px;
+            border-radius: 12px;
         }
         .tsb-login-brand-headline {
             font-family: var(--font-serif, 'Poppins', Georgia, serif);
             font-size: 1.45rem;
             font-weight: 600;
-            color: #ffffff;
+            color: #FFFFFF;
             margin-bottom: 0.5rem;
             line-height: 1.25;
         }
         .tsb-login-brand-sub {
             font-size: 0.82rem;
-            color: rgba(255, 240, 243, 0.8);
+            color: rgba(255, 255, 255, 0.72);
             margin: 0;
             line-height: 1.5;
         }
         #loginModal .modal-body.tsb-login-form-pane {
             padding: 2.25rem 2rem 2rem !important;
-            background-color: #FFFAF8 !important;
+            background-color: #FFFFFF !important;
             position: relative;
             display: flex;
             flex-direction: column;
@@ -218,22 +229,22 @@
             position: absolute;
             top: 14px;
             right: 14px;
-            color: #6b5b60;
-            background: #F4E6E4;
+            color: #0B0D14;
+            background: #F4F5F7;
             border-radius: 50%;
-            width: 32px;
-            height: 32px;
+            width: 34px;
+            height: 34px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid #EAD8D4;
+            border: 1px solid #E5E7EB;
             transition: all 0.2s ease;
             z-index: 5;
         }
         #loginModal .modal-close-btn:hover {
-            background: #78051F;
-            color: #ffffff;
-            border-color: #78051F;
+            background: #0B0D14;
+            color: #B8F227;
+            border-color: #0B0D14;
         }
         .tsb-phone-group {
             display: flex;
@@ -245,12 +256,12 @@
             align-items: center;
             justify-content: center;
             padding: 0 14px;
-            background: #FFFFFF;
-            border: 1px solid #DEC8C3;
+            background: #F4F5F7;
+            border: 1px solid #E5E7EB;
             border-radius: 10px;
             font-size: 0.92rem;
             font-weight: 600;
-            color: #2D1A20;
+            color: #0B0D14;
             flex-shrink: 0;
         }
         .tsb-phone-input {
@@ -261,72 +272,74 @@
             font-family: var(--font-serif, 'Poppins', Georgia, serif);
             font-size: 1.55rem;
             font-weight: 700;
-            color: #1f1216;
+            color: #0B0D14;
             letter-spacing: -0.01em;
         }
         .tsb-auth-subtitle {
             font-size: 0.84rem;
-            color: #6b5b60;
+            color: #6B7280;
         }
         .tsb-auth-label {
             font-size: 0.8rem;
             font-weight: 600;
-            color: #2d1a20;
+            color: #0B0D14;
             margin-bottom: 0.4rem;
         }
         .tsb-auth-input {
-            border: 1px solid #DEC8C3 !important;
+            border: 1px solid #D1D5DB !important;
             border-radius: 10px !important;
             padding: 0.72rem 0.9rem !important;
             font-size: 0.92rem !important;
-            color: #1a1214 !important;
-            background-color: #ffffff !important;
+            color: #0B0D14 !important;
+            background-color: #FFFFFF !important;
             box-shadow: none !important;
             transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
         }
         .tsb-auth-input:focus {
-            border-color: #78051F !important;
-            box-shadow: 0 0 0 3px rgba(120, 5, 31, 0.1) !important;
-            background-color: #ffffff !important;
+            border-color: #0B0D14 !important;
+            box-shadow: 0 0 0 3px rgba(184, 242, 39, 0.35) !important;
+            background-color: #FFFFFF !important;
         }
         .tsb-auth-remember {
             font-size: 0.85rem;
-            color: #4a3a3f;
+            color: #374151;
             cursor: pointer;
         }
         .tsb-auth-checkbox:checked {
-            background-color: #78051F !important;
-            border-color: #78051F !important;
+            background-color: #0B0D14 !important;
+            border-color: #0B0D14 !important;
         }
         .tsb-auth-link {
-            color: #78051F !important;
+            color: #0B0D14 !important;
             font-size: 0.85rem;
-            text-decoration: none;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 2px;
             transition: opacity 0.2s ease;
         }
         .tsb-auth-link:hover {
-            color: #590018 !important;
-            text-decoration: underline;
+            color: #0B0D14 !important;
+            opacity: 0.72;
         }
         .tsb-auth-submit-btn {
-            background-color: #78051F !important;
-            border-color: #78051F !important;
-            color: #ffffff !important;
+            background-color: #B8F227 !important;
+            border-color: #B8F227 !important;
+            color: #0B0D14 !important;
             border-radius: 10px !important;
             height: 46px;
             font-size: 0.875rem;
-            font-weight: 600;
+            font-weight: 700;
             letter-spacing: 0.04em;
             transition: background-color 0.2s ease, transform 0.15s ease !important;
         }
         .tsb-auth-submit-btn:hover {
-            background-color: #590018 !important;
-            border-color: #590018 !important;
-            color: #ffffff !important;
+            background-color: #a7df1c !important;
+            border-color: #a7df1c !important;
+            color: #0B0D14 !important;
         }
         .tsb-auth-footer-text {
             font-size: 0.85rem;
-            color: #6b5b60;
+            color: #6B7280;
         }
         .form--check .form-check-input {
             margin-top: 1px !important;
