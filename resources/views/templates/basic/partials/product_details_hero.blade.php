@@ -65,6 +65,9 @@
                 <div class="product-price" id="productPrice">
                     @php echo $product->formattedPrice(); @endphp
                 </div>
+                <del id="productRegularPrice" class="text-muted fw-normal @if(!$savingsAmount) d-none @endif" style="font-size: 16px; color: #71717a;">
+                    @if($savingsAmount) {{ showAmount($regPrice) }} @endif
+                </del>
                 <span id="saveBadge" class="badge-savings-pill @if(!$savingsAmount) d-none @endif">
                     @lang('SAVE') {{ $savingsPercent }}%
                 </span>

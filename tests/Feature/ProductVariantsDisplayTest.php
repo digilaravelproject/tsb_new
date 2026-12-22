@@ -53,6 +53,9 @@ it('renders variant options on product details when attribute_product pivot is m
     $response->assertSee('Size', false);
     $response->assertSee('32B', false);
     $response->assertSee('34B', false);
+    $response->assertSee('id="productRegularPrice"', false);
+    $response->assertSee('500.00', false);
+    $response->assertSee('450.00', false);
 });
 
 it('renders variant options in quick view when attribute_product pivot is missing', function () {

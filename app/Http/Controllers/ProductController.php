@@ -392,6 +392,7 @@ class ProductController extends Controller
             'sku' => $variant->sku,
             'in_stock' => $variant->track_inventory ? $variant->in_stock : 9999,
             'regular_price' => (float) $variant->regular_price,
+            'formatted_regular_price' => $variant->regular_price ? showAmount($variant->regular_price) : null,
             'sale_price' => $variant->sale_price ? (float) $variant->sale_price : null,
             'price' => $product->effectivePrice($variant),
             'formatted_price' => showAmount($product->effectivePrice($variant)),

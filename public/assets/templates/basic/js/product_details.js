@@ -215,8 +215,12 @@
                             if (response.regular_price && response.price && (response.regular_price > response.price)) {
                                 let saveAmt = response.regular_price - response.price;
                                 let savePct = Math.round((saveAmt / response.regular_price) * 100);
+                                if (response.formatted_regular_price) {
+                                    $('#productRegularPrice').text(response.formatted_regular_price).removeClass('d-none');
+                                }
                                 $('#saveBadge').text('SAVE ' + savePct + '%').removeClass('d-none');
                             } else {
+                                $('#productRegularPrice').addClass('d-none');
                                 $('#saveBadge').addClass('d-none');
                             }
 
