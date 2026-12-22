@@ -98,6 +98,11 @@ class SettingController extends Controller
         'home_fresh_arrivals_source_mode' => 'home',
         'home_fresh_arrivals_product_ids' => 'home',
         'home_fresh_arrivals_category_id' => 'home',
+        'home_week_fav_heading' => 'home',
+        'home_week_fav_heading_accent' => 'home',
+        'home_week_fav_source_mode' => 'home',
+        'home_week_fav_product_ids' => 'home',
+        'home_week_fav_category_id' => 'home',
     ];
 
     /** @var array<int, string> */
@@ -175,6 +180,29 @@ class SettingController extends Controller
                 ->find($selectedFreshCategoryId, ['id', 'name', 'parent_id'])
             : null;
 
+        $rawWeekFavProductIds = Setting::getValue('home_week_fav_product_ids', '[]');
+        $homeWeekFavProductIds = json_decode((string) $rawWeekFavProductIds, true);
+        if (! is_array($homeWeekFavProductIds)) {
+            $homeWeekFavProductIds = [];
+        }
+        $homeWeekFavProductIds = array_values(array_unique(array_filter(array_map('intval', $homeWeekFavProductIds), fn (int $id) => $id > 0)));
+
+        $selectedWeekFavProducts = empty($homeWeekFavProductIds)
+            ? collect()
+            : Product::visibleInCatalog()
+                ->whereIn('id', $homeWeekFavProductIds)
+                ->with(['images' => fn ($q) => $q->orderByDesc('is_main')->orderBy('sort_order')])
+                ->get(['id', 'name', 'sku'])
+                ->sortBy(fn (Product $p) => array_search($p->id, $homeWeekFavProductIds, true))
+                ->values();
+
+        $selectedWeekFavCategoryId = (int) Setting::getValue('home_week_fav_category_id', 0);
+        $selectedWeekFavCategory = $selectedWeekFavCategoryId > 0
+            ? Category::active()
+                ->withCount(['products' => fn ($q) => $q->published()])
+                ->find($selectedWeekFavCategoryId, ['id', 'name', 'parent_id'])
+            : null;
+
         return view('admin.settings.index', [
             'pageTitle' => 'Store Settings',
             'settings' => $settings,
@@ -185,6 +213,9 @@ class SettingController extends Controller
             'homeFreshProductIds' => $homeFreshProductIds,
             'selectedFreshProducts' => $selectedFreshProducts,
             'selectedFreshCategory' => $selectedFreshCategory,
+            'homeWeekFavProductIds' => $homeWeekFavProductIds,
+            'selectedWeekFavProducts' => $selectedWeekFavProducts,
+            'selectedWeekFavCategory' => $selectedWeekFavCategory,
         ]);
     }
 
@@ -249,6 +280,12 @@ class SettingController extends Controller
             'home_fresh_arrivals_product_ids_list' => ['nullable', 'array'],
             'home_fresh_arrivals_product_ids_list.*' => ['integer', 'exists:products,id'],
             'home_fresh_arrivals_bg_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'home_week_fav_heading' => ['nullable', 'string', 'max:60'],
+            'home_week_fav_heading_accent' => ['nullable', 'string', 'max:60'],
+            'home_week_fav_source_mode' => ['nullable', 'in:products,category'],
+            'home_week_fav_category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'home_week_fav_product_ids_list' => ['nullable', 'array'],
+            'home_week_fav_product_ids_list.*' => ['integer', 'exists:products,id'],
         ], [
             'sms_custom_url.regex' => 'Custom API URL must start with http:// or https://.',
         ]);
@@ -268,6 +305,8 @@ class SettingController extends Controller
                     'home_fresh_arrivals_remove_bg',
                     'home_fresh_arrivals_products_present',
                     'home_fresh_arrivals_product_ids_list',
+                    'home_week_fav_products_present',
+                    'home_week_fav_product_ids_list',
                 ]) as $key => $value) {
                     if (! array_key_exists($key, self::$groupMap)) {
                         continue;
@@ -365,6 +404,17 @@ class SettingController extends Controller
                         ->all();
 
                     Setting::setValue('home_fresh_arrivals_product_ids', json_encode($selectedProductIds), 'home');
+                }
+
+                if ($request->boolean('home_week_fav_products_present')) {
+                    $selectedWeekFavIds = collect((array) $request->input('home_week_fav_product_ids_list', []))
+                        ->map(fn ($id) => (int) $id)
+                        ->filter(fn (int $id) => $id > 0)
+                        ->unique()
+                        ->values()
+                        ->all();
+
+                    Setting::setValue('home_week_fav_product_ids', json_encode($selectedWeekFavIds), 'home');
                 }
 
                 if ($request->boolean('home_fresh_arrivals_remove_bg') && ! $request->hasFile('home_fresh_arrivals_bg_file')) {

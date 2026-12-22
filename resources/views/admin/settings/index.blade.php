@@ -45,6 +45,15 @@
                     </div>
                 </button>
 
+                <button type="button" data-settings-tab="home_week_fav" onclick="switchSettingsTab('home_week_fav')"
+                        class="settings-tab-btn w-full text-left px-3.5 py-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3">
+                    <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
+                    <div>
+                        <p class="text-sm font-semibold leading-tight">This Week&rsquo;s Favourites</p>
+                        <p class="text-xs text-ink-muted mt-0.5">Heading text, products &amp; category</p>
+                    </div>
+                </button>
+
                 <button type="button" data-settings-tab="checkout" onclick="switchSettingsTab('checkout')"
                         class="settings-tab-btn w-full text-left px-3.5 py-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3">
                     <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
@@ -1161,6 +1170,173 @@
                     </div>
                 </div>
 
+                {{-- 9. This Week's Favourites Carousel Section --}}
+                <div id="tab-panel-home_week_fav" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-6" style="overflow-x: hidden; max-width: 100%;">
+                    @php
+                        $wfHeadingVal = old('home_week_fav_heading', $settings['home_week_fav_heading'] ?? "This Week's");
+                        $wfAccentVal = old('home_week_fav_heading_accent', $settings['home_week_fav_heading_accent'] ?? 'Favourites');
+                        $wfSourceMode = old('home_week_fav_source_mode', $settings['home_week_fav_source_mode'] ?? 'products');
+                        if (! in_array($wfSourceMode, ['products', 'category'], true)) {
+                            $wfSourceMode = 'products';
+                        }
+                        $wfSelectedCategory = $selectedWeekFavCategory ?? null;
+                        $wfSelectedCategoryId = (int) old('home_week_fav_category_id', $wfSelectedCategory?->id ?? ($settings['home_week_fav_category_id'] ?? 0));
+                        $wfSelectedProducts = collect($selectedWeekFavProducts ?? []);
+                    @endphp
+                    <input type="hidden" name="home_week_fav_products_present" value="1">
+
+                    <div class="border-b border-border-subtle pb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div style="min-width: 0;">
+                            <h2 class="font-serif text-lg font-semibold text-ink">This Week&rsquo;s Favourites Section</h2>
+                            <p class="text-sm text-ink-muted mt-0.5">Customize the slider heading text and choose specific products or a single category.</p>
+                        </div>
+                        <span class="text-xs font-semibold text-plum bg-plum-soft border border-plum/20 px-2.5 py-0.5 rounded-full shrink-0">Homepage</span>
+                    </div>
+
+                    {{-- Editable Heading Text --}}
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-serif text-base font-semibold text-ink">Heading Text</h3>
+                            <span style="font-size: 15px; font-weight: 600; color: #1f2937; background: #fdf2f6; border: 1px solid #DEC8C3; padding: 5px 12px; border-radius: 10px;">
+                                <span id="wf-preview-heading">{{ $wfHeadingVal }}</span>
+                                <span id="wf-preview-accent" style="font-style: italic; font-weight: 400; color: #8a2c52;">{{ $wfAccentVal }}</span>
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="home_week_fav_heading" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Heading Text</label>
+                                <input id="home_week_fav_heading" type="text" name="home_week_fav_heading" maxlength="60"
+                                       value="{{ $wfHeadingVal }}"
+                                       placeholder="This Week's"
+                                       oninput="updateWeekFavPreview()"
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="home_week_fav_heading_accent" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Highlighted Word</label>
+                                <input id="home_week_fav_heading_accent" type="text" name="home_week_fav_heading_accent" maxlength="60"
+                                       value="{{ $wfAccentVal }}"
+                                       placeholder="Favourites"
+                                       oninput="updateWeekFavPreview()"
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Product Source Selector (Debounced Search Dropdowns) --}}
+                    <div class="pt-4 border-t border-border-subtle space-y-4">
+                        <div>
+                            <h3 class="font-serif text-base font-semibold text-ink">Product Source</h3>
+                            <p class="text-xs text-ink-muted mt-0.5">Search loads results dynamically (debounced) so the page stays fast even with thousands of products.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="wf-mode-card flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-colors {{ $wfSourceMode === 'products' ? 'border-plum bg-plum-soft/40' : 'border-border-subtle bg-canvas/40 hover:border-plum/40' }}">
+                                <input type="radio" name="home_week_fav_source_mode" value="products"
+                                       @checked($wfSourceMode === 'products')
+                                       onchange="toggleWeekFavSourceMode('products')"
+                                       class="mt-0.5 text-plum focus:ring-plum" style="width: 16px; height: 16px; flex-shrink: 0;">
+                                <div>
+                                    <span class="font-semibold text-sm text-ink block">Option A &mdash; Specific Products</span>
+                                    <span class="text-xs text-ink-muted">Search &amp; add exact products to display in the carousel.</span>
+                                </div>
+                            </label>
+                            <label class="wf-mode-card flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-colors {{ $wfSourceMode === 'category' ? 'border-plum bg-plum-soft/40' : 'border-border-subtle bg-canvas/40 hover:border-plum/40' }}">
+                                <input type="radio" name="home_week_fav_source_mode" value="category"
+                                       @checked($wfSourceMode === 'category')
+                                       onchange="toggleWeekFavSourceMode('category')"
+                                       class="mt-0.5 text-plum focus:ring-plum" style="width: 16px; height: 16px; flex-shrink: 0;">
+                                <div>
+                                    <span class="font-semibold text-sm text-ink block">Option B &mdash; Single Category</span>
+                                    <span class="text-xs text-ink-muted">Search &amp; pick one category to auto-show its latest products.</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        {{-- Option A: Specific Products --}}
+                        <div id="wf-source-products-panel" class="{{ $wfSourceMode === 'products' ? '' : 'hidden' }} rounded-xl border border-border-subtle bg-canvas/30 p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="wf-product-search" class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Search &amp; Add Products</label>
+                                <span id="wf-selected-products-count" class="text-xs font-semibold text-plum bg-plum-soft px-2.5 py-0.5 rounded-full">
+                                    {{ $wfSelectedProducts->count() }} selected
+                                </span>
+                            </div>
+
+                            <div id="wf-product-combobox" style="position: relative;">
+                                <input id="wf-product-search" type="search" autocomplete="off"
+                                       onfocus="openWfProductDropdown()"
+                                       oninput="debouncedSearchWfProducts(this.value)"
+                                       placeholder="Type product name or SKU to search..."
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                                <div id="wf-product-dropdown" class="hidden"
+                                     style="position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40; max-height: 240px; overflow-y: auto; background: #ffffff; border: 1px solid #DEC8C3; border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.12);">
+                                </div>
+                            </div>
+
+                            <div id="wf-selected-products-list" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                @foreach($wfSelectedProducts as $prod)
+                                    @php
+                                        $thumbPath = $prod->images->first()?->path ?? null;
+                                    @endphp
+                                    <div class="wf-selected-chip" data-product-id="{{ $prod->id }}"
+                                         style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; border: 1px solid #DEC8C3; background: #ffffff; max-width: 100%;">
+                                        <input type="hidden" name="home_week_fav_product_ids_list[]" value="{{ $prod->id }}">
+                                        @if($thumbPath)
+                                            <img src="{{ asset($thumbPath) }}" alt="" style="width: 28px; height: 28px; border-radius: 6px; object-fit: cover; flex-shrink: 0;">
+                                        @endif
+                                        <span style="min-width: 0; line-height: 1.2;">
+                                            <span class="text-xs font-semibold text-ink block truncate" style="max-width: 180px;">{{ $prod->name }}</span>
+                                            @if(!empty($prod->sku))
+                                                <span class="text-[11px] font-mono text-ink-muted block">{{ $prod->sku }}</span>
+                                            @endif
+                                        </span>
+                                        <button type="button" onclick="removeWfProductChip({{ $prod->id }})" aria-label="Remove {{ $prod->name }}"
+                                                style="width: 20px; height: 20px; border-radius: 999px; border: none; background: #f5e6e8; color: #9f1239; font-weight: 700; font-size: 13px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">&times;</button>
+                                    </div>
+                                @endforeach
+                            </div>
+                            <p id="wf-products-empty-hint" class="{{ $wfSelectedProducts->isNotEmpty() ? 'hidden' : '' }} text-xs text-ink-muted">
+                                No specific products selected yet. Start typing above to search &amp; pick products (otherwise Best Selling products are shown).
+                            </p>
+                        </div>
+
+                        {{-- Option B: Single Category --}}
+                        <div id="wf-source-category-panel" class="{{ $wfSourceMode === 'category' ? '' : 'hidden' }} rounded-xl border border-border-subtle bg-canvas/30 p-4 space-y-3">
+                            <input type="hidden" id="home_week_fav_category_id" name="home_week_fav_category_id" value="{{ $wfSelectedCategoryId > 0 ? $wfSelectedCategoryId : '' }}">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="wf-category-search" class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Search &amp; Select Category</label>
+                                <span class="text-xs text-ink-muted">Shows up to 12 latest products</span>
+                            </div>
+
+                            <div id="wf-selected-category-box" class="{{ $wfSelectedCategory ? '' : 'hidden' }}"
+                                 style="display: {{ $wfSelectedCategory ? 'flex' : 'none' }}; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid #8a2c52; background: #ffffff;">
+                                <div style="min-width: 0;">
+                                    <span id="wf-selected-category-name" class="text-sm font-semibold text-ink block truncate">
+                                        {{ $wfSelectedCategory ? (($wfSelectedCategory->parent_id ? '— ' : '').$wfSelectedCategory->name) : '' }}
+                                    </span>
+                                    <span id="wf-selected-category-meta" class="text-xs text-ink-muted block">
+                                        {{ $wfSelectedCategory ? ((int) ($wfSelectedCategory->products_count ?? 0)).' published products' : '' }}
+                                    </span>
+                                </div>
+                                <button type="button" onclick="clearWfCategory()"
+                                        class="text-xs font-semibold text-rose-700 hover:text-rose-900 cursor-pointer shrink-0">
+                                    Clear
+                                </button>
+                            </div>
+
+                            <div id="wf-category-combobox" style="position: relative;">
+                                <input id="wf-category-search" type="search" autocomplete="off"
+                                       onfocus="openWfCategoryDropdown()"
+                                       oninput="debouncedSearchWfCategories(this.value)"
+                                       placeholder="Type category name to search..."
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                                <div id="wf-category-dropdown" class="hidden"
+                                     style="position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40; max-height: 240px; overflow-y: auto; background: #ffffff; border: 1px solid #DEC8C3; border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.12);">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="flex justify-end">
                     <button type="submit" class="rounded-xl bg-plum hover:bg-plum-dark text-white text-sm font-semibold px-7 py-2.5 transition-colors cursor-pointer shadow-sm">
                         Save Settings
@@ -1703,7 +1879,241 @@
             if (catBox && catDd && !catBox.contains(e.target)) {
                 catDd.classList.add('hidden');
             }
+            const wfProdBox = document.getElementById('wf-product-combobox');
+            const wfProdDd = document.getElementById('wf-product-dropdown');
+            if (wfProdBox && wfProdDd && !wfProdBox.contains(e.target)) {
+                wfProdDd.classList.add('hidden');
+            }
+            const wfCatBox = document.getElementById('wf-category-combobox');
+            const wfCatDd = document.getElementById('wf-category-dropdown');
+            if (wfCatBox && wfCatDd && !wfCatBox.contains(e.target)) {
+                wfCatDd.classList.add('hidden');
+            }
         });
+
+        let wfProductSearchTimer = null;
+        let wfCategorySearchTimer = null;
+
+        function updateWeekFavPreview() {
+            const heading = document.getElementById('home_week_fav_heading')?.value || '';
+            const accent = document.getElementById('home_week_fav_heading_accent')?.value || '';
+            const headingEl = document.getElementById('wf-preview-heading');
+            const accentEl = document.getElementById('wf-preview-accent');
+            if (headingEl) headingEl.textContent = heading;
+            if (accentEl) accentEl.textContent = accent;
+        }
+
+        function toggleWeekFavSourceMode(mode) {
+            const productsPanel = document.getElementById('wf-source-products-panel');
+            const categoryPanel = document.getElementById('wf-source-category-panel');
+            if (productsPanel) productsPanel.classList.toggle('hidden', mode !== 'products');
+            if (categoryPanel) categoryPanel.classList.toggle('hidden', mode !== 'category');
+            document.querySelectorAll('.wf-mode-card').forEach(card => {
+                const radio = card.querySelector('input[type="radio"]');
+                const active = radio && radio.value === mode;
+                card.classList.toggle('border-plum', active);
+                card.classList.toggle('bg-plum-soft/40', active);
+                card.classList.toggle('border-border-subtle', !active);
+                card.classList.toggle('bg-canvas/40', !active);
+            });
+        }
+
+        function getSelectedWfProductIds() {
+            return Array.from(document.querySelectorAll('#wf-selected-products-list .wf-selected-chip'))
+                .map(el => Number(el.dataset.productId));
+        }
+
+        function updateWfProductCount() {
+            const count = document.querySelectorAll('#wf-selected-products-list .wf-selected-chip').length;
+            const badge = document.getElementById('wf-selected-products-count');
+            const emptyHint = document.getElementById('wf-products-empty-hint');
+            if (badge) badge.textContent = `${count} selected`;
+            if (emptyHint) emptyHint.classList.toggle('hidden', count > 0);
+        }
+
+        function openWfProductDropdown() {
+            const dd = document.getElementById('wf-product-dropdown');
+            const input = document.getElementById('wf-product-search');
+            if (!dd) return;
+            dd.classList.remove('hidden');
+            if (!dd.dataset.loaded) {
+                fetchWfProducts(input?.value || '');
+            }
+        }
+
+        function debouncedSearchWfProducts(query) {
+            clearTimeout(wfProductSearchTimer);
+            const dd = document.getElementById('wf-product-dropdown');
+            if (dd) {
+                dd.classList.remove('hidden');
+                dd.innerHTML = '<p style="padding: 12px 14px; font-size: 12px; color: #6b7280; margin: 0;">Searching...</p>';
+            }
+            wfProductSearchTimer = setTimeout(() => fetchWfProducts(query), 300);
+        }
+
+        async function fetchWfProducts(query) {
+            const dd = document.getElementById('wf-product-dropdown');
+            if (!dd) return;
+            try {
+                const url = `${faSearchProductsUrl}?q=${encodeURIComponent(String(query || '').trim())}`;
+                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                const data = await res.json();
+                dd.dataset.loaded = '1';
+                const items = Array.isArray(data.items) ? data.items : [];
+                if (items.length === 0) {
+                    dd.innerHTML = '<p style="padding: 12px 14px; font-size: 12px; color: #6b7280; margin: 0;">No matching products found.</p>';
+                    return;
+                }
+                const selectedIds = getSelectedWfProductIds();
+                dd.innerHTML = items.map(item => {
+                    const isAdded = selectedIds.includes(Number(item.id));
+                    const safeName = faEscapeHtml(item.name);
+                    const safeSku = faEscapeHtml(item.sku);
+                    const safeImg = item.image ? `<img src="${faEscapeHtml(item.image)}" alt="" style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover; flex-shrink: 0;">` : '';
+                    return `
+                        <button type="button"
+                                onclick='addWfProductChip(${JSON.stringify({ id: item.id, name: item.name, sku: item.sku, image: item.image })})'
+                                style="width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: none; border-bottom: 1px solid #f3e8ea; background: ${isAdded ? '#fdf2f6' : '#ffffff'}; cursor: pointer;"
+                                ${isAdded ? 'disabled' : ''}>
+                            ${safeImg}
+                            <span style="flex: 1; min-width: 0;">
+                                <span style="display: block; font-size: 13px; font-weight: 600; color: #1f2937; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${safeName}</span>
+                                ${safeSku ? `<span style="display: block; font-size: 11px; color: #6b7280; font-family: monospace;">${safeSku}</span>` : ''}
+                            </span>
+                            <span style="font-size: 11px; font-weight: 600; color: ${isAdded ? '#8a2c52' : '#4b5563'}; flex-shrink: 0;">${isAdded ? 'Added' : '+ Add'}</span>
+                        </button>
+                    `;
+                }).join('');
+            } catch (err) {
+                dd.innerHTML = '<p style="padding: 12px 14px; font-size: 12px; color: #be123c; margin: 0;">Failed to load products.</p>';
+            }
+        }
+
+        function addWfProductChip(item) {
+            const list = document.getElementById('wf-selected-products-list');
+            if (!list || !item || !item.id) return;
+            if (getSelectedWfProductIds().includes(Number(item.id))) return;
+
+            const chip = document.createElement('div');
+            chip.className = 'wf-selected-chip';
+            chip.dataset.productId = String(item.id);
+            chip.style.cssText = 'display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; border: 1px solid #DEC8C3; background: #ffffff; max-width: 100%;';
+            const imgHtml = item.image
+                ? `<img src="${faEscapeHtml(item.image)}" alt="" style="width: 28px; height: 28px; border-radius: 6px; object-fit: cover; flex-shrink: 0;">`
+                : '';
+            const skuHtml = item.sku
+                ? `<span class="text-[11px] font-mono text-ink-muted block">${faEscapeHtml(item.sku)}</span>`
+                : '';
+            chip.innerHTML = `
+                <input type="hidden" name="home_week_fav_product_ids_list[]" value="${Number(item.id)}">
+                ${imgHtml}
+                <span style="min-width: 0; line-height: 1.2;">
+                    <span class="text-xs font-semibold text-ink block truncate" style="max-width: 180px;">${faEscapeHtml(item.name)}</span>
+                    ${skuHtml}
+                </span>
+                <button type="button" onclick="removeWfProductChip(${Number(item.id)})" aria-label="Remove ${faEscapeHtml(item.name)}"
+                        style="width: 20px; height: 20px; border-radius: 999px; border: none; background: #f5e6e8; color: #9f1239; font-weight: 700; font-size: 13px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">&times;</button>
+            `;
+            list.appendChild(chip);
+            updateWfProductCount();
+            const searchInput = document.getElementById('wf-product-search');
+            if (searchInput) searchInput.value = '';
+            const dd = document.getElementById('wf-product-dropdown');
+            if (dd) {
+                dd.dataset.loaded = '';
+                dd.classList.add('hidden');
+            }
+        }
+
+        function removeWfProductChip(id) {
+            const chip = document.querySelector(`#wf-selected-products-list .wf-selected-chip[data-product-id="${Number(id)}"]`);
+            if (chip) chip.remove();
+            updateWfProductCount();
+            const dd = document.getElementById('wf-product-dropdown');
+            if (dd) dd.dataset.loaded = '';
+        }
+
+        function openWfCategoryDropdown() {
+            const dd = document.getElementById('wf-category-dropdown');
+            const input = document.getElementById('wf-category-search');
+            if (!dd) return;
+            dd.classList.remove('hidden');
+            if (!dd.dataset.loaded) {
+                fetchWfCategories(input?.value || '');
+            }
+        }
+
+        function debouncedSearchWfCategories(query) {
+            clearTimeout(wfCategorySearchTimer);
+            const dd = document.getElementById('wf-category-dropdown');
+            if (dd) {
+                dd.classList.remove('hidden');
+                dd.innerHTML = '<p style="padding: 12px 14px; font-size: 12px; color: #6b7280; margin: 0;">Searching...</p>';
+            }
+            wfCategorySearchTimer = setTimeout(() => fetchWfCategories(query), 300);
+        }
+
+        async function fetchWfCategories(query) {
+            const dd = document.getElementById('wf-category-dropdown');
+            if (!dd) return;
+            try {
+                const url = `${faSearchCategoriesUrl}?q=${encodeURIComponent(String(query || '').trim())}`;
+                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                const data = await res.json();
+                dd.dataset.loaded = '1';
+                const items = Array.isArray(data.items) ? data.items : [];
+                if (items.length === 0) {
+                    dd.innerHTML = '<p style="padding: 12px 14px; font-size: 12px; color: #6b7280; margin: 0;">No matching categories found.</p>';
+                    return;
+                }
+                const currentId = Number(document.getElementById('home_week_fav_category_id')?.value || 0);
+                dd.innerHTML = items.map(item => {
+                    const active = currentId === Number(item.id);
+                    const label = (item.is_child ? '— ' : '') + item.name;
+                    return `
+                        <button type="button"
+                                onclick='selectWfCategory(${JSON.stringify({ id: item.id, name: label, products_count: item.products_count })})'
+                                style="width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: none; border-bottom: 1px solid #f3e8ea; background: ${active ? '#fdf2f6' : '#ffffff'}; cursor: pointer;">
+                            <span style="font-size: 13px; font-weight: 600; color: #1f2937;">${faEscapeHtml(label)}</span>
+                            <span style="font-size: 11px; color: #6b7280; flex-shrink: 0;">${Number(item.products_count || 0)} products</span>
+                        </button>
+                    `;
+                }).join('');
+            } catch (err) {
+                dd.innerHTML = '<p style="padding: 12px 14px; font-size: 12px; color: #be123c; margin: 0;">Failed to load categories.</p>';
+            }
+        }
+
+        function selectWfCategory(item) {
+            const hidden = document.getElementById('home_week_fav_category_id');
+            const box = document.getElementById('wf-selected-category-box');
+            const nameEl = document.getElementById('wf-selected-category-name');
+            const metaEl = document.getElementById('wf-selected-category-meta');
+            const dd = document.getElementById('wf-category-dropdown');
+            const input = document.getElementById('wf-category-search');
+
+            if (hidden) hidden.value = String(item.id);
+            if (nameEl) nameEl.textContent = item.name || '';
+            if (metaEl) metaEl.textContent = `${Number(item.products_count || 0)} published products`;
+            if (box) {
+                box.classList.remove('hidden');
+                box.style.display = 'flex';
+            }
+            if (input) input.value = '';
+            if (dd) dd.classList.add('hidden');
+        }
+
+        function clearWfCategory() {
+            const hidden = document.getElementById('home_week_fav_category_id');
+            const box = document.getElementById('wf-selected-category-box');
+            const dd = document.getElementById('wf-category-dropdown');
+            if (hidden) hidden.value = '';
+            if (box) {
+                box.classList.add('hidden');
+                box.style.display = 'none';
+            }
+            if (dd) dd.dataset.loaded = '';
+        }
 
         document.addEventListener('DOMContentLoaded', () => {
             const hashMap = {
@@ -1711,6 +2121,7 @@
                 '#home-marquee': 'home_marquee',
                 '#home-latest': 'home_latest',
                 '#home-fresh-arrivals': 'home_fresh_arrivals',
+                '#home-week-fav': 'home_week_fav',
                 '#checkout': 'checkout',
                 '#razorpay': 'razorpay',
                 '#shiprocket-config': 'shiprocket',

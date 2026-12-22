@@ -113,6 +113,7 @@ class SiteController extends Controller
         }
 
         $homeFreshArrivals = $this->resolveFreshArrivalsData($newArrivals, $bestSellers);
+        $homeWeekFav = $this->resolveWeekFavData($bestSellingProducts, $featuredProducts, $newArrivals);
 
         return view('templates.basic.home', compact(
             'pageTitle',
@@ -129,8 +130,84 @@ class SiteController extends Controller
             'homeLatestHeading',
             'dynamicTabCategories',
             'latestCategoryProducts',
-            'homeFreshArrivals'
+            'homeFreshArrivals',
+            'homeWeekFav'
         ));
+    }
+
+    /**
+     * @param  Collection<int, Product>  $bestSellingProducts
+     * @param  Collection<int, Product>  $featuredProducts
+     * @param  Collection<int, Product>  $newArrivals
+     * @return array{
+     *     heading: string,
+     *     heading_accent: string,
+     *     source_mode: string,
+     *     products: Collection<int, Product>
+     * }
+     */
+    private function resolveWeekFavData(
+        Collection $bestSellingProducts,
+        Collection $featuredProducts,
+        Collection $newArrivals
+    ): array {
+        $heading = trim((string) Setting::getValue('home_week_fav_heading', "This Week's"));
+        $headingAccent = trim((string) Setting::getValue('home_week_fav_heading_accent', 'Favourites'));
+
+        $sourceMode = (string) Setting::getValue('home_week_fav_source_mode', 'products');
+        if (! in_array($sourceMode, ['products', 'category'], true)) {
+            $sourceMode = 'products';
+        }
+
+        $products = collect();
+        if ($sourceMode === 'category') {
+            $categoryId = (int) Setting::getValue('home_week_fav_category_id', 0);
+            if ($categoryId > 0) {
+                $products = Product::visibleInCatalog()
+                    ->whereHas('categories', fn ($q) => $q->where('categories.id', $categoryId))
+                    ->with(['brand', 'categories', 'images', 'activeOffer', 'productVariants'])
+                    ->withCount('reviews')
+                    ->withAvg('reviews', 'rating')
+                    ->latest()
+                    ->take(12)
+                    ->get();
+            }
+        } else {
+            $rawProductIds = Setting::getValue('home_week_fav_product_ids', '[]');
+            $productIds = json_decode((string) $rawProductIds, true);
+            if (is_array($productIds) && ! empty($productIds)) {
+                $orderedIds = collect($productIds)
+                    ->map(fn ($id) => (int) $id)
+                    ->filter(fn (int $id) => $id > 0)
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                if (! empty($orderedIds)) {
+                    $products = Product::visibleInCatalog()
+                        ->whereIn('id', $orderedIds)
+                        ->with(['brand', 'categories', 'images', 'activeOffer', 'productVariants'])
+                        ->withCount('reviews')
+                        ->withAvg('reviews', 'rating')
+                        ->get()
+                        ->sortBy(fn (Product $p) => array_search($p->id, $orderedIds, true))
+                        ->values();
+                }
+            }
+        }
+
+        if ($products->isEmpty()) {
+            $products = $bestSellingProducts->isNotEmpty()
+                ? $bestSellingProducts
+                : ($featuredProducts->isNotEmpty() ? $featuredProducts : $newArrivals);
+        }
+
+        return [
+            'heading' => $heading !== '' ? $heading : "This Week's",
+            'heading_accent' => $headingAccent,
+            'source_mode' => $sourceMode,
+            'products' => $products,
+        ];
     }
 
     /**
