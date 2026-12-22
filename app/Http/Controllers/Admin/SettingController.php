@@ -152,21 +152,28 @@ class SettingController extends Controller
             $homeTrustMarqueeItems = [];
         }
 
-        $allFreshCategories = Category::active()
-            ->withCount(['products' => fn ($q) => $q->published()])
-            ->ordered()
-            ->get(['id', 'name', 'parent_id']);
-
-        $allFreshProducts = Product::visibleInCatalog()
-            ->orderBy('name')
-            ->get(['id', 'name', 'sku']);
-
         $rawFreshProductIds = Setting::getValue('home_fresh_arrivals_product_ids', '[]');
         $homeFreshProductIds = json_decode((string) $rawFreshProductIds, true);
         if (! is_array($homeFreshProductIds)) {
             $homeFreshProductIds = [];
         }
-        $homeFreshProductIds = array_values(array_unique(array_map('intval', $homeFreshProductIds)));
+        $homeFreshProductIds = array_values(array_unique(array_filter(array_map('intval', $homeFreshProductIds), fn (int $id) => $id > 0)));
+
+        $selectedFreshProducts = empty($homeFreshProductIds)
+            ? collect()
+            : Product::visibleInCatalog()
+                ->whereIn('id', $homeFreshProductIds)
+                ->with(['images' => fn ($q) => $q->orderByDesc('is_main')->orderBy('sort_order')])
+                ->get(['id', 'name', 'sku'])
+                ->sortBy(fn (Product $p) => array_search($p->id, $homeFreshProductIds, true))
+                ->values();
+
+        $selectedFreshCategoryId = (int) Setting::getValue('home_fresh_arrivals_category_id', 0);
+        $selectedFreshCategory = $selectedFreshCategoryId > 0
+            ? Category::active()
+                ->withCount(['products' => fn ($q) => $q->published()])
+                ->find($selectedFreshCategoryId, ['id', 'name', 'parent_id'])
+            : null;
 
         return view('admin.settings.index', [
             'pageTitle' => 'Store Settings',
@@ -175,9 +182,9 @@ class SettingController extends Controller
             'allRootCategories' => $allRootCategories,
             'homeLatestCategories' => $homeLatestCategories,
             'homeTrustMarqueeItems' => $homeTrustMarqueeItems,
-            'allFreshCategories' => $allFreshCategories,
-            'allFreshProducts' => $allFreshProducts,
             'homeFreshProductIds' => $homeFreshProductIds,
+            'selectedFreshProducts' => $selectedFreshProducts,
+            'selectedFreshCategory' => $selectedFreshCategory,
         ]);
     }
 
@@ -388,6 +395,58 @@ class SettingController extends Controller
 
             return back()->with('error', 'Could not update settings. Please try again.');
         }
+    }
+
+    public function searchFreshProducts(Request $request): JsonResponse
+    {
+        $query = trim((string) $request->query('q', ''));
+
+        $products = Product::visibleInCatalog()
+            ->when($query !== '', function ($q) use ($query): void {
+                $like = '%'.$query.'%';
+                $q->where(function ($sub) use ($like): void {
+                    $sub->where('name', 'like', $like)
+                        ->orWhere('sku', 'like', $like);
+                });
+            })
+            ->with(['images' => fn ($q) => $q->orderByDesc('is_main')->orderBy('sort_order')])
+            ->orderBy('name')
+            ->limit(20)
+            ->get(['id', 'name', 'sku'])
+            ->map(function (Product $product): array {
+                $mainImage = $product->images->first()?->path;
+
+                return [
+                    'id' => $product->id,
+                    'name' => $product->name,
+                    'sku' => $product->sku ?? '',
+                    'image' => $mainImage ? asset($mainImage) : null,
+                ];
+            })
+            ->values();
+
+        return response()->json(['items' => $products]);
+    }
+
+    public function searchFreshCategories(Request $request): JsonResponse
+    {
+        $query = trim((string) $request->query('q', ''));
+
+        $categories = Category::active()
+            ->when($query !== '', fn ($q) => $q->where('name', 'like', '%'.$query.'%'))
+            ->withCount(['products' => fn ($q) => $q->published()])
+            ->ordered()
+            ->limit(20)
+            ->get(['id', 'name', 'parent_id'])
+            ->map(fn (Category $category): array => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'is_child' => $category->parent_id !== null,
+                'products_count' => (int) ($category->products_count ?? 0),
+            ])
+            ->values();
+
+        return response()->json(['items' => $categories]);
     }
 
     public function testGoKwik(GoKwikService $goKwikService): JsonResponse

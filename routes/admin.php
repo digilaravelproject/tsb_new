@@ -94,6 +94,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::get('settings/search-products', [SettingController::class, 'searchFreshProducts'])->name('settings.search-products');
+        Route::get('settings/search-categories', [SettingController::class, 'searchFreshCategories'])->name('settings.search-categories');
         Route::post('settings/gokwik/test', [SettingController::class, 'testGoKwik'])->name('settings.gokwik.test');
         Route::post('settings/sms/test', [SettingController::class, 'testSms'])->name('settings.sms.test');
 

@@ -59,15 +59,20 @@ function renderFreshArrivalsFragment(array $data): string
     return Blade::render($snippet, $data);
 }
 
-it('shows fresh arrivals tab with upload size hint, text fields, link, and source options in admin settings', function () {
+it('shows fresh arrivals tab with compact preview, text/link options, and debounced search pickers without preloading all products', function () {
     $admin = actingAsAdminForFreshArrivals();
     $cat = Category::create(['name' => 'Silk Wear', 'slug' => 'silk-wear', 'is_active' => true]);
-    $product = createFreshProduct('Velvet Robe', 'velvet-robe', 'VR-001', $cat);
+    $unselectedProduct = createFreshProduct('Velvet Robe', 'velvet-robe', 'VR-001', $cat);
+    $selectedProduct = createFreshProduct('Satin Chemise', 'satin-chemise', 'SC-002', $cat);
+
+    Setting::setValue('home_fresh_arrivals_product_ids', json_encode([$selectedProduct->id]), 'home');
+    Setting::setValue('home_fresh_arrivals_category_id', $cat->id, 'home');
 
     $response = $this->actingAs($admin, 'admin')->get(route('admin.settings.index'));
 
     $response->assertSuccessful();
     $response->assertSee('Fresh Arrivals Section');
+    $response->assertSee('width: 240px; max-width: 100%; height: 126px;', false);
     $response->assertSee('1920');
     $response->assertSee('950 px');
     $response->assertSee('name="home_fresh_arrivals_bg_file"', false);
@@ -77,10 +82,40 @@ it('shows fresh arrivals tab with upload size hint, text fields, link, and sourc
     $response->assertSee('name="home_fresh_arrivals_cta_text"', false);
     $response->assertSee('name="home_fresh_arrivals_cta_url"', false);
     $response->assertSee('name="home_fresh_arrivals_source_mode"', false);
-    $response->assertSee('Option A', false);
-    $response->assertSee('Option B', false);
-    $response->assertSee($product->name);
+    $response->assertSee('Quick fill:', false);
+    $response->assertSee('debouncedSearchFreshProducts', false);
+    $response->assertSee('debouncedSearchFreshCategories', false);
+    $response->assertSee($selectedProduct->name);
+    $response->assertDontSee($unselectedProduct->name);
     $response->assertSee($cat->name);
+});
+
+it('returns debounced search results for products and categories endpoints', function () {
+    $admin = actingAsAdminForFreshArrivals();
+    $catSilk = Category::create(['name' => 'Luxury Silk', 'slug' => 'luxury-silk', 'is_active' => true]);
+    $catCotton = Category::create(['name' => 'Everyday Cotton', 'slug' => 'everyday-cotton', 'is_active' => true]);
+    $prodSilk = createFreshProduct('Crimson Silk Slip', 'crimson-silk-slip', 'CSS-101', $catSilk);
+    $prodCotton = createFreshProduct('Basic Cotton Top', 'basic-cotton-top', 'BCT-202', $catCotton);
+
+    $this->actingAs($admin, 'admin')
+        ->getJson(route('admin.settings.search-products', ['q' => 'Crimson']))
+        ->assertOk()
+        ->assertJsonCount(1, 'items')
+        ->assertJsonFragment(['id' => $prodSilk->id, 'name' => 'Crimson Silk Slip', 'sku' => 'CSS-101'])
+        ->assertJsonMissing(['name' => $prodCotton->name]);
+
+    $this->actingAs($admin, 'admin')
+        ->getJson(route('admin.settings.search-products', ['q' => 'BCT-202']))
+        ->assertOk()
+        ->assertJsonCount(1, 'items')
+        ->assertJsonFragment(['id' => $prodCotton->id]);
+
+    $this->actingAs($admin, 'admin')
+        ->getJson(route('admin.settings.search-categories', ['q' => 'Silk']))
+        ->assertOk()
+        ->assertJsonCount(1, 'items')
+        ->assertJsonFragment(['id' => $catSilk->id, 'name' => 'Luxury Silk', 'products_count' => 1])
+        ->assertJsonMissing(['name' => $catCotton->name]);
 });
 
 it('saves custom text, cta url, background image upload, and clears tsb_settings cache', function () {

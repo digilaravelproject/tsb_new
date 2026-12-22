@@ -925,7 +925,7 @@
                 </div>
 
                 {{-- 8. Fresh Arrivals Section --}}
-                <div id="tab-panel-home_fresh_arrivals" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-6">
+                <div id="tab-panel-home_fresh_arrivals" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-6" style="overflow-x: hidden; max-width: 100%;">
                     @php
                         $faSolidVal = old('home_fresh_arrivals_heading_solid', $settings['home_fresh_arrivals_heading_solid'] ?? 'Fresh');
                         $faStrokeVal = old('home_fresh_arrivals_heading_stroke', $settings['home_fresh_arrivals_heading_stroke'] ?? 'Arrivals');
@@ -939,48 +939,44 @@
                         if (! in_array($faSourceMode, ['products', 'category'], true)) {
                             $faSourceMode = 'products';
                         }
-                        $faSelectedCategoryId = (int) old('home_fresh_arrivals_category_id', $settings['home_fresh_arrivals_category_id'] ?? 0);
-                        $faSelectedProductIds = old('home_fresh_arrivals_product_ids_list', $homeFreshProductIds ?? []);
-                        if (! is_array($faSelectedProductIds)) {
-                            $faSelectedProductIds = [];
-                        }
-                        $faSelectedProductIds = array_map('intval', $faSelectedProductIds);
-                        $faCategories = collect($allFreshCategories ?? []);
-                        $faProducts = collect($allFreshProducts ?? []);
+                        $faSelectedCategory = $selectedFreshCategory ?? null;
+                        $faSelectedCategoryId = (int) old('home_fresh_arrivals_category_id', $faSelectedCategory?->id ?? ($settings['home_fresh_arrivals_category_id'] ?? 0));
+                        $faSelectedProducts = collect($selectedFreshProducts ?? []);
                     @endphp
                     <input type="hidden" name="home_fresh_arrivals_products_present" value="1">
 
                     <div class="border-b border-border-subtle pb-4 flex flex-wrap items-center justify-between gap-2">
-                        <div>
+                        <div style="min-width: 0;">
                             <h2 class="font-serif text-lg font-semibold text-ink">Fresh Arrivals Section</h2>
-                            <p class="text-sm text-ink-muted mt-0.5">Customize the background image, headings, subtitle, button link, and which products scroll in this homepage section.</p>
+                            <p class="text-sm text-ink-muted mt-0.5">Customize background image, text, button link, and products.</p>
                         </div>
-                        <span class="text-xs font-semibold text-plum bg-plum-soft border border-plum/20 px-2.5 py-0.5 rounded-full">Homepage</span>
+                        <span class="text-xs font-semibold text-plum bg-plum-soft border border-plum/20 px-2.5 py-0.5 rounded-full shrink-0">Homepage</span>
                     </div>
 
-                    {{-- Background Image Upload --}}
-                    <div class="rounded-xl border border-border-subtle bg-canvas/40 p-4 space-y-4">
-                        <div class="flex flex-wrap items-start gap-4">
-                            <div class="w-44 sm:w-52 aspect-[16/10] rounded-xl overflow-hidden border border-border-subtle bg-[#020714] shrink-0 relative">
-                                <img id="fa-bg-preview" src="{{ $faPreviewBgUrl }}" alt="Fresh Arrivals background preview" class="w-full h-full object-cover">
-                                <div class="absolute inset-0 bg-[#020714]/45 flex items-end p-2">
-                                    <span id="fa-bg-badge" class="text-[10px] font-semibold text-white bg-black/50 backdrop-blur-sm px-2 py-0.5 rounded-full">
-                                        {{ $faCustomBg !== '' ? 'Custom Image' : 'Default Image' }}
+                    {{-- Background Image Upload (compact, zero-overflow preview) --}}
+                    <div class="rounded-xl border border-border-subtle bg-canvas/40 p-4">
+                        <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px;">
+                            <div style="width: 240px; max-width: 100%; height: 126px; border-radius: 12px; overflow: hidden; border: 1px solid #DEC8C3; background: #020714; position: relative; flex-shrink: 0;">
+                                <img id="fa-bg-preview" src="{{ $faPreviewBgUrl }}" alt="Fresh Arrivals background preview" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(2,7,20,0.72) 0%, rgba(2,7,20,0.12) 55%); display: flex; align-items: flex-end; justify-content: space-between; padding: 8px;">
+                                    <span id="fa-bg-badge" style="font-size: 11px; font-weight: 600; color: #ffffff; background: rgba(0,0,0,0.55); padding: 2px 8px; border-radius: 999px;">
+                                        {{ $faCustomBg !== '' ? 'Custom' : 'Default' }}
                                     </span>
+                                    <span style="font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.85);">1920&times;950</span>
                                 </div>
                             </div>
-                            <div class="flex-1 min-w-[220px] space-y-2">
+                            <div style="flex: 1 1 240px; min-width: 0;" class="space-y-2">
                                 <label for="home_fresh_arrivals_bg_file" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted">Background Image</label>
                                 <input id="home_fresh_arrivals_bg_file" type="file" name="home_fresh_arrivals_bg_file"
                                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                                        onchange="previewFreshArrivalsBg(this)"
                                        class="block w-full text-xs text-ink file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:cursor-pointer cursor-pointer">
-                                <p class="text-[11px] text-ink-muted leading-relaxed">
-                                    <strong>Recommended size:</strong> 1920 &times; 950 px (landscape, ~2:1 aspect ratio; minimum 1440 &times; 950 px). Accepts JPG, PNG, or WebP up to 4 MB. Darker or moody visuals look sharpest beneath the dark overlay.
+                                <p class="text-xs text-ink-muted leading-relaxed">
+                                    <strong>Recommended:</strong> 1920 &times; 950 px (landscape ~2:1, min 1440 &times; 950 px). JPG/PNG/WebP, max 4 MB. Darker visuals look sharpest under the overlay.
                                 </p>
                                 @if($faCustomBg !== '')
-                                    <label class="inline-flex items-center gap-2 text-xs text-rose-700 font-medium cursor-pointer pt-1">
-                                        <input type="checkbox" name="home_fresh_arrivals_remove_bg" value="1" class="rounded border-border-subtle text-rose-600">
+                                    <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;" class="text-xs text-rose-700 font-medium pt-1">
+                                        <input type="checkbox" name="home_fresh_arrivals_remove_bg" value="1" class="rounded border-border-subtle text-rose-600" style="width: 16px; height: 16px; appearance: auto;">
                                         <span>Remove custom image &amp; revert to default</span>
                                     </label>
                                 @endif
@@ -988,53 +984,72 @@
                         </div>
                     </div>
 
-                    {{-- Editable Text Content & CTA --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="home_fresh_arrivals_heading_solid" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Heading (Solid Line)</label>
-                            <input id="home_fresh_arrivals_heading_solid" type="text" name="home_fresh_arrivals_heading_solid" maxlength="60"
-                                   value="{{ $faSolidVal }}"
-                                   placeholder="Fresh"
-                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
-                            <p class="text-[11px] text-ink-muted mt-1">Top bold solid heading line. Max 60 characters.</p>
+                    {{-- Editable Text Content & CTA Link --}}
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-serif text-base font-semibold text-ink">Text &amp; Button Link</h3>
+                            <div style="background: #020714; padding: 6px 14px; border-radius: 10px; display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; overflow: hidden;">
+                                <span id="fa-preview-solid" style="color: #ffffff; font-weight: 800; font-size: 14px; letter-spacing: 0.02em; text-transform: uppercase;">{{ $faSolidVal }}</span>
+                                <span id="fa-preview-stroke" style="color: transparent; -webkit-text-stroke: 1px #ffffff; font-weight: 800; font-size: 14px; letter-spacing: 0.02em; text-transform: uppercase;">{{ $faStrokeVal }}</span>
+                            </div>
                         </div>
-                        <div>
-                            <label for="home_fresh_arrivals_heading_stroke" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Heading (Outlined Line)</label>
-                            <input id="home_fresh_arrivals_heading_stroke" type="text" name="home_fresh_arrivals_heading_stroke" maxlength="60"
-                                   value="{{ $faStrokeVal }}"
-                                   placeholder="Arrivals"
-                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
-                            <p class="text-[11px] text-ink-muted mt-1">Second outlined/stroke heading line. Max 60 characters.</p>
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label for="home_fresh_arrivals_subtitle" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Subtext / Description</label>
-                            <textarea id="home_fresh_arrivals_subtitle" name="home_fresh_arrivals_subtitle" rows="2" maxlength="300"
-                                      placeholder="Two columns, always moving. Add anything to your bag without leaving the page."
-                                      class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">{{ $faSubtitleVal }}</textarea>
-                            <p class="text-[11px] text-ink-muted mt-1">Short supporting copy displayed under the heading. Max 300 characters.</p>
-                        </div>
-                        <div>
-                            <label for="home_fresh_arrivals_cta_text" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Button Text</label>
-                            <input id="home_fresh_arrivals_cta_text" type="text" name="home_fresh_arrivals_cta_text" maxlength="80"
-                                   value="{{ $faCtaTextVal }}"
-                                   placeholder="View all products"
-                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
-                        </div>
-                        <div>
-                            <label for="home_fresh_arrivals_cta_url" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Button Link / URL</label>
-                            <input id="home_fresh_arrivals_cta_url" type="text" name="home_fresh_arrivals_cta_url" maxlength="255"
-                                   value="{{ $faCtaUrlVal }}"
-                                   placeholder="/products or https://..."
-                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
-                            <p class="text-[11px] text-ink-muted mt-1">Leave blank to use the default <strong>All Products</strong> page link.</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="home_fresh_arrivals_heading_solid" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Heading (Solid Line)</label>
+                                <input id="home_fresh_arrivals_heading_solid" type="text" name="home_fresh_arrivals_heading_solid" maxlength="60"
+                                       value="{{ $faSolidVal }}"
+                                       placeholder="Fresh"
+                                       oninput="updateFreshArrivalsPreview()"
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="home_fresh_arrivals_heading_stroke" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Heading (Outlined Line)</label>
+                                <input id="home_fresh_arrivals_heading_stroke" type="text" name="home_fresh_arrivals_heading_stroke" maxlength="60"
+                                       value="{{ $faStrokeVal }}"
+                                       placeholder="Arrivals"
+                                       oninput="updateFreshArrivalsPreview()"
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="home_fresh_arrivals_subtitle" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Subtext / Description</label>
+                                <textarea id="home_fresh_arrivals_subtitle" name="home_fresh_arrivals_subtitle" rows="2" maxlength="300"
+                                          placeholder="Two columns, always moving. Add anything to your bag without leaving the page."
+                                          class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">{{ $faSubtitleVal }}</textarea>
+                            </div>
+                            <div>
+                                <label for="home_fresh_arrivals_cta_text" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Button Text</label>
+                                <input id="home_fresh_arrivals_cta_text" type="text" name="home_fresh_arrivals_cta_text" maxlength="80"
+                                       value="{{ $faCtaTextVal }}"
+                                       placeholder="View all products"
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="home_fresh_arrivals_cta_url" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Button Link / URL</label>
+                                <input id="home_fresh_arrivals_cta_url" type="text" name="home_fresh_arrivals_cta_url" maxlength="255"
+                                       value="{{ $faCtaUrlVal }}"
+                                       placeholder="{{ route('product.all', [], false) }} or https://..."
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px;">
+                                    <span class="text-xs text-ink-muted">Quick fill:</span>
+                                    <button type="button" onclick="setFreshArrivalsCtaUrl('{{ route('product.all', [], false) }}')"
+                                            class="text-xs font-medium text-plum bg-plum-soft border border-plum/20 rounded-md px-2 py-0.5 cursor-pointer hover:bg-plum hover:text-white transition-colors">All Products</button>
+                                    <button type="button" onclick="setFreshArrivalsCtaUrl('{{ route('offers', [], false) }}')"
+                                            class="text-xs font-medium text-plum bg-plum-soft border border-plum/20 rounded-md px-2 py-0.5 cursor-pointer hover:bg-plum hover:text-white transition-colors">Offers</button>
+                                    <button type="button" onclick="setFreshArrivalsCtaUrl('{{ route('categories', [], false) }}')"
+                                            class="text-xs font-medium text-plum bg-plum-soft border border-plum/20 rounded-md px-2 py-0.5 cursor-pointer hover:bg-plum hover:text-white transition-colors">Categories</button>
+                                    <button type="button" onclick="setFreshArrivalsCtaUrl('')"
+                                            class="text-xs font-medium text-ink-muted hover:text-ink px-1.5 py-0.5 cursor-pointer">Clear</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    {{-- Product Source Selector --}}
+                    {{-- Product Source Selector (Debounced Search Dropdowns) --}}
                     <div class="pt-4 border-t border-border-subtle space-y-4">
                         <div>
                             <h3 class="font-serif text-base font-semibold text-ink">Product Source</h3>
-                            <p class="text-xs text-ink-muted mt-0.5">Choose whether to hand-pick specific products or pull products automatically from a single category.</p>
+                            <p class="text-xs text-ink-muted mt-0.5">Search loads results dynamically (debounced) so the page stays fast even with thousands of products.</p>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1042,71 +1057,106 @@
                                 <input type="radio" name="home_fresh_arrivals_source_mode" value="products"
                                        @checked($faSourceMode === 'products')
                                        onchange="toggleFreshArrivalsSourceMode('products')"
-                                       class="mt-0.5 text-plum focus:ring-plum">
+                                       class="mt-0.5 text-plum focus:ring-plum" style="width: 16px; height: 16px; flex-shrink: 0;">
                                 <div>
                                     <span class="font-semibold text-sm text-ink block">Option A &mdash; Specific Products</span>
-                                    <span class="text-xs text-ink-muted">Manually pick exact products to display in the scrolling columns.</span>
+                                    <span class="text-xs text-ink-muted">Search &amp; add exact products to display in the section.</span>
                                 </div>
                             </label>
                             <label class="fa-mode-card flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-colors {{ $faSourceMode === 'category' ? 'border-plum bg-plum-soft/40' : 'border-border-subtle bg-canvas/40 hover:border-plum/40' }}">
                                 <input type="radio" name="home_fresh_arrivals_source_mode" value="category"
                                        @checked($faSourceMode === 'category')
                                        onchange="toggleFreshArrivalsSourceMode('category')"
-                                       class="mt-0.5 text-plum focus:ring-plum">
+                                       class="mt-0.5 text-plum focus:ring-plum" style="width: 16px; height: 16px; flex-shrink: 0;">
                                 <div>
                                     <span class="font-semibold text-sm text-ink block">Option B &mdash; Single Category</span>
-                                    <span class="text-xs text-ink-muted">Pick one category and display its latest published products automatically.</span>
+                                    <span class="text-xs text-ink-muted">Search &amp; pick one category to auto-show its latest products.</span>
                                 </div>
                             </label>
                         </div>
 
-                        {{-- Option A Panel: Specific Products Multi-Select --}}
+                        {{-- Option A: Specific Products (Debounced Search Dropdown + Selected Chips) --}}
                         <div id="fa-source-products-panel" class="{{ $faSourceMode === 'products' ? '' : 'hidden' }} rounded-xl border border-border-subtle bg-canvas/30 p-4 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <label for="fa-product-search" class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Select Products</label>
+                                <label for="fa-product-search" class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Search &amp; Add Products</label>
                                 <span id="fa-selected-products-count" class="text-xs font-semibold text-plum bg-plum-soft px-2.5 py-0.5 rounded-full">
-                                    {{ count($faSelectedProductIds) }} selected
+                                    {{ $faSelectedProducts->count() }} selected
                                 </span>
                             </div>
-                            <input id="fa-product-search" type="search" oninput="filterFreshArrivalsProducts(this.value)"
-                                   placeholder="Search products by name or SKU..."
-                                   class="w-full rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-xs text-ink focus:border-plum focus:outline-none">
-                            <div id="fa-products-list" class="max-h-64 overflow-y-auto rounded-lg border border-border-subtle bg-white divide-y divide-border-subtle/60">
-                                @forelse($faProducts as $prod)
-                                    @php $isChecked = in_array((int) $prod->id, $faSelectedProductIds, true); @endphp
-                                    <label class="fa-product-item flex items-center gap-3 px-3 py-2.5 hover:bg-canvas/50 cursor-pointer text-sm"
-                                           data-search="{{ strtolower($prod->name.' '.($prod->sku ?? '')) }}">
-                                        <input type="checkbox" name="home_fresh_arrivals_product_ids_list[]" value="{{ $prod->id }}"
-                                               @checked($isChecked)
-                                               onchange="updateFreshArrivalsProductCount()"
-                                               class="rounded border-border-subtle text-plum">
-                                        <span class="flex-1 min-w-0">
-                                            <span class="block text-ink font-medium truncate">{{ $prod->name }}</span>
+
+                            <div id="fa-product-combobox" style="position: relative;">
+                                <input id="fa-product-search" type="search" autocomplete="off"
+                                       onfocus="openFreshProductDropdown()"
+                                       oninput="debouncedSearchFreshProducts(this.value)"
+                                       placeholder="Type product name or SKU to search..."
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                                <div id="fa-product-dropdown" class="hidden"
+                                     style="position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40; max-height: 240px; overflow-y: auto; background: #ffffff; border: 1px solid #DEC8C3; border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.12);">
+                                </div>
+                            </div>
+
+                            {{-- Selected Product Chips --}}
+                            <div id="fa-selected-products-list" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                @foreach($faSelectedProducts as $prod)
+                                    @php
+                                        $thumbPath = $prod->images->first()?->path ?? null;
+                                    @endphp
+                                    <div class="fa-selected-chip" data-product-id="{{ $prod->id }}"
+                                         style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; border: 1px solid #DEC8C3; background: #ffffff; max-width: 100%;">
+                                        <input type="hidden" name="home_fresh_arrivals_product_ids_list[]" value="{{ $prod->id }}">
+                                        @if($thumbPath)
+                                            <img src="{{ asset($thumbPath) }}" alt="" style="width: 28px; height: 28px; border-radius: 6px; object-fit: cover; flex-shrink: 0;">
+                                        @endif
+                                        <span style="min-width: 0; line-height: 1.2;">
+                                            <span class="text-xs font-semibold text-ink block truncate" style="max-width: 180px;">{{ $prod->name }}</span>
                                             @if(!empty($prod->sku))
-                                                <span class="block text-[11px] font-mono text-ink-muted">{{ $prod->sku }}</span>
+                                                <span class="text-[11px] font-mono text-ink-muted block">{{ $prod->sku }}</span>
                                             @endif
                                         </span>
-                                    </label>
-                                @empty
-                                    <p class="p-4 text-xs text-ink-muted text-center">No visible products found in catalog.</p>
-                                @endforelse
+                                        <button type="button" onclick="removeFreshProductChip({{ $prod->id }})" aria-label="Remove {{ $prod->name }}"
+                                                style="width: 20px; height: 20px; border-radius: 999px; border: none; background: #f5e6e8; color: #9f1239; font-weight: 700; font-size: 13px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">&times;</button>
+                                    </div>
+                                @endforeach
                             </div>
-                            <p class="text-[11px] text-ink-muted">If no products are selected, the section safely falls back to the latest New Arrivals.</p>
+                            <p id="fa-products-empty-hint" class="{{ $faSelectedProducts->isNotEmpty() ? 'hidden' : '' }} text-xs text-ink-muted">
+                                No specific products selected yet. Start typing above to search &amp; pick products (otherwise latest New Arrivals are shown).
+                            </p>
                         </div>
 
-                        {{-- Option B Panel: Single Category Dropdown --}}
-                        <div id="fa-source-category-panel" class="{{ $faSourceMode === 'category' ? '' : 'hidden' }} rounded-xl border border-border-subtle bg-canvas/30 p-4 space-y-2">
-                            <label for="home_fresh_arrivals_category_id" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted">Select Category</label>
-                            <select id="home_fresh_arrivals_category_id" name="home_fresh_arrivals_category_id"
-                                    class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
-                                <option value="">Choose a category...</option>
-                                @foreach($faCategories as $cat)
-                                    <option value="{{ $cat->id }}" @selected($faSelectedCategoryId === (int) $cat->id)>
-                                        {{ $cat->parent_id ? '— ' : '' }}{{ $cat->name }} ({{ (int) ($cat->products_count ?? 0) }} products)
-                                    </option>
-                                @endforeach
-                            </select>
-                            <p class="text-[11px] text-ink-muted">Shows up to 12 latest published products from this category. Falls back to New Arrivals if the category is empty or unselected.</p>
+                        {{-- Option B: Single Category (Debounced Search Dropdown) --}}
+                        <div id="fa-source-category-panel" class="{{ $faSourceMode === 'category' ? '' : 'hidden' }} rounded-xl border border-border-subtle bg-canvas/30 p-4 space-y-3">
+                            <input type="hidden" id="home_fresh_arrivals_category_id" name="home_fresh_arrivals_category_id" value="{{ $faSelectedCategoryId > 0 ? $faSelectedCategoryId : '' }}">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="fa-category-search" class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Search &amp; Select Category</label>
+                                <span class="text-xs text-ink-muted">Shows up to 12 latest products</span>
+                            </div>
+
+                            <div id="fa-selected-category-box" class="{{ $faSelectedCategory ? '' : 'hidden' }}"
+                                 style="display: {{ $faSelectedCategory ? 'flex' : 'none' }}; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid #8a2c52; background: #ffffff;">
+                                <div style="min-width: 0;">
+                                    <span id="fa-selected-category-name" class="text-sm font-semibold text-ink block truncate">
+                                        {{ $faSelectedCategory ? (($faSelectedCategory->parent_id ? '— ' : '').$faSelectedCategory->name) : '' }}
+                                    </span>
+                                    <span id="fa-selected-category-meta" class="text-xs text-ink-muted block">
+                                        {{ $faSelectedCategory ? ((int) ($faSelectedCategory->products_count ?? 0)).' published products' : '' }}
+                                    </span>
+                                </div>
+                                <button type="button" onclick="clearFreshCategory()"
+                                        class="text-xs font-semibold text-rose-700 hover:text-rose-900 cursor-pointer shrink-0">
+                                    Clear
+                                </button>
+                            </div>
+
+                            <div id="fa-category-combobox" style="position: relative;">
+                                <input id="fa-category-search" type="search" autocomplete="off"
+                                       onfocus="openFreshCategoryDropdown()"
+                                       oninput="debouncedSearchFreshCategories(this.value)"
+                                       placeholder="Type category name to search..."
+                                       class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                                <div id="fa-category-dropdown" class="hidden"
+                                     style="position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40; max-height: 240px; overflow-y: auto; background: #ffffff; border: 1px solid #DEC8C3; border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.12);">
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1386,6 +1436,20 @@
             }
         }
 
+        const faSearchProductsUrl = @json(route('admin.settings.search-products'));
+        const faSearchCategoriesUrl = @json(route('admin.settings.search-categories'));
+        let faProductSearchTimer = null;
+        let faCategorySearchTimer = null;
+
+        function faEscapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function previewFreshArrivalsBg(input) {
             const file = input.files && input.files[0];
             if (!file) return;
@@ -1397,6 +1461,23 @@
                 if (badge) badge.textContent = 'Unsaved Preview';
             };
             reader.readAsDataURL(file);
+        }
+
+        function updateFreshArrivalsPreview() {
+            const solid = document.getElementById('home_fresh_arrivals_heading_solid')?.value || '';
+            const stroke = document.getElementById('home_fresh_arrivals_heading_stroke')?.value || '';
+            const solidEl = document.getElementById('fa-preview-solid');
+            const strokeEl = document.getElementById('fa-preview-stroke');
+            if (solidEl) solidEl.textContent = solid;
+            if (strokeEl) strokeEl.textContent = stroke;
+        }
+
+        function setFreshArrivalsCtaUrl(url) {
+            const input = document.getElementById('home_fresh_arrivals_cta_url');
+            if (input) {
+                input.value = url;
+                input.focus();
+            }
         }
 
         function toggleFreshArrivalsSourceMode(mode) {
@@ -1414,19 +1495,215 @@
             });
         }
 
-        function filterFreshArrivalsProducts(query) {
-            const q = String(query || '').trim().toLowerCase();
-            document.querySelectorAll('#fa-products-list .fa-product-item').forEach(item => {
-                const hay = item.dataset.search || '';
-                item.classList.toggle('hidden', q !== '' && !hay.includes(q));
-            });
+        function getSelectedFreshProductIds() {
+            return Array.from(document.querySelectorAll('#fa-selected-products-list .fa-selected-chip'))
+                .map(el => Number(el.dataset.productId));
         }
 
         function updateFreshArrivalsProductCount() {
-            const checked = document.querySelectorAll('#fa-products-list input[type="checkbox"]:checked').length;
+            const count = document.querySelectorAll('#fa-selected-products-list .fa-selected-chip').length;
             const badge = document.getElementById('fa-selected-products-count');
-            if (badge) badge.textContent = `${checked} selected`;
+            const emptyHint = document.getElementById('fa-products-empty-hint');
+            if (badge) badge.textContent = `${count} selected`;
+            if (emptyHint) emptyHint.classList.toggle('hidden', count > 0);
         }
+
+        function openFreshProductDropdown() {
+            const dd = document.getElementById('fa-product-dropdown');
+            const input = document.getElementById('fa-product-search');
+            if (!dd) return;
+            dd.classList.remove('hidden');
+            if (!dd.dataset.loaded) {
+                fetchFreshProducts(input?.value || '');
+            }
+        }
+
+        function debouncedSearchFreshProducts(query) {
+            clearTimeout(faProductSearchTimer);
+            const dd = document.getElementById('fa-product-dropdown');
+            if (dd) {
+                dd.classList.remove('hidden');
+                dd.innerHTML = '<p style="padding: 12px 14px; font-size: 12px; color: #6b7280; margin: 0;">Searching...</p>';
+            }
+            faProductSearchTimer = setTimeout(() => fetchFreshProducts(query), 300);
+        }
+
+        async function fetchFreshProducts(query) {
+            const dd = document.getElementById('fa-product-dropdown');
+            if (!dd) return;
+            try {
+                const url = `${faSearchProductsUrl}?q=${encodeURIComponent(String(query || '').trim())}`;
+                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                const data = await res.json();
+                dd.dataset.loaded = '1';
+                const items = Array.isArray(data.items) ? data.items : [];
+                if (items.length === 0) {
+                    dd.innerHTML = '<p style="padding: 12px 14px; font-size: 12px; color: #6b7280; margin: 0;">No matching products found.</p>';
+                    return;
+                }
+                const selectedIds = getSelectedFreshProductIds();
+                dd.innerHTML = items.map(item => {
+                    const isAdded = selectedIds.includes(Number(item.id));
+                    const safeName = faEscapeHtml(item.name);
+                    const safeSku = faEscapeHtml(item.sku);
+                    const safeImg = item.image ? `<img src="${faEscapeHtml(item.image)}" alt="" style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover; flex-shrink: 0;">` : '';
+                    return `
+                        <button type="button"
+                                onclick='addFreshProductChip(${JSON.stringify({ id: item.id, name: item.name, sku: item.sku, image: item.image })})'
+                                style="width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: none; border-bottom: 1px solid #f3e8ea; background: ${isAdded ? '#fdf2f6' : '#ffffff'}; cursor: pointer;"
+                                ${isAdded ? 'disabled' : ''}>
+                            ${safeImg}
+                            <span style="flex: 1; min-width: 0;">
+                                <span style="display: block; font-size: 13px; font-weight: 600; color: #1f2937; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${safeName}</span>
+                                ${safeSku ? `<span style="display: block; font-size: 11px; color: #6b7280; font-family: monospace;">${safeSku}</span>` : ''}
+                            </span>
+                            <span style="font-size: 11px; font-weight: 600; color: ${isAdded ? '#8a2c52' : '#4b5563'}; flex-shrink: 0;">${isAdded ? 'Added' : '+ Add'}</span>
+                        </button>
+                    `;
+                }).join('');
+            } catch (err) {
+                dd.innerHTML = '<p style="padding: 12px 14px; font-size: 12px; color: #be123c; margin: 0;">Failed to load products.</p>';
+            }
+        }
+
+        function addFreshProductChip(item) {
+            const list = document.getElementById('fa-selected-products-list');
+            if (!list || !item || !item.id) return;
+            if (getSelectedFreshProductIds().includes(Number(item.id))) return;
+
+            const chip = document.createElement('div');
+            chip.className = 'fa-selected-chip';
+            chip.dataset.productId = String(item.id);
+            chip.style.cssText = 'display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; border: 1px solid #DEC8C3; background: #ffffff; max-width: 100%;';
+            const imgHtml = item.image
+                ? `<img src="${faEscapeHtml(item.image)}" alt="" style="width: 28px; height: 28px; border-radius: 6px; object-fit: cover; flex-shrink: 0;">`
+                : '';
+            const skuHtml = item.sku
+                ? `<span class="text-[11px] font-mono text-ink-muted block">${faEscapeHtml(item.sku)}</span>`
+                : '';
+            chip.innerHTML = `
+                <input type="hidden" name="home_fresh_arrivals_product_ids_list[]" value="${Number(item.id)}">
+                ${imgHtml}
+                <span style="min-width: 0; line-height: 1.2;">
+                    <span class="text-xs font-semibold text-ink block truncate" style="max-width: 180px;">${faEscapeHtml(item.name)}</span>
+                    ${skuHtml}
+                </span>
+                <button type="button" onclick="removeFreshProductChip(${Number(item.id)})" aria-label="Remove ${faEscapeHtml(item.name)}"
+                        style="width: 20px; height: 20px; border-radius: 999px; border: none; background: #f5e6e8; color: #9f1239; font-weight: 700; font-size: 13px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">&times;</button>
+            `;
+            list.appendChild(chip);
+            updateFreshArrivalsProductCount();
+            const searchInput = document.getElementById('fa-product-search');
+            if (searchInput) searchInput.value = '';
+            const dd = document.getElementById('fa-product-dropdown');
+            if (dd) {
+                dd.dataset.loaded = '';
+                dd.classList.add('hidden');
+            }
+        }
+
+        function removeFreshProductChip(id) {
+            const chip = document.querySelector(`#fa-selected-products-list .fa-selected-chip[data-product-id="${Number(id)}"]`);
+            if (chip) chip.remove();
+            updateFreshArrivalsProductCount();
+            const dd = document.getElementById('fa-product-dropdown');
+            if (dd) dd.dataset.loaded = '';
+        }
+
+        function openFreshCategoryDropdown() {
+            const dd = document.getElementById('fa-category-dropdown');
+            const input = document.getElementById('fa-category-search');
+            if (!dd) return;
+            dd.classList.remove('hidden');
+            if (!dd.dataset.loaded) {
+                fetchFreshCategories(input?.value || '');
+            }
+        }
+
+        function debouncedSearchFreshCategories(query) {
+            clearTimeout(faCategorySearchTimer);
+            const dd = document.getElementById('fa-category-dropdown');
+            if (dd) {
+                dd.classList.remove('hidden');
+                dd.innerHTML = '<p style="padding: 12px 14px; font-size: 12px; color: #6b7280; margin: 0;">Searching...</p>';
+            }
+            faCategorySearchTimer = setTimeout(() => fetchFreshCategories(query), 300);
+        }
+
+        async function fetchFreshCategories(query) {
+            const dd = document.getElementById('fa-category-dropdown');
+            if (!dd) return;
+            try {
+                const url = `${faSearchCategoriesUrl}?q=${encodeURIComponent(String(query || '').trim())}`;
+                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                const data = await res.json();
+                dd.dataset.loaded = '1';
+                const items = Array.isArray(data.items) ? data.items : [];
+                if (items.length === 0) {
+                    dd.innerHTML = '<p style="padding: 12px 14px; font-size: 12px; color: #6b7280; margin: 0;">No matching categories found.</p>';
+                    return;
+                }
+                const currentId = Number(document.getElementById('home_fresh_arrivals_category_id')?.value || 0);
+                dd.innerHTML = items.map(item => {
+                    const active = currentId === Number(item.id);
+                    const label = (item.is_child ? '— ' : '') + item.name;
+                    return `
+                        <button type="button"
+                                onclick='selectFreshCategory(${JSON.stringify({ id: item.id, name: label, products_count: item.products_count })})'
+                                style="width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: none; border-bottom: 1px solid #f3e8ea; background: ${active ? '#fdf2f6' : '#ffffff'}; cursor: pointer;">
+                            <span style="font-size: 13px; font-weight: 600; color: #1f2937;">${faEscapeHtml(label)}</span>
+                            <span style="font-size: 11px; color: #6b7280; flex-shrink: 0;">${Number(item.products_count || 0)} products</span>
+                        </button>
+                    `;
+                }).join('');
+            } catch (err) {
+                dd.innerHTML = '<p style="padding: 12px 14px; font-size: 12px; color: #be123c; margin: 0;">Failed to load categories.</p>';
+            }
+        }
+
+        function selectFreshCategory(item) {
+            const hidden = document.getElementById('home_fresh_arrivals_category_id');
+            const box = document.getElementById('fa-selected-category-box');
+            const nameEl = document.getElementById('fa-selected-category-name');
+            const metaEl = document.getElementById('fa-selected-category-meta');
+            const dd = document.getElementById('fa-category-dropdown');
+            const input = document.getElementById('fa-category-search');
+
+            if (hidden) hidden.value = String(item.id);
+            if (nameEl) nameEl.textContent = item.name || '';
+            if (metaEl) metaEl.textContent = `${Number(item.products_count || 0)} published products`;
+            if (box) {
+                box.classList.remove('hidden');
+                box.style.display = 'flex';
+            }
+            if (input) input.value = '';
+            if (dd) dd.classList.add('hidden');
+        }
+
+        function clearFreshCategory() {
+            const hidden = document.getElementById('home_fresh_arrivals_category_id');
+            const box = document.getElementById('fa-selected-category-box');
+            const dd = document.getElementById('fa-category-dropdown');
+            if (hidden) hidden.value = '';
+            if (box) {
+                box.classList.add('hidden');
+                box.style.display = 'none';
+            }
+            if (dd) dd.dataset.loaded = '';
+        }
+
+        document.addEventListener('click', (e) => {
+            const prodBox = document.getElementById('fa-product-combobox');
+            const prodDd = document.getElementById('fa-product-dropdown');
+            if (prodBox && prodDd && !prodBox.contains(e.target)) {
+                prodDd.classList.add('hidden');
+            }
+            const catBox = document.getElementById('fa-category-combobox');
+            const catDd = document.getElementById('fa-category-dropdown');
+            if (catBox && catDd && !catBox.contains(e.target)) {
+                catDd.classList.add('hidden');
+            }
+        });
 
         document.addEventListener('DOMContentLoaded', () => {
             const hashMap = {
