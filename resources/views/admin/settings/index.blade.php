@@ -962,7 +962,7 @@
                                     <span id="fa-bg-badge" style="font-size: 11px; font-weight: 600; color: #ffffff; background: rgba(0,0,0,0.55); padding: 2px 8px; border-radius: 999px;">
                                         {{ $faCustomBg !== '' ? 'Custom' : 'Default' }}
                                     </span>
-                                    <span style="font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.85);">1920&times;705</span>
+                                    <span style="font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.85);">1920&times;950</span>
                                 </div>
                             </div>
                             <div style="flex: 1 1 240px; min-width: 0;" class="space-y-2">
@@ -972,7 +972,7 @@
                                        onchange="previewFreshArrivalsBg(this)"
                                        class="block w-full text-xs text-ink file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-plum-soft file:text-plum hover:file:bg-plum hover:file:text-white file:cursor-pointer cursor-pointer">
                                 <p class="text-xs text-ink-muted leading-relaxed">
-                                    <strong>Recommended (locked like Hero &amp; Offer):</strong> 1920 &times; 705 px (2.724:1 landscape ratio). JPG/PNG/WebP, max 4 MB. Faces/subjects are anchored top-center.
+                                    <strong>Recommended (locked height 950 px):</strong> 1920 &times; 950 px (landscape, ~2:1 ratio). JPG/PNG/WebP, max 4 MB. Faces/subjects are anchored top-center.
                                 </p>
                                 @if($faCustomBg !== '')
                                     <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;" class="text-xs text-rose-700 font-medium pt-1">

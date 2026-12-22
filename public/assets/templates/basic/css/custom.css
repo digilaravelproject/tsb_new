@@ -7096,13 +7096,13 @@ body {
     align-items: center;
 }
 
-/* Lock desktop Fresh Arrivals background to the same aspect ratio as Hero & Offer (1920x705 ≈ 2.724:1) */
+/* Lock desktop Fresh Arrivals background to responsive 1920x950 ratio (max-height 950px) */
 @media (min-width: 768px) {
     .faith-sp-section {
         width: 100%;
         height: auto;
-        aspect-ratio: 2.724 / 1;
-        max-height: 800px;
+        aspect-ratio: 1920 / 950;
+        max-height: 950px;
         min-height: 520px;
     }
     .faith-sp-inner {

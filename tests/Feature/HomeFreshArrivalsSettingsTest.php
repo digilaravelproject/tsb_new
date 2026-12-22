@@ -74,7 +74,7 @@ it('shows fresh arrivals tab with compact preview, text/link options, and deboun
     $response->assertSee('Fresh Arrivals Section');
     $response->assertSee('width: 240px; max-width: 100%; height: 126px;', false);
     $response->assertSee('1920');
-    $response->assertSee('705 px');
+    $response->assertSee('950 px');
     $response->assertSee('name="home_fresh_arrivals_bg_file"', false);
     $response->assertSee('name="home_fresh_arrivals_heading_solid"', false);
     $response->assertSee('name="home_fresh_arrivals_heading_stroke"', false);
