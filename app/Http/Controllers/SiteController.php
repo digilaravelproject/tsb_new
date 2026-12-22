@@ -77,6 +77,23 @@ class SiteController extends Controller
             'stroke' => trim((string) Setting::getValue('home_marquee_stroke_text', 'SEASONAL EDITS')),
         ];
 
+        $rawTrustItems = Setting::getValue('home_trust_marquee_items', null);
+        $trustItems = $rawTrustItems !== null
+            ? json_decode((string) $rawTrustItems, true)
+            : [
+                ['text' => 'ONLINE SUPPORT', 'italic' => false],
+                ['text' => 'FLEXIBLE PAYMENT', 'italic' => true],
+                ['text' => 'FREE SHIPPING', 'italic' => false],
+                ['text' => 'EASY REFUND', 'italic' => true],
+            ];
+        if (! is_array($trustItems)) {
+            $trustItems = [];
+        }
+        $homeTrustMarquee = [
+            'enabled' => filter_var(Setting::getValue('home_trust_marquee_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
+            'items' => array_values(array_filter($trustItems, fn ($row) => is_array($row) && trim((string) ($row['text'] ?? '')) !== '')),
+        ];
+
         $homeLatestHeading = [
             'text' => trim((string) Setting::getValue('home_latest_heading', 'Our Latest')),
             'accent' => trim((string) Setting::getValue('home_latest_heading_accent', 'Arrivals')),
@@ -106,6 +123,7 @@ class SiteController extends Controller
             'recentlyViewed',
             'bestSellingProducts',
             'homeMarquee',
+            'homeTrustMarquee',
             'homeLatestHeading',
             'dynamicTabCategories',
             'latestCategoryProducts'

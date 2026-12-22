@@ -82,6 +82,8 @@ class SettingController extends Controller
         'home_marquee_enabled' => 'home',
         'home_marquee_solid_text' => 'home',
         'home_marquee_stroke_text' => 'home',
+        'home_trust_marquee_enabled' => 'home',
+        'home_trust_marquee_items' => 'home',
         'home_latest_heading' => 'home',
         'home_latest_heading_accent' => 'home',
         'home_latest_categories' => 'home',
@@ -108,6 +110,7 @@ class SettingController extends Controller
         'smart_cart_bogo_enabled',
         'smart_cart_upsell_enabled',
         'home_marquee_enabled',
+        'home_trust_marquee_enabled',
     ];
 
     public function index(SmsService $smsService): View
@@ -125,12 +128,26 @@ class SettingController extends Controller
             $homeLatestCategories = [];
         }
 
+        $rawTrustItems = Setting::getValue('home_trust_marquee_items', null);
+        $homeTrustMarqueeItems = $rawTrustItems !== null
+            ? (json_decode((string) $rawTrustItems, true) ?: [])
+            : [
+                ['text' => 'ONLINE SUPPORT', 'italic' => false],
+                ['text' => 'FLEXIBLE PAYMENT', 'italic' => true],
+                ['text' => 'FREE SHIPPING', 'italic' => false],
+                ['text' => 'EASY REFUND', 'italic' => true],
+            ];
+        if (! is_array($homeTrustMarqueeItems)) {
+            $homeTrustMarqueeItems = [];
+        }
+
         return view('admin.settings.index', [
             'pageTitle' => 'Store Settings',
             'settings' => $settings,
             'smsTemplates' => $smsService->getTemplates(),
             'allRootCategories' => $allRootCategories,
             'homeLatestCategories' => $homeLatestCategories,
+            'homeTrustMarqueeItems' => $homeTrustMarqueeItems,
         ]);
     }
 
@@ -165,6 +182,8 @@ class SettingController extends Controller
             'smart_cart_upsell_title' => ['nullable', 'string', 'max:150'],
             'home_marquee_solid_text' => ['nullable', 'string', 'max:80'],
             'home_marquee_stroke_text' => ['nullable', 'string', 'max:80'],
+            'home_trust_marquee_items_list' => ['nullable', 'array'],
+            'home_trust_marquee_items_list.*.text' => ['nullable', 'string', 'max:60'],
             'home_latest_heading' => ['nullable', 'string', 'max:60'],
             'home_latest_heading_accent' => ['nullable', 'string', 'max:60'],
             'home_latest_categories_items' => ['nullable', 'array'],
@@ -176,7 +195,7 @@ class SettingController extends Controller
 
         try {
             DB::transaction(function () use ($request): void {
-                foreach ($request->except(['_token', '_method', 'sms_templates_items', 'sms_templates_present', 'home_latest_categories_items', 'home_latest_categories_present']) as $key => $value) {
+                foreach ($request->except(['_token', '_method', 'sms_templates_items', 'sms_templates_present', 'home_latest_categories_items', 'home_latest_categories_present', 'home_trust_marquee_items_list', 'home_trust_marquee_present']) as $key => $value) {
                     if (! array_key_exists($key, self::$groupMap)) {
                         continue;
                     }
@@ -243,6 +262,25 @@ class SettingController extends Controller
 
                     usort($items, fn (array $a, array $b) => $a['sort_order'] <=> $b['sort_order']);
                     Setting::setValue('home_latest_categories', json_encode($items, JSON_UNESCAPED_UNICODE), 'home');
+                }
+
+                if ($request->boolean('home_trust_marquee_present')) {
+                    $trustItems = [];
+                    foreach ((array) $request->input('home_trust_marquee_items_list', []) as $item) {
+                        if (! is_array($item)) {
+                            continue;
+                        }
+                        $text = trim((string) ($item['text'] ?? ''));
+                        if ($text === '') {
+                            continue;
+                        }
+                        $trustItems[] = [
+                            'text' => $text,
+                            'italic' => filter_var($item['italic'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                        ];
+                    }
+
+                    Setting::setValue('home_trust_marquee_items', json_encode($trustItems, JSON_UNESCAPED_UNICODE), 'home');
                 }
             });
 

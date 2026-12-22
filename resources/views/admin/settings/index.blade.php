@@ -766,6 +766,63 @@
                             <span class="mx-3 text-xl" style="color: #001018;" aria-hidden="true">&#9734;</span>
                         </div>
                     </div>
+
+                    {{-- Trust Highlights Scrolling Strip --}}
+                    @php
+                        $trustEnabledVal = filter_var(old('home_trust_marquee_enabled', $settings['home_trust_marquee_enabled'] ?? '1'), FILTER_VALIDATE_BOOLEAN);
+                        $trustItemsList = old('home_trust_marquee_items_list', $homeTrustMarqueeItems ?? []);
+                        if (! is_array($trustItemsList)) {
+                            $trustItemsList = [];
+                        }
+                    @endphp
+                    <div class="pt-5 border-t border-border-subtle space-y-4">
+                        <input type="hidden" name="home_trust_marquee_present" value="1">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-serif text-base font-semibold text-ink">Trust Highlights Marquee Strip</h3>
+                                <p class="text-xs text-ink-muted mt-0.5">Manage the thin scrolling bar with lines between phrases (e.g. <em>FLEXIBLE PAYMENT</em>, FREE SHIPPING).</p>
+                            </div>
+                            <button type="button" onclick="addTrustMarqueeRow()"
+                                    class="inline-flex items-center gap-1.5 rounded-xl bg-plum-soft hover:bg-plum hover:text-white text-plum border border-plum/20 text-xs font-semibold px-3.5 py-2 transition-colors cursor-pointer">
+                                + Add Text Item
+                            </button>
+                        </div>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40 text-sm">
+                            <input type="hidden" name="home_trust_marquee_enabled" value="0">
+                            <input type="checkbox" name="home_trust_marquee_enabled" value="1" @checked($trustEnabledVal) class="mt-0.5 rounded border-border-subtle text-plum">
+                            <div>
+                                <span class="font-semibold text-ink block">Enable Trust Highlights Strip</span>
+                                <span class="text-xs text-ink-muted">Turn off to hide this scrolling strip from the homepage.</span>
+                            </div>
+                        </label>
+
+                        <div id="trust-marquee-list" class="space-y-2.5">
+                            @forelse($trustItemsList as $tIdx => $tItem)
+                                <div class="trust-marquee-row rounded-xl border border-border-subtle bg-canvas/40 p-3 flex flex-wrap sm:flex-nowrap items-center gap-3">
+                                    <input type="text" name="home_trust_marquee_items_list[{{ $tIdx }}][text]" maxlength="60"
+                                           value="{{ $tItem['text'] ?? '' }}"
+                                           placeholder="e.g. FREE SHIPPING"
+                                           class="flex-1 min-w-[180px] rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                                    <label class="inline-flex items-center gap-1.5 text-xs font-medium text-ink cursor-pointer shrink-0">
+                                        <input type="hidden" name="home_trust_marquee_items_list[{{ $tIdx }}][italic]" value="0">
+                                        <input type="checkbox" name="home_trust_marquee_items_list[{{ $tIdx }}][italic]" value="1"
+                                               @checked(filter_var($tItem['italic'] ?? false, FILTER_VALIDATE_BOOLEAN))
+                                               class="rounded border-border-subtle text-plum">
+                                        <span>Italic</span>
+                                    </label>
+                                    <button type="button" onclick="removeTrustMarqueeRow(this)"
+                                            class="text-xs font-semibold text-rose-700 hover:text-rose-900 cursor-pointer shrink-0">
+                                        Remove
+                                    </button>
+                                </div>
+                            @empty
+                                <div id="trust-marquee-empty" class="rounded-xl border border-dashed border-border-subtle bg-canvas/30 p-4 text-center text-xs text-ink-muted">
+                                    No items configured. Click <strong>+ Add Text Item</strong> to add scrolling phrases.
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
                 </div>
 
                 {{-- 7. Our Latest Arrivals Category Tabs --}}
@@ -1089,6 +1146,45 @@
                     <div id="latest-categories-empty" class="rounded-xl border border-dashed border-border-subtle bg-canvas/30 p-6 text-center">
                         <p class="text-sm text-ink-muted">No custom category tabs configured.</p>
                         <p class="text-xs text-ink-muted mt-1">Click <strong>Save Settings</strong> to hide all category tabs, or <strong>+ Add Category Tab</strong> above to add one.</p>
+                    </div>
+                `;
+            }
+        }
+
+        let trustMarqueeNextIndex = {{ count(old('home_trust_marquee_items_list', $homeTrustMarqueeItems ?? [])) }};
+        function addTrustMarqueeRow() {
+            const list = document.getElementById('trust-marquee-list');
+            if (!list) return;
+            const emptyState = document.getElementById('trust-marquee-empty');
+            if (emptyState) emptyState.remove();
+            const i = trustMarqueeNextIndex++;
+            const row = document.createElement('div');
+            row.className = 'trust-marquee-row rounded-xl border border-border-subtle bg-canvas/40 p-3 flex flex-wrap sm:flex-nowrap items-center gap-3';
+            row.innerHTML = `
+                <input type="text" name="home_trust_marquee_items_list[${i}][text]" maxlength="60"
+                       placeholder="e.g. FREE SHIPPING"
+                       class="flex-1 min-w-[180px] rounded-lg border border-[#DEC8C3] bg-white px-3 py-2 text-sm text-ink focus:border-plum focus:outline-none">
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-ink cursor-pointer shrink-0">
+                    <input type="hidden" name="home_trust_marquee_items_list[${i}][italic]" value="0">
+                    <input type="checkbox" name="home_trust_marquee_items_list[${i}][italic]" value="1" class="rounded border-border-subtle text-plum">
+                    <span>Italic</span>
+                </label>
+                <button type="button" onclick="removeTrustMarqueeRow(this)"
+                        class="text-xs font-semibold text-rose-700 hover:text-rose-900 cursor-pointer shrink-0">
+                    Remove
+                </button>
+            `;
+            list.appendChild(row);
+        }
+
+        function removeTrustMarqueeRow(btn) {
+            const list = document.getElementById('trust-marquee-list');
+            const row = btn.closest('.trust-marquee-row');
+            if (row) row.remove();
+            if (list && list.querySelectorAll('.trust-marquee-row').length === 0) {
+                list.innerHTML = `
+                    <div id="trust-marquee-empty" class="rounded-xl border border-dashed border-border-subtle bg-canvas/30 p-4 text-center text-xs text-ink-muted">
+                        No items configured. Click <strong>Save Settings</strong> to hide the strip, or <strong>+ Add Text Item</strong> to add phrases.
                     </div>
                 `;
             }
