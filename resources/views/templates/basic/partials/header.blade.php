@@ -52,81 +52,73 @@
                 </a>
             </div>
 
-            <!-- Center: Clean Single-Row Navigation -->
+            <!-- Center: Clean Single-Row Navigation (Dynamic via Admin Settings) -->
+            @php
+                $dynamicNavItems = \App\Support\NavigationSettings::navMenuItems();
+                $dynamicMegaCols = \App\Support\NavigationSettings::megaMenuColumns();
+                $dynamicMegaPromo = \App\Support\NavigationSettings::megaMenuPromo();
+                $currentPath = '/'.ltrim(request()->path(), '/');
+            @endphp
             <nav class="faith-nav d-none d-xl-flex" aria-label="Main Navigation">
                 <ul class="faith-nav-list">
-                    <li class="faith-nav-item">
-                        <a href="{{ route('home') }}" class="faith-nav-link {{ $isHome ? 'is-active' : '' }}">Home</a>
-                    </li>
-                    <li class="faith-nav-item faith-has-megamenu" id="faithShopMenuTrigger">
-                        <a href="{{ route('product.all') }}" class="faith-nav-link faith-shop-pill-trigger">
-                            Shop <svg class="faith-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                        </a>
+                    @foreach($dynamicNavItems as $navItem)
+                        @if(! empty($navItem['enabled']))
+                            @php
+                                $navUrl = $navItem['url'] ?? '/';
+                                $isActiveNav = ($navUrl === '/' && $isHome) || ($navUrl !== '/' && $navUrl === $currentPath);
+                                $hasMega = ! empty($navItem['has_megamenu']);
+                            @endphp
+                            @if($hasMega)
+                                <li class="faith-nav-item faith-has-megamenu" id="faithShopMenuTrigger">
+                                    <a href="{{ $navUrl }}" class="faith-nav-link faith-shop-pill-trigger {{ $isActiveNav ? 'is-active' : '' }}">
+                                        {{ $navItem['label'] }} <svg class="faith-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                                    </a>
 
-                        <!-- Full-Width Mega Menu (Matches Faith Demo Screenshot) -->
-                        <div class="faith-megamenu" id="faithShopMegaMenu">
-                            <div class="container-fluid px-4 px-xl-5">
-                                <div class="faith-megamenu-grid">
-                                    <div class="faith-megamenu-col">
-                                        <h6 class="faith-megamenu-title">New Arrivals</h6>
-                                        <a href="{{ route('product.all') }}" class="faith-megamenu-link">All New In</a>
-                                        <a href="{{ route('product.by.category', 'bras') }}" class="faith-megamenu-link">Lace Bras <span class="faith-tag faith-tag-dark">Sale</span></a>
-                                        <a href="{{ route('product.by.category', 'panties') }}" class="faith-megamenu-link">Seamless Panties</a>
-                                        <a href="{{ route('product.by.category', 'iintimate-wear1') }}" class="faith-megamenu-link">Silk Nightwear <span class="faith-tag faith-tag-green">New</span></a>
-                                        <a href="{{ route('product.by.category', 'shape-wear') }}" class="faith-megamenu-link">Sculpt Shapewear <span class="faith-tag faith-tag-red">Hot</span></a>
-                                    </div>
+                                    <!-- Full-Width Mega Menu -->
+                                    <div class="faith-megamenu" id="faithShopMegaMenu">
+                                        <div class="container-fluid px-4 px-xl-5">
+                                            <div class="faith-megamenu-grid">
+                                                @foreach($dynamicMegaCols as $megaCol)
+                                                    @if(! empty($megaCol['enabled']))
+                                                        <div class="faith-megamenu-col">
+                                                            @if(! empty($megaCol['title']))
+                                                                <h6 class="faith-megamenu-title">{{ $megaCol['title'] }}</h6>
+                                                            @endif
+                                                            @foreach(($megaCol['links'] ?? []) as $megaLink)
+                                                                @if(! empty($megaLink['enabled']))
+                                                                    <a href="{{ $megaLink['url'] ?? '/' }}" class="faith-megamenu-link">
+                                                                        {{ $megaLink['label'] }}
+                                                                        @if(! empty($megaLink['badge']))
+                                                                            <span class="{{ \App\Support\NavigationSettings::badgeClass($megaLink['badge']) }}">{{ ucfirst($megaLink['badge']) }}</span>
+                                                                        @endif
+                                                                    </a>
+                                                                @endif
+                                                            @endforeach
+                                                        </div>
+                                                    @endif
+                                                @endforeach
 
-                                    <div class="faith-megamenu-col">
-                                        <h6 class="faith-megamenu-title">Shop By Category</h6>
-                                        <a href="{{ route('product.by.category', 'bras') }}" class="faith-megamenu-link">Everyday Bras <span class="faith-tag faith-tag-dark">Sale</span></a>
-                                        <a href="{{ route('product.by.category', 'panties') }}" class="faith-megamenu-link">Bikini &amp; Briefs</a>
-                                        <a href="{{ route('product.by.category', 'iintimate-wear1') }}" class="faith-megamenu-link">Bridal Lingerie</a>
-                                        <a href="{{ route('product.by.category', 'active-wear') }}" class="faith-megamenu-link">Activewear <span class="faith-tag faith-tag-dark">Sale</span></a>
-                                        <a href="{{ route('product.by.category', 'swim-wear') }}" class="faith-megamenu-link">Swimwear</a>
+                                                <div class="faith-megamenu-featured">
+                                                    <h6 class="faith-megamenu-title">{{ $dynamicMegaPromo['title'] }}</h6>
+                                                    <a href="{{ $dynamicMegaPromo['cta_url'] }}" class="faith-megamenu-card">
+                                                        <img src="{{ $dynamicMegaPromo['image_url'] }}" alt="{{ $dynamicMegaPromo['title'] }}" class="faith-megamenu-img" loading="lazy">
+                                                    </a>
+                                                    @if($dynamicMegaPromo['desc'] !== '')
+                                                        <p class="faith-megamenu-desc">{{ $dynamicMegaPromo['desc'] }}</p>
+                                                    @endif
+                                                    <a href="{{ $dynamicMegaPromo['cta_url'] }}" class="faith-megamenu-cta">{{ $dynamicMegaPromo['cta_text'] }}</a>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-
-                                    <div class="faith-megamenu-col">
-                                        <h6 class="faith-megamenu-title">Best Sellers</h6>
-                                        <a href="{{ route('product.by.category', 'bras') }}" class="faith-megamenu-link">Push-Up Bras</a>
-                                        <a href="{{ route('product.by.category', 'bras') }}" class="faith-megamenu-link">T-Shirt Bras <span class="faith-tag faith-tag-dark">Sale</span></a>
-                                        <a href="{{ route('product.by.category', 'shape-wear') }}" class="faith-megamenu-link">Tummy Tucker <span class="faith-tag faith-tag-dark">Sale</span></a>
-                                        <a href="{{ route('product.by.category', 'iintimate-wear1') }}" class="faith-megamenu-link">Satin Robes</a>
-                                        <a href="{{ route('product.by.category', 'prothesis') }}" class="faith-megamenu-link">Prothesis</a>
-                                    </div>
-
-                                    <div class="faith-megamenu-col">
-                                        <h6 class="faith-megamenu-title">Trending Now</h6>
-                                        <a href="{{ route('product.all') }}" class="faith-megamenu-link">Matching Sets</a>
-                                        <a href="{{ route('product.by.category', 'panties') }}" class="faith-megamenu-link">Thongs &amp; Cheekies</a>
-                                        <a href="{{ route('product.by.category', 'iintimate-wear1') }}" class="faith-megamenu-link">Babydolls</a>
-                                        <a href="{{ route('lgbtq') }}" class="faith-megamenu-link">LGBTQ+ Pride <span class="faith-tag faith-tag-dark">New</span></a>
-                                        <a href="{{ route('product.all') }}" class="faith-megamenu-link">Gift Sets</a>
-                                    </div>
-
-                                    <div class="faith-megamenu-featured">
-                                        <h6 class="faith-megamenu-title">Intimate Comfort</h6>
-                                        <a href="{{ route('product.all') }}" class="faith-megamenu-card">
-                                            <img src="{{ asset('assets/images/frontend/banner/6af70e13c739e1794575891.webp') }}" alt="Featured Collection" class="faith-megamenu-img">
-                                        </a>
-                                        <p class="faith-megamenu-desc">Soft breathable fabrics &amp; timeless silhouettes crafted for everyday confidence.</p>
-                                        <a href="{{ route('product.all') }}" class="faith-megamenu-cta">Shop now</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    <li class="faith-nav-item">
-                        <a href="{{ route('product.by.category', 'bras') }}" class="faith-nav-link">Bras</a>
-                    </li>
-                    <li class="faith-nav-item">
-                        <a href="{{ route('product.by.category', 'panties') }}" class="faith-nav-link">Panties</a>
-                    </li>
-                    <li class="faith-nav-item">
-                        <a href="{{ route('product.by.category', 'iintimate-wear1') }}" class="faith-nav-link">Nightwear</a>
-                    </li>
-                    <li class="faith-nav-item">
-                        <a href="{{ route('lgbtq') }}" class="faith-nav-link">LGBTQ+</a>
-                    </li>
+                                </li>
+                            @else
+                                <li class="faith-nav-item">
+                                    <a href="{{ $navUrl }}" class="faith-nav-link {{ $isActiveNav ? 'is-active' : '' }}">{{ $navItem['label'] }}</a>
+                                </li>
+                            @endif
+                        @endif
+                    @endforeach
                 </ul>
             </nav>
 

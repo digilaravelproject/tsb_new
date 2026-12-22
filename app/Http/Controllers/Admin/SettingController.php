@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\SmsLog;
 use App\Services\GoKwikService;
 use App\Services\SmsService;
+use App\Support\NavigationSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -103,6 +104,13 @@ class SettingController extends Controller
         'home_week_fav_source_mode' => 'home',
         'home_week_fav_product_ids' => 'home',
         'home_week_fav_category_id' => 'home',
+        'nav_menu_items' => 'navigation',
+        'megamenu_columns' => 'navigation',
+        'megamenu_promo_title' => 'navigation',
+        'megamenu_promo_image' => 'navigation',
+        'megamenu_promo_desc' => 'navigation',
+        'megamenu_promo_cta_text' => 'navigation',
+        'megamenu_promo_cta_url' => 'navigation',
     ];
 
     /** @var array<int, string> */
@@ -216,6 +224,10 @@ class SettingController extends Controller
             'homeWeekFavProductIds' => $homeWeekFavProductIds,
             'selectedWeekFavProducts' => $selectedWeekFavProducts,
             'selectedWeekFavCategory' => $selectedWeekFavCategory,
+            'navMenuItems' => NavigationSettings::navMenuItems(),
+            'megaMenuColumns' => NavigationSettings::megaMenuColumns(),
+            'megaMenuPromo' => NavigationSettings::megaMenuPromo(),
+            'navPresets' => NavigationSettings::presets(),
         ]);
     }
 
@@ -286,6 +298,51 @@ class SettingController extends Controller
             'home_week_fav_category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'home_week_fav_product_ids_list' => ['nullable', 'array'],
             'home_week_fav_product_ids_list.*' => ['integer', 'exists:products,id'],
+            'megamenu_promo_title' => ['nullable', 'string', 'max:60'],
+            'megamenu_promo_desc' => ['nullable', 'string', 'max:200'],
+            'megamenu_promo_cta_text' => ['nullable', 'string', 'max:40'],
+            'megamenu_promo_cta_url' => [
+                'nullable',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $url = trim((string) $value);
+                    if ($url !== '' && ! str_starts_with($url, '/') && ! preg_match('/^https?:\/\/.+/i', $url)) {
+                        $fail('The promo button link must start with /, http://, or https://.');
+                    }
+                },
+            ],
+            'megamenu_promo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'nav_menu_items_list' => ['nullable', 'array'],
+            'nav_menu_items_list.*.label' => ['nullable', 'string', 'max:40'],
+            'nav_menu_items_list.*.url' => [
+                'nullable',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $url = trim((string) $value);
+                    if ($url !== '' && ! str_starts_with($url, '/') && ! preg_match('/^https?:\/\/.+/i', $url)) {
+                        $fail('Menu item URL must start with /, http://, or https://.');
+                    }
+                },
+            ],
+            'nav_menu_items_list.*.sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'megamenu_columns_list' => ['nullable', 'array', 'max:4'],
+            'megamenu_columns_list.*.title' => ['nullable', 'string', 'max:60'],
+            'megamenu_columns_list.*.links' => ['nullable', 'array'],
+            'megamenu_columns_list.*.links.*.label' => ['nullable', 'string', 'max:60'],
+            'megamenu_columns_list.*.links.*.url' => [
+                'nullable',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $url = trim((string) $value);
+                    if ($url !== '' && ! str_starts_with($url, '/') && ! preg_match('/^https?:\/\/.+/i', $url)) {
+                        $fail('Mega menu link URL must start with /, http://, or https://.');
+                    }
+                },
+            ],
+            'megamenu_columns_list.*.links.*.badge' => ['nullable', 'in:,sale,new,hot'],
         ], [
             'sms_custom_url.regex' => 'Custom API URL must start with http:// or https://.',
         ]);
@@ -307,6 +364,12 @@ class SettingController extends Controller
                     'home_fresh_arrivals_product_ids_list',
                     'home_week_fav_products_present',
                     'home_week_fav_product_ids_list',
+                    'nav_menu_items_present',
+                    'nav_menu_items_list',
+                    'megamenu_columns_present',
+                    'megamenu_columns_list',
+                    'megamenu_promo_file',
+                    'megamenu_promo_remove_bg',
                 ]) as $key => $value) {
                     if (! array_key_exists($key, self::$groupMap)) {
                         continue;
@@ -415,6 +478,80 @@ class SettingController extends Controller
                         ->all();
 
                     Setting::setValue('home_week_fav_product_ids', json_encode($selectedWeekFavIds), 'home');
+                }
+
+                if ($request->boolean('nav_menu_items_present')) {
+                    $items = [];
+                    foreach ((array) $request->input('nav_menu_items_list', []) as $idx => $item) {
+                        if (! is_array($item)) {
+                            continue;
+                        }
+                        $label = trim((string) ($item['label'] ?? ''));
+                        if ($label === '') {
+                            continue;
+                        }
+                        $items[] = [
+                            'label' => $label,
+                            'url' => NavigationSettings::sanitizeUrl((string) ($item['url'] ?? '/')),
+                            'has_megamenu' => filter_var($item['has_megamenu'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                            'sort_order' => (int) ($item['sort_order'] ?? $idx),
+                            'enabled' => filter_var($item['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                        ];
+                    }
+                    usort($items, fn (array $a, array $b) => $a['sort_order'] <=> $b['sort_order']);
+                    Setting::setValue('nav_menu_items', json_encode($items, JSON_UNESCAPED_UNICODE), 'navigation');
+                }
+
+                if ($request->boolean('megamenu_columns_present')) {
+                    $cols = [];
+                    foreach (array_slice((array) $request->input('megamenu_columns_list', []), 0, 4) as $col) {
+                        if (! is_array($col)) {
+                            continue;
+                        }
+                        $links = [];
+                        foreach ((array) ($col['links'] ?? []) as $link) {
+                            if (! is_array($link)) {
+                                continue;
+                            }
+                            $label = trim((string) ($link['label'] ?? ''));
+                            if ($label === '') {
+                                continue;
+                            }
+                            $badge = strtolower(trim((string) ($link['badge'] ?? '')));
+                            if (! in_array($badge, ['sale', 'new', 'hot'], true)) {
+                                $badge = '';
+                            }
+                            $links[] = [
+                                'label' => $label,
+                                'url' => NavigationSettings::sanitizeUrl((string) ($link['url'] ?? '/')),
+                                'badge' => $badge,
+                                'enabled' => filter_var($link['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                            ];
+                        }
+                        $cols[] = [
+                            'title' => trim((string) ($col['title'] ?? '')),
+                            'enabled' => filter_var($col['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                            'links' => $links,
+                        ];
+                    }
+                    Setting::setValue('megamenu_columns', json_encode($cols, JSON_UNESCAPED_UNICODE), 'navigation');
+                }
+
+                if ($request->boolean('megamenu_promo_remove_bg') && ! $request->hasFile('megamenu_promo_file')) {
+                    $existingPromo = (string) Setting::getValue('megamenu_promo_image', '');
+                    if (str_starts_with($existingPromo, 'storage/navigation/megamenu/')) {
+                        Storage::disk('public')->delete(substr($existingPromo, strlen('storage/')));
+                    }
+                    Setting::setValue('megamenu_promo_image', '', 'navigation');
+                }
+
+                if ($request->hasFile('megamenu_promo_file')) {
+                    $existingPromo = (string) Setting::getValue('megamenu_promo_image', '');
+                    if (str_starts_with($existingPromo, 'storage/navigation/megamenu/')) {
+                        Storage::disk('public')->delete(substr($existingPromo, strlen('storage/')));
+                    }
+                    $storedPath = $request->file('megamenu_promo_file')->store('navigation/megamenu', 'public');
+                    Setting::setValue('megamenu_promo_image', 'storage/'.$storedPath, 'navigation');
                 }
 
                 if ($request->boolean('home_fresh_arrivals_remove_bg') && ! $request->hasFile('home_fresh_arrivals_bg_file')) {
