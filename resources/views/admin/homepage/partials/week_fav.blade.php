@@ -40,10 +40,11 @@
         </div>
 
         <div id="hpWeekFavProductsBox" class="space-y-3 {{ $wfMode === 'products' ? '' : 'hidden' }}">
-            <input type="search" placeholder="Search product by name or SKU to add..."
+            <input type="search" placeholder="Search product by name or SKU..."
+                   onfocus="hpSearchProducts(this.value, 'week_fav')"
                    oninput="hpSearchProducts(this.value, 'week_fav')"
                    class="w-full h-10 rounded-lg border border-border-subtle bg-white px-3 text-sm text-ink focus:border-plum focus:outline-none">
-            <div id="hpWeekFavProductResults" class="hidden rounded-lg border border-border-subtle bg-white max-h-48 overflow-y-auto divide-y divide-border-subtle"></div>
+            <div id="hpWeekFavProductResults" class="hidden rounded-lg border border-border-subtle bg-white max-h-64 overflow-y-auto divide-y divide-border-subtle shadow-lg"></div>
 
             <div id="hpWeekFavSelectedProducts" class="flex flex-wrap gap-2">
                 @foreach($selectedWeekFavProducts as $prod)

@@ -597,8 +597,7 @@ class SettingController extends Controller
                 });
             })
             ->with(['images' => fn ($q) => $q->orderByDesc('is_main')->orderBy('sort_order')])
-            ->orderBy('name')
-            ->limit(20)
+            ->when($query === '', fn ($q) => $q->latest('id')->limit(10), fn ($q) => $q->orderBy('name')->limit(20))
             ->get(['id', 'name', 'sku'])
             ->map(function (Product $product): array {
                 $mainImage = $product->images->first()?->path;
@@ -607,7 +606,7 @@ class SettingController extends Controller
                     'id' => $product->id,
                     'name' => $product->name,
                     'sku' => $product->sku ?? '',
-                    'image' => $mainImage ? asset($mainImage) : null,
+                    'image' => $mainImage ? asset($mainImage) : asset('assets/images/default-product.png'),
                 ];
             })
             ->values();

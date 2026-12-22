@@ -23,7 +23,7 @@
             <div class="rounded-lg overflow-hidden border border-border-subtle bg-canvas h-28">
                 <img src="{{ $faBgUrl }}" alt="Fresh Arrivals background" class="w-full h-full object-cover" loading="lazy">
             </div>
-            <label class="block text-[11px] font-medium text-plum mb-1">Size: 800x1200 (Portrait)</label>
+            <label class="block text-[11px] font-medium text-plum mb-1">Size: 1920x950 (Desktop Banner)</label>
             <input type="file" name="home_fresh_arrivals_bg_file" accept="image/*"
                    class="w-full text-xs text-ink-muted file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-plum-soft file:text-plum file:font-semibold file:cursor-pointer">
             @if($faBg !== '')
@@ -78,10 +78,11 @@
         </div>
 
         <div id="hpFreshProductsBox" class="space-y-3 {{ $faMode === 'products' ? '' : 'hidden' }}">
-            <input type="search" placeholder="Search product by name or SKU to add..."
+            <input type="search" placeholder="Search product by name or SKU..."
+                   onfocus="hpSearchProducts(this.value, 'fresh')"
                    oninput="hpSearchProducts(this.value, 'fresh')"
                    class="w-full h-10 rounded-lg border border-border-subtle bg-white px-3 text-sm text-ink focus:border-plum focus:outline-none">
-            <div id="hpFreshProductResults" class="hidden rounded-lg border border-border-subtle bg-white max-h-48 overflow-y-auto divide-y divide-border-subtle"></div>
+            <div id="hpFreshProductResults" class="hidden rounded-lg border border-border-subtle bg-white max-h-64 overflow-y-auto divide-y divide-border-subtle shadow-lg"></div>
 
             <div id="hpFreshSelectedProducts" class="flex flex-wrap gap-2">
                 @foreach($selectedFreshProducts as $prod)
@@ -121,31 +122,35 @@ window.hpSearchProducts = function (query, target) {
     const resId = target === 'fresh' ? 'hpFreshProductResults' : 'hpWeekFavProductResults';
     const box = document.getElementById(resId);
     if (!box) return;
-    if (!query || query.trim().length < 2) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        return;
-    }
+    
+    // If query is empty, we load latest 10 automatically on focus (triggered from html)
+    const searchQuery = (query || '').trim();
+    
     window._hpSearchTimers[target] = setTimeout(() => {
-        fetch('{{ route('admin.settings.search-products') }}?q=' + encodeURIComponent(query.trim()))
+        fetch('{{ route('admin.settings.search-products') }}?q=' + encodeURIComponent(searchQuery))
             .then(r => r.json())
             .then(data => {
                 const items = data.items || [];
                 if (!items.length) {
-                    box.innerHTML = '<div class="px-3 py-2 text-xs text-ink-muted">No matching products.</div>';
+                    box.innerHTML = '<div class="px-3 py-2 text-xs text-ink-muted">No matching products found.</div>';
                     box.classList.remove('hidden');
                     return;
                 }
                 box.innerHTML = items.map(p => `
                     <button type="button" onclick='hpPickProduct(${JSON.stringify(target)}, ${p.id}, ${JSON.stringify(p.name)})'
-                            class="w-full text-left px-3 py-2 text-xs hover:bg-plum-soft/40 flex items-center justify-between gap-2 cursor-pointer">
-                        <span class="font-medium text-ink truncate">${p.name}</span>
-                        <span class="text-ink-muted shrink-0">${p.sku || ''}</span>
+                            class="w-full text-left px-3 py-2 text-xs hover:bg-plum-soft/40 flex items-center gap-3 cursor-pointer group">
+                        <div class="w-10 h-10 rounded border border-border-subtle bg-white shrink-0 overflow-hidden">
+                            <img src="${p.image}" class="w-full h-full object-cover" onerror="this.src='/assets/images/default-product.png'">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-semibold text-ink truncate group-hover:text-plum transition-colors">${p.name}</div>
+                            <div class="text-[10px] text-ink-muted">SKU: ${p.sku || 'N/A'}</div>
+                        </div>
                     </button>
                 `).join('');
                 box.classList.remove('hidden');
             });
-    }, 250);
+    }, searchQuery.length > 0 ? 300 : 0);
 };
 
 window.hpPickProduct = function (target, id, name) {

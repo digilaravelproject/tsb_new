@@ -30,29 +30,34 @@
         </div>
     </div>
 
-    <div class="space-y-2.5">
-        <p class="text-xs font-semibold uppercase tracking-[0.05em] text-ink-muted">Category Tabs</p>
-        <div class="divide-y divide-border-subtle rounded-xl border border-border-subtle overflow-hidden">
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-[0.05em] text-ink-muted">Category Tabs (Root Categories)</p>
+            <div class="text-[11px] text-ink-muted bg-canvas px-2 py-1 rounded">Showing active categories with products</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             @foreach($allRootCategories as $idx => $cat)
                 @php
                     $saved = $savedMap[$cat->id] ?? null;
                     $isChecked = $saved ? filter_var($saved['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN) : false;
                     $sortVal = $saved['sort_order'] ?? ($idx + 1);
                 @endphp
-                <div class="flex items-center justify-between gap-3 px-4 py-3 bg-white hover:bg-canvas/40 transition-colors">
+                <div class="flex items-center justify-between gap-3 px-3 py-2.5 bg-white rounded-xl border border-border-subtle hover:border-plum/20 transition-all group">
                     <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
                         <input type="hidden" name="home_latest_categories_items[{{ $idx }}][id]" value="{{ $cat->id }}">
                         <input type="hidden" name="home_latest_categories_items[{{ $idx }}][enabled]" value="0">
                         <input type="checkbox" name="home_latest_categories_items[{{ $idx }}][enabled]" value="1"
                                @checked($isChecked) class="rounded text-plum focus:ring-plum">
-                        <span class="text-sm font-medium text-ink truncate">{{ $cat->name }}</span>
-                        <span class="text-xs text-ink-muted shrink-0">({{ $cat->products_count }})</span>
+                        <div class="min-w-0">
+                            <div class="text-sm font-semibold text-ink truncate group-hover:text-plum transition-colors">{{ $cat->name }}</div>
+                            <div class="text-[10px] text-ink-muted">{{ $cat->products_count }} Products</div>
+                        </div>
                     </label>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <span class="text-[11px] text-ink-muted">Order</span>
+                    <div class="flex items-center gap-1.5 shrink-0 bg-canvas/50 px-2 py-1 rounded-lg border border-border-subtle">
+                        <span class="text-[10px] font-medium text-ink-muted uppercase">Order</span>
                         <input type="number" min="0" max="999" name="home_latest_categories_items[{{ $idx }}][sort_order]"
                                value="{{ $sortVal }}"
-                               class="w-16 h-9 rounded-lg border border-border-subtle bg-white px-2 text-xs text-center text-ink focus:border-plum focus:outline-none">
+                               class="w-10 h-7 bg-transparent border-0 p-0 text-xs text-center font-bold text-ink focus:ring-0">
                     </div>
                 </div>
             @endforeach

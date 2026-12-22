@@ -762,6 +762,13 @@
     if (qSection && document.getElementById('hp-panel-' + qSection)) {
         switchHpTab(qSection);
     }
+
+    // Close search results on click outside
+    document.addEventListener('click', e => {
+        if (!e.target.closest('#hpFreshProductsBox') && !e.target.closest('#hpWeekFavProductsBox')) {
+            document.querySelectorAll('[id$="ProductResults"]').forEach(el => el.classList.add('hidden'));
+        }
+    });
 })();
 </script>
 @endpush

@@ -65,7 +65,7 @@
                         </div>
                         <div class="sm:col-span-2">
                             <p class="text-[11px] text-plum font-medium bg-plum-soft/30 px-3 py-1.5 rounded-lg border border-plum/10">
-                                Recommended Sizes: <strong>Desktop (1584 x 800px)</strong> | <strong>Mobile (800 x 1129px)</strong>. Keep subjects centered.
+                                Recommended Sizes: <strong>Desktop (2200 x 800px)</strong> | <strong>Mobile (800 x 1129px)</strong>. Keep subjects centered.
                             </p>
                         </div>
                         <div>
@@ -143,11 +143,11 @@
             </div>
             <div class="sm:col-span-2">
                 <p class="text-[11px] text-plum font-medium bg-plum-soft/30 px-3 py-1.5 rounded-lg border border-plum/10">
-                    Recommended Sizes: <strong>Desktop (1584 x 800px)</strong> | <strong>Mobile (800 x 1129px)</strong>.
+                    Recommended Sizes: <strong>Desktop (2200 x 800px)</strong> | <strong>Mobile (800 x 1129px)</strong>.
                 </p>
             </div>
             <div>
-                <label class="block text-xs font-medium text-ink-muted mb-1">Desktop Image (1584x800)</label>
+                <label class="block text-xs font-medium text-ink-muted mb-1">Desktop Image (2200x800)</label>
                 <input type="file" name="desktop_image_file" accept="image/*"
                        class="w-full text-xs text-ink-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-plum-soft file:text-plum file:font-semibold file:cursor-pointer">
             </div>
