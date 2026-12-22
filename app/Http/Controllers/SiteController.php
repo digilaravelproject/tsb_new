@@ -11,6 +11,7 @@ use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Page;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Subscriber;
 use App\Services\RecentlyViewedService;
 use Illuminate\Http\JsonResponse;
@@ -69,6 +70,12 @@ class SiteController extends Controller
         // Recently viewed products
         $recentlyViewed = $this->recentlyViewed->getProducts(8);
 
+        $homeMarquee = [
+            'enabled' => filter_var(Setting::getValue('home_marquee_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
+            'solid' => trim((string) Setting::getValue('home_marquee_solid_text', 'EVERYDAY ESSENTIALS')),
+            'stroke' => trim((string) Setting::getValue('home_marquee_stroke_text', 'SEASONAL EDITS')),
+        ];
+
         return view('templates.basic.home', compact(
             'pageTitle',
             'bannerSliders',
@@ -78,7 +85,8 @@ class SiteController extends Controller
             'newArrivals',
             'bestSellers',
             'recentlyViewed',
-            'bestSellingProducts'
+            'bestSellingProducts',
+            'homeMarquee'
         ));
     }
 

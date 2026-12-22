@@ -78,6 +78,9 @@ class SettingController extends Controller
         'smart_cart_upsell_enabled' => 'smart_cart',
         'smart_cart_upsell_title' => 'smart_cart',
         'shiprocket_auto_push' => 'shiprocket',
+        'home_marquee_enabled' => 'home',
+        'home_marquee_solid_text' => 'home',
+        'home_marquee_stroke_text' => 'home',
     ];
 
     /** @var array<int, string> */
@@ -100,6 +103,7 @@ class SettingController extends Controller
         'smart_cart_enabled',
         'smart_cart_bogo_enabled',
         'smart_cart_upsell_enabled',
+        'home_marquee_enabled',
     ];
 
     public function index(SmsService $smsService): View
@@ -142,6 +146,8 @@ class SettingController extends Controller
             'smart_cart_offer_badge' => ['nullable', 'string', 'max:100'],
             'smart_cart_coupon_code' => ['nullable', 'string', 'max:50'],
             'smart_cart_upsell_title' => ['nullable', 'string', 'max:150'],
+            'home_marquee_solid_text' => ['nullable', 'string', 'max:80'],
+            'home_marquee_stroke_text' => ['nullable', 'string', 'max:80'],
         ], [
             'sms_custom_url.regex' => 'Custom API URL must start with http:// or https://.',
         ]);

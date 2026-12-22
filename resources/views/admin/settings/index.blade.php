@@ -18,6 +18,15 @@
                     </div>
                 </button>
 
+                <button type="button" data-settings-tab="home_marquee" onclick="switchSettingsTab('home_marquee')"
+                        class="settings-tab-btn w-full text-left px-3.5 py-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3">
+                    <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
+                    <div>
+                        <p class="text-sm font-semibold leading-tight">Home Marquee</p>
+                        <p class="text-xs text-ink-muted mt-0.5">Categories banner scrolling text</p>
+                    </div>
+                </button>
+
                 <button type="button" data-settings-tab="checkout" onclick="switchSettingsTab('checkout')"
                         class="settings-tab-btn w-full text-left px-3.5 py-3 rounded-xl transition-colors cursor-pointer flex items-start gap-3">
                     <span class="mt-0.5 w-2 h-2 rounded-full shrink-0 tab-dot"></span>
@@ -691,6 +700,65 @@
                     </div>
                 </div>
 
+                {{-- 6. Home Marquee Text --}}
+                <div id="tab-panel-home_marquee" class="settings-tab-panel hidden bg-surface border border-border-subtle rounded-2xl p-6 space-y-5">
+                    @php
+                        $mqEnabledVal = filter_var(old('home_marquee_enabled', $settings['home_marquee_enabled'] ?? '1'), FILTER_VALIDATE_BOOLEAN);
+                        $mqSolidVal = old('home_marquee_solid_text', $settings['home_marquee_solid_text'] ?? 'EVERYDAY ESSENTIALS');
+                        $mqStrokeVal = old('home_marquee_stroke_text', $settings['home_marquee_stroke_text'] ?? 'SEASONAL EDITS');
+                    @endphp
+                    <div class="border-b border-border-subtle pb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-serif text-lg font-semibold text-ink">Home Marquee Text</h2>
+                            <p class="text-sm text-ink-muted mt-0.5">Customize the scrolling headline row shown above the category pills on the homepage.</p>
+                        </div>
+                        <span class="text-xs font-semibold text-plum bg-plum-soft border border-plum/20 px-2.5 py-0.5 rounded-full">Homepage</span>
+                    </div>
+
+                    <label class="flex items-start gap-3 p-4 rounded-xl border border-border-subtle bg-canvas/40 cursor-pointer hover:border-plum/40 text-sm">
+                        <input type="hidden" name="home_marquee_enabled" value="0">
+                        <input type="checkbox" name="home_marquee_enabled" value="1" @checked($mqEnabledVal) class="mt-0.5 rounded border-border-subtle text-plum">
+                        <div>
+                            <span class="font-semibold text-ink block">Enable Homepage Marquee Text</span>
+                            <span class="text-xs text-ink-muted">Turn off to hide the scrolling headline row while keeping category pills visible.</span>
+                        </div>
+                    </label>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="home_marquee_solid_text" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Solid Heading Text</label>
+                            <input id="home_marquee_solid_text" type="text" name="home_marquee_solid_text" maxlength="80"
+                                   value="{{ $mqSolidVal }}"
+                                   placeholder="EVERYDAY ESSENTIALS"
+                                   oninput="updateMarqueePreview()"
+                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            <p class="text-[11px] text-ink-muted mt-1">Displayed in bold solid dark lettering. Max 80 characters.</p>
+                        </div>
+                        <div>
+                            <label for="home_marquee_stroke_text" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Outlined / Stroke Heading Text</label>
+                            <input id="home_marquee_stroke_text" type="text" name="home_marquee_stroke_text" maxlength="80"
+                                   value="{{ $mqStrokeVal }}"
+                                   placeholder="SEASONAL EDITS"
+                                   oninput="updateMarqueePreview()"
+                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            <p class="text-[11px] text-ink-muted mt-1">Displayed in outlined lettering beside the solid heading. Max 80 characters.</p>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-border-subtle overflow-hidden">
+                        <div class="px-4 py-2 bg-canvas/70 border-b border-border-subtle flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Live Preview</span>
+                            <span class="text-[11px] text-ink-muted">Lime-green banner strip</span>
+                        </div>
+                        <div class="px-5 py-6 overflow-hidden whitespace-nowrap text-center" style="background-color: #c2fb36;">
+                            <span id="marquee-preview-solid" class="text-xl sm:text-2xl font-extrabold uppercase tracking-wide" style="color: #001018;">{{ $mqSolidVal }}</span>
+                            <span class="mx-3 text-xl" style="color: #001018;" aria-hidden="true">&#9734;</span>
+                            <span id="marquee-preview-stroke" class="text-xl sm:text-2xl font-extrabold uppercase tracking-wide" style="color: transparent; -webkit-text-stroke: 1.5px #001018;">{{ $mqStrokeVal }}</span>
+                            <span class="mx-3 text-xl" style="color: #001018;" aria-hidden="true">&#9734;</span>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="flex justify-end">
                     <button type="submit" class="rounded-xl bg-plum hover:bg-plum-dark text-white text-sm font-semibold px-7 py-2.5 transition-colors cursor-pointer shadow-sm">
                         Save Settings
@@ -847,9 +915,19 @@
             }
         }
 
+        function updateMarqueePreview() {
+            const solidInput = document.getElementById('home_marquee_solid_text');
+            const strokeInput = document.getElementById('home_marquee_stroke_text');
+            const solidPrev = document.getElementById('marquee-preview-solid');
+            const strokePrev = document.getElementById('marquee-preview-stroke');
+            if (solidPrev && solidInput) solidPrev.textContent = solidInput.value || '';
+            if (strokePrev && strokeInput) strokePrev.textContent = strokeInput.value || '';
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const hashMap = {
                 '#identity': 'identity',
+                '#home-marquee': 'home_marquee',
                 '#checkout': 'checkout',
                 '#razorpay': 'razorpay',
                 '#shiprocket-config': 'shiprocket',

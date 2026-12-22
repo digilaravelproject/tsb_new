@@ -455,23 +455,35 @@
     }
 @endphp
 
+@php
+    $mqEnabled = $homeMarquee['enabled'] ?? filter_var(\App\Models\Setting::getValue('home_marquee_enabled', '1'), FILTER_VALIDATE_BOOLEAN);
+    $mqSolid = trim((string) ($homeMarquee['solid'] ?? \App\Models\Setting::getValue('home_marquee_solid_text', 'EVERYDAY ESSENTIALS')));
+    $mqStroke = trim((string) ($homeMarquee['stroke'] ?? \App\Models\Setting::getValue('home_marquee_stroke_text', 'SEASONAL EDITS')));
+@endphp
+
 @if($scCategories->isNotEmpty())
 <section class="faith-sc-section" aria-label="Shop by Categories">
-    <!-- Row 1: Text Marquee (Scrolls Right) -->
-    <div class="faith-sc-row faith-sc-row-text">
-        <div class="faith-sc-track faith-sc-track-right">
-            @for($t = 0; $t < 2; $t++)
-                <div class="faith-sc-list" @if($t === 1) aria-hidden="true" @endif>
-                    @for($r = 0; $r < 3; $r++)
-                        <span class="faith-sc-heading-solid">EVERYDAY ESSENTIALS</span>
-                        <span class="faith-sc-star" aria-hidden="true">&#9734;</span>
-                        <span class="faith-sc-heading-stroke">SEASONAL EDITS</span>
-                        <span class="faith-sc-star" aria-hidden="true">&#9734;</span>
-                    @endfor
-                </div>
-            @endfor
+    @if($mqEnabled && ($mqSolid !== '' || $mqStroke !== ''))
+        <!-- Row 1: Text Marquee (Scrolls Right) -->
+        <div class="faith-sc-row faith-sc-row-text">
+            <div class="faith-sc-track faith-sc-track-right">
+                @for($t = 0; $t < 2; $t++)
+                    <div class="faith-sc-list" @if($t === 1) aria-hidden="true" @endif>
+                        @for($r = 0; $r < 3; $r++)
+                            @if($mqSolid !== '')
+                                <span class="faith-sc-heading-solid">{{ $mqSolid }}</span>
+                                <span class="faith-sc-star" aria-hidden="true">&#9734;</span>
+                            @endif
+                            @if($mqStroke !== '')
+                                <span class="faith-sc-heading-stroke">{{ $mqStroke }}</span>
+                                <span class="faith-sc-star" aria-hidden="true">&#9734;</span>
+                            @endif
+                        @endfor
+                    </div>
+                @endfor
+            </div>
         </div>
-    </div>
+    @endif
 
     <!-- Row 2: Category Pills (Scrolls Left) -->
     <div class="faith-sc-row faith-sc-row-cards">
