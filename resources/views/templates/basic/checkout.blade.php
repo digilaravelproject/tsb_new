@@ -3,28 +3,28 @@
 @push('style')
     <style>
         .tsb-checkout-wrap {
-            background: #FFF5F3;
+            background: #F4F5F7;
             min-height: 75vh;
-            padding: 48px 0 72px;
+            padding: 40px 0 72px;
         }
 
         .tsb-checkout-header {
-            border-bottom: 1px solid rgba(120, 5, 31, 0.12);
+            border-bottom: 1px solid #E5E7EB;
             padding-bottom: 20px;
-            margin-bottom: 32px;
+            margin-bottom: 28px;
         }
 
         .tsb-checkout-title {
-            font-family: 'Poppins', serif;
-            font-size: clamp(1.9rem, 3vw, 2.5rem);
-            font-weight: 600;
-            color: #590018;
-            letter-spacing: 0.01em;
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(1.85rem, 3vw, 2.35rem);
+            font-weight: 700;
+            color: #0B0D14;
+            letter-spacing: -0.02em;
             margin: 0;
         }
 
         .tsb-checkout-subtitle {
-            color: #6b4b53;
+            color: #6B7280;
             font-size: 0.92rem;
             margin: 4px 0 0;
         }
@@ -33,20 +33,24 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: #FFF5F3;
-            border: 1px solid rgba(212, 161, 62, 0.55);
-            color: #590018;
-            font-size: 0.8rem;
+            background: #0B0D14;
+            border: 1px solid #0B0D14;
+            color: #FFFFFF;
+            font-size: 0.78rem;
             font-weight: 600;
-            padding: 6px 14px;
+            padding: 7px 14px;
             border-radius: 999px;
         }
 
+        .tsb-guest-pill i {
+            color: #B8F227;
+        }
+
         .tsb-card {
-            background: #FFFAF8;
-            border: 1px solid #EAD8D4;
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
             border-radius: 16px;
-            box-shadow: 0 10px 32px rgba(89, 0, 24, 0.05);
+            box-shadow: 0 4px 20px rgba(11, 13, 20, 0.04);
             padding: 26px;
         }
 
@@ -57,17 +61,17 @@
         }
 
         .tsb-card + .tsb-card {
-            margin-top: 22px;
+            margin-top: 20px;
         }
 
         .tsb-section-heading {
             display: flex;
             align-items: center;
             gap: 10px;
-            font-family: 'Poppins', serif;
-            font-size: 1.45rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.25rem;
             font-weight: 600;
-            color: #590018;
+            color: #0B0D14;
             margin-bottom: 18px;
         }
 
@@ -75,11 +79,11 @@
             width: 28px;
             height: 28px;
             border-radius: 50%;
-            background: #78051F;
-            color: #ffffff;
+            background: #0B0D14;
+            color: #B8F227;
             font-family: 'Inter', sans-serif;
             font-size: 0.82rem;
-            font-weight: 600;
+            font-weight: 700;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -87,33 +91,33 @@
         }
 
         .tsb-label {
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 600;
-            color: #4a232d;
+            color: #0B0D14;
             margin-bottom: 6px;
         }
 
         .tsb-input {
-            border: 1px solid rgba(120, 5, 31, 0.2);
+            border: 1px solid #D1D5DB;
             border-radius: 10px;
             padding: 11px 14px;
-            font-size: 0.94rem;
-            color: #2c1218;
-            background: #fffdfb;
+            font-size: 0.92rem;
+            color: #0B0D14;
+            background: #FFFFFF;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         .tsb-input:focus {
-            border-color: #78051F;
-            box-shadow: 0 0 0 3px rgba(120, 5, 31, 0.1);
-            background: #FFFDFB;
+            border-color: #0B0D14;
+            box-shadow: 0 0 0 3px rgba(184, 242, 39, 0.35);
+            background: #FFFFFF;
             outline: none;
         }
 
         .tsb-input.is-invalid {
-            border-color: #dc3545;
-            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12);
-            background: #fff8f8;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+            background: #FEF2F2;
         }
 
         .tsb-field-error {
@@ -134,26 +138,26 @@
             align-items: flex-start;
             gap: 14px;
             padding: 16px 18px;
-            border: 1.5px solid #EAD8D4;
+            border: 1.5px solid #E5E7EB;
             border-radius: 12px;
             cursor: pointer;
-            background: #FFF5F3;
+            background: #FFFFFF;
             transition: all 0.2s ease;
         }
 
         .tsb-option-card:hover {
-            border-color: #78051F;
-            background: #FDF2F4;
+            border-color: #0B0D14;
+            background: #F9FAFB;
         }
 
         .tsb-option-card.is-selected {
-            border-color: #78051F;
-            background: #FDF2F4;
-            box-shadow: 0 4px 16px rgba(120, 5, 31, 0.08);
+            border-color: #0B0D14;
+            background: #F4F6F0;
+            box-shadow: 0 4px 14px rgba(11, 13, 20, 0.06);
         }
 
         .tsb-option-card input[type="radio"] {
-            accent-color: #78051F;
+            accent-color: #0B0D14;
             margin-top: 4px;
             width: 17px;
             height: 17px;
@@ -162,11 +166,11 @@
 
         .tsb-badge-gold {
             display: inline-block;
-            background: rgba(212, 161, 62, 0.18);
-            color: #7a540b;
-            border: 1px solid rgba(212, 161, 62, 0.45);
-            font-size: 0.72rem;
-            font-weight: 600;
+            background: #B8F227;
+            color: #0B0D14;
+            border: 1px solid #a7df1c;
+            font-size: 0.7rem;
+            font-weight: 700;
             padding: 2px 9px;
             border-radius: 999px;
         }
@@ -174,7 +178,7 @@
         @media (min-width: 992px) {
             .tsb-summary-sticky {
                 position: sticky;
-                top: 24px;
+                top: 90px;
             }
         }
 
@@ -182,8 +186,8 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 10px 0;
-            border-bottom: 1px solid rgba(120, 5, 31, 0.08);
+            padding: 11px 0;
+            border-bottom: 1px solid #ECEEF2;
         }
 
         .tsb-item-row:last-child {
@@ -191,11 +195,13 @@
         }
 
         .tsb-item-thumb {
-            width: 58px;
-            height: 58px;
+            width: 56px;
+            height: 68px;
             border-radius: 10px;
             object-fit: cover;
-            border: 1px solid rgba(120, 5, 31, 0.1);
+            object-position: top center;
+            border: 1px solid #E5E7EB;
+            background: #F4F5F7;
             flex-shrink: 0;
         }
 
@@ -214,19 +220,20 @@
         }
 
         .tsb-btn-outline {
-            border: 1.5px solid #78051F;
-            color: #78051F;
-            background: transparent;
+            border: 1.5px solid #0B0D14;
+            color: #FFFFFF;
+            background: #0B0D14;
             border-radius: 10px;
             font-weight: 600;
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             padding: 0 18px;
             transition: all 0.2s;
         }
 
         .tsb-btn-outline:hover {
-            background: #78051F;
-            color: #ffffff;
+            background: #B8F227;
+            border-color: #B8F227;
+            color: #0B0D14;
         }
 
         .tsb-btn-primary {
@@ -235,18 +242,18 @@
             border-radius: 12px;
             padding: 15px 22px;
             font-size: 1rem;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            color: #ffffff;
-            background: linear-gradient(135deg, #78051F 0%, #590018 100%);
-            box-shadow: 0 8px 22px rgba(89, 0, 24, 0.24);
-            transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            color: #0B0D14;
+            background: #B8F227;
+            box-shadow: 0 8px 20px rgba(184, 242, 39, 0.35);
+            transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s;
         }
 
         .tsb-btn-primary:hover:not(:disabled) {
             transform: translateY(-1px);
-            box-shadow: 0 12px 26px rgba(89, 0, 24, 0.3);
-            color: #ffffff;
+            background: #a7df1c;
+            color: #0B0D14;
         }
 
         .tsb-btn-primary:disabled {
@@ -258,21 +265,35 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.93rem;
-            color: #4a232d;
-            margin-bottom: 8px;
+            font-size: 0.92rem;
+            color: #374151;
+            margin-bottom: 9px;
+        }
+
+        .tsb-free-ship-perk {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: #F4F6F0;
+            border: 1px solid rgba(184, 242, 39, 0.65);
+            color: #0B0D14;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 12px;
         }
 
         .tsb-totals-grand {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 1.18rem;
+            font-size: 1.15rem;
             font-weight: 700;
-            color: #590018;
+            color: #0B0D14;
             padding-top: 12px;
             margin-top: 10px;
-            border-top: 1.5px solid rgba(120, 5, 31, 0.15);
+            border-top: 1.5px solid #E5E7EB;
         }
 
         .tsb-trust-strip {
@@ -281,9 +302,9 @@
             gap: 10px;
             margin-top: 18px;
             padding-top: 16px;
-            border-top: 1px dashed rgba(120, 5, 31, 0.15);
+            border-top: 1px dashed #D1D5DB;
             font-size: 0.78rem;
-            color: #6b4b53;
+            color: #4B5563;
         }
 
         .tsb-trust-item {
@@ -293,7 +314,7 @@
         }
 
         .tsb-trust-item i {
-            color: #D4A13E;
+            color: #4d7c0f;
             font-size: 1rem;
         }
 
@@ -304,10 +325,10 @@
         }
 
         .tsb-saved-addr-card {
-            border: 1.5px solid rgba(120, 5, 31, 0.16);
+            border: 1.5px solid #E5E7EB;
             border-radius: 12px;
             padding: 14px;
-            background: #FFF5F3;
+            background: #FFFFFF;
             cursor: pointer;
             transition: all 0.2s ease;
             display: flex;
@@ -316,14 +337,14 @@
         }
 
         .tsb-saved-addr-card:hover {
-            border-color: #78051F;
-            background: #FDF2F4;
+            border-color: #0B0D14;
+            background: #F9FAFB;
         }
 
         .tsb-saved-addr-card.is-selected {
-            border-color: #78051F;
-            background: #FDF2F4;
-            box-shadow: 0 4px 16px rgba(120, 5, 31, 0.1);
+            border-color: #0B0D14;
+            background: #F4F6F0;
+            box-shadow: 0 4px 14px rgba(11, 13, 20, 0.08);
         }
 
         .tsb-new-addr-card {
@@ -335,9 +356,9 @@
 
         .tsb-addr-label-badge {
             display: inline-block;
-            background: rgba(120, 5, 31, 0.08);
-            color: #78051F;
-            font-size: 0.72rem;
+            background: #0B0D14;
+            color: #FFFFFF;
+            font-size: 0.7rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
@@ -349,9 +370,9 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: #FFF5F3;
-            border: 1px solid rgba(120, 5, 31, 0.18);
-            color: #590018;
+            background: #F4F5F7;
+            border: 1px solid #E5E7EB;
+            color: #0B0D14;
             font-size: 0.85rem;
             font-weight: 600;
             padding: 8px 14px;
@@ -361,7 +382,7 @@
         }
 
         .tsb-save-address-pill input[type="checkbox"] {
-            accent-color: #78051F;
+            accent-color: #0B0D14;
             width: 16px;
             height: 16px;
         }
@@ -386,7 +407,7 @@
                         <span class="tsb-guest-pill">
                             <i class="las la-user-shield"></i> @lang('Guest Checkout Enabled')
                         </span>
-                        <a href="{{ route('user.login') }}" class="text-decoration-underline small" style="color: #78051F;">
+                        <a href="{{ route('user.login') }}" class="text-decoration-underline small fw-semibold" style="color: #0B0D14;">
                             @lang('Have an account? Sign in')
                         </a>
                     @else
@@ -440,18 +461,18 @@
                                                             <span class="tsb-badge-gold">@lang('Default')</span>
                                                         @endif
                                                     </div>
-                                                    <div class="fw-semibold" style="color: #590018; font-size: 0.92rem;">{{ $savedAddress->name }}</div>
+                                                    <div class="fw-semibold" style="color: #0B0D14; font-size: 0.92rem;">{{ $savedAddress->name }}</div>
                                                     <div class="small text-muted mt-1" style="line-height: 1.35;">
                                                         {{ $savedAddress->address }}, {{ $savedAddress->city }}, {{ $savedAddress->state }} - {{ $savedAddress->zip }}
                                                     </div>
-                                                    <div class="small mt-1" style="color: #78051F;">
+                                                    <div class="small mt-1" style="color: #374151;">
                                                         <i class="las la-phone"></i> {{ $savedAddress->phone }}
                                                     </div>
                                                 </button>
                                             @endforeach
 
                                             <button type="button" class="tsb-saved-addr-card tsb-new-addr-card text-center" id="useNewAddressBtn">
-                                                <div class="fw-semibold" style="color: #78051F;">
+                                                <div class="fw-semibold" style="color: #0B0D14;">
                                                     <i class="las la-plus-circle fs-5 d-block mb-1"></i>
                                                     @lang('+ Use New Address')
                                                 </div>
@@ -523,42 +544,13 @@
                             @endauth
                         </div>
 
-                        @if ($shippingMethods->isNotEmpty())
-                            <div class="tsb-card">
-                                <h2 class="tsb-section-heading">
-                                    <span class="tsb-section-num">2</span>
-                                    <span>@lang('Delivery Method')</span>
-                                </h2>
-
-                                <div class="d-flex flex-column gap-2">
-                                    @foreach ($shippingMethods as $method)
-                                        @php
-                                            $methodCharge = $method->calculateCharge($subtotal);
-                                            $isSelected = $selectedShippingMethod && $selectedShippingMethod->id === $method->id;
-                                        @endphp
-                                        <label class="tsb-option-card shipping-method-card {{ $isSelected ? 'is-selected' : '' }}">
-                                            <input type="radio" name="shipping_method_id" value="{{ $method->id }}"
-                                                   data-charge="{{ $methodCharge }}" {{ $isSelected ? 'checked' : '' }}>
-                                            <div class="flex-grow-1 d-flex justify-content-between align-items-center gap-2">
-                                                <div>
-                                                    <div class="fw-semibold" style="color: #590018;">{{ $method->name }}</div>
-                                                    @if (!empty($method->description))
-                                                        <div class="small text-muted">{{ $method->description }}</div>
-                                                    @endif
-                                                </div>
-                                                <div class="fw-semibold" style="color: #78051F;">
-                                                    {{ $methodCharge > 0 ? $currencySymbol . number_format($methodCharge, 2) : __('Free') }}
-                                                </div>
-                                            </div>
-                                        </label>
-                                    @endforeach
-                                </div>
-                            </div>
+                        @if ($selectedShippingMethod)
+                            <input type="hidden" name="shipping_method_id" value="{{ $selectedShippingMethod->id }}">
                         @endif
 
                         <div class="tsb-card">
                             <h2 class="tsb-section-heading">
-                                <span class="tsb-section-num">{{ $shippingMethods->isNotEmpty() ? '3' : '2' }}</span>
+                                <span class="tsb-section-num">2</span>
                                 <span>@lang('Payment Method')</span>
                             </h2>
 
@@ -573,7 +565,7 @@
                                             <input type="radio" name="payment_method" value="razorpay" {{ $defaultPayment === 'razorpay' ? 'checked' : '' }}>
                                             <div class="flex-grow-1">
                                                 <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                                                    <span class="fw-semibold" style="color: #590018;">@lang('Pay Online via Razorpay')</span>
+                                                    <span class="fw-semibold" style="color: #0B0D14;">@lang('Pay Online via Razorpay')</span>
                                                     <span class="tsb-badge-gold">@lang('UPI • Cards • NetBanking • Wallets')</span>
                                                 </div>
                                                 <p class="small text-muted mb-0 mt-1">
@@ -588,7 +580,7 @@
                                             <input type="radio" name="payment_method" value="cod" {{ $defaultPayment === 'cod' ? 'checked' : '' }}>
                                             <div class="flex-grow-1">
                                                 <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                                                    <span class="fw-semibold" style="color: #590018;">@lang('Cash on Delivery (COD)')</span>
+                                                    <span class="fw-semibold" style="color: #0B0D14;">@lang('Cash on Delivery (COD)')</span>
                                                     <span class="tsb-badge-gold">@lang('Pay at Doorstep')</span>
                                                 </div>
                                                 <p class="small text-muted mb-0 mt-1">
@@ -620,7 +612,7 @@
                                     <div class="tsb-item-row">
                                         <img src="{{ $checkoutThumb }}" alt="{{ $item->product->name }}" class="tsb-item-thumb">
                                         <div class="flex-grow-1" style="min-width: 0;">
-                                            <div class="fw-semibold text-truncate" style="color: #2c1218; font-size: 0.92rem;">
+                                            <div class="fw-semibold text-truncate" style="color: #0B0D14; font-size: 0.92rem;">
                                                 {{ $item->product->name }}
                                             </div>
                                             <div class="small text-muted">
@@ -630,7 +622,7 @@
                                                 @lang('Qty'): {{ $item->quantity }}
                                             </div>
                                         </div>
-                                        <div class="fw-semibold flex-shrink-0 text-nowrap" style="color: #590018; font-size: 0.92rem;">
+                                        <div class="fw-semibold flex-shrink-0 text-nowrap" style="color: #0B0D14; font-size: 0.92rem;">
                                             {{ $currencySymbol }}{{ number_format($item->lineTotal(), 2) }}
                                         </div>
                                     </div>
@@ -638,10 +630,10 @@
                             </div>
 
                             {{-- Coupon Code Box --}}
-                            <div class="border-top border-bottom py-3 my-3" style="border-color: rgba(120, 5, 31, 0.1) !important;">
+                            <div class="border-top border-bottom py-3 my-3" style="border-color: #ECEEF2 !important;">
                                 <div id="couponAppliedBadge" class="d-flex align-items-center justify-content-between {{ $couponCode ? '' : 'd-none' }}">
-                                    <span class="small fw-semibold" style="color: #590018;">
-                                        <i class="las la-tag" style="color: #D4A13E;"></i>
+                                    <span class="small fw-semibold" style="color: #0B0D14;">
+                                        <i class="las la-tag" style="color: #4d7c0f;"></i>
                                         @lang('Coupon'): <strong id="appliedCouponCode">{{ $couponCode }}</strong>
                                     </span>
                                     <button type="button" id="removeCouponBtn" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">
@@ -656,20 +648,33 @@
                                 <div id="couponMessage" class="small mt-2 d-none"></div>
                             </div>
 
+                            {{-- Free Delivery Value Perk --}}
+                            @if ($shippingCharge <= 0)
+                                <div class="tsb-free-ship-perk">
+                                    <i class="las la-shipping-fast fs-5" style="color: #4d7c0f;"></i>
+                                    <span>@lang('Yay! You unlocked FREE Discreet Express Delivery')</span>
+                                </div>
+                            @endif
+
                             {{-- Price Breakdown --}}
                             <div>
                                 <div class="tsb-totals-row">
                                     <span>@lang('Subtotal')</span>
                                     <span id="summarySubtotal">{{ $currencySymbol }}{{ number_format($subtotal, 2) }}</span>
                                 </div>
-                                <div class="tsb-totals-row {{ $discount > 0 ? '' : 'd-none' }}" id="summaryDiscountRow" style="color: #157347;">
+                                <div class="tsb-totals-row {{ $discount > 0 ? '' : 'd-none' }}" id="summaryDiscountRow" style="color: #15803d;">
                                     <span>@lang('Discount')</span>
                                     <span id="summaryDiscount">-{{ $currencySymbol }}{{ number_format($discount, 2) }}</span>
                                 </div>
                                 <div class="tsb-totals-row">
                                     <span>@lang('Shipping')</span>
                                     <span id="summaryShipping">
-                                        {{ $shippingCharge > 0 ? $currencySymbol . number_format($shippingCharge, 2) : __('Free') }}
+                                        @if ($shippingCharge > 0)
+                                            {{ $currencySymbol }}{{ number_format($shippingCharge, 2) }}
+                                        @else
+                                            <del class="text-muted me-1">{{ $currencySymbol }}99.00</del>
+                                            <span class="fw-bold" style="color: #15803d;">@lang('FREE')</span>
+                                        @endif
                                     </span>
                                 </div>
                                 <div class="tsb-totals-grand">
@@ -751,7 +756,11 @@
                     discountRow.classList.add('d-none');
                 }
 
-                shippingEl.textContent = currentShipping > 0 ? formatMoney(currentShipping) : 'Free';
+                if (currentShipping > 0) {
+                    shippingEl.textContent = formatMoney(currentShipping);
+                } else {
+                    shippingEl.innerHTML = '<del class="text-muted me-1">' + formatMoney(99) + '</del><span class="fw-bold" style="color: #15803d;">FREE</span>';
+                }
                 grandTotalEl.textContent = formatMoney(grandTotal);
 
                 const selectedPayment = document.querySelector('input[name="payment_method"]:checked')?.value;
@@ -811,14 +820,25 @@
                 if (errEl && errEl.classList.contains('tsb-field-error')) {
                     errEl.textContent = '';
                 }
+                if (!form.querySelector('.tsb-input.is-invalid')) {
+                    clearError();
+                }
             }
 
             function clearAllFieldErrors() {
-                Object.values(shippingInputs).forEach((el) => clearFieldError(el));
+                Object.values(shippingInputs).forEach((el) => {
+                    if (!el) return;
+                    el.classList.remove('is-invalid');
+                    const errEl = el.nextElementSibling;
+                    if (errEl && errEl.classList.contains('tsb-field-error')) {
+                        errEl.textContent = '';
+                    }
+                });
             }
 
             Object.values(shippingInputs).forEach((el) => {
                 el?.addEventListener('input', () => clearFieldError(el));
+                el?.addEventListener('change', () => clearFieldError(el));
             });
 
             savedAddrCards.forEach((card) => {
@@ -1019,6 +1039,14 @@
 
                     const isOk = data.status === true || data.status === 'success';
                 if (!response.ok || !isOk) {
+                        if (data.errors && typeof data.errors === 'object') {
+                            Object.entries(data.errors).forEach(([field, messages]) => {
+                                const msg = Array.isArray(messages) ? messages[0] : String(messages);
+                                if (shippingInputs[field]) {
+                                    setFieldError(shippingInputs[field], msg);
+                                }
+                            });
+                        }
                         const validationMsg = data.errors ? Object.values(data.errors)[0]?.[0] : null;
                         showError(validationMsg || data.message || 'Could not place your order. Please check your details.');
                         setButtonLoading(false);
@@ -1046,7 +1074,7 @@
                                 contact: payload.mobile || ''
                             },
                             theme: {
-                                color: '#78051F'
+                                color: '#0B0D14'
                             },
                             modal: {
                                 ondismiss: function() {
