@@ -46,9 +46,9 @@ function createCategoryWithProduct(string $name, string $slug, string $sku): Cat
 function renderLatestArrivalsHeaderFragment(array $data): string
 {
     $template = file_get_contents(resource_path('views/templates/basic/home.blade.php'));
-    $start = strpos($template, '<!-- Header with Title & Faith-Style Pill Tabs -->');
+    $start = strpos($template, '$dynamicTabCategories = $dynamicTabCategories ?? collect();');
     $end = strpos($template, '<!-- Tab 1: New in (Swiper Slider) -->');
-    $snippet = substr($template, $start, $end - $start);
+    $snippet = "@php\n            ".substr($template, $start, $end - $start);
 
     return Blade::render($snippet, $data);
 }
@@ -134,8 +134,49 @@ it('renders New, Best Sellers, and dynamic category tabs in header markup', func
     ]);
 
     expect($html)
+        ->toContain('Our Latest')
+        ->toContain('<em>Arrivals</em>')
         ->toContain('New (3)')
         ->toContain('Best Sellers (2)')
         ->toContain('Swim Wear (1)')
         ->toContain('Intimate Wear (1)');
+});
+
+it('allows admin to customize the section heading and italic accent', function () {
+    $admin = actingAsAdminForLatestArrivals();
+
+    $this->actingAs($admin, 'admin')->post(route('admin.settings.update'), [
+        'home_latest_heading' => 'Trending Now',
+        'home_latest_heading_accent' => 'Drops',
+    ])->assertRedirect();
+
+    expect(Setting::getValue('home_latest_heading'))->toBe('Trending Now');
+    expect(Setting::getValue('home_latest_heading_accent'))->toBe('Drops');
+
+    $html = renderLatestArrivalsHeaderFragment([
+        'newArrivals' => collect([1]),
+        'bestSellers' => collect([1]),
+        'dynamicTabCategories' => collect(),
+        'homeLatestHeading' => [
+            'text' => 'Trending Now',
+            'accent' => 'Drops',
+        ],
+    ]);
+
+    expect($html)
+        ->toContain('Trending Now <em>Drops</em>')
+        ->not->toContain('Our Latest');
+});
+
+it('validates max length for latest arrivals heading fields', function () {
+    $admin = actingAsAdminForLatestArrivals();
+    $tooLong = str_repeat('X', 61);
+
+    $this->actingAs($admin, 'admin')->post(route('admin.settings.update'), [
+        'home_latest_heading' => $tooLong,
+        'home_latest_heading_accent' => $tooLong,
+    ])->assertSessionHasErrors([
+        'home_latest_heading',
+        'home_latest_heading_accent',
+    ]);
 });

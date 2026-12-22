@@ -711,11 +711,13 @@
         @php
             $dynamicTabCategories = $dynamicTabCategories ?? collect();
             $latestCategoryProducts = $latestCategoryProducts ?? [];
+            $laHeadingText = trim((string) ($homeLatestHeading['text'] ?? \App\Models\Setting::getValue('home_latest_heading', 'Our Latest')));
+            $laHeadingAccent = trim((string) ($homeLatestHeading['accent'] ?? \App\Models\Setting::getValue('home_latest_heading_accent', 'Arrivals')));
         @endphp
 
         <!-- Header with Title & Faith-Style Pill Tabs -->
         <div class="ola-header faith-ola-header">
-            <h2 class="ola-title">Our Latest <em>Arrivals</em></h2>
+            <h2 class="ola-title">{{ $laHeadingText }}@if($laHeadingAccent !== '') <em>{{ $laHeadingAccent }}</em>@endif</h2>
             <div class="ola-nav-tabs faith-ola-tabs" id="faithOlaTabs" style="max-width: 100%; overflow-x: auto;">
                 <span class="faith-tab-slider" id="faithTabSlider" aria-hidden="true"></span>
                 <button type="button" class="ola-tab-btn faith-ola-tab active" data-ola-target="#ola-grid-latest">New ({{ $newArrivals->count() }})</button>

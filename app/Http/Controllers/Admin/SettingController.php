@@ -82,6 +82,8 @@ class SettingController extends Controller
         'home_marquee_enabled' => 'home',
         'home_marquee_solid_text' => 'home',
         'home_marquee_stroke_text' => 'home',
+        'home_latest_heading' => 'home',
+        'home_latest_heading_accent' => 'home',
         'home_latest_categories' => 'home',
     ];
 
@@ -163,6 +165,8 @@ class SettingController extends Controller
             'smart_cart_upsell_title' => ['nullable', 'string', 'max:150'],
             'home_marquee_solid_text' => ['nullable', 'string', 'max:80'],
             'home_marquee_stroke_text' => ['nullable', 'string', 'max:80'],
+            'home_latest_heading' => ['nullable', 'string', 'max:60'],
+            'home_latest_heading_accent' => ['nullable', 'string', 'max:60'],
             'home_latest_categories_items' => ['nullable', 'array'],
             'home_latest_categories_items.*.id' => ['nullable', 'integer', 'exists:categories,id'],
             'home_latest_categories_items.*.sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],

@@ -77,6 +77,11 @@ class SiteController extends Controller
             'stroke' => trim((string) Setting::getValue('home_marquee_stroke_text', 'SEASONAL EDITS')),
         ];
 
+        $homeLatestHeading = [
+            'text' => trim((string) Setting::getValue('home_latest_heading', 'Our Latest')),
+            'accent' => trim((string) Setting::getValue('home_latest_heading_accent', 'Arrivals')),
+        ];
+
         $dynamicTabCategories = $this->resolveLatestArrivalCategories();
         $latestCategoryProducts = [];
         foreach ($dynamicTabCategories as $tabCategory) {
@@ -101,6 +106,7 @@ class SiteController extends Controller
             'recentlyViewed',
             'bestSellingProducts',
             'homeMarquee',
+            'homeLatestHeading',
             'dynamicTabCategories',
             'latestCategoryProducts'
         ));

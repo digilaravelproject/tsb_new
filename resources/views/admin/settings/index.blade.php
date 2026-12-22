@@ -780,13 +780,36 @@
                     <input type="hidden" name="home_latest_categories_present" value="1">
                     <div class="border-b border-border-subtle pb-4 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 class="font-serif text-lg font-semibold text-ink">Our Latest Arrivals &mdash; Category Tabs</h2>
-                            <p class="text-sm text-ink-muted mt-0.5">Add, remove, enable/disable, or reorder the category tabs shown beside <strong>New</strong> and <strong>Best Sellers</strong> on the homepage.</p>
+                            <h2 class="font-serif text-lg font-semibold text-ink">Our Latest Arrivals &mdash; Heading &amp; Category Tabs</h2>
+                            <p class="text-sm text-ink-muted mt-0.5">Customize the section title and add, remove, enable/disable, or reorder the category tabs shown beside <strong>New</strong> and <strong>Best Sellers</strong>.</p>
                         </div>
                         <button type="button" onclick="addLatestCategoryRow()"
                                 class="inline-flex items-center gap-1.5 rounded-xl bg-plum-soft hover:bg-plum hover:text-white text-plum border border-plum/20 text-xs font-semibold px-3.5 py-2 transition-colors cursor-pointer">
                             + Add Category Tab
                         </button>
+                    </div>
+
+                    @php
+                        $latestHeadingVal = old('home_latest_heading', $settings['home_latest_heading'] ?? 'Our Latest');
+                        $latestHeadingAccentVal = old('home_latest_heading_accent', $settings['home_latest_heading_accent'] ?? 'Arrivals');
+                    @endphp
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-2 border-b border-border-subtle">
+                        <div>
+                            <label for="home_latest_heading" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Section Heading</label>
+                            <input id="home_latest_heading" type="text" name="home_latest_heading" maxlength="60"
+                                   value="{{ $latestHeadingVal }}"
+                                   placeholder="Our Latest"
+                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            <p class="text-[11px] text-ink-muted mt-1">Main title text (normal style). Max 60 characters.</p>
+                        </div>
+                        <div>
+                            <label for="home_latest_heading_accent" class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">Highlighted Word (Italic)</label>
+                            <input id="home_latest_heading_accent" type="text" name="home_latest_heading_accent" maxlength="60"
+                                   value="{{ $latestHeadingAccentVal }}"
+                                   placeholder="Arrivals"
+                                   class="w-full rounded-xl border border-[#DEC8C3] bg-white px-3.5 py-2.5 text-sm text-ink focus:border-plum focus:outline-none">
+                            <p class="text-[11px] text-ink-muted mt-1">Shown in italic next to the main title (optional). Max 60 characters.</p>
+                        </div>
                     </div>
 
                     <div id="latest-categories-list" class="space-y-3">
