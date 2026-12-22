@@ -1,4 +1,4 @@
-﻿<script>
+<script>
     'use strict';
     const cartCountElement = $('.cartItemCount, .cart-count');
 

@@ -1,4 +1,4 @@
-﻿@php
+@php
     $authBanner = \App\Models\Banner::placement('auth_page')->active()->ordered()->first();
     $desktopAuthImg = $authBanner && $authBanner->desktop_image
         ? getImage($authBanner->desktop_image)
