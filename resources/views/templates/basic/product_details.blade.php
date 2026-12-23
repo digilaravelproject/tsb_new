@@ -200,30 +200,6 @@
             </div>
         </div>
 
-        {{-- 3. FAQ Accordions --}}
-        <div class="faith-pdp-faqs">
-            <details class="faith-pdp-faq">
-                <summary>
-                    <span class="faith-pdp-faq-icon"><i class="las la-box"></i></span>
-                    <span class="faith-pdp-faq-title">@lang('How long does shipping take for online orders?')</span>
-                    <i class="las la-plus faith-pdp-faq-toggle"></i>
-                </summary>
-                <div class="faith-pdp-faq-body">
-                    <p>@lang('Orders dispatch within 24 hours in discreet, unmarked packaging. Most domestic deliveries arrive in 2–4 business days; international orders take 5–9 business days. You will receive live tracking the moment your parcel ships.')</p>
-                </div>
-            </details>
-            <details class="faith-pdp-faq">
-                <summary>
-                    <span class="faith-pdp-faq-icon"><i class="las la-undo-alt"></i></span>
-                    <span class="faith-pdp-faq-title">@lang('What is your return and refund policy?')</span>
-                    <i class="las la-plus faith-pdp-faq-toggle"></i>
-                </summary>
-                <div class="faith-pdp-faq-body">
-                    <p>@lang('Return within 7 days of delivery for a full refund — no questions asked. Damaged or defective items are replaced or refunded immediately. Refunds are processed to your original payment method within 5–7 business days of receiving the return.')</p>
-                </div>
-            </details>
-        </div>
-
         {{-- 4. Related Products ("You may also like") --}}
         @if ($otherProducts->count() > 0)
             <div class="faith-pdp-related">
