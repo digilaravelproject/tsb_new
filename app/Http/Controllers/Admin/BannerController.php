@@ -63,11 +63,16 @@ class BannerController extends Controller
             unset($validated['desktop_image_file'], $validated['mobile_image_file']);
 
             $validated['desktop_image'] = ! empty($validated['desktop_image']) ? $validated['desktop_image'] : 'assets/images/TSB-Banner1.jpg';
-            $validated['width'] = $this->normalizeDimension($validated['width'] ?? null, '100%');
-            $validated['height'] = $this->normalizeDimension(
-                $validated['height'] ?? null,
-                $validated['placement'] === 'home_offer' ? '400px' : null
-            );
+            if ($validated['placement'] === 'home_hero') {
+                $validated['width'] = '1600px';
+                $validated['height'] = '679px';
+            } else {
+                $validated['width'] = $this->normalizeDimension($validated['width'] ?? null, '100%');
+                $validated['height'] = $this->normalizeDimension(
+                    $validated['height'] ?? null,
+                    $validated['placement'] === 'home_offer' ? '400px' : null
+                );
+            }
             $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
             $validated['is_active'] = $request->boolean('is_active', false);
 
@@ -124,11 +129,16 @@ class BannerController extends Controller
             unset($validated['desktop_image_file'], $validated['mobile_image_file']);
 
             $validated['desktop_image'] = ! empty($validated['desktop_image']) ? $validated['desktop_image'] : $banner->desktop_image;
-            $validated['width'] = $this->normalizeDimension($validated['width'] ?? null, '100%');
-            $validated['height'] = $this->normalizeDimension(
-                $validated['height'] ?? null,
-                $validated['placement'] === 'home_offer' ? '400px' : null
-            );
+            if ($validated['placement'] === 'home_hero') {
+                $validated['width'] = '1600px';
+                $validated['height'] = '679px';
+            } else {
+                $validated['width'] = $this->normalizeDimension($validated['width'] ?? null, '100%');
+                $validated['height'] = $this->normalizeDimension(
+                    $validated['height'] ?? null,
+                    $validated['placement'] === 'home_offer' ? '400px' : null
+                );
+            }
             $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
             $validated['is_active'] = $request->boolean('is_active', false);
 

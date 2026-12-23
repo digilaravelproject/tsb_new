@@ -16,7 +16,7 @@ class Banner extends Model
     ];
 
     public const DEFAULT_DIMENSIONS = [
-        'home_hero' => ['width' => '100%', 'height' => ''],
+        'home_hero' => ['width' => '1600px', 'height' => '679px'],
         'home_offer' => ['width' => '100%', 'height' => '400px'],
         'lgbtq_hero' => ['width' => '100%', 'height' => ''],
         'auth_page' => ['width' => '100%', 'height' => ''],

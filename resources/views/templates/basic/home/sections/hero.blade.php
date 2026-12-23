@@ -22,7 +22,7 @@
             @if($dbBanners && $dbBanners->count())
                 @foreach ($dbBanners as $idx => $banner)
                     @php
-                        $dSlider    = @$banner->data_values->slider ? frontendImage('banner', $banner->data_values->slider, '1584x800') : asset('assets/images/frontend/banner/6af70e13c739e1794575891.webp');
+                        $dSlider    = @$banner->data_values->slider ? frontendImage('banner', $banner->data_values->slider, '1600x679') : asset('assets/images/frontend/banner/6af70e13c739e1794575891.webp');
                         $mSlider    = @$banner->data_values->mobile_slider ? frontendImage('banner', $banner->data_values->mobile_slider, '800x1129') : $dSlider;
                         $bLink      = @$banner->data_values->link ?: route('product.all');
                         $rawHeading = trim((string) (@$banner->data_values->heading ?? ''));
@@ -54,7 +54,7 @@
                             @endif
                                 <picture>
                                     <source media="(max-width: 767px)" srcset="{{ $mSlider }}">
-                                    <img src="{{ $dSlider }}" width="2400" height="1200" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}" fetchpriority="{{ $idx === 0 ? 'high' : 'auto' }}" alt="{{ $rawHeading ?: 'Banner' }}" class="tsb-hero-img faith-slide-img">
+                                    <img src="{{ $dSlider }}" width="1600" height="679" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}" fetchpriority="{{ $idx === 0 ? 'high' : 'auto' }}" alt="{{ $rawHeading ?: 'Banner' }}" class="tsb-hero-img faith-slide-img">
                                 </picture>
                                 @if($hasOverlay)
                                     <div class="faith-hero-gradient" aria-hidden="true"></div>
@@ -98,7 +98,7 @@
                     <div class="tsb-hero-bg">
                         <picture>
                             <source media="(max-width: 767px)" srcset="{{ asset('assets/images/frontend/banner/6af705a54e6c41794573733.webp') }}">
-                            <img src="{{ asset('assets/images/frontend/banner/6af70e13c739e1794575891.webp') }}" width="2400" height="1200" loading="eager" alt="Hero Banner" class="tsb-hero-img faith-slide-img">
+                            <img src="{{ asset('assets/images/frontend/banner/6af70e13c739e1794575891.webp') }}" width="1600" height="679" loading="eager" alt="Hero Banner" class="tsb-hero-img faith-slide-img">
                         </picture>
                         <div class="faith-hero-gradient" aria-hidden="true"></div>
                     </div>
