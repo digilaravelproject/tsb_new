@@ -318,14 +318,31 @@
                     @endphp
                     <div class="faith-pdp-dvar-group" data-attribute-id="{{ $attribute->id }}">
                         @if ($attribute->type == Status::ATTRIBUTE_TYPE_TEXT)
-                            <select class="faith-sticky-variant-select" data-attribute-id="{{ $attribute->id }}" aria-label="{{ __($attribute->name) }}" style="height:38px;min-width:120px;max-width:180px;padding:0 30px 0 14px;border:1px solid #d9d0d4;border-radius:999px;background-color:#fff;color:#23181c;font-size:13px;font-weight:600;cursor:pointer;outline:none;">
-                                @foreach ($attributeValues as $attributeValue)
-                                    @php
-                                        $displayVal = $attributeValue->value ?? $attributeValue->name;
-                                    @endphp
-                                    <option value="{{ $attributeValue->id }}" data-attr-id="{{ $attributeValue->id }}" @if($loop->first) selected @endif>{{ $displayVal }}</option>
-                                @endforeach
-                            </select>
+                            @php
+                                $firstAttrVal = $attributeValues->first();
+                                $firstDisplayVal = $firstAttrVal ? ($firstAttrVal->value ?? $firstAttrVal->name) : __('Select');
+                            @endphp
+                            <div class="faith-sticky-dd" data-attribute-id="{{ $attribute->id }}" style="position:relative;display:inline-block;">
+                                <button type="button" class="faith-sticky-dd-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="{{ __($attribute->name) }}" style="height:38px;min-width:128px;max-width:180px;padding:0 14px;border:1px solid #e4dade;border-radius:999px;background:#fff;color:#23181c;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;box-shadow:0 1px 2px rgba(24,16,20,0.05);transition:border-color .2s,box-shadow .2s;">
+                                    <span class="faith-sticky-dd-label text-truncate">{{ $firstDisplayVal }}</span>
+                                    <i class="las la-angle-up faith-sticky-dd-caret" style="font-size:12px;color:#590018;transition:transform .2s ease;"></i>
+                                </button>
+                                <div class="faith-sticky-dd-menu" role="listbox" style="display:none;position:absolute;bottom:calc(100% + 10px);left:0;min-width:155px;max-height:240px;overflow-y:auto;background:#fff;border:1px solid #e4dade;border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(24,16,20,0.14);z-index:1060;">
+                                    @foreach ($attributeValues as $attributeValue)
+                                        @php
+                                            $displayVal = $attributeValue->value ?? $attributeValue->name;
+                                        @endphp
+                                        <button type="button" role="option" class="faith-sticky-dd-item @if($loop->first) active @endif" data-attr-id="{{ $attributeValue->id }}" data-label="{{ $displayVal }}" style="width:100%;text-align:left;border:0;border-radius:9px;padding:8px 12px;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;transition:background .15s,color .15s;background:{{ $loop->first ? '#1a1216' : 'transparent' }};color:{{ $loop->first ? '#fff' : '#23181c' }};">
+                                            <span class="text-truncate">{{ $displayVal }}</span>
+                                            @if($loop->first)
+                                                <i class="las la-check faith-dd-check" style="font-size:12px;"></i>
+                                            @else
+                                                <i class="las la-check faith-dd-check" style="font-size:12px;opacity:0;"></i>
+                                            @endif
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
                         @else
                             @foreach ($attributeValues as $attributeValue)
                                 @php
@@ -624,11 +641,22 @@
                     .toggleClass('disabled unavailable', isDisabled)
                     .prop('disabled', isDisabled);
 
-                const $stickyOpt = $(`.faith-sticky-variant-select option[data-attr-id="${attrId}"]`);
-                if ($stickyOpt.length) {
-                    $stickyOpt.prop('disabled', isDisabled);
+                const $ddItem = $(`.faith-sticky-dd-item[data-attr-id="${attrId}"]`);
+                if ($ddItem.length) {
+                    $ddItem
+                        .toggleClass('active', isActive)
+                        .toggleClass('disabled unavailable', isDisabled)
+                        .prop('disabled', isDisabled)
+                        .css({
+                            background: isActive ? '#1a1216' : 'transparent',
+                            color: isActive ? '#fff' : (isDisabled ? '#a89ca1' : '#23181c'),
+                            textDecoration: isDisabled ? 'line-through' : 'none',
+                            opacity: isDisabled ? 0.55 : 1,
+                            cursor: isDisabled ? 'not-allowed' : 'pointer'
+                        });
+                    $ddItem.find('.faith-dd-check').css('opacity', isActive ? 1 : 0);
                     if (isActive) {
-                        $stickyOpt.closest('select').val(attrId);
+                        $ddItem.closest('.faith-sticky-dd').find('.faith-sticky-dd-label').text($ddItem.attr('data-label'));
                     }
                 }
             });
@@ -658,9 +686,34 @@
                 setTimeout(tsbSyncStickyVariantStates, 0);
             });
 
+            // Custom Sticky Dropdown toggle & outside click close
+            $(document).on('click', '.faith-sticky-dd-trigger', function(e) {
+                e.stopPropagation();
+                const $dd = $(this).closest('.faith-sticky-dd');
+                const $menu = $dd.find('.faith-sticky-dd-menu');
+                const isOpen = $menu.is(':visible');
+                $('.faith-sticky-dd-menu').hide();
+                $('.faith-sticky-dd-trigger').attr('aria-expanded', 'false').find('.faith-sticky-dd-caret').css('transform', 'rotate(0deg)');
+                if (!isOpen) {
+                    $menu.show();
+                    $(this).attr('aria-expanded', 'true').find('.faith-sticky-dd-caret').css('transform', 'rotate(180deg)');
+                }
+            });
+
+            $(document).on('click', function() {
+                $('.faith-sticky-dd-menu').hide();
+                $('.faith-sticky-dd-trigger').attr('aria-expanded', 'false').find('.faith-sticky-dd-caret').css('transform', 'rotate(0deg)');
+            });
+
+            $(document).on('click', '.faith-sticky-dd-menu', function(e) {
+                e.stopPropagation();
+            });
+
             // Sticky Dropdown → Top: trigger matching hero button
-            $(document).on('change', '.faith-sticky-variant-select', function() {
-                const attrId = $(this).val();
+            $(document).on('click', '.faith-sticky-dd-item', function() {
+                const $item = $(this);
+                if ($item.hasClass('disabled') || $item.hasClass('unavailable') || $item.prop('disabled')) return;
+                const attrId = $item.attr('data-attr-id');
                 if (!attrId) return;
 
                 const $topBtn = $('.faith-pdp-hero .attributeBtn').filter(function() {
@@ -668,8 +721,11 @@
                     return d && String(d.id) === String(attrId);
                 }).first();
 
-                if (!$topBtn.length || $topBtn.hasClass('disabled') || $topBtn.prop('disabled')) return;
-                $topBtn.trigger('click');
+                if ($topBtn.length && !$topBtn.hasClass('disabled') && !$topBtn.prop('disabled')) {
+                    $topBtn.trigger('click');
+                }
+                $('.faith-sticky-dd-menu').hide();
+                $('.faith-sticky-dd-trigger').attr('aria-expanded', 'false').find('.faith-sticky-dd-caret').css('transform', 'rotate(0deg)');
             });
 
             // Sticky → Top: trigger matching hero button (respects disabled/unavailable state)
