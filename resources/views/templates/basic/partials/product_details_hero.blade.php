@@ -77,11 +77,46 @@
                 <i class="las la-check text-success me-1"></i>@lang('Tax included') • <span class="text-success fw-medium">@lang('Free Express Shipping')</span>
             </div>
 
-            {{-- 5. Product Summary (if available) --}}
-            @if ($product->summary)
+            {{-- 5. Product Summary / Short Description (3-line clamp + Read more) --}}
+            @php
+                $shortSummary = trim((string) ($product->summary ?: ($product->short_description ?? '')));
+            @endphp
+            @if ($shortSummary !== '')
                 <div class="product-summary mb-3">
-                    {{ __($product->summary) }}
+                    <div class="js-pdp-summary-text" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">
+                        {{ __($shortSummary) }}
+                    </div>
+                    <button type="button" class="js-pdp-summary-toggle" style="display:none;background:none;border:0;padding:4px 0 0;font-size:13px;font-weight:600;color:#590018;cursor:pointer;text-decoration:underline;text-underline-offset:3px;">
+                        @lang('Read more')
+                    </button>
                 </div>
+                <script>
+                    (function () {
+                        var wrap = document.currentScript.previousElementSibling;
+                        if (!wrap) return;
+                        var textEl = wrap.querySelector('.js-pdp-summary-text');
+                        var btn = wrap.querySelector('.js-pdp-summary-toggle');
+                        if (!textEl || !btn) return;
+                        if (textEl.scrollHeight > textEl.clientHeight + 2) {
+                            btn.style.display = 'inline-block';
+                        }
+                        var expanded = false;
+                        btn.addEventListener('click', function () {
+                            expanded = !expanded;
+                            if (expanded) {
+                                textEl.style.display = 'block';
+                                textEl.style.webkitLineClamp = 'unset';
+                                textEl.style.overflow = 'visible';
+                                btn.textContent = @json(__('Read less'));
+                            } else {
+                                textEl.style.display = '-webkit-box';
+                                textEl.style.webkitLineClamp = '3';
+                                textEl.style.overflow = 'hidden';
+                                btn.textContent = @json(__('Read more'));
+                            }
+                        });
+                    })();
+                </script>
             @endif
 
             <hr class="product-divider my-3">
