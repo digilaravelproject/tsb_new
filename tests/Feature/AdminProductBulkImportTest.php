@@ -3,6 +3,7 @@
 use App\Models\Admin;
 use App\Models\Attribute;
 use App\Models\AttributeValue;
+use App\Models\BulkImportJob;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,9 +15,10 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $this->seed();
     Storage::fake('public');
+    Storage::fake('local');
 });
 
-test('bulk import creates variable product with SEO, flags, attributes, variants stock 20, and zip images', function () {
+test('bulk import queues job and processes row by row with SEO, flags, attributes, variants stock 20, and zip images', function () {
     $admin = Admin::query()->where('email', 'admin@thesecretboutique.in')->firstOrFail();
     $this->actingAs($admin, 'admin');
 
@@ -82,6 +84,25 @@ test('bulk import creates variable product with SEO, flags, attributes, variants
 
     $response->assertRedirect(route('admin.products.index'));
 
+    $job = BulkImportJob::firstOrFail();
+    expect($job->status)->toBe('pending')
+        ->and($job->total_rows)->toBe(1)
+        ->and($job->processed_rows)->toBe(0);
+
+    $statusResp = $this->getJson(route('admin.products.bulk_import.status'));
+    $statusResp->assertOk()
+        ->assertJsonPath('job.id', $job->id)
+        ->assertJsonPath('job.total_rows', 1)
+        ->assertJsonPath('job.percent', 0);
+
+    $tickResp = $this->postJson(route('admin.products.bulk_import.tick', $job));
+    $tickResp->assertOk()
+        ->assertJsonPath('job.status', 'completed')
+        ->assertJsonPath('job.processed_rows', 1)
+        ->assertJsonPath('job.percent', 100)
+        ->assertJsonPath('job.variants_count', 4)
+        ->assertJsonPath('job.images_count', 2);
+
     $product = Product::where('sku', 'TSB-TEST-001')->firstOrFail();
     expect($product->slug)->toBe('cotton-lycra-test-bra')
         ->and($product->description)->toBe('<p>Rich HTML description for test bra.</p>')
@@ -116,14 +137,22 @@ test('bulk import creates variable product with SEO, flags, attributes, variants
     Storage::disk('public')->assertExists('products/cotton-lycra-test-bra/lavender-mist-bra.png');
     Storage::disk('public')->assertMissing('products/cotton-lycra-test-bra/.DS_Store');
 
-    // Re-import with same SKU to verify idempotency
+    // Re-import via scheduled artisan command to verify scheduler & idempotency
     $csvFileRetry = UploadedFile::fake()->createWithContent('import.csv', $csvContent);
     $this->post(route('admin.products.bulk_import.store'), ['csv_file' => $csvFileRetry])
         ->assertRedirect(route('admin.products.index'));
 
+    $this->artisan('products:process-bulk-imports --limit=5')->assertSuccessful();
+
     expect(Product::where('sku', 'TSB-TEST-001')->count())->toBe(1);
     expect($product->fresh()->productVariants)->toHaveCount(4);
     expect($product->fresh()->images)->toHaveCount(2);
+
+    // Dismiss tracker
+    $latestJob = BulkImportJob::latest('id')->firstOrFail();
+    $this->postJson(route('admin.products.bulk_import.dismiss', $latestJob))
+        ->assertOk()
+        ->assertJsonPath('ok', true);
 
     @unlink($zipPath);
 });

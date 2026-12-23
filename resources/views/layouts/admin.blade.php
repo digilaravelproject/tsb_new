@@ -518,6 +518,8 @@
         });
     </script>
 
+    @include('admin.partials.bulk-import-tracker')
+
     @stack('scripts')
 </body>
 </html>

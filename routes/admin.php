@@ -37,6 +37,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('products/{id}/force-delete', [ProductController::class, 'forceDelete'])->name('products.force_delete');
         Route::get('products/bulk-import', [ProductController::class, 'bulkImportForm'])->name('products.bulk_import');
         Route::post('products/bulk-import', [ProductController::class, 'bulkImportStore'])->name('products.bulk_import.store');
+        Route::get('products/bulk-import/status', [ProductController::class, 'bulkImportStatus'])->name('products.bulk_import.status');
+        Route::post('products/bulk-import/jobs/{job}/tick', [ProductController::class, 'bulkImportTick'])->name('products.bulk_import.tick');
+        Route::post('products/bulk-import/jobs/{job}/dismiss', [ProductController::class, 'bulkImportDismiss'])->name('products.bulk_import.dismiss');
         Route::get('products/bulk-import/sample', [ProductController::class, 'downloadSampleCsv'])->name('products.bulk_import.sample');
         Route::get('products/bulk-import/template', [ProductController::class, 'downloadTemplateCsv'])->name('products.bulk_import.template');
         Route::get('products/bulk-import/ref/{type}', [ProductController::class, 'downloadReferenceCsv'])->name('products.bulk_import.ref');

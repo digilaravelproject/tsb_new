@@ -88,6 +88,7 @@
 
                 <div class="pt-2 text-xs text-ink-muted space-y-1">
                     <p class="font-bold text-ink">Note</p>
+                    <p>* Imports run in the background (1 product per safe step) with a live hide/show progress tracker in the bottom-right corner — no page timeouts.</p>
                     <p>* Variable products with <code>colors</code> and/or <code>sizes</code> automatically generate variants with <code>variant_stock</code> (default 20) per variant.</p>
                     <p>* Missing colors are auto-created with their hex code; existing categories are matched case-insensitively to prevent duplicates.</p>
                     <p>* Duplicate product names automatically receive a unique slug suffix.</p>
