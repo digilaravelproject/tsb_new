@@ -110,12 +110,17 @@ it('renders uploaded category header_banner stored in storage path on category l
     $response->assertSee('storage/categories/banners/bras-hero.jpg', false);
 });
 
-it('returns rendered html gallery with variant cover image from imagesByVariant endpoint', function () {
+it('returns only variant cover image when variant has no gallery and falls back to product main image when variant has no media', function () {
     $colorAttr = Attribute::create(['name' => 'Color', 'type' => 'color']);
     $valWhite = AttributeValue::create([
         'attribute_id' => $colorAttr->id,
         'name' => 'White',
         'value' => 'ffffff',
+    ]);
+    $valBlack = AttributeValue::create([
+        'attribute_id' => $colorAttr->id,
+        'name' => 'Black',
+        'value' => '000000',
     ]);
 
     $product = Product::create([
@@ -125,12 +130,19 @@ it('returns rendered html gallery with variant cover image from imagesByVariant 
         'product_type' => 'variable',
         'regular_price' => 649,
         'sale_price' => 499,
-        'in_stock' => 20,
+        'in_stock' => 40,
         'main_image' => 'storage/products/gingham/main.webp',
         'is_published' => true,
         'show_in_products_page' => true,
     ]);
 
+    $product->images()->create([
+        'path' => 'storage/products/gingham/other-angle.webp',
+        'is_main' => false,
+        'sort_order' => 1,
+    ]);
+
+    // Variant WITH cover image only (no gallery_images)
     ProductVariant::create([
         'product_id' => $product->id,
         'name' => 'White',
@@ -140,21 +152,45 @@ it('returns rendered html gallery with variant cover image from imagesByVariant 
         'sale_price' => 499,
         'in_stock' => 20,
         'image' => 'storage/products/gingham/white-cover.webp',
+        'gallery_images' => null,
         'is_published' => true,
     ]);
 
-    $response = $this->getJson(route('product.variant.image', [
+    // Variant WITH NO image and NO gallery_images
+    ProductVariant::create([
+        'product_id' => $product->id,
+        'name' => 'Black',
+        'sku' => 'TSB-IMG-001-BLACK',
+        'attribute_value_ids' => [$valBlack->id],
+        'regular_price' => 649,
+        'sale_price' => 499,
+        'in_stock' => 20,
+        'image' => null,
+        'gallery_images' => null,
+        'is_published' => true,
+    ]);
+
+    // Case A: White variant has cover only → must NOT mix in product's other-angle.webp
+    $whiteResp = $this->getJson(route('product.variant.image', [
         'productId' => $product->id,
         'attribute_values' => json_encode([$valWhite->id]),
     ]));
-
-    $response->assertOk()
-        ->assertJsonPath('error', false)
-        ->assertJsonPath('status', true);
-
-    expect($response->json('images'))
+    $whiteResp->assertOk()->assertJsonPath('error', false)->assertJsonPath('status', true);
+    expect($whiteResp->json('images'))
         ->toBeString()
         ->toContain('storage/products/gingham/white-cover.webp')
+        ->not->toContain('other-angle.webp')
         ->toContain('xzoom-magnific');
-    expect($response->json('media_ids'))->not->toBeEmpty();
+    expect($whiteResp->json('media_ids'))->toHaveCount(1);
+
+    // Case B: Black variant has no media → must fall back to product main_image
+    $blackResp = $this->getJson(route('product.variant.image', [
+        'productId' => $product->id,
+        'attribute_values' => json_encode([$valBlack->id]),
+    ]));
+    $blackResp->assertOk()->assertJsonPath('error', false)->assertJsonPath('status', true);
+    expect($blackResp->json('images'))
+        ->toBeString()
+        ->toContain('storage/products/gingham/main.webp');
+    expect($blackResp->json('media_ids'))->not->toBeEmpty();
 });

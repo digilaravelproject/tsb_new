@@ -445,25 +445,31 @@ class ProductController extends Controller
             ]);
         };
 
+        $hasVariantMedia = false;
+
         if ($variant) {
             if (! empty($variant->image)) {
                 $pushPath((string) $variant->image, 'v-'.$variant->id);
+                $hasVariantMedia = true;
             }
             if (is_array($variant->gallery_images)) {
                 foreach ($variant->gallery_images as $idx => $gPath) {
                     if (is_string($gPath) && $gPath !== '') {
                         $pushPath($gPath, 'v-'.$variant->id.'-'.$idx);
+                        $hasVariantMedia = true;
                     }
                 }
             }
         }
 
-        foreach ($productImages as $img) {
-            $pushPath((string) $img->path, $img->id);
-        }
-
-        if ($images->isEmpty() && ! empty($product->main_image)) {
-            $pushPath((string) $product->main_image, 'p-'.$product->id);
+        // Only fall back to product media when the selected variant has NO image/gallery of its own
+        if (! $hasVariantMedia) {
+            if (! empty($product->main_image)) {
+                $pushPath((string) $product->main_image, 'p-'.$product->id);
+            }
+            foreach ($productImages as $img) {
+                $pushPath((string) $img->path, $img->id);
+            }
         }
 
         $activeTemplate = activeTemplate();
