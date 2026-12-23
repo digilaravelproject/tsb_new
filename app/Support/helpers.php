@@ -60,6 +60,12 @@ if (! function_exists('gs')) {
 if (! function_exists('siteLogo')) {
     function siteLogo(?string $type = null): string
     {
+        $settingKey = $type === 'dark' ? 'site_logo_dark' : 'site_logo';
+        $custom = (string) \App\Models\Setting::getValue($settingKey, '');
+        if ($custom !== '') {
+            return asset($custom);
+        }
+
         $file = $type === 'dark' ? 'logo_dark.png' : 'logo.png';
         $path = public_path('assets/images/logo_icon/'.$file);
 
@@ -72,7 +78,21 @@ if (! function_exists('siteLogo')) {
 if (! function_exists('siteFavicon')) {
     function siteFavicon(): string
     {
+        $custom = (string) \App\Models\Setting::getValue('site_favicon', '');
+        if ($custom !== '') {
+            return asset($custom);
+        }
+
         return asset('assets/images/logo_icon/favicon.png');
+    }
+}
+
+if (! function_exists('siteLoader')) {
+    function siteLoader(): ?string
+    {
+        $custom = (string) \App\Models\Setting::getValue('site_loader', '');
+
+        return $custom !== '' ? asset($custom) : null;
     }
 }
 

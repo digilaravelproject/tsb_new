@@ -133,6 +133,49 @@
                             </select>
                         </div>
                     </div>
+
+                    {{-- Branding Assets: Logo, Dark Logo, Favicon & Loader --}}
+                    <div class="pt-5 mt-5 border-t border-border-subtle space-y-4">
+                        <div>
+                            <h3 class="font-serif text-base font-semibold text-ink">Branding Assets (Logo, Favicon &amp; Loader)</h3>
+                            <p class="text-xs text-ink-muted mt-0.5">Upload your website logo, dark/header logo, browser favicon, and page loader animation (PNG, SVG, WEBP, GIF).</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            @php
+                                $brandingFields = [
+                                    ['key' => 'site_logo', 'file' => 'site_logo_file', 'remove' => 'site_logo_remove', 'label' => 'Main Logo (Light / Default)', 'preview' => siteLogo(), 'bg' => 'bg-canvas/60', 'hint' => 'Recommended: PNG/SVG transparent'],
+                                    ['key' => 'site_logo_dark', 'file' => 'site_logo_dark_file', 'remove' => 'site_logo_dark_remove', 'label' => 'Dark Logo (Admin / Header)', 'preview' => siteLogo('dark'), 'bg' => 'bg-white', 'hint' => 'Recommended: PNG/SVG transparent'],
+                                    ['key' => 'site_favicon', 'file' => 'site_favicon_file', 'remove' => 'site_favicon_remove', 'label' => 'Favicon (Browser Tab Icon)', 'preview' => siteFavicon(), 'bg' => 'bg-white', 'hint' => 'Recommended: 32x32 or 64x64 PNG'],
+                                    ['key' => 'site_loader', 'file' => 'site_loader_file', 'remove' => 'site_loader_remove', 'label' => 'Page Loader (GIF / SVG / PNG)', 'preview' => siteLoader(), 'bg' => 'bg-canvas/60', 'hint' => 'Optional animated loader image'],
+                                ];
+                            @endphp
+
+                            @foreach ($brandingFields as $field)
+                                <div class="rounded-xl border border-border-subtle bg-canvas/30 p-4 space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div>
+                                            <p class="text-xs font-semibold uppercase tracking-wider text-ink">{{ $field['label'] }}</p>
+                                            <p class="text-[11px] text-ink-muted mt-0.5">{{ $field['hint'] }}</p>
+                                        </div>
+                                        @if (!empty($field['preview']))
+                                            <div class="w-16 h-12 rounded-lg border border-border-subtle {{ $field['bg'] }} flex items-center justify-center p-1 shrink-0 overflow-hidden">
+                                                <img src="{{ $field['preview'] }}" alt="{{ $field['label'] }}" class="max-w-full max-h-full object-contain">
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <input type="file" name="{{ $field['file'] }}" accept="image/*,.svg,.ico,.gif"
+                                           class="w-full text-xs text-ink-muted file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-plum-soft file:text-plum file:font-semibold file:cursor-pointer">
+                                    @if (!empty($settings[$field['key']] ?? ''))
+                                        <label class="inline-flex items-center gap-1.5 text-[11px] text-rose-700 cursor-pointer">
+                                            <input type="checkbox" name="{{ $field['remove'] }}" value="1" class="rounded border-border-subtle text-rose-600">
+                                            <span>Reset to default</span>
+                                        </label>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
                 </div>
 
                 {{-- 2. Checkout & Integrations --}}

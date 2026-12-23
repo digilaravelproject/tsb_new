@@ -570,6 +570,32 @@ class SettingController extends Controller
                     $storedPath = $request->file('home_fresh_arrivals_bg_file')->store('home/fresh-arrivals', 'public');
                     Setting::setValue('home_fresh_arrivals_bg_image', 'storage/'.$storedPath, 'home');
                 }
+
+                $brandingAssets = [
+                    'site_logo' => ['file' => 'site_logo_file', 'remove' => 'site_logo_remove'],
+                    'site_logo_dark' => ['file' => 'site_logo_dark_file', 'remove' => 'site_logo_dark_remove'],
+                    'site_favicon' => ['file' => 'site_favicon_file', 'remove' => 'site_favicon_remove'],
+                    'site_loader' => ['file' => 'site_loader_file', 'remove' => 'site_loader_remove'],
+                ];
+
+                foreach ($brandingAssets as $settingKey => $inputs) {
+                    if ($request->boolean($inputs['remove']) && ! $request->hasFile($inputs['file'])) {
+                        $existing = (string) Setting::getValue($settingKey, '');
+                        if (str_starts_with($existing, 'storage/branding/')) {
+                            Storage::disk('public')->delete(substr($existing, strlen('storage/')));
+                        }
+                        Setting::setValue($settingKey, '', 'general');
+                    }
+
+                    if ($request->hasFile($inputs['file'])) {
+                        $existing = (string) Setting::getValue($settingKey, '');
+                        if (str_starts_with($existing, 'storage/branding/')) {
+                            Storage::disk('public')->delete(substr($existing, strlen('storage/')));
+                        }
+                        $storedPath = $request->file($inputs['file'])->store('branding', 'public');
+                        Setting::setValue($settingKey, 'storage/'.$storedPath, 'general');
+                    }
+                }
             });
 
             if ($request->hasAny(['shiprocket_email', 'shiprocket_password', 'shiprocket_pickup_location'])) {

@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'webhooks/*',
             'api/gokwik/*',
+            'api/magic-demo/*',
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request) {

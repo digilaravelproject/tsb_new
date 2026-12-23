@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\GoKwikController;
+use App\Http\Controllers\MagicCheckoutDemoController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\WebhookController;
@@ -104,6 +105,17 @@ Route::prefix('webhooks')->name('webhooks.')->controller(WebhookController::clas
     Route::post('/razorpay', 'razorpay')->name('razorpay');
     Route::post('/shiprocket', 'shiprocket')->name('shiprocket');
     Route::post('/gokwik', 'gokwik')->name('gokwik');
+});
+
+// Razorpay Magic Checkout Isolated Demo (api/magic-demo/* is CSRF-exempt)
+Route::controller(MagicCheckoutDemoController::class)->group(function () {
+    Route::get('/magic-checkout-demo', 'index')->name('magic.demo.index');
+    Route::post('/magic-checkout-demo/order', 'createOrder')->name('magic.demo.order');
+    Route::post('/magic-checkout-demo/verify', 'verify')->name('magic.demo.verify');
+    Route::post('/api/magic-demo/shipping-info', 'shippingInfo')->name('magic.demo.shipping_info');
+    Route::post('/api/magic-demo/promotions', 'getPromotions')->name('magic.demo.promotions');
+    Route::post('/api/magic-demo/promotions/apply', 'applyPromotions')->name('magic.demo.promotions.apply');
+    Route::post('/api/magic-demo/abandoned', 'abandonedWebhook')->name('magic.demo.abandoned');
 });
 
 // Customer Auth & Account
