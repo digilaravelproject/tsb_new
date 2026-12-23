@@ -9205,7 +9205,7 @@ main {
 /* --- 12.2 Gallery (vertical thumbs rail on desktop, horizontal on mobile) --- */
 .faith-pdp-gallery {
     display: grid;
-    grid-template-columns: 88px 1fr;
+    grid-template-columns: 104px 1fr;
     gap: 14px;
     align-items: start;
 }
@@ -9217,13 +9217,15 @@ main {
     gap: 10px;
     max-height: 600px;
     overflow-y: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    padding-right: 0;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    padding-right: 0 !important;
 }
 
 .faith-pdp-thumbs::-webkit-scrollbar {
-    display: none;
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
 }
 
 .faith-pdp-thumb {
