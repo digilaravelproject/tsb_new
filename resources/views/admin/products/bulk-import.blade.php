@@ -57,30 +57,39 @@
                 <h3 class="text-sm font-bold text-ink">4. Prepare Your Data</h3>
                 <p class="text-xs text-ink-muted">
                     Fill in your product details in the CSV template. Only <strong>name</strong> is required; matching <strong>sku</strong> updates the existing product instead of duplicating it.
+                    Supported fields include <code>slug</code>, <code>description</code>, <code>meta_title</code>, <code>meta_description</code>, <code>meta_keywords</code>, <code>show_in_products_page</code>, <code>is_featured</code>, <code>colors</code> (e.g. <code>Black:#000000|Pink:#FF5C77</code>), <code>sizes</code> (e.g. <code>32B|34B|36B|38B</code>), <code>variant_stock</code>, and <code>images</code> (e.g. <code>Black:black.png|pink.png</code>).
                 </p>
             </div>
 
             {{-- Step 5 --}}
             <div class="pt-4 space-y-3">
                 <h3 class="text-sm font-bold text-ink">5. Upload the File</h3>
-                <p class="text-xs text-ink-muted">Once your CSV template is ready, upload it below to import products.</p>
+                <p class="text-xs text-ink-muted">Once your CSV template is ready, upload it below (with an optional images ZIP) to import products, variants, and gallery images.</p>
 
                 <form action="{{ route('admin.products.bulk_import.store') }}" method="POST" enctype="multipart/form-data"
-                      class="rounded-2xl border border-dashed border-border-subtle bg-canvas/30 p-5 space-y-3">
+                      class="rounded-2xl border border-dashed border-border-subtle bg-canvas/30 p-5 space-y-4">
                     @csrf
-                    <div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-semibold text-ink">Products CSV File <span class="text-plum">*</span></label>
                         <input type="file" name="csv_file" accept=".csv,.txt" required
                                class="w-full text-xs text-ink-muted file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-border-subtle file:text-xs file:font-semibold file:bg-white file:text-ink hover:file:bg-canvas cursor-pointer">
                     </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-semibold text-ink">Product Images ZIP <span class="text-ink-muted font-normal">(Optional)</span></label>
+                        <input type="file" name="images_zip" accept=".zip"
+                               class="w-full text-xs text-ink-muted file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-border-subtle file:text-xs file:font-semibold file:bg-white file:text-ink hover:file:bg-canvas cursor-pointer">
+                        <p class="text-[11px] text-ink-muted">Upload a ZIP containing product images (e.g. <code>{slug}/image.png</code>). Files like <code>.DS_Store</code> and <code>__MACOSX</code> are skipped automatically.</p>
+                    </div>
                     <button type="submit"
                             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-plum hover:bg-plum-dark text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs">
-                        <span>&uarr; Upload File</span>
+                        <span>&uarr; Upload &amp; Import</span>
                     </button>
                 </form>
 
                 <div class="pt-2 text-xs text-ink-muted space-y-1">
                     <p class="font-bold text-ink">Note</p>
-                    <p>* Variable products need variants generated inside the Edit Product screen after import.</p>
+                    <p>* Variable products with <code>colors</code> and/or <code>sizes</code> automatically generate variants with <code>variant_stock</code> (default 20) per variant.</p>
+                    <p>* Missing colors are auto-created with their hex code; existing categories are matched case-insensitively to prevent duplicates.</p>
                     <p>* Duplicate product names automatically receive a unique slug suffix.</p>
                 </div>
             </div>

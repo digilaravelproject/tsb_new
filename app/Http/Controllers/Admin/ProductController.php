@@ -16,10 +16,13 @@ use App\Services\MediaUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use ZipArchive;
 
 class ProductController extends Controller
 {
@@ -434,23 +437,34 @@ class ProductController extends Controller
 
     public function downloadSampleCsv(): StreamedResponse
     {
-        $headers = ['name', 'sku', 'product_type', 'regular_price', 'sale_price', 'in_stock', 'alert_quantity', 'brand', 'categories', 'summary', 'is_published'];
+        $headers = $this->bulkImportHeaders();
 
         return response()->streamDownload(function () use ($headers) {
             $out = fopen('php://output', 'w');
             fputcsv($out, $headers);
             fputcsv($out, [
                 'Luxe Seamless Bra',
+                'luxe-seamless-bra',
                 'TSB-BRA-101',
-                'simple',
-                '1499.00',
-                '1199.00',
-                '25',
+                'variable',
+                '799.00',
+                '599.00',
+                '160',
                 '5',
                 'The Secret Boutique',
-                'Bras, Everyday Bras',
-                'Ultra-soft seamless comfort bra.',
+                'Bras, Full Coverage Bras, Everyday Comfort Bras, Bestseller Picks',
+                'Ultra-soft seamless full coverage comfort bra designed for everyday wear.',
+                '<p>Experience all-day comfort with our Luxe Seamless Full Coverage Bra crafted from breathable stretch fabric.</p>',
+                'Luxe Seamless Full Coverage Bra | The Secret Boutique',
+                'Shop the Luxe Seamless Full Coverage Bra at The Secret Boutique for breathable, wire-free everyday support.',
+                'seamless bra, full coverage bra, everyday bra, the secret boutique',
                 '1',
+                '1',
+                '1',
+                'Black:#000000|Brown:#953e00',
+                '32|34|36|38',
+                '20',
+                'luxe-black.png|luxe-brown.png',
             ]);
             fclose($out);
         }, 'products-sample-import.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
@@ -458,13 +472,44 @@ class ProductController extends Controller
 
     public function downloadTemplateCsv(): StreamedResponse
     {
-        $headers = ['name', 'sku', 'product_type', 'regular_price', 'sale_price', 'in_stock', 'alert_quantity', 'brand', 'categories', 'summary', 'description', 'meta_title', 'meta_description', 'meta_keywords', 'is_published'];
+        $headers = $this->bulkImportHeaders();
 
         return response()->streamDownload(function () use ($headers) {
             $out = fopen('php://output', 'w');
             fputcsv($out, $headers);
             fclose($out);
         }, 'products-import-template.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function bulkImportHeaders(): array
+    {
+        return [
+            'name',
+            'slug',
+            'sku',
+            'product_type',
+            'regular_price',
+            'sale_price',
+            'in_stock',
+            'alert_quantity',
+            'brand',
+            'categories',
+            'summary',
+            'description',
+            'meta_title',
+            'meta_description',
+            'meta_keywords',
+            'is_published',
+            'show_in_products_page',
+            'is_featured',
+            'colors',
+            'sizes',
+            'variant_stock',
+            'images',
+        ];
     }
 
     public function downloadReferenceCsv(string $type): StreamedResponse
@@ -495,9 +540,11 @@ class ProductController extends Controller
     {
         $request->validate([
             'csv_file' => ['required', 'file', 'mimes:csv,txt', 'max:10240'],
+            'images_zip' => ['nullable', 'file', 'mimes:zip', 'max:512000'],
         ], [
             'csv_file.required' => 'Please choose a CSV file to import.',
             'csv_file.mimes' => 'The uploaded file must be a valid .csv file.',
+            'images_zip.mimes' => 'The images archive must be a valid .zip file.',
         ]);
 
         $handle = fopen($request->file('csv_file')->getRealPath(), 'r');
@@ -514,71 +561,405 @@ class ProductController extends Controller
 
         $header = array_map(fn ($h) => strtolower(trim((string) preg_replace('/^\xEF\xBB\xBF/', '', $h))), $rawHeader);
         $imported = 0;
+        $variantsCount = 0;
+        $imagesLinked = 0;
 
-        DB::transaction(function () use ($handle, $header, &$imported) {
-            while (($row = fgetcsv($handle)) !== false) {
-                if (count($row) === 1 && trim((string) $row[0]) === '') {
-                    continue;
-                }
-                $assoc = [];
-                foreach ($header as $i => $col) {
-                    $assoc[$col] = isset($row[$i]) ? trim((string) $row[$i]) : '';
-                }
+        $tempExtractDir = null;
+        $zipImages = [];
+        $zipBasenames = [];
 
-                $name = $assoc['name'] ?? '';
-                if ($name === '') {
-                    continue;
-                }
+        try {
+            if ($request->hasFile('images_zip')) {
+                if (! class_exists(ZipArchive::class)) {
+                    fclose($handle);
 
-                $brandId = null;
-                if (! empty($assoc['brand'])) {
-                    $brand = Brand::firstOrCreate(
-                        ['name' => $assoc['brand']],
-                        ['slug' => Str::slug($assoc['brand']), 'is_active' => true]
-                    );
-                    $brandId = $brand->id;
+                    return back()->with('error', 'PHP ZipArchive extension is not enabled on this server.');
                 }
 
-                $sku = $assoc['sku'] ?? null;
-                $existing = $sku ? Product::where('sku', $sku)->first() : null;
+                $zip = new ZipArchive;
+                if ($zip->open($request->file('images_zip')->getRealPath()) === true) {
+                    $tempExtractDir = storage_path('app/tmp-import-'.Str::random(12));
+                    File::ensureDirectoryExists($tempExtractDir);
 
-                $payload = [
-                    'name' => $name,
-                    'slug' => $this->resolveUniqueSlug(null, $name, $existing?->id),
-                    'sku' => $sku ?: null,
-                    'product_type' => in_array($assoc['product_type'] ?? '', ['simple', 'variable'], true) ? $assoc['product_type'] : 'simple',
-                    'regular_price' => is_numeric($assoc['regular_price'] ?? '') ? (float) $assoc['regular_price'] : 0,
-                    'sale_price' => is_numeric($assoc['sale_price'] ?? '') && $assoc['sale_price'] !== '' ? (float) $assoc['sale_price'] : null,
-                    'in_stock' => is_numeric($assoc['in_stock'] ?? '') ? (int) $assoc['in_stock'] : 10,
-                    'alert_quantity' => is_numeric($assoc['alert_quantity'] ?? '') ? (int) $assoc['alert_quantity'] : 5,
-                    'brand_id' => $brandId,
-                    'summary' => $assoc['summary'] ?? null,
-                    'is_published' => ($assoc['is_published'] ?? '1') !== '0',
-                    'show_in_products_page' => true,
-                    'track_inventory' => true,
-                ];
+                    $allowedExts = ['png', 'jpg', 'jpeg', 'webp'];
+                    for ($i = 0; $i < $zip->numFiles; $i++) {
+                        $entryName = $zip->getNameIndex($i);
+                        if (! is_string($entryName) || str_ends_with($entryName, '/')) {
+                            continue;
+                        }
 
-                $product = $existing ? tap($existing)->update($payload) : Product::create($payload);
+                        $normalized = str_replace('\\', '/', $entryName);
+                        if (
+                            str_contains($normalized, '__MACOSX') ||
+                            str_contains($normalized, '..') ||
+                            str_starts_with(basename($normalized), '.')
+                        ) {
+                            continue;
+                        }
 
-                if (! empty($assoc['categories'])) {
-                    $catIds = [];
-                    foreach (array_filter(array_map('trim', explode(',', $assoc['categories']))) as $catName) {
-                        $cat = Category::firstOrCreate(
-                            ['name' => $catName],
-                            ['slug' => Str::slug($catName).'-'.Str::lower(Str::random(3)), 'is_active' => true]
-                        );
-                        $catIds[] = $cat->id;
+                        $ext = strtolower(pathinfo($normalized, PATHINFO_EXTENSION));
+                        if (! in_array($ext, $allowedExts, true)) {
+                            continue;
+                        }
+
+                        $contents = $zip->getFromIndex($i);
+                        if ($contents === false) {
+                            continue;
+                        }
+
+                        $safeRelative = ltrim($normalized, '/');
+                        $targetPath = $tempExtractDir.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $safeRelative);
+                        File::ensureDirectoryExists(dirname($targetPath));
+                        file_put_contents($targetPath, $contents);
+
+                        $zipImages[strtolower($safeRelative)] = $targetPath;
+                        $zipBasenames[strtolower(basename($safeRelative))] = $targetPath;
                     }
-                    $product->categories()->sync($catIds);
+                    $zip->close();
+                } else {
+                    fclose($handle);
+
+                    return back()->with('error', 'Unable to open the uploaded images ZIP file.');
                 }
-
-                $imported++;
             }
-        });
 
-        fclose($handle);
+            $colorAttribute = null;
+            $sizeAttribute = null;
 
-        return redirect()->route('admin.products.index')->with('success', "Bulk import complete: {$imported} product(s) imported/updated.");
+            DB::transaction(function () use (
+                $handle,
+                $header,
+                $zipImages,
+                $zipBasenames,
+                &$imported,
+                &$variantsCount,
+                &$imagesLinked,
+                &$colorAttribute,
+                &$sizeAttribute
+            ) {
+                while (($row = fgetcsv($handle)) !== false) {
+                    if (count($row) === 1 && trim((string) $row[0]) === '') {
+                        continue;
+                    }
+                    $assoc = [];
+                    foreach ($header as $i => $col) {
+                        $assoc[$col] = isset($row[$i]) ? trim((string) $row[$i]) : '';
+                    }
+
+                    $name = $assoc['name'] ?? '';
+                    if ($name === '') {
+                        continue;
+                    }
+
+                    $brandId = null;
+                    if (! empty($assoc['brand'])) {
+                        $brandName = $assoc['brand'];
+                        $brand = Brand::whereRaw('LOWER(name) = ?', [strtolower($brandName)])->first();
+                        if (! $brand) {
+                            $brand = Brand::create([
+                                'name' => $brandName,
+                                'slug' => Str::slug($brandName),
+                                'is_active' => true,
+                            ]);
+                        }
+                        $brandId = $brand->id;
+                    }
+
+                    $sku = ($assoc['sku'] ?? '') !== '' ? $assoc['sku'] : null;
+                    $existing = $sku ? Product::where('sku', $sku)->first() : null;
+                    $requestedSlug = ($assoc['slug'] ?? '') !== '' ? $assoc['slug'] : null;
+                    $slug = $this->resolveUniqueSlug($requestedSlug, $name, $existing?->id);
+
+                    $metaKeywordsRaw = trim((string) ($assoc['meta_keywords'] ?? ''));
+                    $metaKeywords = $metaKeywordsRaw !== ''
+                        ? array_values(array_filter(array_map('trim', explode(',', $metaKeywordsRaw))))
+                        : null;
+
+                    $productType = in_array($assoc['product_type'] ?? '', ['simple', 'variable'], true)
+                        ? $assoc['product_type']
+                        : 'simple';
+                    $regularPrice = is_numeric($assoc['regular_price'] ?? '') ? (float) $assoc['regular_price'] : 0;
+                    $salePrice = is_numeric($assoc['sale_price'] ?? '') && $assoc['sale_price'] !== '' ? (float) $assoc['sale_price'] : null;
+                    $inStock = is_numeric($assoc['in_stock'] ?? '') ? (int) $assoc['in_stock'] : 10;
+                    $alertQty = is_numeric($assoc['alert_quantity'] ?? '') ? (int) $assoc['alert_quantity'] : 5;
+
+                    $payload = [
+                        'name' => $name,
+                        'slug' => $slug,
+                        'sku' => $sku,
+                        'product_type' => $productType,
+                        'regular_price' => $regularPrice,
+                        'sale_price' => $salePrice,
+                        'in_stock' => $inStock,
+                        'alert_quantity' => $alertQty,
+                        'brand_id' => $brandId,
+                        'summary' => ($assoc['summary'] ?? '') !== '' ? $assoc['summary'] : null,
+                        'description' => ($assoc['description'] ?? '') !== '' ? $assoc['description'] : null,
+                        'meta_title' => ($assoc['meta_title'] ?? '') !== '' ? $assoc['meta_title'] : null,
+                        'meta_description' => ($assoc['meta_description'] ?? '') !== '' ? $assoc['meta_description'] : null,
+                        'meta_keywords' => $metaKeywords,
+                        'is_published' => ($assoc['is_published'] ?? '1') !== '0',
+                        'show_in_products_page' => ($assoc['show_in_products_page'] ?? '1') !== '0',
+                        'is_featured' => ($assoc['is_featured'] ?? '0') === '1',
+                        'track_inventory' => true,
+                    ];
+
+                    $product = $existing ? tap($existing)->update($payload) : Product::create($payload);
+
+                    if (! empty($assoc['categories'])) {
+                        $catIds = [];
+                        foreach (array_filter(array_map('trim', explode(',', $assoc['categories']))) as $catName) {
+                            $catLower = strtolower($catName);
+                            $catSlug = Str::slug($catName);
+                            $cat = Category::whereRaw('LOWER(name) = ?', [$catLower])
+                                ->orWhere('slug', $catSlug)
+                                ->first();
+                            if (! $cat) {
+                                $cat = Category::create([
+                                    'name' => $catName,
+                                    'slug' => $catSlug.'-'.Str::lower(Str::random(3)),
+                                    'is_active' => true,
+                                ]);
+                            }
+                            $catIds[] = $cat->id;
+                        }
+                        $product->categories()->sync(array_values(array_unique($catIds)));
+                    }
+
+                    $colorValues = [];
+                    $sizeValues = [];
+                    $syncAttrIds = [];
+                    $syncAttrValueIds = [];
+
+                    $colorsRaw = trim((string) ($assoc['colors'] ?? ''));
+                    if ($colorsRaw !== '') {
+                        if (! $colorAttribute) {
+                            $colorAttribute = Attribute::whereRaw('LOWER(name) = ?', ['color'])->first()
+                                ?? Attribute::create(['name' => 'Color', 'type' => 'color']);
+                        }
+                        $syncAttrIds[] = $colorAttribute->id;
+
+                        foreach (array_filter(array_map('trim', explode('|', $colorsRaw))) as $entry) {
+                            $parts = array_map('trim', explode(':', $entry, 2));
+                            $colorName = $parts[0] ?? '';
+                            if ($colorName === '') {
+                                continue;
+                            }
+                            $hexValue = isset($parts[1]) && $parts[1] !== '' ? ltrim($parts[1], '#') : 'cccccc';
+
+                            $attrVal = AttributeValue::where('attribute_id', $colorAttribute->id)
+                                ->whereRaw('LOWER(name) = ?', [strtolower($colorName)])
+                                ->first();
+
+                            if (! $attrVal) {
+                                $attrVal = AttributeValue::create([
+                                    'attribute_id' => $colorAttribute->id,
+                                    'name' => $colorName,
+                                    'value' => $hexValue,
+                                ]);
+                            }
+
+                            $colorValues[] = $attrVal;
+                            $syncAttrValueIds[] = $attrVal->id;
+                        }
+                    }
+
+                    $sizesRaw = trim((string) ($assoc['sizes'] ?? ''));
+                    if ($sizesRaw !== '') {
+                        if (! $sizeAttribute) {
+                            $sizeAttribute = Attribute::whereRaw('LOWER(name) = ?', ['bra size'])->first()
+                                ?? Attribute::create(['name' => 'Bra Size', 'type' => 'text']);
+                        }
+                        $syncAttrIds[] = $sizeAttribute->id;
+
+                        foreach (array_filter(array_map('trim', explode('|', $sizesRaw))) as $sizeEntry) {
+                            $sizeLower = strtolower($sizeEntry);
+                            $attrVal = AttributeValue::where('attribute_id', $sizeAttribute->id)
+                                ->where(function ($q) use ($sizeLower) {
+                                    $q->whereRaw('LOWER(value) = ?', [$sizeLower])
+                                        ->orWhereRaw('LOWER(name) = ?', [$sizeLower]);
+                                })
+                                ->first();
+
+                            if (! $attrVal) {
+                                $attrVal = AttributeValue::create([
+                                    'attribute_id' => $sizeAttribute->id,
+                                    'name' => $sizeEntry,
+                                    'value' => $sizeEntry,
+                                ]);
+                            }
+
+                            $sizeValues[] = $attrVal;
+                            $syncAttrValueIds[] = $attrVal->id;
+                        }
+                    }
+
+                    if (! empty($syncAttrIds)) {
+                        $product->attributes()->sync(array_values(array_unique($syncAttrIds)));
+                    }
+                    if (! empty($syncAttrValueIds)) {
+                        $product->attributeValues()->sync(array_values(array_unique($syncAttrValueIds)));
+                    }
+
+                    $storedImages = [];
+                    $colorImageMap = [];
+                    $imagesRaw = trim((string) ($assoc['images'] ?? ''));
+                    if ($imagesRaw !== '') {
+                        $disk = Storage::disk('public');
+                        $imageIndex = 0;
+                        foreach (array_filter(array_map('trim', explode('|', $imagesRaw))) as $imgEntry) {
+                            $colorKey = null;
+                            $fileToken = $imgEntry;
+                            if (str_contains($imgEntry, ':')) {
+                                [$possibleColor, $possibleFile] = array_map('trim', explode(':', $imgEntry, 2));
+                                if ($possibleFile !== '' && str_contains($possibleFile, '.')) {
+                                    $colorKey = strtolower($possibleColor);
+                                    $fileToken = $possibleFile;
+                                }
+                            }
+
+                            $normalizedToken = strtolower(ltrim(str_replace('\\', '/', $fileToken), '/'));
+                            $baseName = basename($fileToken);
+                            $slugPrefixed = strtolower($slug.'/'.$baseName);
+
+                            $sourcePath = $zipImages[$normalizedToken]
+                                ?? $zipImages[$slugPrefixed]
+                                ?? $zipBasenames[strtolower($baseName)]
+                                ?? null;
+
+                            $destRelative = "products/{$slug}/{$baseName}";
+                            $publicPath = "storage/{$destRelative}";
+
+                            if ($sourcePath !== null && is_file($sourcePath)) {
+                                $disk->put($destRelative, file_get_contents($sourcePath));
+                            } elseif (! $disk->exists($destRelative)) {
+                                continue;
+                            }
+
+                            ProductImage::updateOrCreate(
+                                ['product_id' => $product->id, 'path' => $publicPath],
+                                ['is_main' => $imageIndex === 0, 'sort_order' => $imageIndex]
+                            );
+
+                            if ($imageIndex === 0 && ! $product->main_image) {
+                                $product->update(['main_image' => $publicPath]);
+                            } elseif ($imageIndex === 0) {
+                                $product->update(['main_image' => $publicPath]);
+                            }
+
+                            if ($colorKey !== null) {
+                                $colorImageMap[$colorKey] = $publicPath;
+                            }
+
+                            $storedImages[] = [
+                                'path' => $publicPath,
+                                'name' => strtolower($baseName),
+                            ];
+                            $imagesLinked++;
+                            $imageIndex++;
+                        }
+                    }
+
+                    if ($productType === 'variable' && (! empty($colorValues) || ! empty($sizeValues))) {
+                        $variantStock = is_numeric($assoc['variant_stock'] ?? '') && (int) $assoc['variant_stock'] >= 0
+                            ? (int) $assoc['variant_stock']
+                            : 20;
+                        $baseSku = $sku ?: ('TSB-'.$product->id);
+                        $totalStock = 0;
+
+                        $combos = [];
+                        if (! empty($colorValues) && ! empty($sizeValues)) {
+                            foreach ($colorValues as $colorVal) {
+                                foreach ($sizeValues as $sizeVal) {
+                                    $combos[] = [$colorVal, $sizeVal];
+                                }
+                            }
+                        } elseif (! empty($colorValues)) {
+                            foreach ($colorValues as $colorVal) {
+                                $combos[] = [$colorVal, null];
+                            }
+                        } else {
+                            foreach ($sizeValues as $sizeVal) {
+                                $combos[] = [null, $sizeVal];
+                            }
+                        }
+
+                        foreach ($combos as [$colorVal, $sizeVal]) {
+                            $labelParts = [];
+                            $skuParts = [$baseSku];
+                            $attrIdsForVariant = [];
+                            $variantImage = $product->main_image;
+
+                            if ($colorVal) {
+                                $labelParts[] = $colorVal->name;
+                                $skuParts[] = Str::upper(Str::slug($colorVal->name));
+                                $attrIdsForVariant[] = $colorVal->id;
+
+                                $colorLower = strtolower($colorVal->name);
+                                if (isset($colorImageMap[$colorLower])) {
+                                    $variantImage = $colorImageMap[$colorLower];
+                                } else {
+                                    $colorSlugToken = Str::slug($colorVal->name);
+                                    foreach ($storedImages as $imgInfo) {
+                                        if ($colorSlugToken !== '' && str_contains(Str::slug($imgInfo['name']), $colorSlugToken)) {
+                                            $variantImage = $imgInfo['path'];
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+
+                            if ($sizeVal) {
+                                $sizeDisplay = $sizeVal->value ?: $sizeVal->name;
+                                $labelParts[] = $sizeDisplay;
+                                $skuParts[] = Str::upper(Str::slug($sizeDisplay));
+                                $attrIdsForVariant[] = $sizeVal->id;
+                            }
+
+                            $variantSku = implode('-', $skuParts);
+
+                            ProductVariant::updateOrCreate(
+                                ['product_id' => $product->id, 'sku' => $variantSku],
+                                [
+                                    'name' => implode(' / ', $labelParts),
+                                    'attribute_value_ids' => $attrIdsForVariant,
+                                    'regular_price' => $regularPrice,
+                                    'sale_price' => $salePrice,
+                                    'manage_stock' => true,
+                                    'track_inventory' => true,
+                                    'in_stock' => $variantStock,
+                                    'alert_quantity' => $alertQty,
+                                    'image' => $variantImage,
+                                    'is_published' => true,
+                                ]
+                            );
+
+                            $totalStock += $variantStock;
+                            $variantsCount++;
+                        }
+
+                        $product->update(['in_stock' => $totalStock]);
+                    }
+
+                    $imported++;
+                }
+            });
+        } finally {
+            fclose($handle);
+            if ($tempExtractDir && File::isDirectory($tempExtractDir)) {
+                File::deleteDirectory($tempExtractDir);
+            }
+        }
+
+        $message = "Bulk import complete: {$imported} product(s) imported/updated";
+        if ($variantsCount > 0) {
+            $message .= ", {$variantsCount} variant(s) synced";
+        }
+        if ($imagesLinked > 0) {
+            $message .= ", {$imagesLinked} image(s) linked";
+        }
+
+        return redirect()->route('admin.products.index')->with('success', $message.'.');
     }
 
     public function bulkExportForm(): View
