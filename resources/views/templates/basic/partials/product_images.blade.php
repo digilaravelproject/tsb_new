@@ -59,9 +59,10 @@
     var mainImg = document.getElementById('xzoom-magnific');
     if (!wrapper || !mainImg) return;
 
-    // 1. Desktop Hover Zoom (cursor-following)
+    // 1. Desktop Hover Zoom (cursor-following, smooth easing)
     wrapper.style.overflow = 'hidden';
-    mainImg.style.transition = 'transform 0.18s ease-out';
+    mainImg.style.willChange = 'transform';
+    mainImg.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform-origin 0.15s ease-out';
     mainImg.style.cursor = window.innerWidth >= 992 ? 'zoom-in' : 'pointer';
 
     wrapper.addEventListener('mousemove', function (e) {
