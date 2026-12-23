@@ -317,27 +317,36 @@
                         $attributeValues = $product->attributeValues->where('attribute_id', $attribute->id);
                     @endphp
                     <div class="faith-pdp-dvar-group" data-attribute-id="{{ $attribute->id }}">
-                        @foreach ($attributeValues as $attributeValue)
-                            @php
-                                $data = [
-                                    'id' => $attributeValue->id,
-                                    'type' => $attribute->type,
-                                    'attribute_id' => $attribute->id,
-                                ];
-                                $displayVal = $attribute->type == Status::ATTRIBUTE_TYPE_COLOR
-                                    ? ($attributeValue->name ?? $attributeValue->value)
-                                    : ($attributeValue->value ?? $attributeValue->name);
-                            @endphp
-                            <button type="button" class="faith-sticky-variant-btn @if($loop->first) active @endif" data-attribute='@json($data)' data-attr-id="{{ $attributeValue->id }}" data-label="{{ $displayVal }}" data-media_id="{{ $attributeValue->pivot?->product_image_id }}" title="{{ $displayVal }}">
-                                @if ($attribute->type == Status::ATTRIBUTE_TYPE_TEXT)
-                                    <span class="text-attribute">{{ $attributeValue->value }}</span>
-                                @elseif($attribute->type == Status::ATTRIBUTE_TYPE_COLOR)
-                                    <span class="color-attribute" style="background:#{{ $attributeValue->value }}"></span>
-                                @else
-                                    <span class="color-attribute bg--img" data-media_id="{{ $attributeValue->pivot?->product_image_id }}" data-background="{{ getImage(getFilePath('attribute') . '/' . $attributeValue->value) }}"></span>
-                                @endif
-                            </button>
-                        @endforeach
+                        @if ($attribute->type == Status::ATTRIBUTE_TYPE_TEXT)
+                            <select class="faith-sticky-variant-select" data-attribute-id="{{ $attribute->id }}" aria-label="{{ __($attribute->name) }}" style="height:38px;min-width:120px;max-width:180px;padding:0 30px 0 14px;border:1px solid #d9d0d4;border-radius:999px;background-color:#fff;color:#23181c;font-size:13px;font-weight:600;cursor:pointer;outline:none;">
+                                @foreach ($attributeValues as $attributeValue)
+                                    @php
+                                        $displayVal = $attributeValue->value ?? $attributeValue->name;
+                                    @endphp
+                                    <option value="{{ $attributeValue->id }}" data-attr-id="{{ $attributeValue->id }}" @if($loop->first) selected @endif>{{ $displayVal }}</option>
+                                @endforeach
+                            </select>
+                        @else
+                            @foreach ($attributeValues as $attributeValue)
+                                @php
+                                    $data = [
+                                        'id' => $attributeValue->id,
+                                        'type' => $attribute->type,
+                                        'attribute_id' => $attribute->id,
+                                    ];
+                                    $displayVal = $attribute->type == Status::ATTRIBUTE_TYPE_COLOR
+                                        ? ($attributeValue->name ?? $attributeValue->value)
+                                        : ($attributeValue->value ?? $attributeValue->name);
+                                @endphp
+                                <button type="button" class="faith-sticky-variant-btn @if($loop->first) active @endif" data-attribute='@json($data)' data-attr-id="{{ $attributeValue->id }}" data-label="{{ $displayVal }}" data-media_id="{{ $attributeValue->pivot?->product_image_id }}" title="{{ $displayVal }}">
+                                    @if($attribute->type == Status::ATTRIBUTE_TYPE_COLOR)
+                                        <span class="color-attribute" style="background:#{{ $attributeValue->value }}"></span>
+                                    @else
+                                        <span class="color-attribute bg--img" data-media_id="{{ $attributeValue->pivot?->product_image_id }}" data-background="{{ getImage(getFilePath('attribute') . '/' . $attributeValue->value) }}"></span>
+                                    @endif
+                                </button>
+                            @endforeach
+                        @endif
                     </div>
                 @endforeach
             </div>
@@ -614,6 +623,14 @@
                     .toggleClass('active', isActive)
                     .toggleClass('disabled unavailable', isDisabled)
                     .prop('disabled', isDisabled);
+
+                const $stickyOpt = $(`.faith-sticky-variant-select option[data-attr-id="${attrId}"]`);
+                if ($stickyOpt.length) {
+                    $stickyOpt.prop('disabled', isDisabled);
+                    if (isActive) {
+                        $stickyOpt.closest('select').val(attrId);
+                    }
+                }
             });
         }
         window.tsbSyncStickyVariantStates = tsbSyncStickyVariantStates;
@@ -639,6 +656,20 @@
             // Top → Sticky fallback on click
             $(document).on('click', '.faith-pdp-hero .attributeBtn', function() {
                 setTimeout(tsbSyncStickyVariantStates, 0);
+            });
+
+            // Sticky Dropdown → Top: trigger matching hero button
+            $(document).on('change', '.faith-sticky-variant-select', function() {
+                const attrId = $(this).val();
+                if (!attrId) return;
+
+                const $topBtn = $('.faith-pdp-hero .attributeBtn').filter(function() {
+                    const d = $(this).data('attribute');
+                    return d && String(d.id) === String(attrId);
+                }).first();
+
+                if (!$topBtn.length || $topBtn.hasClass('disabled') || $topBtn.prop('disabled')) return;
+                $topBtn.trigger('click');
             });
 
             // Sticky → Top: trigger matching hero button (respects disabled/unavailable state)
