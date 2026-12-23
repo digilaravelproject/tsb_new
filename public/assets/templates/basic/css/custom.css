@@ -9217,8 +9217,13 @@ main {
     gap: 10px;
     max-height: 600px;
     overflow-y: auto;
-    scrollbar-width: thin;
-    padding-right: 2px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-right: 0;
+}
+
+.faith-pdp-thumbs::-webkit-scrollbar {
+    display: none;
 }
 
 .faith-pdp-thumb {
