@@ -47,9 +47,48 @@
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
 
-                <a href="{{ route('home') }}" class="faith-brand-link">
-                    <img src="{{ siteLogo('light') }}?v={{ time() }}" alt="{{ gs('site_name') }}" class="faith-logo-img" onerror="this.onerror=null; this.src='{{ siteLogo() }}';">
+                <a href="{{ route('home') }}" class="faith-brand-link faith-brand-logo-swap" aria-label="{{ gs('site_name') }}">
+                    <img src="{{ siteLogo('light') }}?v={{ time() }}" alt="{{ gs('site_name') }}" class="faith-logo-img faith-logo-img--light" onerror="this.onerror=null; this.src='{{ siteLogo() }}';">
+                    <img src="{{ siteLogo('dark') }}?v={{ time() }}" alt="{{ gs('site_name') }}" class="faith-logo-img faith-logo-img--dark" onerror="this.onerror=null; this.src='{{ siteLogo() }}';">
                 </a>
+                <style>
+                    .faith-brand-logo-swap {
+                        display: inline-grid !important;
+                        align-items: center;
+                        position: relative;
+                    }
+                    .faith-brand-logo-swap .faith-logo-img {
+                        grid-area: 1 / 1;
+                        transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+                        will-change: opacity, transform;
+                    }
+                    /* Default (overlay before scroll): show Light logo */
+                    #tsbMainHeader.faith-header--overlay:not(.is-scrolled):not(.is-megamenu-open) .faith-logo-img--light {
+                        opacity: 1;
+                        transform: translateY(0) scale(1);
+                        pointer-events: auto;
+                    }
+                    #tsbMainHeader.faith-header--overlay:not(.is-scrolled):not(.is-megamenu-open) .faith-logo-img--dark {
+                        opacity: 0;
+                        transform: translateY(4px) scale(0.97);
+                        pointer-events: none;
+                    }
+                    /* Scrolled, megamenu open, or solid white header: show Dark logo */
+                    #tsbMainHeader.is-scrolled .faith-logo-img--light,
+                    #tsbMainHeader.is-megamenu-open .faith-logo-img--light,
+                    #tsbMainHeader.faith-header--solid .faith-logo-img--light {
+                        opacity: 0;
+                        transform: translateY(-4px) scale(0.97);
+                        pointer-events: none;
+                    }
+                    #tsbMainHeader.is-scrolled .faith-logo-img--dark,
+                    #tsbMainHeader.is-megamenu-open .faith-logo-img--dark,
+                    #tsbMainHeader.faith-header--solid .faith-logo-img--dark {
+                        opacity: 1;
+                        transform: translateY(0) scale(1);
+                        pointer-events: auto;
+                    }
+                </style>
             </div>
 
             <!-- Center: Clean Single-Row Navigation (Dynamic via Admin Settings) -->
