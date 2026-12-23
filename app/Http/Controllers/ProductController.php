@@ -401,15 +401,83 @@ class ProductController extends Controller
 
     public function imagesByVariant(Request $request, int $productId): JsonResponse
     {
-        $product = Product::published()->with('images')->findOrFail($productId);
+        $product = Product::published()->with(['images', 'productVariants'])->findOrFail($productId);
 
-        $images = $product->images->map(fn ($img) => [
-            'id' => $img->id,
-            'url' => getImage($img->path),
-            'is_main' => $img->is_main,
-        ])->values();
+        $rawAttrValues = $request->input('attribute_values');
+        if (is_string($rawAttrValues)) {
+            $decoded = json_decode($rawAttrValues, true);
+            $attrIds = is_array($decoded) ? array_values(array_map('intval', array_filter($decoded, 'is_numeric'))) : [];
+        } elseif (is_array($rawAttrValues)) {
+            $attrIds = array_values(array_map('intval', array_filter($rawAttrValues, 'is_numeric')));
+        } else {
+            $attrIds = [];
+        }
 
-        return response()->json(['status' => true, 'images' => $images]);
+        $variant = ! empty($attrIds)
+            ? $this->catalogService->findVariantByAttributes($product, $attrIds)
+            : null;
+
+        $productImages = $product->images ?? collect();
+        $images = collect();
+        $seenPaths = [];
+
+        $normalizePath = static fn (string $path): string => ltrim(str_replace('\\', '/', $path), '/');
+
+        $pushPath = function (string $path, int|string $id) use (&$images, &$seenPaths, $productImages, $normalizePath) {
+            $norm = $normalizePath($path);
+            if ($norm === '' || isset($seenPaths[$norm])) {
+                return;
+            }
+            $seenPaths[$norm] = true;
+
+            $existing = $productImages->first(fn ($img) => $normalizePath((string) $img->path) === $norm);
+            if ($existing) {
+                $images->push($existing);
+
+                return;
+            }
+
+            $images->push((object) [
+                'id' => $id,
+                'path' => $path,
+                'full_url' => getImage($path),
+                'is_main' => $images->isEmpty(),
+            ]);
+        };
+
+        if ($variant) {
+            if (! empty($variant->image)) {
+                $pushPath((string) $variant->image, 'v-'.$variant->id);
+            }
+            if (is_array($variant->gallery_images)) {
+                foreach ($variant->gallery_images as $idx => $gPath) {
+                    if (is_string($gPath) && $gPath !== '') {
+                        $pushPath($gPath, 'v-'.$variant->id.'-'.$idx);
+                    }
+                }
+            }
+        }
+
+        foreach ($productImages as $img) {
+            $pushPath((string) $img->path, $img->id);
+        }
+
+        if ($images->isEmpty() && ! empty($product->main_image)) {
+            $pushPath((string) $product->main_image, 'p-'.$product->id);
+        }
+
+        $activeTemplate = activeTemplate();
+        $html = view($activeTemplate.'partials.product_images', [
+            'product' => $product,
+            'images' => $images,
+        ])->render();
+
+        return response()->json([
+            'error' => false,
+            'status' => true,
+            'media_ids' => $images->pluck('id')->values()->all(),
+            'images' => $html,
+        ]);
     }
 
     /**

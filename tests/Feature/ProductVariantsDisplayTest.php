@@ -109,3 +109,52 @@ it('renders uploaded category header_banner stored in storage path on category l
     $response->assertOk();
     $response->assertSee('storage/categories/banners/bras-hero.jpg', false);
 });
+
+it('returns rendered html gallery with variant cover image from imagesByVariant endpoint', function () {
+    $colorAttr = Attribute::create(['name' => 'Color', 'type' => 'color']);
+    $valWhite = AttributeValue::create([
+        'attribute_id' => $colorAttr->id,
+        'name' => 'White',
+        'value' => 'ffffff',
+    ]);
+
+    $product = Product::create([
+        'name' => 'Gingham Check Bra',
+        'slug' => 'gingham-check-bra-var-img',
+        'sku' => 'TSB-IMG-001',
+        'product_type' => 'variable',
+        'regular_price' => 649,
+        'sale_price' => 499,
+        'in_stock' => 20,
+        'main_image' => 'storage/products/gingham/main.webp',
+        'is_published' => true,
+        'show_in_products_page' => true,
+    ]);
+
+    ProductVariant::create([
+        'product_id' => $product->id,
+        'name' => 'White',
+        'sku' => 'TSB-IMG-001-WHITE',
+        'attribute_value_ids' => [$valWhite->id],
+        'regular_price' => 649,
+        'sale_price' => 499,
+        'in_stock' => 20,
+        'image' => 'storage/products/gingham/white-cover.webp',
+        'is_published' => true,
+    ]);
+
+    $response = $this->getJson(route('product.variant.image', [
+        'productId' => $product->id,
+        'attribute_values' => json_encode([$valWhite->id]),
+    ]));
+
+    $response->assertOk()
+        ->assertJsonPath('error', false)
+        ->assertJsonPath('status', true);
+
+    expect($response->json('images'))
+        ->toBeString()
+        ->toContain('storage/products/gingham/white-cover.webp')
+        ->toContain('xzoom-magnific');
+    expect($response->json('media_ids'))->not->toBeEmpty();
+});

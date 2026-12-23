@@ -105,9 +105,11 @@
             $.get(url, { attribute_values: JSON.stringify(attributeArray) }).done((response) => {
                 if (!response.error) {
                     if (JSON.stringify(response.media_ids) != JSON.stringify(previousMediaIds)) {
-                        $('#variantImages').html(response.images);
-                        initializeXZOOM();
-                        initImgSlider();
+                        if (typeof response.images === 'string' && response.images.trim() !== '') {
+                            $('#variantImages').html(response.images);
+                        }
+                        if (typeof initializeXZOOM === 'function') initializeXZOOM();
+                        if (typeof initImgSlider === 'function') initImgSlider();
 
                         let activeElements = $('.attributeBtn.active');
                         let filteredElements = activeElements.filter(function () {
