@@ -157,6 +157,57 @@ test('bulk import queues job and processes row by row with SEO, flags, attribute
     @unlink($zipPath);
 });
 
+test('chunked zip upload assembles file and links with queued bulk import', function () {
+    $admin = Admin::query()->where('email', 'admin@thesecretboutique.in')->firstOrFail();
+    $this->actingAs($admin, 'admin');
+
+    $zipPath = tempnam(sys_get_temp_dir(), 'chunkzip');
+    $zip = new ZipArchive;
+    expect($zip->open($zipPath, ZipArchive::OVERWRITE))->toBeTrue();
+    $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+    $zip->addFromString('chunked-bra/main.webp', $tinyPng);
+    $zip->close();
+
+    $bytes = file_get_contents($zipPath);
+    $mid = (int) floor(strlen($bytes) / 2);
+    $part1 = substr($bytes, 0, $mid);
+    $part2 = substr($bytes, $mid);
+    $uploadId = 'test_chunk_12345';
+
+    $r1 = $this->postJson(route('admin.products.bulk_import.upload_chunk'), [
+        'upload_id' => $uploadId,
+        'chunk_index' => 0,
+        'total_chunks' => 2,
+        'chunk' => UploadedFile::fake()->createWithContent('p1.part', $part1),
+    ]);
+    $r1->assertOk()->assertJsonPath('done', false);
+
+    $r2 = $this->postJson(route('admin.products.bulk_import.upload_chunk'), [
+        'upload_id' => $uploadId,
+        'chunk_index' => 1,
+        'total_chunks' => 2,
+        'chunk' => UploadedFile::fake()->createWithContent('p2.part', $part2),
+    ]);
+    $r2->assertOk()->assertJsonPath('done', true);
+    $token = $r2->json('zip_token');
+    expect($token)->toBe("chunked-{$uploadId}.zip");
+
+    $csv = "name,slug,sku,product_type,regular_price,sale_price,images\nChunked Bra,chunked-bra,TSB-CHK-1,simple,599,449,main.webp\n";
+    $this->post(route('admin.products.bulk_import.store'), [
+        'csv_file' => UploadedFile::fake()->createWithContent('chunked.csv', $csv),
+        'chunked_zip_token' => $token,
+    ])->assertRedirect(route('admin.products.index'));
+
+    $job = BulkImportJob::latest('id')->firstOrFail();
+    $this->postJson(route('admin.products.bulk_import.tick', $job))
+        ->assertOk()
+        ->assertJsonPath('job.status', 'completed')
+        ->assertJsonPath('job.images_count', 1);
+
+    Storage::disk('public')->assertExists('products/chunked-bra/main.webp');
+    @unlink($zipPath);
+});
+
 test('download template and sample csv include new bulk import headers', function () {
     $admin = Admin::query()->where('email', 'admin@thesecretboutique.in')->firstOrFail();
     $this->actingAs($admin, 'admin');

@@ -537,11 +537,70 @@ class ProductController extends Controller
         }, "reference-{$type}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
+    public function bulkImportUploadChunk(Request $request): JsonResponse
+    {
+        $request->validate([
+            'upload_id' => ['required', 'string', 'regex:/^[a-zA-Z0-9_-]{8,64}$/'],
+            'chunk_index' => ['required', 'integer', 'min:0'],
+            'total_chunks' => ['required', 'integer', 'min:1'],
+            'chunk' => ['required', 'file', 'max:20480'],
+        ]);
+
+        $uploadId = (string) $request->input('upload_id');
+        $chunkIndex = (int) $request->input('chunk_index');
+        $totalChunks = (int) $request->input('total_chunks');
+
+        $dir = storage_path('app/bulk-imports/chunks');
+        if (! is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+
+        $partPath = $dir.DIRECTORY_SEPARATOR."{$uploadId}.zip.part";
+        $chunkStream = fopen($request->file('chunk')->getRealPath(), 'rb');
+        if (! $chunkStream) {
+            return response()->json(['message' => 'Unable to read uploaded chunk.'], 422);
+        }
+
+        $mode = $chunkIndex === 0 ? 'wb' : 'ab';
+        $targetStream = fopen($partPath, $mode);
+        if (! $targetStream) {
+            fclose($chunkStream);
+
+            return response()->json(['message' => 'Unable to write chunk on server.'], 500);
+        }
+
+        stream_copy_to_stream($chunkStream, $targetStream);
+        fclose($chunkStream);
+        fclose($targetStream);
+
+        $isDone = ($chunkIndex + 1) >= $totalChunks;
+        $storedRelativePath = null;
+
+        if ($isDone) {
+            $storedRelativePath = "bulk-imports/chunked-{$uploadId}.zip";
+            $finalFullPath = Storage::disk('local')->path($storedRelativePath);
+            $finalDir = dirname($finalFullPath);
+            if (! is_dir($finalDir)) {
+                mkdir($finalDir, 0775, true);
+            }
+            rename($partPath, $finalFullPath);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'chunk_index' => $chunkIndex,
+            'total_chunks' => $totalChunks,
+            'done' => $isDone,
+            'zip_token' => $isDone ? "chunked-{$uploadId}.zip" : null,
+        ]);
+    }
+
     public function bulkImportStore(Request $request, ProductBulkImportService $importer): RedirectResponse
     {
         $request->validate([
             'csv_file' => ['required', 'file', 'mimes:csv,txt', 'max:10240'],
             'images_zip' => ['nullable', 'file', 'mimes:zip', 'max:512000'],
+            'chunked_zip_token' => ['nullable', 'string', 'regex:/^chunked-[a-zA-Z0-9_-]{8,64}\.zip$/'],
         ], [
             'csv_file.required' => 'Please choose a CSV file to import.',
             'csv_file.mimes' => 'The uploaded file must be a valid .csv file.',
@@ -559,7 +618,10 @@ class ProductController extends Controller
         }
 
         $zipPath = null;
-        if ($request->hasFile('images_zip')) {
+        $chunkedToken = (string) $request->input('chunked_zip_token', '');
+        if ($chunkedToken !== '' && Storage::disk('local')->exists("bulk-imports/{$chunkedToken}")) {
+            $zipPath = "bulk-imports/{$chunkedToken}";
+        } elseif ($request->hasFile('images_zip')) {
             $zipPath = $request->file('images_zip')->store('bulk-imports', 'local');
         }
 

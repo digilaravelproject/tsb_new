@@ -66,25 +66,135 @@
                 <h3 class="text-sm font-bold text-ink">5. Upload the File</h3>
                 <p class="text-xs text-ink-muted">Once your CSV template is ready, upload it below (with an optional images ZIP) to import products, variants, and gallery images.</p>
 
-                <form action="{{ route('admin.products.bulk_import.store') }}" method="POST" enctype="multipart/form-data"
+                <form id="bulkImportForm"
+                      action="{{ route('admin.products.bulk_import.store') }}"
+                      method="POST"
+                      enctype="multipart/form-data"
+                      data-chunk-url="{{ route('admin.products.bulk_import.upload_chunk') }}"
+                      data-csrf="{{ csrf_token() }}"
                       class="rounded-2xl border border-dashed border-border-subtle bg-canvas/30 p-5 space-y-4">
                     @csrf
+                    <input type="hidden" name="chunked_zip_token" id="chunkedZipToken" value="">
                     <div class="space-y-1">
                         <label class="block text-xs font-semibold text-ink">Products CSV File <span class="text-plum">*</span></label>
-                        <input type="file" name="csv_file" accept=".csv,.txt" required
+                        <input type="file" id="bulkCsvInput" name="csv_file" accept=".csv,.txt" required
                                class="w-full text-xs text-ink-muted file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-border-subtle file:text-xs file:font-semibold file:bg-white file:text-ink hover:file:bg-canvas cursor-pointer">
                     </div>
                     <div class="space-y-1">
-                        <label class="block text-xs font-semibold text-ink">Product Images ZIP <span class="text-ink-muted font-normal">(Optional)</span></label>
-                        <input type="file" name="images_zip" accept=".zip"
+                        <label class="block text-xs font-semibold text-ink">Product Images ZIP <span class="text-ink-muted font-normal">(Optional — chunked upload, no size limit!)</span></label>
+                        <input type="file" id="bulkZipInput" name="images_zip" accept=".zip"
                                class="w-full text-xs text-ink-muted file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-border-subtle file:text-xs file:font-semibold file:bg-white file:text-ink hover:file:bg-canvas cursor-pointer">
-                        <p class="text-[11px] text-ink-muted">Upload a ZIP containing product images (e.g. <code>{slug}/image.png</code>). Files like <code>.DS_Store</code> and <code>__MACOSX</code> are skipped automatically.</p>
+                        <p class="text-[11px] text-ink-muted">Large ZIP files are automatically split into 2 MB chunks before queueing the background import. Files like <code>.DS_Store</code> and <code>__MACOSX</code> are skipped.</p>
                     </div>
+
+                    <div id="bulkUploadProgressWrap" class="hidden space-y-1.5 rounded-xl border border-border-subtle bg-surface p-3">
+                        <div class="flex items-center justify-between text-xs font-semibold text-ink">
+                            <span id="bulkUploadProgressLabel">Uploading images ZIP in chunks...</span>
+                            <span id="bulkUploadProgressPct" class="text-plum tabular-nums">0%</span>
+                        </div>
+                        <div class="h-2 w-full rounded-full bg-canvas overflow-hidden">
+                            <div id="bulkUploadProgressBar" class="h-full rounded-full bg-plum transition-all duration-200" style="width: 0%"></div>
+                        </div>
+                        <p id="bulkUploadProgressError" class="hidden text-[11px] text-rose-700"></p>
+                    </div>
+
                     <button type="submit"
+                            id="bulkImportSubmitBtn"
                             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-plum hover:bg-plum-dark text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs">
-                        <span>&uarr; Upload &amp; Import</span>
+                        <span id="bulkImportSubmitText">&uarr; Upload &amp; Import</span>
                     </button>
                 </form>
+
+                <script>
+                (() => {
+                    const form = document.getElementById('bulkImportForm');
+                    if (!form) return;
+
+                    const zipInput = document.getElementById('bulkZipInput');
+                    const tokenInput = document.getElementById('chunkedZipToken');
+                    const submitBtn = document.getElementById('bulkImportSubmitBtn');
+                    const submitText = document.getElementById('bulkImportSubmitText');
+                    const wrap = document.getElementById('bulkUploadProgressWrap');
+                    const label = document.getElementById('bulkUploadProgressLabel');
+                    const pct = document.getElementById('bulkUploadProgressPct');
+                    const bar = document.getElementById('bulkUploadProgressBar');
+                    const errEl = document.getElementById('bulkUploadProgressError');
+
+                    const chunkUrl = form.dataset.chunkUrl;
+                    const csrf = form.dataset.csrf;
+                    const CHUNK_SIZE = 2 * 1024 * 1024; // 2 MB per chunk (safe for Hostinger limits)
+                    let submittingFinal = false;
+
+                    form.addEventListener('submit', async (e) => {
+                        if (submittingFinal) return;
+
+                        const zipFile = zipInput?.files?.[0];
+                        if (!zipFile) return; // Small CSV-only upload submits normally
+
+                        e.preventDefault();
+                        errEl.classList.add('hidden');
+                        wrap.classList.remove('hidden');
+                        submitBtn.disabled = true;
+                        submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+                        submitText.textContent = 'Uploading ZIP...';
+
+                        const uploadId = 'up_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+                        const totalChunks = Math.ceil(zipFile.size / CHUNK_SIZE);
+
+                        try {
+                            let finalToken = '';
+                            for (let i = 0; i < totalChunks; i++) {
+                                const start = i * CHUNK_SIZE;
+                                const end = Math.min(start + CHUNK_SIZE, zipFile.size);
+                                const blob = zipFile.slice(start, end);
+
+                                const fd = new FormData();
+                                fd.append('upload_id', uploadId);
+                                fd.append('chunk_index', String(i));
+                                fd.append('total_chunks', String(totalChunks));
+                                fd.append('chunk', blob, `${uploadId}.part`);
+
+                                const res = await fetch(chunkUrl, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': csrf,
+                                    },
+                                    body: fd,
+                                });
+
+                                if (!res.ok) {
+                                    throw new Error(`Chunk ${i + 1}/${totalChunks} failed (HTTP ${res.status}).`);
+                                }
+
+                                const data = await res.json();
+                                const percent = Math.round(((i + 1) / totalChunks) * 100);
+                                bar.style.width = `${percent}%`;
+                                pct.textContent = `${percent}%`;
+                                label.textContent = `Uploading chunk ${i + 1} / ${totalChunks} (${(end / 1048576).toFixed(1)} MB / ${(zipFile.size / 1048576).toFixed(1)} MB)`;
+
+                                if (data.zip_token) {
+                                    finalToken = data.zip_token;
+                                }
+                            }
+
+                            tokenInput.value = finalToken;
+                            // Clear raw file input so final POST only sends the tiny CSV + token
+                            zipInput.disabled = true;
+                            label.textContent = 'ZIP uploaded! Queueing background import...';
+                            submitText.textContent = 'Queueing...';
+                            submittingFinal = true;
+                            form.submit();
+                        } catch (err) {
+                            errEl.textContent = err?.message || 'Upload failed. Please try again.';
+                            errEl.classList.remove('hidden');
+                            submitBtn.disabled = false;
+                            submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                            submitText.textContent = 'Retry Upload & Import';
+                        }
+                    });
+                })();
+                </script>
 
                 <div class="pt-2 text-xs text-ink-muted space-y-1">
                     <p class="font-bold text-ink">Note</p>
