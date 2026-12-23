@@ -80,7 +80,10 @@ if (! function_exists('siteFavicon')) {
     {
         $custom = (string) \App\Models\Setting::getValue('site_favicon', '');
         if ($custom !== '') {
-            return asset($custom);
+            $full = public_path($custom);
+            $ver = file_exists($full) ? filemtime($full) : time();
+
+            return asset($custom).'?v='.$ver;
         }
 
         return asset('assets/images/logo_icon/favicon.png');
@@ -91,8 +94,13 @@ if (! function_exists('siteLoader')) {
     function siteLoader(): ?string
     {
         $custom = (string) \App\Models\Setting::getValue('site_loader', '');
+        if ($custom === '') {
+            return null;
+        }
+        $full = public_path($custom);
+        $ver = file_exists($full) ? filemtime($full) : time();
 
-        return $custom !== '' ? asset($custom) : null;
+        return asset($custom).'?v='.$ver;
     }
 }
 
