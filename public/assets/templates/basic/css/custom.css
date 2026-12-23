@@ -11062,7 +11062,7 @@ main {
 /* --- Gallery: vertical 84px thumb rail on desktop, horizontal strip on mobile --- */
 .faith-pdp-hero .vertical-gallery-layout {
     display: grid;
-    grid-template-columns: 84px minmax(0, 1fr);
+    grid-template-columns: 104px minmax(0, 1fr);
     gap: 14px;
     align-items: start;
     width: 100%;
@@ -11073,7 +11073,14 @@ main {
     max-height: 580px;
     overflow-y: auto;
     overflow-x: hidden;
-    scrollbar-width: thin;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+.faith-pdp-hero .vertical-thumbnails::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
 }
 
 .faith-pdp-hero .thumbnail-slider-track {
@@ -11084,7 +11091,7 @@ main {
 
 .faith-pdp-hero .media-item-nav {
     display: block;
-    width: 84px;
+    width: 104px;
     aspect-ratio: 0.8;
     border-radius: 12px;
     overflow: hidden;
