@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $pageTitle ?? 'Admin' }} — The Secret Boutique</title>
-    <link rel="shortcut icon" href="{{ siteFavicon() }}" type="image/x-icon">
+    <link rel="icon" href="{{ siteFavicon() }}">
+    <link rel="shortcut icon" href="{{ siteFavicon() }}">
+    <link rel="apple-touch-icon" href="{{ siteFavicon() }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -31,13 +33,7 @@
         {{-- Brand Header --}}
         <div class="h-16 px-5 flex items-center justify-between border-b border-border-subtle bg-gradient-to-r from-plum-soft/60 to-surface">
             <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : url('/admin') }}" class="flex items-center gap-3 min-w-0">
-                <span class="w-9 h-9 rounded-xl bg-plum text-white ring-1 ring-gold/40 shadow-xs flex items-center justify-center font-serif text-sm font-bold tracking-wider shrink-0">
-                    TSB
-                </span>
-                <div class="truncate">
-                    <p class="font-serif text-base font-bold tracking-wide text-ink truncate leading-tight">The Secret Boutique</p>
-                    <p class="text-[10px] uppercase tracking-[0.18em] text-gold-ink font-semibold">Atelier Ops</p>
-                </div>
+                <img src="{{ siteLogo('dark') }}" alt="The Secret Boutique" class="h-10 w-auto max-w-[190px] object-contain shrink-0">
             </a>
             <button id="adminSidebarClose" type="button" class="lg:hidden p-1.5 rounded-md text-ink-muted hover:text-ink hover:bg-canvas" aria-label="Close menu">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
